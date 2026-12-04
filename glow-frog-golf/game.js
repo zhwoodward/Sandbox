@@ -630,15 +630,9 @@ function fairway(){
   return course._fair=out;
 }
 const FAIR_W=190;
-// Islands: little mounds of deep grass, seen from above like the rest of the course.
-// Each holds one hero plant and one or two supporting species in drifts; palm mounds hold solid palms.
-const TD={dark:'#0a2118',mid:'#11352a',lit:'#1b5440',fernDark:'#1d1747',fernMid:'#2d2470',rock:'#1e1a2e',rockLit:'#37315a'};
-const BEDS=[
-  {hero:'canopy',support:'rosette',accent:'bloom'},
-  {hero:'rosette',support:'tuft',accent:'rock'},
-  {hero:'fern',support:'canopy',accent:null},
-  {hero:'canopy',support:'fern',accent:'rock'},
-  {hero:'rosette',support:'canopy',accent:'bloom'}];
+// Islands: raised mounds with upright bushes, What-the-Golf style. The ground is seen from above;
+// anything that stands up is drawn upright and sorted front to back with the frog, so leaves can hide it.
+const BUSH=['#071a12','#0d2e20','#155038'];
 function islands(){
   if(course._isl)return course._isl;
   const r=rng(levelIndex*313+5),b=bounds(),fair=fairway(),out=[],trunks=[];
@@ -646,112 +640,73 @@ function islands(){
   const polys=[...puddles,...sands].map(p=>p._polygon||(p._polygon=shapePoints(p)));
   const want=Math.max(3,Math.round((b.maxX-b.minX)*(b.maxY-b.minY)/120000));
   for(let i=0;i<900&&out.length<want;i++){
-    const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY),rad=60+r()*65;
+    const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY),rad=60+r()*60;
     if(!inside(x,y)||edgeDistance(course,x,y)<rad+34)continue;
     if(polylineDistance(fair,x,y)<FAIR_W/2+rad+22)continue;
     if(objects.some(([o,orad])=>Math.hypot(o.x-x,o.y-y)<orad+rad+30))continue;
     if(polys.some(p=>inPolygon(x,y,p)||edgeDistance(p,x,y)<rad+40))continue;
     if(out.some(o=>Math.hypot(o.x-x,o.y-y)<o.r0+rad+60))continue;
-    const pts=[],ph=r()*6,sx=.85+r()*.35;
-    for(let j=0;j<11;j++){const a=j/11*Math.PI*2,w=1+.14*Math.sin(j*2.3+ph)+.07*Math.sin(j*4.1+ph);pts.push({x:x+Math.cos(a)*rad*w*sx,y:y+Math.sin(a)*rad*w/sx})}
-    const tip=r()<.6?PAL.mint:PAL.violet,items=[],palms=[];
-    const place=(d,a)=>({x:x+Math.cos(a)*d*rad*sx,y:y+Math.sin(a)*d*rad/sx});
-    const palmy=rad>80&&r()<.4,bed=palmy?{hero:null,support:'tuft',accent:'rock'}:BEDS[Math.floor(r()*BEDS.length)];
-    if(palmy){
-      const n=2+Math.floor(r()*2),a0=r()*Math.PI*2;
-      for(let k=0;k<n;k++){const p=place(.12+r()*.18,a0+k*2.1+r()*.5);palms.push({x:p.x,y:p.y,H:120+r()*50,lean:(r()-.5)*.8,seed:r()});trunks.push({x:p.x,y:p.y,r:12})}
-    }else{
-      const heroes=rad>95?2:1,a0=r()*Math.PI*2;
-      for(let k=0;k<heroes;k++){const p=place(heroes>1?.28:.08*r(),a0+k*Math.PI);items.push({...p,kind:bed.hero,R:rad*(heroes>1?.42:.5)*(.9+r()*.15),seed:r(),tip})}
+    const rx=rad*(1+r()*.25),ry=rad*.62,pts=[],ph=r()*6;
+    for(let j=0;j<11;j++){const a=j/11*Math.PI*2,w=1+.1*Math.sin(j*2.3+ph)+.05*Math.sin(j*4.1+ph);pts.push({x:x+Math.cos(a)*rx*w,y:y+Math.sin(a)*ry*w})}
+    const tip=r()<.6?PAL.mint:PAL.violet,items=[],palmy=rad>80&&r()<.4;
+    if(palmy){const n=2+Math.floor(r()*2);for(let k=0;k<n;k++){const px=x+(k-(n-1)/2)*rx*.45+(r()-.5)*14,py=y-ry*.15+(r()-.5)*ry*.4;items.push({type:'palm',x:px,y:py,H:130+r()*50,lean:(r()-.5)*.7,seed:r()});trunks.push({x:px,y:py,r:12})}}
+    // Rows of the same leaf, back to front; darker at the back, lit at the front.
+    const accent=r()<.45?(r()<.6?'bloom':'cattail'):null;
+    for(let dy=-ry*.8;dy<=ry*.75;dy+=9){
+      const t=(dy+ry*.8)/(ry*1.55),hw=rx*.82*Math.sqrt(Math.max(0,1-(dy/ry)**2));
+      for(let dx=-hw;dx<=hw;dx+=15+r()*6){
+        const edge=Math.abs(dx)/Math.max(1,hw),s=(1.15-.45*edge)*(.85+r()*.3)*(palmy?.75:1);
+        items.push({type:accent&&t>.35&&r()<.06?accent:'leaf',x:x+dx+(r()-.5)*6,y:y+dy+(r()-.5)*4,s,flip:r()<.5?-1:1,tone:t<.34?0:t<.7?1:2,rim:t>.6&&r()<.35,seed:r()});
+      }
     }
-    // Supporting species in a drift around the hero, smaller toward the edge.
-    const nSup=7+Math.floor(r()*5);
-    for(let k=0;k<nSup;k++){const d=.5+r()*.38,p=place(d,k/nSup*Math.PI*2+r()*.5);items.push({...p,kind:bed.support,R:rad*(.32-.16*(d-.5)/.38)*(.85+r()*.3),seed:r(),tip})}
-    // One accent drift on a single side.
-    if(bed.accent){const a=r()*Math.PI*2,n=bed.accent==='rock'?1+Math.floor(r()*2):3+Math.floor(r()*3);for(let k=0;k<n;k++){const p=place(.55+r()*.25,a+(k-n/2)*.28);items.push({...p,kind:bed.accent,R:bed.accent==='rock'?10+r()*8:6+r()*3,seed:r(),tip})}}
+    if(r()<.4)items.push({type:'rock',x:x+(r()<.5?-1:1)*rx*.75,y:y+ry*.55,s:.5+r()*.3,seed:r(),flip:1});
     items.sort((p,q)=>p.y-q.y);
-    out.push({x,y,r0:rad,rad:rad*1.3+90,pts,items,palms,tip});
+    out.push({x,y,r0:rad,rx,ry,rad:rad*1.4+180,pts,items,tip});
   }
   course._trunks=trunks;
   return course._isl=out;
 }
 function palmTrunks(){if(!course._trunks)islands();return course._trunks}
-function leafPath(len,w){ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(len*.5,-w,len,0);ctx.quadraticCurveTo(len*.5,w,0,0);ctx.closePath()}
-function radial(n,a0,f){for(let i=0;i<n;i++){ctx.save();ctx.rotate(a0+i/n*Math.PI*2);f(i);ctx.restore()}}
-// Each top-down plant: a flat cast shadow, a dark mass, a lit layer toward the top-left, UV on the tips only.
-function drawTopPlant(p){
-  const R=p.R,sway=Math.sin(clock*1.2+p.seed*9)*.035,a0=p.seed*6+sway;
-  ctx.save();ctx.translate(p.x,p.y);
-  const lit=a=>Math.cos(a+Math.PI*.75)>.35;
-  switch(p.kind){
-    case 'rosette':{const n=9;
-      ctx.save();ctx.translate(R*.18,R*.22);ctx.fillStyle='rgba(0,0,0,.38)';radial(n,a0,()=>{leafPath(R,R*.2);ctx.fill()});ctx.restore();
-      radial(n,a0,()=>{leafPath(R,R*.2);ctx.fillStyle=TD.dark;ctx.fill()});
-      radial(n,a0+Math.PI/n,i=>{const a=a0+Math.PI/n+i/n*Math.PI*2;leafPath(R*.68,R*.17);ctx.fillStyle=lit(a)?TD.lit:TD.mid;ctx.fill()});
-      ctx.strokeStyle=p.tip;ctx.lineWidth=1.3;ctx.lineCap='round';ctx.globalAlpha=.85;radial(n,a0,i=>{if(!lit(a0+i/n*Math.PI*2))return;ctx.beginPath();ctx.moveTo(R*.62,0);ctx.lineTo(R*.88,0);ctx.stroke()});ctx.globalAlpha=1;
-      circle(0,0,R*.1,TD.dark);break}
-    case 'canopy':{const blobs=[[0,0,.55]];for(let i=0;i<6;i++){const a=a0+i/6*Math.PI*2;blobs.push([Math.cos(a)*R*.5,Math.sin(a)*R*.5,.42+.06*((i*5)%3)])}
-      ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();for(const [bx,by,s] of blobs){ctx.moveTo(bx+R*.2+R*s,by+R*.25);ctx.arc(bx+R*.2,by+R*.25,R*s,0,Math.PI*2)}ctx.fill();
-      ctx.fillStyle=TD.dark;ctx.beginPath();for(const [bx,by,s] of blobs){ctx.moveTo(bx+R*s,by);ctx.arc(bx,by,R*s,0,Math.PI*2)}ctx.fill();
-      ctx.fillStyle=TD.mid;ctx.beginPath();for(const [bx,by,s] of blobs){const rr=R*s*.72;ctx.moveTo(bx-R*s*.18+rr,by-R*s*.18);ctx.arc(bx-R*s*.18,by-R*s*.18,rr,0,Math.PI*2)}ctx.fill();
-      ctx.fillStyle=TD.lit;ctx.beginPath();for(const [bx,by,s] of blobs){if(bx+by>R*.1)continue;const rr=R*s*.4;ctx.moveTo(bx-R*s*.3+rr,by-R*s*.3);ctx.arc(bx-R*s*.3,by-R*s*.3,rr,0,Math.PI*2)}ctx.fill();
-      ctx.strokeStyle=p.tip;ctx.lineWidth=1.5;ctx.lineCap='round';for(const [bx,by,s] of blobs.slice(1)){if(bx+by>-R*.2)continue;ctx.beginPath();ctx.arc(bx,by,R*s*.92,Math.PI*1.05,Math.PI*1.45);ctx.stroke()}
-      break}
-    case 'fern':{const n=6;
-      const frond=(L,col,shadow)=>{ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(L*.5,L*.08,L,0);ctx.stroke();for(let t=.15;t<.95;t+=.12){const x=L*t,w=L*.16*(1-t*.6);for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(x+w*.2,s*w*.6,w*.55,w*.24,s*.6,0,Math.PI*2);ctx.fill()}}};
-      ctx.save();ctx.translate(R*.18,R*.22);radial(n,a0,()=>frond(R,'rgba(0,0,0,.38)'));ctx.restore();
-      radial(n,a0,i=>frond(R,lit(a0+i/n*Math.PI*2)?TD.fernMid:TD.fernDark));
-      ctx.strokeStyle=p.tip;ctx.lineWidth=1.3;ctx.lineCap='round';ctx.globalAlpha=.85;radial(n,a0,i=>{if(!lit(a0+i/n*Math.PI*2))return;ctx.beginPath();ctx.moveTo(R*.6,.4);ctx.quadraticCurveTo(R*.75,.7,R*.9,.3);ctx.stroke()});ctx.globalAlpha=1;
-      break}
-    case 'tuft':{const n=7;
-      ctx.save();ctx.translate(R*.15,R*.2);ctx.fillStyle='rgba(0,0,0,.35)';radial(n,a0,()=>{leafPath(R,R*.2);ctx.fill()});ctx.restore();
-      radial(n,a0,i=>{leafPath(R*(.8+.2*((i*3)%4)/3),R*.2);ctx.fillStyle=lit(a0+i/n*Math.PI*2)?TD.mid:TD.dark;ctx.fill()});
-      ctx.strokeStyle=p.tip;ctx.lineWidth=1.1;ctx.lineCap='round';ctx.globalAlpha=.8;radial(n,a0,i=>{if(!lit(a0+i/n*Math.PI*2))return;ctx.beginPath();ctx.moveTo(R*.55,0);ctx.lineTo(R*.8,0);ctx.stroke()});ctx.globalAlpha=1;
-      break}
-    case 'bloom':{circle(R*.25,R*.3,R*1.05,'rgba(0,0,0,.35)');
-      radial(5,a0,()=>{leafPath(R*1.3,R*.35);ctx.fillStyle=TD.dark;ctx.fill()});
-      for(let i=0;i<5;i++){const a=a0+i/5*Math.PI*2;circle(Math.cos(a)*R*.42,Math.sin(a)*R*.42,R*.38,PAL.pink)}circle(0,0,R*.3,PAL.orange);break}
-    case 'rock':{const rr=rng(Math.floor(p.seed*1e6)),pts=[];for(let i=0;i<7;i++){const a=i/7*Math.PI*2,w=R*(.75+rr()*.35);pts.push({x:Math.cos(a)*w,y:Math.sin(a)*w*.8})}
-      ctx.save();ctx.translate(R*.3,R*.35);tracePolygon(pts);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fill();ctx.restore();
-      tracePolygon(pts);ctx.fillStyle=TD.rock;ctx.fill();
-      ctx.beginPath();ctx.moveTo(pts[3].x*.9,pts[3].y*.9);for(const k of [4,5,6])ctx.lineTo(pts[k].x*.9,pts[k].y*.9);ctx.lineTo(R*.1,R*.05);ctx.closePath();ctx.fillStyle=TD.rockLit;ctx.fill();break}
-  }
+// One leaf, repeated: a pair of drooping blades from a node, like What the Golf's bushes.
+function bushLeaf(it,tip){
+  const sway=Math.sin(clock*1.3+it.seed*9+it.x*.01)*.05;
+  ctx.save();ctx.translate(it.x,it.y);ctx.scale(it.s*it.flip,it.s);ctx.rotate(sway);
+  const c=BUSH[it.tone];ctx.fillStyle=c;
+  ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(-12,-27,-24,-9);ctx.quadraticCurveTo(-13,-17,0,-10);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(13,-29,26,-8);ctx.quadraticCurveTo(14,-17,0,-10);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(0,-21);ctx.lineTo(4,-15);ctx.lineTo(0,-9);ctx.lineTo(-4,-15);ctx.closePath();ctx.fillStyle=BUSH[Math.min(2,it.tone+1)];ctx.fill();
+  if(it.rim){ctx.beginPath();ctx.moveTo(3,-17);ctx.quadraticCurveTo(13,-27,24,-11);ctx.strokeStyle=tip;ctx.lineWidth=1.4;ctx.globalAlpha=.85;ctx.stroke();ctx.globalAlpha=1}
   ctx.restore();
 }
-// Palm from above: a short visible trunk up to a star of fronds; the long cast shadow says it's tall.
-function palmCrown(H,seed,col){radial(8,seed*6+Math.sin(clock*.8+seed*9)*.04,i=>{leafPath(H*(.36+.06*(i%3)),H*.06);ctx.fillStyle=col(i);ctx.fill()})}
-function drawPalmTop(p,fade){
-  const cx=p.lean*p.H*.15,cy=-p.H*.22;
-  ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(cx,cy);ctx.strokeStyle='#2a2140';ctx.lineWidth=9;ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-2,0);ctx.lineTo(cx-2,cy);ctx.strokeStyle='#4a3d6e';ctx.lineWidth=2.5;ctx.stroke();
-  ctx.save();ctx.translate(cx,cy);ctx.globalAlpha*=fade;
-  palmCrown(p.H,p.seed,i=>{const a=p.seed*6+i/8*Math.PI*2;return Math.cos(a+Math.PI*.75)>.35?TD.lit:i%2?TD.mid:TD.dark});
-  ctx.strokeStyle=PAL.mint;ctx.lineWidth=1.3;ctx.globalAlpha*=.85;radial(8,p.seed*6,i=>{const a=p.seed*6+i/8*Math.PI*2;if(Math.cos(a+Math.PI*.75)<=.35)return;const L=p.H*(.36+.06*(i%3));ctx.beginPath();ctx.moveTo(L*.55,0);ctx.lineTo(L*.85,0);ctx.stroke()});
-  for(const [x,y] of [[-3,-2],[3,-1],[0,3]])circle(x,y,3.4,'#3a2a1f');
-  ctx.restore();
+function drawIslandItem(it,isl,frogFade){
+  if(it.type==='leaf')bushLeaf(it,isl.tip);
+  else if(it.type==='bloom'){bushLeaf({...it,tone:2,rim:false},isl.tip);flower(it.x,it.y-24*it.s,1.3*it.s)}
+  else if(it.type==='cattail'){line([{x:it.x,y:it.y-8},{x:it.x,y:it.y-44*it.s}],BUSH[2],2.2);ctx.beginPath();ctx.ellipse(it.x,it.y-50*it.s,4,9,0,0,Math.PI*2);ctx.fillStyle=PAL.orange;ctx.fill()}
+  else if(it.type==='rock'){ctx.save();ctx.translate(it.x,it.y-26*it.s);ctx.scale(it.s,it.s);drawRock(it.seed);ctx.restore()}
+  else if(it.type==='palm'){ctx.save();ctx.translate(it.x,it.y);drawPalm(it.H,it.lean,it.seed,frogFade(it));ctx.restore()}
 }
+// Ground pass: the mound itself, with a front face and a flat shadow.
 function drawIslands(r){
   for(const isl of islands()){
     if(!onScreen(r,isl.x,isl.y,isl.rad))continue;
-    ctx.save();ctx.translate(8,10);smoothPath(isl.pts);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fill();ctx.restore();
-    smoothPath(isl.pts);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fill();
-    ctx.save();smoothPath(isl.pts);ctx.clip();
-    circle(isl.x-isl.r0*.35,isl.y-isl.r0*.4,isl.r0*.95,'rgba(255,255,255,.035)');
-    circle(isl.x+isl.r0*.5,isl.y+isl.r0*.55,isl.r0*.95,'rgba(0,0,0,.22)');
-    ctx.restore();
-    for(const p of isl.palms){ctx.save();ctx.translate(p.x+p.H*.38,p.y+p.H*.12);ctx.scale(1,.8);ctx.fillStyle='rgba(0,0,0,.32)';palmCrown(p.H,p.seed,()=>'rgba(0,0,0,.32)');ctx.restore();ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+p.H*.38,p.y+p.H*.12);ctx.strokeStyle='rgba(0,0,0,.32)';ctx.lineWidth=8;ctx.stroke()}
-    for(const it of isl.items)drawTopPlant(it);
+    ctx.save();ctx.translate(14,12);smoothPath(isl.pts);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(0,9);smoothPath(isl.pts);ctx.fillStyle='#030806';ctx.fill();ctx.restore();
+    smoothPath(isl.pts);ctx.fillStyle='#07140e';ctx.fill();
+    for(const it of isl.items)if(it.type==='palm'){ctx.beginPath();ctx.ellipse(it.x+it.H*.3,it.y+6,it.H*.32,it.H*.09,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill()}
   }
 }
-// Palms are tall: the ones behind the frog first, the rest after it. A crown over the frog goes see-through.
+// Upright pass, called twice around the frog: things behind it first, things in front after.
+// While the frog is hopping high it clears the bushes, so only palms stay in front of it.
 function drawPalms(front){
-  const r=viewRect(200);
+  const r=viewRect(200),h=eventFlight?.height||shot?.height||0,high=h>16;
+  const fade=it=>{if(!front)return 1;const cx=it.x+it.lean*it.H*.4,cy=it.y-it.H;return Math.hypot(frog.x-cx,frog.y-cy)<it.H*.45?.35:1};
   for(const isl of islands()){
-    if(!isl.palms.length||!onScreen(r,isl.x,isl.y,isl.rad+120))continue;
-    for(const p of isl.palms){
-      if((p.y>frog.y)!==front)continue;
-      const cx=p.x+p.lean*p.H*.15,cy=p.y-p.H*.22,over=front&&Math.hypot(frog.x-cx,frog.y-cy)<p.H*.4;
-      ctx.save();ctx.translate(p.x,p.y);drawPalmTop(p,over?.35:1);ctx.restore();
+    if(!onScreen(r,isl.x,isl.y,isl.rad))continue;
+    for(const it of isl.items){
+      const inFront=it.y>frog.y&&(!high||it.type==='palm');
+      if(inFront!==front)continue;
+      const near=front&&it.type!=='palm'&&Math.abs(it.x-frog.x)<22&&it.y-frog.y<30;
+      if(near)ctx.globalAlpha=.5;drawIslandItem(it,isl,fade);if(near)ctx.globalAlpha=1;
     }
   }
 }
@@ -822,7 +777,9 @@ function grassMarks(){
 function railStroke(pts,w){
   const path=()=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y))};
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
-  for(const [ww,col] of [[w+20,'rgba(61,255,176,.12)'],[w,PAL.mint],[Math.max(2,w*.28),PAL.mintHi]]){path();ctx.strokeStyle=col;ctx.lineWidth=ww;ctx.stroke()}
+  path();ctx.strokeStyle='rgba(61,255,176,.12)';ctx.lineWidth=w+20;ctx.stroke();
+  ctx.save();ctx.translate(0,7);path();ctx.strokeStyle=PAL.mintDeep;ctx.lineWidth=w;ctx.stroke();ctx.restore();
+  for(const [ww,col] of [[w,PAL.mint],[Math.max(2,w*.28),PAL.mintHi]]){path();ctx.strokeStyle=col;ctx.lineWidth=ww;ctx.stroke()}
   ctx.restore();
 }
 // Flat light: two hard-edged translucent discs instead of a gradient.
@@ -875,8 +832,8 @@ function drawWater(){
   ctx.save();tracePolygon(course);ctx.clip();
   for(const w of puddles){
     const pts=w._polygon||(w._polygon=shapePoints(w)),b=polyBox(pts),cx=(b.minX+b.maxX)/2,cy=(b.minY+b.maxY)/2,rad=Math.max(b.maxX-b.minX,b.maxY-b.minY)*.65;
-    tracePolygon(pts);ctx.fillStyle=PAL.pond;ctx.fill();
-    ctx.save();ctx.clip();
+    tracePolygon(pts);ctx.fillStyle='#0d221a';ctx.fill();
+    ctx.save();ctx.clip();ctx.save();ctx.translate(0,10);tracePolygon(pts);ctx.fillStyle=PAL.pond;ctx.fill();ctx.restore();
     for(let i=0;i<3;i++){const ph=(clock*.25+i/3)%1;ctx.beginPath();ctx.ellipse(cx+(i-1)*rad*.3,cy+(i%2?-1:1)*rad*.15,10+ph*60,(10+ph*60)*.45,0,0,Math.PI*2);ctx.strokeStyle=`rgba(61,255,176,${(1-ph)*.14})`;ctx.lineWidth=2;ctx.stroke()}
     drawShapeMarks(w,'rgba(61,255,176,.11)');
     for(const p of pondPads(w)){
@@ -923,7 +880,8 @@ function drawSand(){
   ctx.save();tracePolygon(course);ctx.clip();
   for(const sand of sands){
     const pts=sand._polygon||(sand._polygon=shapePoints(sand)),b=polyBox(pts);
-    tracePolygon(pts);ctx.fillStyle=PAL.sand;ctx.fill();
+    tracePolygon(pts);ctx.fillStyle='#7a5f36';ctx.fill();
+    ctx.save();tracePolygon(pts);ctx.clip();ctx.translate(0,7);tracePolygon(pts);ctx.fillStyle=PAL.sand;ctx.fill();ctx.restore();
     drawShapeMarks(sand,'rgba(0,0,0,.17)');
   }
   ctx.restore();
