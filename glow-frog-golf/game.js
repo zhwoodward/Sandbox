@@ -613,26 +613,40 @@ function drawBackground(){
 
 // --- Border foliage and tiki props, upright like a diorama ---
 const PLANTS=['fan','spike','broad','fern','cattail','pads','shroom','blade','flower','berry','bush'];
+// Distance to the rail, precomputed on a grid once per hole: setup asks this tens of thousands of times.
+function railField(){
+  if(course._rf)return course._rf;
+  const C=16,M=780,b=bounds(),x0=b.minX-M,y0=b.minY-M,W=Math.ceil((b.maxX-b.minX+2*M)/C)+1,H=Math.ceil((b.maxY-b.minY+2*M)/C)+1,d=new Float32Array(W*H).fill(1e5),ins=new Uint8Array(W*H);
+  for(let i=0;i<course.length;i++){const a=course[i],q=course[(i+1)%course.length];
+    const i0=Math.max(0,Math.floor((Math.min(a.x,q.x)-M-x0)/C)),i1=Math.min(W-1,Math.ceil((Math.max(a.x,q.x)+M-x0)/C)),j0=Math.max(0,Math.floor((Math.min(a.y,q.y)-M-y0)/C)),j1=Math.min(H-1,Math.ceil((Math.max(a.y,q.y)+M-y0)/C));
+    const ex=q.x-a.x,ey=q.y-a.y,l2=ex*ex+ey*ey||1;
+    for(let j=j0;j<=j1;j++){const y=y0+j*C;for(let ii=i0;ii<=i1;ii++){const x=x0+ii*C,t=Math.max(0,Math.min(1,((x-a.x)*ex+(y-a.y)*ey)/l2)),v=Math.hypot(x-a.x-ex*t,y-a.y-ey*t),k=j*W+ii;if(v<d[k])d[k]=v}}}
+  for(let j=0;j<H;j++){const y=y0+j*C,xs=[];for(let i=0;i<course.length;i++){const a=course[i],q=course[(i+1)%course.length];if((a.y>y)!==(q.y>y))xs.push(a.x+(q.x-a.x)*(y-a.y)/(q.y-a.y))}xs.sort((p,q)=>p-q);
+    for(let n=0;n+1<xs.length;n+=2){const a=Math.max(0,Math.ceil((xs[n]-x0)/C)),e=Math.min(W-1,Math.floor((xs[n+1]-x0)/C));for(let i=a;i<=e;i++)ins[j*W+i]=1}}
+  return course._rf={dist(x,y){const i=(x-x0)/C,j=(y-y0)/C,a=Math.floor(i),c=Math.floor(j);if(a<0||c<0||a>=W-1||c>=H-1)return edgeDistance(course,x,y);const fx=i-a,fy=j-c,g=(p,q)=>d[q*W+p];return (g(a,c)*(1-fx)+g(a+1,c)*fx)*(1-fy)+(g(a,c+1)*(1-fx)+g(a+1,c+1)*fx)*fy},
+    inside(x,y){const i=Math.round((x-x0)/C),j=Math.round((y-y0)/C);if(i<0||j<0||i>=W||j>=H)return inside(x,y);const k=j*W+i;return d[k]>C*1.5?!!ins[k]:inside(x,y)}};
+}
+const railDist=(x,y)=>railField().dist(x,y),inCourse=(x,y)=>railField().inside(x,y);
 function borderDecor(){
   if(course._decor)return course._decor;
   const r=rng(levelIndex*977+13),b=bounds(),M=720,G=40,grid=new Map(),out=[];
   const W=b.maxX-b.minX+2*M,H=b.maxY-b.minY+2*M,tries=Math.round(W*H/1500);
   for(let i=0;i<tries;i++){
     const x=b.minX-M+r()*W,y=b.minY-M+r()*H;
-    if(inside(x,y))continue;
-    const d=edgeDistance(course,x,y);if(d>M)continue;
+    if(inCourse(x,y))continue;
+    const d=railDist(x,y);if(d>M)continue;
     if(r()>.95-.75*d/M)continue;
     const size=(.55+r()*.75)*(1+1.1*d/M),rad=28*size;
     const kRoll=r(),kind0=d>220&&kRoll<.06?'palm':'plant';
-    const deep=(px,py)=>inside(px,py)&&edgeDistance(course,px,py)>(kind0==='palm'?60:34);
-    const above=inside(x,y-50*size)||inside(x,y-d-8);
-    if(d<12||deep(x,y-50*size)||inside(x-24*size,y)||inside(x+24*size,y))continue;
-    if(!above&&(inside(x-22*size,y-18*size)||inside(x+22*size,y-18*size)||inside(x,y-38*size)||d<rad*.5+18))continue;
+    const deep=(px,py)=>inCourse(px,py)&&railDist(px,py)>(kind0==='palm'?60:34);
+    const above=inCourse(x,y-50*size)||inCourse(x,y-d-8);
+    if(d<12||deep(x,y-50*size)||inCourse(x-24*size,y)||inCourse(x+24*size,y))continue;
+    if(!above&&(inCourse(x-22*size,y-18*size)||inCourse(x+22*size,y-18*size)||inCourse(x,y-38*size)||d<rad*.5+18))continue;
     const gx=Math.floor(x/G),gy=Math.floor(y/G);let clash=false;
     for(let ix=gx-3;ix<=gx+3&&!clash;ix++)for(let iy=gy-3;iy<=gy+3&&!clash;iy++){const cell=grid.get(ix+','+iy);if(cell)clash=cell.some(p=>Math.hypot(p.x-x,p.y-y)<(p.rad+rad)*.52)}
     if(clash)continue;
-    const roll=r(),kind=kind0==='palm'&&!inside(x,y-170*size)&&!inside(x+60*size,y-150*size)&&!inside(x-60*size,y-150*size)?'palm':d<260&&roll<.035?'torch':d<260&&roll<.06?'tiki':roll<.1?'rock':PLANTS[Math.floor(r()*PLANTS.length)];
-    const p={x,y,rad,size,kind,seed:r(),flip:r()<.5?-1:1,front:above&&(inside(x,y-50*size)||d<rad+14),dim:Math.round(Math.min(.9,Math.pow(Math.max(0,(d-50)/420),.8)*.9)*20)/20};
+    const roll=r(),kind=kind0==='palm'&&!inCourse(x,y-170*size)&&!inCourse(x+60*size,y-150*size)&&!inCourse(x-60*size,y-150*size)?'palm':d<260&&roll<.035?'torch':d<260&&roll<.06?'tiki':roll<.1?'rock':PLANTS[Math.floor(r()*PLANTS.length)];
+    const p={x,y,rad,size,kind,seed:r(),flip:r()<.5?-1:1,front:above&&(inCourse(x,y-50*size)||d<rad+14),dim:Math.round(Math.min(.9,Math.pow(Math.max(0,(d-50)/420),.8)*.9)*20)/20};
     out.push(p);const key=gx+','+gy;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(p);
   }
   const torches=out.filter(p=>p.kind==='torch');
@@ -722,7 +736,7 @@ function autoBeds(r,objects,polys,authored=[]){
   const pa=levels[levelIndex].patches,authoredPts=authored.map(a=>shapePoints({points:a.points}));
   for(let i=0;i<900&&out.length<want;i++){
     const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY),rad=70+r()*80;
-    if(!inside(x,y)||edgeDistance(course,x,y)<rad*.6)continue;
+    if(!inCourse(x,y)||railDist(x,y)<rad*.6)continue;
     const md=meadow();if(md&&md.at(x,y)<rad*.8+20)continue;
     if(md?false:pa?pa.some(([px,py,rx,ry])=>Math.hypot((x-px)/(rx+rad+30),(y-py)/(ry*OVAL+rad*.7+30))<1):polylineDistance(fair,x,y)<FAIR_W/2+rad+10)continue;
     if(authoredPts.some(p=>inPolygon(x,y,p)||edgeDistance(p,x,y)<rad+30))continue;
@@ -806,13 +820,13 @@ function borderSections(r){
 // Each cluster's outlines are blended like soft blobs, then the combined edge is traced.
 function polyGap(a,b){let m=Infinity;for(let i=0;i<a.length;i+=3){const p=a[i];if(inPolygon(p.x,p.y,b))return 0;m=Math.min(m,edgeDistance(b,p.x,p.y))}return m}
 function blendBeds(shapes){
-  const C=14,R=120,T=.3,pad=60,boxes=shapes.map(polyBox);
+  const C=16,R=120,T=.3,pad=60,boxes=shapes.map(polyBox);
   const bb=shapes.reduce((b,s)=>{const q=polyBox(s);return{minX:Math.min(b.minX,q.minX),minY:Math.min(b.minY,q.minY),maxX:Math.max(b.maxX,q.maxX),maxY:Math.max(b.maxY,q.maxY)}},{minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity});
   const x0=bb.minX-pad,y0=bb.minY-pad,W=Math.ceil((bb.maxX-bb.minX+2*pad)/C),H=Math.ceil((bb.maxY-bb.minY+2*pad)/C),mask=new Uint8Array(W*H);
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){
     const x=x0+i*C,y=y0+j*C;let f=0;
-    for(let n=0;n<shapes.length;n++){const q=boxes[n];if(x<q.minX-R||x>q.maxX+R||y<q.minY-R||y>q.maxY+R)continue;const s=shapes[n];if(inPolygon(x,y,s)){f=9;break}const d=edgeDistance(s,x,y);if(d<R)f+=(1-d/R)**3}
-    if(f>=T&&inside(x,y))mask[j*W+i]=1;
+    for(let n=0;n<shapes.length;n++){const q=boxes[n];if(x<q.minX-R||x>q.maxX+R||y<q.minY-R||y>q.maxY+R)continue;const s=shapes[n];if(inPolygon(x,y,s)){f=9;break}const d=edgeDistance(s,x,y);if(d<R){f+=(1-d/R)**3;if(f>=T)break}}
+    if(f>=T&&inCourse(x,y))mask[j*W+i]=1;
   }
   // Trace the outer edge (Moore neighbourhood), clockwise.
   let s0=-1;for(let k=0;k<W*H;k++)if(mask[k]){s0=k;break}
@@ -852,7 +866,7 @@ function islands(){
   const L=levels[levelIndex],r=rng(levelIndex*313+5),out=[],trunks=[];
   const objects=[...mines.map(m=>[m,26]),...drums.map(d=>[d,34]),...leaves.map(l=>[l,46]),...nets.map(n=>[n,n.r+8]),...snakes.map(s=>[s,Math.max(s.rx,s.ry)+6]),...targets.map(t=>[t,46]),...hawks.map(h=>[h,34]),[hole,70],[start,50]];
   const polys=[...puddles,...sands].map(p=>p._polygon||(p._polygon=shapePoints(p)));
-  const clear=(x,y,pad)=>inside(x,y)&&edgeDistance(course,x,y)>22&&!objects.some(([o,rad])=>Math.hypot(o.x-x,o.y-y)<rad+pad)
+  const clear=(x,y,pad)=>inCourse(x,y)&&railDist(x,y)>22&&!objects.some(([o,rad])=>Math.hypot(o.x-x,o.y-y)<rad+pad)
     &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+pad})&&waterAt({x,y})<0&&sandAt({x,y})<0&&!polys.some(w=>edgeDistance(w,x,y)<pad*.7&&!isleShapes(w).some(i=>inPolygon(x,y,i)));
   const authored=[...(L.beds||[]),...borderSections(r)],fill=!L.beds||L.fill?autoBeds(r,objects,polys,authored):[];
   for(const bed of mergeBeds([...authored,...fill].map(b=>({pts:shapePoints({points:b.points}),palms:b.palms||[]})))){
@@ -872,9 +886,9 @@ function islands(){
     // Ground cover everywhere else; leaves on the front edge catch the light.
     const cell={},CS=16,near=(x,y)=>{const ci=Math.floor(x/CS),cj=Math.floor(y/CS);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of cell[(ci+a)+','+(cj+b)]||[])if(((q.x-x)/1.7)**2+(q.y-y)**2<q.d*q.d)return true;return false};
     const want=Math.round(area/190);
-    for(let k=0;k<want*6;k++){
+    for(let k=0;k<want*4;k++){
       const jx=bb.minX+r()*(bb.maxX-bb.minX),jy=bb.minY+r()*(bb.maxY-bb.minY),dmin=8+r()*6;
-      if(!inPolygon(jx,jy,pts)||near(jx,jy)||!clear(jx,jy,14))continue;
+      if(near(jx,jy)||!inPolygon(jx,jy,pts)||!clear(jx,jy,14))continue;
       ((cell[Math.floor(jx/CS)+','+Math.floor(jy/CS)])||(cell[Math.floor(jx/CS)+','+Math.floor(jy/CS)]=[])).push({x:jx,y:jy,d:dmin});
       const front=!inPolygon(jx,jy+30,pts),deep=depth(jx,jy)>55;
       items.push({type:'leaf',x:jx,y:jy,s:.72+r()*.55,flip:r()<.5?-1:1,tone:front?2:deep?0:(r()<.55?1:0),rim:front?r()<.45:r()<.1,seed:r()});
@@ -1175,12 +1189,6 @@ function drawCrocs(){
 }
 // Fine grain over the whole scene, like printed illustration.
 let grainPattern=null;
-function drawGrain(){
-  if(!grainPattern){const d=Math.min(3,devicePixelRatio||1),S=192,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),img=g.createImageData(S,S),r=rng(42);
-    for(let i=0;i<S*S;i++){const v=r();if(v<.07){img.data[i*4]=img.data[i*4+1]=img.data[i*4+2]=255;img.data[i*4+3]=22}else if(v<.15){img.data[i*4+3]=40}}
-    g.putImageData(img,0,0);grainPattern=ctx.createPattern(c,'repeat');try{grainPattern.setTransform(new DOMMatrix().scale(1/d))}catch(e){}}
-  ctx.fillStyle=grainPattern;ctx.fillRect(0,0,view.w,view.h);
-}
 // Texture marks inside ponds and sand traps.
 function shapeMarks(shape){
   if(shape._marks)return shape._marks;
@@ -1524,7 +1532,7 @@ function mapSnapshot(){
     return course._snap={c,x:b.minX-M,y:b.minY-M,w:w/k,h:h/k};
   }catch(e){return course._snap=null}
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();drawGrain();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawAim();drawFrog();drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();drawGrain();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawAim();drawFrog();drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
