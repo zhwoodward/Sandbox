@@ -1,11 +1,20 @@
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),overlay=document.querySelector('#overlay'),strokesEl=document.querySelector('#strokes'),hint=document.querySelector('#hint');
 document.addEventListener('selectstart',e=>{if(e.target.id!=='settings-code')e.preventDefault()});
 document.addEventListener('contextmenu',e=>{if(e.target.id!=='settings-code')e.preventDefault()});
-let PLAY_ZOOM=.7;try{const z=parseFloat(localStorage.getItem('glow-frog-zoom'));if(z>=.4&&z<=1.2)PLAY_ZOOM=z}catch(e){}
+let PLAY_ZOOM=.6;try{const z=parseFloat(localStorage.getItem('glow-frog-zoom'));if(z>=.4&&z<=1.2)PLAY_ZOOM=z}catch(e){}
 const W=1200,H=2340,R=5.25,MAX_PULL=85;
 const levelOneCourse=[{x:47,y:181},{x:352,y:181},{x:367,y:225},{x:352,y:342},{x:285,y:392},{x:342,y:453},{x:353,y:667},{x:318,y:697},{x:66,y:697},{x:44,y:662},{x:46,y:504},{x:107,y:454},{x:49,y:406},{x:37,y:277}].map(({x,y})=>({x:x*3,y:y*3}));
 const levels=[
-  {name:'Tiki Shores',par:6,course:levelOneCourse,start:{x:330,y:1851},hole:{x:858,y:765},barriers:[{a:{x:345,y:1470},b:{x:700,y:1470},r:14},{a:{x:640,y:1110},b:{x:880,y:1110},r:14}],puddles:[],targets:[{x:520,y:1700},{x:830,y:1350},{x:610,y:920}],mines:[{x:780,y:1550},{x:430,y:1030}],drums:[{x:520,y:1270,angle:-1.32}],leaves:[],nets:[],snakes:[],sands:[{x:875,y:980,rx:160,ry:110}]},
+  // Hole 1 · Tiki Shores — open meadow into a gentle dogleg right. Intro hole, about 4–5 shots.
+  {name:'Tiki Shores',par:5,course:[{x:350,y:3470},{x:130,y:3360},{x:90,y:3000},{x:160,y:2560},{x:270,y:2100},{x:400,y:1660},{x:570,y:1230},{x:740,y:830},{x:860,y:500},{x:1000,y:260},{x:1240,y:170},{x:1430,y:250},{x:1490,y:520},{x:1440,y:820},{x:1300,y:1060},{x:1190,y:1360},{x:1130,y:1700},{x:1110,y:2050},{x:1080,y:2380},{x:1190,y:2740},{x:1220,y:3110},{x:1100,y:3410},{x:720,y:3480}],
+   start:{x:520,y:3230},hole:{x:1190,y:440},
+   barriers:[{a:{x:1000,y:1700},b:{x:1065,y:1585},r:15}],
+   puddles:[{points:[[330,2000],[420,1890],[540,1880],[600,1960],[560,2060],[430,2090]]},{points:[[1060,2690],[1010,2600],[910,2590],[870,2670],[920,2750],[1010,2760]]}],
+   targets:[{x:570,y:2520},{x:800,y:1560},{x:1010,y:990}],
+   mines:[{x:960,y:2250}],
+   drums:[{x:300,y:2930,angle:-1.2},{x:880,y:2860,angle:-1.95}],
+   leaves:[],nets:[],snakes:[],
+   sands:[{points:[[1290,610],[1400,560],[1450,650],[1390,740],[1300,720]]}]},
   {name:'Moonlit Marsh',par:7,course:[{x:280,y:360},{x:1000,y:360},{x:1050,y:520},{x:980,y:950},{x:1050,y:1320},{x:930,y:2100},{x:270,y:2100},{x:170,y:1930},{x:240,y:1450},{x:170,y:1080},{x:240,y:650}],start:{x:700,y:1900},hole:{x:600,y:500},barriers:[{a:{x:270,y:1250},b:{x:500,y:1250},r:14},{a:{x:760,y:740},b:{x:940,y:740},r:14}],puddles:[{x:630,y:1600,rx:255,ry:145},{x:610,y:960,rx:240,ry:155}],targets:[{x:790,y:1880},{x:360,y:1320},{x:840,y:1210},{x:430,y:570}],mines:[{x:430,y:1830},{x:780,y:1080}],drums:[],leaves:[],nets:[],snakes:[],sands:[{x:360,y:760,rx:150,ry:104}]},
   {name:'Drum Run',par:5,course:[{x:310,y:260},{x:930,y:260},{x:1030,y:440},{x:1010,y:1050},{x:960,y:1510},{x:1020,y:1960},{x:880,y:2110},{x:280,y:2110},{x:170,y:1900},{x:210,y:1310},{x:170,y:820},{x:230,y:420}],start:{x:520,y:1880},hole:{x:820,y:610},barriers:[{a:{x:290,y:1380},b:{x:430,y:1380},r:14},{a:{x:770,y:1070},b:{x:930,y:1070},r:14}],puddles:[],targets:[{x:370,y:1680},{x:560,y:910},{x:790,y:760}],mines:[{x:350,y:1110}],drums:[{x:520,y:1510,angle:-1.07},{x:680,y:1220,angle:-1.94}],leaves:[{x:760,y:1740,angle:-2.38}],nets:[{x:700,y:870,r:36}],snakes:[{x:380,y:1000,rx:72,ry:50}],sands:[{x:470,y:720,rx:180,ry:110}]},
   {name:'The Long Hook',par:16,course:[{x:360,y:350},{x:2260,y:350},{x:2390,y:620},{x:2370,y:1790},{x:2270,y:2440},{x:1970,y:2810},{x:1560,y:3000},{x:1190,y:3230},{x:950,y:3530},{x:910,y:4300},{x:1050,y:4920},{x:1450,y:5260},{x:1980,y:5450},{x:2330,y:5840},{x:2380,y:6960},{x:2300,y:7580},{x:2060,y:7940},{x:450,y:7940},{x:200,y:7720},{x:140,y:6850},{x:220,y:6000},{x:410,y:5430},{x:480,y:4830},{x:390,y:4000},{x:400,y:3310},{x:580,y:2890},{x:930,y:2590},{x:1500,y:2380},{x:1770,y:2090},{x:1850,y:1340},{x:1660,y:1040},{x:540,y:1020},{x:280,y:820}],start:{x:710,y:7510},hole:{x:670,y:660},barriers:[{a:{x:1000,y:7060},b:{x:1470,y:6970},r:16},{a:{x:690,y:4840},b:{x:830,y:4700},r:14},{a:{x:1740,y:5650},b:{x:1990,y:5790},r:15},{a:{x:1240,y:2600},b:{x:1430,y:2520},r:14},{a:{x:1860,y:1630},b:{x:2110,y:1600},r:15}],puddles:[
@@ -23,6 +32,16 @@ const levels=[
     {points:[[590,1780],[790,1720],[940,1800],[990,1950],[830,2020],[650,1950]]}
   ]}
 ];
+function roundCorners(pts,R=90){
+  const out=[],n=pts.length;
+  for(let i=0;i<n;i++){
+    const p0=pts[(i-1+n)%n],p1=pts[i],p2=pts[(i+1)%n],l1=Math.hypot(p1.x-p0.x,p1.y-p0.y),l2=Math.hypot(p2.x-p1.x,p2.y-p1.y),d=Math.min(R,l1*.45,l2*.45);
+    const a={x:p1.x+(p0.x-p1.x)/l1*d,y:p1.y+(p0.y-p1.y)/l1*d},b={x:p1.x+(p2.x-p1.x)/l2*d,y:p1.y+(p2.y-p1.y)/l2*d};
+    for(let k=0;k<=5;k++){const t=k/5,u=1-t;out.push({x:u*u*a.x+2*u*t*p1.x+t*t*b.x,y:u*u*a.y+2*u*t*p1.y+t*t*b.y})}
+  }
+  return out;
+}
+for(const L of levels)L.course=roundCorners(L.course,L.name==='The Long Hook'?170:110);
 let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].hole,barriers=levels[0].barriers,puddles=levels[0].puddles,targets=levels[0].targets,mines=levels[0].mines,drums=levels[0].drums,leaves=levels[0].leaves,nets=levels[0].nets,snakes=levels[0].snakes,sands=levels[0].sands;
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
 const pointers=new Map();let pinch=null,gestureBlocked=false,dragStart=null,winTime=0,winFrom=null,winTimer=null;
@@ -166,7 +185,7 @@ function power(){
   const dx=frog.x-aim.x,dy=frog.y-aim.y,len=Math.hypot(dx,dy);
   if(len<2/view.s)return null;
   const limit=MAX_PULL/view.s,pull=Math.min(1,len/limit);
-  const p=pull**2.2,mag=(settings.minimumPower+(760-settings.minimumPower)*p)/Math.sqrt(zoom)*settings.shotPower*(sandAt(frog)>=0?.25:1);
+  const p=pull**2.2,mag=(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*(sandAt(frog)>=0?.25:1);
   return{x:dx/len*mag,y:dy/len*mag,p,pull,ux:dx/len,uy:dy/len};
 }
 function simulate(v,duration,trace=false){simulating=true;try{return simulateRun(v,duration,trace)}finally{simulating=false}}
@@ -820,9 +839,10 @@ function drawRockWall(q){
 // Side-view rock and palm, used in the border scenery.
 function drawRock(seed){
   const r=rng(Math.floor(seed*1e6)+7),W=20+r()*14,h=14+r()*16,b=26;
-  ctx.beginPath();ctx.moveTo(-W,b);ctx.lineTo(-W*.85,b-h*.55);ctx.lineTo(-W*.3,b-h);ctx.lineTo(W*.4,b-h*.9);ctx.lineTo(W*.9,b-h*.4);ctx.lineTo(W,b);ctx.closePath();ctx.fillStyle=C('#262238');ctx.fill();
-  ctx.beginPath();ctx.moveTo(-W*.85,b-h*.55);ctx.lineTo(-W*.3,b-h);ctx.lineTo(W*.4,b-h*.9);ctx.lineTo(W*.05,b-h*.45);ctx.lineTo(-W*.5,b-h*.3);ctx.closePath();ctx.fillStyle=C('#4a4370');ctx.fill();
-  ctx.beginPath();ctx.moveTo(W*.4,b-h*.9);ctx.lineTo(W*.9,b-h*.4);ctx.lineTo(W,b);ctx.lineTo(W*.15,b);ctx.lineTo(W*.05,b-h*.45);ctx.closePath();ctx.fillStyle=C('#15121f');ctx.fill();
+  ctx.beginPath();ctx.moveTo(-W,b-h*.2);ctx.lineTo(-W*.85,b-h*.6);ctx.lineTo(-W*.3,b-h);ctx.lineTo(W*.4,b-h*.9);ctx.lineTo(W*.9,b-h*.45);ctx.lineTo(W,b-h*.2);
+  ctx.quadraticCurveTo(W*.95,b+h*.24,0,b+h*.24);ctx.quadraticCurveTo(-W*.95,b+h*.24,-W,b-h*.2);ctx.closePath();ctx.fillStyle=C('#262238');ctx.fill();
+  ctx.beginPath();ctx.moveTo(-W*.85,b-h*.6);ctx.lineTo(-W*.3,b-h);ctx.lineTo(W*.4,b-h*.9);ctx.lineTo(W*.05,b-h*.45);ctx.lineTo(-W*.5,b-h*.32);ctx.closePath();ctx.fillStyle=C('#4a4370');ctx.fill();
+  ctx.beginPath();ctx.moveTo(W*.4,b-h*.9);ctx.lineTo(W*.9,b-h*.45);ctx.lineTo(W,b-h*.2);ctx.quadraticCurveTo(W*.95,b+h*.24,W*.15,b+h*.23);ctx.lineTo(W*.05,b-h*.45);ctx.closePath();ctx.fillStyle=C('#15121f');ctx.fill();
 }
 // Palm: origin at the base of the trunk.
 function drawPalm(H,lean,seed,fade=1){
