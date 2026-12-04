@@ -331,11 +331,12 @@ function triggerSand(){
   for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*55,vy:(Math.random()-.5)*45,life:.5,color:'#e4c58e'});
   return true;
 }
-function launch(){const v=power();if(!v||v.pull<=0)return;aim=null;aimTarget=null;aimAngle=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
+function launch(){const v=power();if(!v||v.pull<=0)return;aim=null;aimTarget=null;aimAngle=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
   clock+=dt;
   if(snakeRetreat){snakeRetreat.time+=dt;if(snakeRetreat.time>=.48)snakeRetreat=null}
-  if(snakeAttack){
+  if(whirlTrip){stepWhirl(dt)}
+  else if(snakeAttack){
     const attack=snakeAttack;attack.time+=dt;
     const head=snakeHead(attack);
     if(attack.time>=.18){frog.x=head.x+12;frog.y=head.y-8}
@@ -383,6 +384,7 @@ function update(dt){
         swim.time=(swim.time+step)%.75;
         const extension=swimExtension(swim.time),speed=105+255*extension;
         frog.x+=swim.dx*speed*step;frog.y+=swim.dy*speed*step;
+        if(tryCroc(swim.dx,swim.dy))break;
         if(waterAt(frog)!==swim.index){swim.phase='shore';swim.time=.18;break}
         if(completedStroke)awardPoints(1,'+1 stroke');
       }
@@ -456,7 +458,7 @@ function win(){
 function reset(){
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
   combo=0;frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
-  shot=null;swim=null;eventFlight=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];
+  shot=null;swim=null;eventFlight=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];
   Object.assign(view,cameraTarget());
   hint.textContent=exploring?'Drag to explore · pinch to zoom.':'Drag back anywhere, then release to jump.';
   overlay.classList.add('hidden');
@@ -593,7 +595,7 @@ function drawBackground(){
   ctx.fillStyle='rgba(5,4,14,.8)';ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
   // Light spill: the carpet brightens toward the glowing rails.
   ctx.save();ctx.lineJoin='round';
-  for(const [w,a] of [[420,.3],[180,.35]]){ctx.globalAlpha=a;tracePolygon(course);ctx.strokeStyle=carpetPattern;ctx.lineWidth=w;ctx.stroke()}
+  for(const [w,a] of [[300,.45]]){ctx.globalAlpha=a;tracePolygon(course);ctx.strokeStyle=carpetPattern;ctx.lineWidth=w;ctx.stroke()}
   ctx.globalAlpha=1;
   for(const [w,a] of [[160,.07]]){tracePolygon(course);ctx.strokeStyle=`rgba(61,255,176,${a})`;ctx.lineWidth=w;ctx.stroke()}
   ctx.restore();
@@ -661,7 +663,17 @@ function tikiHead(p){
   ctx.fillStyle=C('#2a1a0c');ctx.fillRect(-9,0,18,8);ctx.fillStyle=C(PAL.cream);for(let x=-7;x<8;x+=4.6)ctx.fillRect(x,1,2.6,3);
   ctx.beginPath();ctx.moveTo(-3,-12);ctx.lineTo(0,-4);ctx.lineTo(3,-12);ctx.strokeStyle=C('#2a1a0c');ctx.lineWidth=2;ctx.stroke();
 }
-function drawBorder(){const r=viewRect(90);for(const p of borderDecor())if(onScreen(r,p.x,p.y,70*p.size)){DIM=p.dim;drawPlant(p)}DIM=0;OUTLINE=false}
+const GLOW={fan:'61,255,176',spike:'61,255,176',broad:'255,122,26',fern:'123,92,255',cattail:'255,122,26',pads:'61,255,176',shroom:'255,79,168',blade:'123,92,255',flower:'255,79,168',berry:'255,79,168',bush:'123,92,255',palm:'61,255,176',rock:'123,92,255',torch:'255,122,26',tiki:'255,122,26'};
+function drawBorder(){
+  const r=viewRect(90),list=borderDecor().filter(p=>onScreen(r,p.x,p.y,70*p.size));
+  // UV glow first: each plant sits in a soft pool of its own colour, fading with distance.
+  // Grouped by colour so each colour is one fill.
+  const groups={};for(const p of list){if(p.dim>.7)continue;const k=GLOW[p.kind]||'123,92,255';(groups[k]||(groups[k]=[])).push(p)}
+  for(const [k,ps] of Object.entries(groups)){ctx.beginPath();for(const p of ps){const rx=30*p.size,ry=24*p.size;ctx.moveTo(p.x+rx,p.y-6*p.size);ctx.ellipse(p.x,p.y-6*p.size,rx,ry,0,0,Math.PI*2)}ctx.fillStyle=`rgba(${k},.11)`;ctx.fill()}
+  // The plants themselves sit darker, so the glow reads as light.
+  for(const p of list){DIM=Math.min(.92,Math.round((p.dim+.38)*20)/20);drawPlant(p)}
+  DIM=0;OUTLINE=false;
+}
 // --- Course: dark turf with natural variation, shores and rough, then orange rails ---
 function polylineDistance(pts,x,y){let m=Infinity;for(let i=0;i<pts.length-1;i++){const q=closest(x,y,pts[i],pts[i+1]);m=Math.min(m,Math.hypot(x-q.x,y-q.y))}return m}
 // The fairway: one clear path from tee past the bonus rings to the cup.
@@ -725,11 +737,11 @@ function islands(){
     items.push(...heroes);
     // Ground cover everywhere else; leaves on the front edge catch the light.
     let row=0;
-    for(let y=bb.minY+6;y<=bb.maxY;y+=11,row++)for(let x=bb.minX+(row%2)*9;x<=bb.maxX;x+=19+r()*6){
+    for(let y=bb.minY+6;y<=bb.maxY;y+=13,row++)for(let x=bb.minX+(row%2)*11;x<=bb.maxX;x+=23+r()*6){
       const jx=x+(r()-.5)*6,jy=y+(r()-.5)*4;
       if(!inPolygon(jx,jy,pts)||!clear(jx,jy,14))continue;
       const front=!inPolygon(jx,jy+30,pts),deep=depth(jx,jy)>55;
-      items.push({type:'leaf',x:jx,y:jy,s:.75+r()*.35,flip:r()<.5?-1:1,tone:front?2:deep?0:(r()<.55?1:0),rim:front?r()<.45:r()<.1,seed:r()});
+      items.push({type:'leaf',x:jx,y:jy,s:.85+r()*.35,flip:r()<.5?-1:1,tone:front?2:deep?0:(r()<.55?1:0),rim:front?r()<.45:r()<.1,seed:r()});
     }
     // Glowing mushrooms along the front edge.
     for(let i=0;i<pts.length;i+=4){const p=pts[i];if(inPolygon(p.x,p.y+16,pts)||r()<.6)continue;const c=r()<.5?PAL.mint:PAL.violet;
@@ -922,17 +934,29 @@ function drawPalm(H,lean,seed,fade=1){
   ctx.restore();
 }
 // ===== Water and sky events: croc logs, whirlpool pairs, lily-pad hopping, hawk drops =====
-let lastHawk=null,padTrail=[];
+let lastHawk=null,padTrail=[],whirlTrip=null,lastCroc=null;
 // Landing in water: a croc snaps you back, a whirlpool sends you to its twin, a lily pad starts a hop chain;
 // otherwise the frog swims.
+function tryCroc(dx0,dy0){
+  const cr=crocs.find(c=>{if(c===lastCroc)return false;const ca=Math.cos(c.angle),sa=Math.sin(c.angle),dx=frog.x-c.x,dy=frog.y-c.y,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;return Math.abs(u)<66&&Math.abs(v)<26});
+  if(!cr)return false;
+  lastCroc=cr;cr.hitAt=clock;haptic(true);awardPoints(2,'+2 croc',cr.x,cr.y);const dur=.8,dist=300;
+  eventFlight={kind:'croc',wait:.35,time:0,duration:dur,vel:{x:-dx0*dist/dur,y:-dy0*dist/dur},height:0,spin:(Math.random()<.5?-1:1)*Math.PI*3/dur};shot=null;swim=null;moving=true;hint.textContent='Snap!';return true;
+}
+function stepWhirl(dt){
+  const w=whirlTrip;w.t+=dt;
+  if(w.phase==='in'){const u=Math.min(1,w.t/1.6),rad=36*(1-u),a=w.a0+w.t*(5+u*12);frog.x=w.from.x+Math.cos(a)*rad;frog.y=w.from.y+Math.sin(a)*rad*OVAL;heading=a+Math.PI;w.w.hitAt=clock;
+    if(u>=1){w.phase='travel';w.t=0;frog.x=w.to.x;frog.y=w.to.y}}
+  else if(w.phase==='travel'){w.w.hitAt=clock;if(w.t>=1.2){w.phase='out';w.t=0}}
+  else{whirlTrip=null;haptic(true);const ang=Math.random()*Math.PI*2,dur=.7,dist=190;
+    eventFlight={kind:'whirl',wait:0,time:0,duration:dur,vel:{x:Math.cos(ang)*dist/dur,y:Math.sin(ang)*dist/dur},height:0,spin:Math.PI*6/dur};hint.textContent='Whoosh!'}
+}
 function landOnWater(vel,idx){
   const sp=Math.hypot(vel.x,vel.y)||1,dx0=vel.x/sp,dy0=vel.y/sp;
-  const cr=crocs.find(c=>{const ca=Math.cos(c.angle),sa=Math.sin(c.angle),dx=frog.x-c.x,dy=frog.y-c.y,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;return Math.abs(u)<66&&Math.abs(v)<26});
-  if(cr){cr.hitAt=clock;haptic(true);awardPoints(2,'+2 croc',cr.x,cr.y);const dur=.8,dist=300;
-    eventFlight={kind:'croc',wait:.35,time:0,duration:dur,vel:{x:-dx0*dist/dur,y:-dy0*dist/dur},height:0,spin:(Math.random()<.5?-1:1)*Math.PI*3/dur};shot=null;swim=null;moving=true;hint.textContent='Snap!';return}
+  if(tryCroc(dx0,dy0))return;
   for(const w of whirls)for(const [a,b] of [[w.a,w.b],[w.b,w.a]])if(Math.hypot(frog.x-a.x,frog.y-a.y)<44){
-    w.hitAt=clock;haptic(true);awardPoints(2,'+2 whirlpool',a.x,a.y);frog.x=b.x;frog.y=b.y;const ang=Math.random()*Math.PI*2,dur=.7,dist=190;
-    eventFlight={kind:'whirl',wait:.4,time:0,duration:dur,vel:{x:Math.cos(ang)*dist/dur,y:Math.sin(ang)*dist/dur},height:0,spin:Math.PI*6/dur};shot=null;swim=null;moving=true;hint.textContent='Whoosh!';return}
+    w.hitAt=clock;haptic(true);awardPoints(2,'+2 whirlpool',a.x,a.y);whirlTrip={phase:'in',t:0,from:{x:a.x,y:a.y},to:{x:b.x,y:b.y},a0:Math.atan2(frog.y-a.y,frog.x-a.x),w};
+    shot=null;swim=null;eventFlight=null;moving=true;hint.textContent='Whirlpool!';return}
   const pads=pondPads(puddles[idx]),on=pads.find(p=>!padTrail.includes(p)&&Math.hypot(frog.x-p.x,frog.y-p.y)<19*p.s+7);
   if(on){
     padTrail.push(on);haptic();awardPoints(1,'+1 pad',on.x,on.y);
@@ -1095,7 +1119,7 @@ function drawWater(){
     ctx.save();ctx.clip();ctx.save();ctx.translate(0,10);tracePolygon(pts);ctx.fillStyle=PAL.pond;ctx.fill();ctx.restore();
     for(let i=0;i<3;i++){const ph=(clock*.25+i/3)%1;ctx.beginPath();ctx.ellipse(cx+(i-1)*rad*.3,cy+(i%2?-1:1)*rad*.15,10+ph*60,(10+ph*60)*.45,0,0,Math.PI*2);ctx.strokeStyle=`rgba(61,255,176,${(1-ph)*.14})`;ctx.lineWidth=2;ctx.stroke()}
     drawShapeMarks(w,'rgba(61,255,176,.11)');
-    for(const isle of isleShapes(w)){tracePolygon(isle);ctx.strokeStyle='rgba(61,255,176,.16)';ctx.lineWidth=22;ctx.stroke();tracePolygon(isle);ctx.fillStyle=PAL.rough;ctx.fill();tracePolygon(isle);ctx.fillStyle='rgba(120,255,190,.06)';ctx.fill();ctx.save();ctx.translate(0,8);tracePolygon(isle);ctx.restore();}
+    for(const isle of isleShapes(w)){tracePolygon(isle);ctx.fillStyle=PAL.rough;ctx.fill();tracePolygon(isle);ctx.fillStyle='rgba(120,255,190,.06)';ctx.fill();ctx.save();tracePolygon(isle);ctx.clip();tracePolygon(isle);ctx.strokeStyle='rgba(61,255,176,.16)';ctx.lineWidth=24;ctx.stroke();ctx.restore();ctx.save();ctx.translate(0,8);tracePolygon(isle);ctx.restore();}
     if(!(swim&&swim.phase!=='shore'&&puddles[swim.index]===w))drawPads(w);
     ctx.restore();
   }
@@ -1296,7 +1320,8 @@ function drawLeapingFrog(extension=1){
   circle(-5,-9,1.8,FROG.eye);circle(5,-9,1.8,FROG.eye);
 }
 function drawFrog(){
-  const h=eventFlight?.height||shot?.height||0;ctx.save();ctx.translate(frog.x,frog.y);const dip=won?Math.max(0,Math.min(1,(winTime-.2)/.55)):0;ctx.scale(settings.frogSize*(1-dip),settings.frogSize*(1-dip));ctx.translate(-frog.x,-frog.y);
+  if(whirlTrip&&whirlTrip.phase!=='in')return;
+  const h=eventFlight?.height||shot?.height||0;ctx.save();ctx.translate(frog.x,frog.y);const dip=won?Math.max(0,Math.min(1,(winTime-.2)/.55)):0;const wm=whirlTrip?.phase==='in'?1-.85*Math.min(1,whirlTrip.t/1.6):1;ctx.scale(settings.frogSize*(1-dip)*wm,settings.frogSize*(1-dip)*wm);ctx.translate(-frog.x,-frog.y);
   ctx.beginPath();ctx.ellipse(frog.x+2,frog.y+4,11+h*.1,(11+h*.1)*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.6)';ctx.fill();
   ctx.save();ctx.translate(frog.x,frog.y-h+dip*12);
   const v=aim&&power(),angle=v?Math.atan2(v.y,v.x)+Math.PI/2:heading;
