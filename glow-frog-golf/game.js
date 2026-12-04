@@ -5,34 +5,34 @@ let PLAY_ZOOM=.6;try{const z=parseFloat(localStorage.getItem('glow-frog-zoom'));
 const W=1200,H=2340,R=5.25,MAX_PULL=85;
 const levelOneCourse=[{x:47,y:181},{x:352,y:181},{x:367,y:225},{x:352,y:342},{x:285,y:392},{x:342,y:453},{x:353,y:667},{x:318,y:697},{x:66,y:697},{x:44,y:662},{x:46,y:504},{x:107,y:454},{x:49,y:406},{x:37,y:277}].map(({x,y})=>({x:x*3,y:y*3}));
 const levels=[
-  // Hole 1 · Tiki Shores — strategic intro. A pond splits the middle: carry it, skirt it right past a ring
-  // and a mine, or take the narrow left strip where a net can bounce you on. A rock cape juts in at the
-  // bend, a snake hides in the right-hand planting, a leaf launcher waits at the corner, mines lurk in
-  // the left foliage, and a sand "lion's mouth" guards the front of the green.
-  {name:'Tiki Shores',par:5,
-   course:[{x:350,y:3470},{x:130,y:3360},{x:90,y:3000},{x:160,y:2560},{x:270,y:2100},{x:400,y:1660},{x:570,y:1230},{x:740,y:830},{x:860,y:500},{x:1000,y:260},{x:1240,y:170},{x:1430,y:250},{x:1490,y:520},{x:1440,y:820},{x:1300,y:1060},{x:1190,y:1360},{x:1130,y:1700},{x:1110,y:2050},{x:1080,y:2380},{x:1190,y:2740},{x:1220,y:3110},{x:1100,y:3410},{x:720,y:3480}],
-   start:{x:520,y:3230},hole:{x:1190,y:440},
-   fairway:[{x:520,y:3230},{x:600,y:2700},{x:900,y:2420},{x:970,y:1950},{x:880,y:1550},{x:930,y:1180},{x:1060,y:850},{x:1190,y:440}],
-   rocks:[{r:17,points:[[470,1630],[545,1570],[610,1505],[650,1430]]},{r:16,points:[[860,640],[905,560],[975,505]]}],
-   puddles:[
-     {points:[[430,2020],[540,1930],[700,1940],[850,2030],[880,2160],[800,2290],[640,2320],[480,2260],[420,2140]]},
-     {points:[[1060,2690],[1010,2600],[910,2590],[870,2670],[920,2750],[1010,2760]]}],
-   targets:[{x:570,y:2520},{x:985,y:1960},{x:1010,y:990}],
-   mines:[{x:960,y:2280},{x:790,y:930},{x:705,y:1065}],
-   drums:[{x:300,y:2930,angle:-1.2},{x:880,y:2860,angle:-1.95}],
-   leaves:[{x:930,y:1260,angle:-1.0}],
-   nets:[{x:335,y:2230,r:34}],
-   snakes:[{x:1035,y:1490,rx:70,ry:48}],
-   sands:[{points:[[1120,560],[1260,555],[1235,640],[1150,650]]},{points:[[1330,640],[1420,600],[1450,690],[1380,750]]}],
+  // Hole 1 · Tiki Shores — an S-shaped hole. Hook right around a big pond (or cut across it, with a
+  // drum → bounce pad → ring combo onto its island), get forced left by a rock arc, then hook right through
+  // a waist past a leaf → pad → ring combo, over a sand "Sahara" to a green guarded by a lion's-mouth trap.
+  {name:'Tiki Shores',par:6,fill:true,
+   course:[{x:250,y:4200},{x:120,y:3950},{x:130,y:3600},{x:230,y:3250},{x:260,y:2900},{x:300,y:2550},{x:420,y:2250},{x:560,y:1950},{x:500,y:1650},{x:380,y:1350},{x:420,y:1050},{x:620,y:800},{x:820,y:560},{x:1100,y:380},{x:1450,y:300},{x:1800,y:380},{x:2050,y:620},{x:2120,y:950},{x:1980,y:1250},{x:1700,y:1450},{x:1640,y:1700},{x:1800,y:1950},{x:2050,y:2200},{x:2200,y:2550},{x:2220,y:2950},{x:2100,y:3300},{x:1850,y:3550},{x:1500,y:3750},{x:1300,y:4000},{x:1150,y:4220},{x:700,y:4300}],
+   start:{x:560,y:4020},hole:{x:1450,y:745},
+   patches:[[580,4000,170,120,0],[1260,3560,150,90,-.4],[1600,3040,300,210,-.3],[1830,2700,150,120,.4],[980,2040,250,170,.2],[640,1560,120,170,.1],[1540,1560,110,190,-.1],[1460,790,250,170,0],[1150,1700,90,70,0]],
+   rocks:[{r:18,points:[[1150,2610],[1300,2490],[1480,2425],[1660,2445]]},{r:17,points:[[1050,1560],[1200,1430],[1330,1385]]},{r:16,points:[[2000,1100],[1900,1180],[1820,1290]]}],
+   puddles:[{points:[[360,3260],[420,2980],[400,2700],[560,2560],[800,2590],[1000,2700],[1060,2950],[980,3200],[760,3280],[560,3330]],isles:[[[455,3175],[515,2990],[610,2810],[770,2815],[750,3050],[615,3200]]]}],
+   targets:[{x:640,y:2890},{x:1370,y:3410},{x:1600,y:3040},{x:980,y:2030},{x:1500,y:1320}],
+   mines:[{x:660,y:2190},{x:780,y:2330},{x:600,y:2400},{x:1850,y:2760}],
+   drums:[{x:420,y:3420,angle:-1.2},{x:900,y:3850,angle:-.55},{x:1181,y:3677,angle:-1.0}],
+   leaves:[{x:1550,y:1900,angle:-1.66}],
+   nets:[{x:540,y:3112,r:34},{x:1520,y:1572,r:34},{x:660,y:1780,r:34}],
+   snakes:[{x:2030,y:3120,rx:70,ry:48},{x:800,y:880,rx:66,ry:46}],
+   sands:[{points:[[700,1150],[1050,1050],[1350,1080],[1410,1180],[1100,1240],[800,1270]]},{points:[[1380,880],[1520,868],[1485,955],[1410,958]]},{points:[[1700,2000],[1850,1990],[1900,2100],[1760,2150]]}],
    beds:[
-     {points:[[110,3340],[300,3420],[340,3330],[210,3190],[115,3150]]},
-     {points:[[130,2960],[260,2900],[300,2720],[255,2540],[185,2470],[150,2680]]},
-     {points:[[300,1960],[400,1925],[455,1780],[430,1650],[560,1515],[660,1420],[610,1300],[490,1330],[385,1590],[300,1810]],palms:[[400,1740],[440,1800]]},
-     {points:[[610,1200],[700,1185],[765,1000],[860,820],[880,700],[800,700],[700,900],[630,1080]]},
-     {points:[[990,1790],[1100,1770],[1150,1500],[1175,1300],[1120,1265],[1040,1350],[960,1560],[950,1710]]},
-     {points:[[1000,300],[1200,230],[1400,280],[1445,390],[1300,335],[1100,355],[985,420]]},
-     {points:[[1350,800],[1445,760],[1440,900],[1330,1000],[1290,920]],palms:[[1385,860],[1365,935]]},
-     {points:[[1130,2470],[1190,2700],[1230,2950],[1150,2950],[1090,2700],[1060,2520]]}],
+     {points:[[140,3700],[300,3650],[350,3450],[230,3330],[150,3450]]},
+     {points:[[1080,3350],[1200,3250],[1260,3050],[1200,2850],[1100,2750],[1060,2950],[1060,3150]],palms:[[1150,2930],[1185,3030],[1140,3120]]},
+     {points:[[1950,3500],[2120,3250],[2180,2950],[2090,2860],[1960,3050]]},
+     {points:[[1200,2370],[1450,2330],[1700,2350],[1690,2250],[1420,2230],[1180,2280]]},
+     {points:[[450,2200],[570,1990],[530,1720],[430,1700],[390,2000]]},
+     {points:[[1660,1700],[1760,1600],[1720,1470],[1610,1520]]},
+     {points:[[900,560],[1100,430],[1450,360],[1800,430],[1700,490],[1400,470],[1100,530]]},
+     {points:[[620,900],[790,770],[920,710],[960,860],[830,1010],[660,1030]]},
+     {points:[[1850,700],[2010,800],[2040,1000],[1900,1100],[1820,900]],palms:[[1920,860],[1950,960]]},
+     {points:[[1200,4100],[1350,3950],[1300,3800],[1150,3900]]},
+     {points:[[520,3150],[560,3030],[600,2960],[690,2960],[700,3060],[610,3150]],palms:[[640,3040]]}],
    barriers:[]},
   {name:'Moonlit Marsh',par:7,course:[{x:280,y:360},{x:1000,y:360},{x:1050,y:520},{x:980,y:950},{x:1050,y:1320},{x:930,y:2100},{x:270,y:2100},{x:170,y:1930},{x:240,y:1450},{x:170,y:1080},{x:240,y:650}],start:{x:700,y:1900},hole:{x:600,y:500},barriers:[{a:{x:270,y:1250},b:{x:500,y:1250},r:14},{a:{x:760,y:740},b:{x:940,y:740},r:14}],puddles:[{x:630,y:1600,rx:255,ry:145},{x:610,y:960,rx:240,ry:155}],targets:[{x:790,y:1880},{x:360,y:1320},{x:840,y:1210},{x:430,y:570}],mines:[{x:430,y:1830},{x:780,y:1080}],drums:[],leaves:[],nets:[],snakes:[],sands:[{x:360,y:760,rx:150,ry:104}]},
   {name:'Drum Run',par:5,course:[{x:310,y:260},{x:930,y:260},{x:1030,y:440},{x:1010,y:1050},{x:960,y:1510},{x:1020,y:1960},{x:880,y:2110},{x:280,y:2110},{x:170,y:1900},{x:210,y:1310},{x:170,y:820},{x:230,y:420}],start:{x:520,y:1880},hole:{x:820,y:610},barriers:[{a:{x:290,y:1380},b:{x:430,y:1380},r:14},{a:{x:770,y:1070},b:{x:930,y:1070},r:14}],puddles:[],targets:[{x:370,y:1680},{x:560,y:910},{x:790,y:760}],mines:[{x:350,y:1110}],drums:[{x:520,y:1510,angle:-1.07},{x:680,y:1220,angle:-1.94}],leaves:[{x:760,y:1740,angle:-2.38}],nets:[{x:700,y:870,r:36}],snakes:[{x:380,y:1000,rx:72,ry:50}],sands:[{x:470,y:720,rx:180,ry:110}]},
@@ -98,7 +98,8 @@ function shapePoints(shape){
   return out;
 }
 function shapeContains(shape,p){return inPolygon(p.x,p.y,shape._polygon||(shape._polygon=shapePoints(shape)))}
-function waterAt(p){return puddles.findIndex(w=>shapeContains(w,p))}
+function isleShapes(w){return w._isles||(w._isles=(w.isles||[]).map(points=>shapePoints({points})))}
+function waterAt(p){return puddles.findIndex(w=>shapeContains(w,p)&&!isleShapes(w).some(i=>inPolygon(p.x,p.y,i)))}
 function sandAt(p){return sands.findIndex(s=>shapeContains(s,p))}
 // Haptics: iPhone has no vibrate API, but toggling a hidden <input switch> plays a
 // system tap (Safari 18+). Android and others use navigator.vibrate.
@@ -210,7 +211,10 @@ function power(){
 }
 function simulate(v,duration,trace=false){simulating=true;try{return simulateRun(v,duration,trace)}finally{simulating=false}}
 function simulateRun(v,duration,trace){let p={...frog},vel={x:v.x,y:v.y},points=[{...p}];const dt=1/90,n=Math.ceil(duration/dt);for(let i=0;i<n;i++){p.x+=vel.x*dt;p.y+=vel.y*dt;collision(p,vel);if(trace&&i%4===0)points.push({...p})}points.push({...p});return{p,vel,points}}
+let combo=0;
 function awardPoints(amount,label,x=frog.x,y=frog.y){
+  // Chains: every further event in the same launch is worth more (x2, x3...). Swim strokes and penalties don't chain.
+  if(amount>0&&!/stroke/.test(label||'')){combo++;if(combo>1){const base=amount;amount*=combo;label=(label||'+'+base).replace(/^\+\d+/,'+'+amount)+' ×'+combo}}
   const before=points;points=Math.max(0,points+amount);
   const applied=points-before;
   document.querySelector('#points').textContent=points;
@@ -324,7 +328,7 @@ function triggerSand(){
   for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*55,vy:(Math.random()-.5)*45,life:.5,color:'#e4c58e'});
   return true;
 }
-function launch(){const v=power();if(!v||v.pull<=0)return;aim=null;aimTarget=null;aimAngle=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
+function launch(){const v=power();if(!v||v.pull<=0)return;aim=null;aimTarget=null;aimAngle=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
   clock+=dt;
   if(snakeRetreat){snakeRetreat.time+=dt;if(snakeRetreat.time>=.48)snakeRetreat=null}
@@ -448,7 +452,7 @@ function win(){
 }
 function reset(){
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
-  frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
+  combo=0;frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
   shot=null;swim=null;eventFlight=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];
   Object.assign(view,cameraTarget());
   hint.textContent=exploring?'Drag to explore · pinch to zoom.':'Drag back anywhere, then release to jump.';
@@ -675,12 +679,15 @@ const BUSH=['#071a12','#0d2e20','#155038'],OVAL=.72;
 // Foliage beds: authored, any shape, like the tree lines and planted rough of a real course.
 // Levels without authored beds get organic blobs placed off the fairway.
 function polyArea(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j].x+p[i].x)*(p[j].y-p[i].y);return Math.abs(a/2)}
-function autoBeds(r,objects,polys){
-  const b=bounds(),fair=fairway(),out=[],want=Math.max(3,Math.round((b.maxX-b.minX)*(b.maxY-b.minY)/150000));
+function autoBeds(r,objects,polys,authored=[]){
+  const b=bounds(),fair=fairway(),out=[],want=Math.max(3,Math.round((b.maxX-b.minX)*(b.maxY-b.minY)/(authored.length?90000:150000)));
+  const pa=levels[levelIndex].patches,authoredPts=authored.map(a=>shapePoints({points:a.points}));
   for(let i=0;i<900&&out.length<want;i++){
     const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY),rad=70+r()*80;
     if(!inside(x,y)||edgeDistance(course,x,y)<rad*.6)continue;
-    if(polylineDistance(fair,x,y)<FAIR_W/2+rad+10)continue;
+    if(pa?pa.some(([px,py,rx,ry])=>Math.hypot((x-px)/(rx+rad+30),(y-py)/(ry*OVAL+rad*.7+30))<1):polylineDistance(fair,x,y)<FAIR_W/2+rad+10)continue;
+    if(authoredPts.some(p=>inPolygon(x,y,p)||edgeDistance(p,x,y)<rad+30))continue;
+    if(barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+rad*.6}))continue;
     if(objects.some(([o,orad])=>Math.hypot(o.x-x,o.y-y)<orad+rad*.5))continue;
     if(polys.some(p=>inPolygon(x,y,p)))continue;
     if(out.some(o=>Math.hypot(o.x-x,o.y-y)<o.rad+rad+40))continue;
@@ -697,8 +704,9 @@ function islands(){
   const objects=[...mines.map(m=>[m,26]),...drums.map(d=>[d,34]),...leaves.map(l=>[l,46]),...nets.map(n=>[n,n.r+8]),...snakes.map(s=>[s,Math.max(s.rx,s.ry)+6]),...targets.map(t=>[t,46]),[hole,70],[start,50]];
   const polys=[...puddles,...sands].map(p=>p._polygon||(p._polygon=shapePoints(p)));
   const clear=(x,y,pad)=>inside(x,y)&&edgeDistance(course,x,y)>22&&!objects.some(([o,rad])=>Math.hypot(o.x-x,o.y-y)<rad+pad)
-    &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+pad})&&!polys.some(w=>inPolygon(x,y,w)||edgeDistance(w,x,y)<pad*.7);
-  for(const bed of L.beds||autoBeds(r,objects,polys)){
+    &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+pad})&&waterAt({x,y})<0&&sandAt({x,y})<0&&!polys.some(w=>edgeDistance(w,x,y)<pad*.7&&!isleShapes(w).some(i=>inPolygon(x,y,i)));
+  const authored=L.beds||[],fill=!L.beds||L.fill?autoBeds(r,objects,polys,authored):[];
+  for(const bed of [...authored,...fill]){
     const pts=shapePoints({points:bed.points}),bb=polyBox(pts),area=polyArea(pts),items=[],tip=r()<.65?PAL.mint:PAL.violet;
     const depth=(x,y)=>edgeDistance(pts,x,y);
     for(const [x,y] of bed.palms||[]){items.push({type:'palm',x,y,H:140+r()*50,lean:(r()-.5)*.6,seed:r(),lift:0});trunks.push({x,y,r:8})}
@@ -856,13 +864,16 @@ function drawPalms(front){
   const fade=it=>{if(!front)return 1;const cx=it.x+it.lean*it.H*.4,cy=it.y-it.H;return Math.hypot(frog.x-cx,frog.y-cy)<it.H*.45?.35:1};
   for(const isl of islands()){
     const b=isl.bb;if(b.maxX<r.l||b.minX>r.r||b.maxY+20<r.t||b.minY-200>r.b)continue;
+    const sp=isl.snake?snakes.find(p=>p.x===isl.x&&p.y===isl.y):null,live=sp&&(snakeAttack?.patch===sp||snakeRetreat?.patch===sp);let snakeDone=!live||((sp.y>frog.y)!==front);
     for(const it of isl.items){
+      if(!snakeDone&&it.y>sp.y){drawSnakeBody(sp);snakeDone=true}
       if(!onScreen(r,it.x,it.y,it.type==='palm'?220:70))continue;
       const inFront=it.y>frog.y&&(!high||it.type==='palm');
       if(inFront!==front)continue;
       drawIslandItem(it,isl,fade);
     }
   }
+  for(const isl of islands())if(isl.snake){const sp=snakes.find(p=>p.x===isl.x&&p.y===isl.y);if(sp&&(snakeAttack?.patch===sp||snakeRetreat?.patch===sp)&&(sp.y>frog.y)===front&&!isl.items.some(it=>it.y>sp.y))drawSnakeBody(sp)}
   for(const k of rockList()){if((k.y>frog.y)!==front||!onScreen(r,k.x,k.y,90))continue;drawTallRock(k)}
 }
 // Fireflies drift over the beds.
@@ -937,7 +948,7 @@ function grassMarks(){
   for(let i=0;i<n;i++){
     const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);
     if(!inside(x,y)||edgeDistance(course,x,y)<45||Math.hypot(hole.x-x,hole.y-y)<55)continue;
-    const onFair=polylineDistance(fair,x,y)<FAIR_W/2-12||targets.some(t=>Math.hypot(t.x-x,t.y-y)<FAIR_W*.62-12)||Math.hypot(hole.x-x,hole.y-y)<FAIR_W*.8-12;
+    const pa=levels[levelIndex].patches,onFair=(pa?pa.some(([px,py,rx,ry,rot])=>{const c=Math.cos(-(rot||0)),sn=Math.sin(-(rot||0)),dx=x-px,dy=y-py,u=dx*c-dy*sn,v=dx*sn+dy*c;return (u/rx)**2+(v/(ry*OVAL))**2<.85}):polylineDistance(fair,x,y)<FAIR_W/2-12)||targets.some(t=>Math.hypot(t.x-x,t.y-y)<FAIR_W*.62-12)||Math.hypot(hole.x-x,hole.y-y)<FAIR_W*.8-12;
     if(!onFair&&r()<.8)continue;
     out.push({x,y,k:r()<.62?0:1,s:.8+r()*.7,onFair});
   }
@@ -959,13 +970,14 @@ function drawCourse(){
   ctx.save();tracePolygon(course);ctx.clip();
   ctx.lineJoin='round';ctx.lineCap='round';
   // Translucent layers: where the fairway and a green overlap, they add up to a lighter shade.
-  const tint='rgba(120,255,190,.06)';
-  ctx.beginPath();fair.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=tint;ctx.lineWidth=FAIR_W;ctx.stroke();
+  const tint='rgba(120,255,190,.06)',patches=levels[levelIndex].patches;
+  if(patches){ctx.fillStyle=tint;for(const [x,y,rx,ry,rot] of patches){ctx.beginPath();ctx.ellipse(x,y,rx,ry*OVAL,rot||0,0,Math.PI*2);ctx.fill()}}
+  else{ctx.beginPath();fair.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=tint;ctx.lineWidth=FAIR_W;ctx.stroke()}
   ctx.fillStyle=tint;for(const t of targets){ctx.beginPath();ctx.ellipse(t.x,t.y,FAIR_W*.62,FAIR_W*.62*OVAL,0,0,Math.PI*2);ctx.fill()}
   ctx.beginPath();ctx.ellipse(hole.x,hole.y,FAIR_W*.8,FAIR_W*.8*OVAL,0,0,Math.PI*2);ctx.fill();
   ctx.globalCompositeOperation='lighter';
   lightPool(hole.x,hole.y,230,'rgba(123,92,255,.045)');
-  for(const t of targets)if(onScreen(r,t.x,t.y,160))lightPool(t.x,t.y,150,'rgba(123,92,255,.03)');
+  for(const t of targets)if(onScreen(r,t.x,t.y,120))lightPool(t.x,t.y,95,'rgba(123,92,255,.03)');
   ctx.globalCompositeOperation='source-over';
   for(const m of grassMarks()){
     if(!onScreen(r,m.x,m.y))continue;
@@ -990,7 +1002,7 @@ function pondPads(w){
   const want=Math.min(9,Math.max(3,Math.round((b.maxX-b.minX)*(b.maxY-b.minY)/16000)));
   for(let i=0;i<80&&pads.length<want;i++){
     const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY),s=.7+r()*.6;
-    if(!inPolygon(x,y,pts)||edgeDistance(pts,x,y)<20*s+6||pads.some(p=>Math.hypot(p.x-x,p.y-y)<(p.s+s)*20))continue;
+    if(!inPolygon(x,y,pts)||edgeDistance(pts,x,y)<20*s+6||isleShapes(w).some(i=>inPolygon(x,y,i)||edgeDistance(i,x,y)<20*s+8)||pads.some(p=>Math.hypot(p.x-x,p.y-y)<(p.s+s)*20))continue;
     pads.push({x,y,s,a:r()*Math.PI*2,bloom:r()<.3});
   }
   return w._pads=pads;
@@ -1004,6 +1016,7 @@ function drawWater(){
     ctx.save();ctx.clip();ctx.save();ctx.translate(0,10);tracePolygon(pts);ctx.fillStyle=PAL.pond;ctx.fill();ctx.restore();
     for(let i=0;i<3;i++){const ph=(clock*.25+i/3)%1;ctx.beginPath();ctx.ellipse(cx+(i-1)*rad*.3,cy+(i%2?-1:1)*rad*.15,10+ph*60,(10+ph*60)*.45,0,0,Math.PI*2);ctx.strokeStyle=`rgba(61,255,176,${(1-ph)*.14})`;ctx.lineWidth=2;ctx.stroke()}
     drawShapeMarks(w,'rgba(61,255,176,.11)');
+    for(const isle of isleShapes(w)){tracePolygon(isle);ctx.strokeStyle='rgba(61,255,176,.16)';ctx.lineWidth=22;ctx.stroke();tracePolygon(isle);ctx.fillStyle=PAL.rough;ctx.fill();tracePolygon(isle);ctx.fillStyle='rgba(120,255,190,.06)';ctx.fill();ctx.save();ctx.translate(0,8);tracePolygon(isle);ctx.restore();}
     if(!(swim&&swim.phase!=='shore'&&puddles[swim.index]===w))drawPads(w);
     ctx.restore();
   }
@@ -1152,23 +1165,21 @@ function grassBlades(patch){
   out.sort((p,q)=>p.y-q.y);
   return patch._blades=out;
 }
-function drawSnakes(){
-  for(const patch of snakes){
-    if(snakeAttack?.patch===patch||snakeRetreat?.patch===patch){
-      const retreat=snakeRetreat?.patch===patch?snakeRetreat:null;
-      const head=retreat?retreatHead(retreat):snakeHead(snakeAttack);
-      ctx.save();
-      if(retreat){const u=retreat.time/.48;ctx.globalAlpha=Math.min(1,(1-u)/.3)}
-      ctx.beginPath();ctx.moveTo(patch.x,patch.y+15);
-      ctx.quadraticCurveTo(patch.x+(head.x-patch.x)*.3-18,patch.y-24,head.x,head.y+5);
-      ctx.lineCap='round';ctx.strokeStyle=PAL.pink;ctx.lineWidth=13;ctx.stroke();
-      ctx.setLineDash([5,9]);ctx.strokeStyle=PAL.yellow;ctx.lineWidth=13;ctx.lineCap='butt';ctx.stroke();ctx.setLineDash([]);
-      ctx.beginPath();ctx.ellipse(head.x,head.y,15,11,-.2,0,Math.PI*2);ctx.fillStyle='#ff6fb8';ctx.fill();
-      circle(head.x-6,head.y-4,2.6,PAL.yellow);circle(head.x+6,head.y-4,2.6,PAL.yellow);
-      circle(head.x-6,head.y-4,1.2,'#1c1036');circle(head.x+6,head.y-4,1.2,'#1c1036');
-      ctx.restore();
-    }
-  }
+function drawSnakes(){}
+function drawSnakeBody(patch){
+  const retreat=snakeRetreat?.patch===patch?snakeRetreat:null;
+  const h0=retreat?retreatHead(retreat):snakeHead(snakeAttack),head={x:h0.x,y:h0.y-26};
+  ctx.save();
+  if(retreat){const u=retreat.time/.48;ctx.globalAlpha=Math.min(1,(1-u)/.3)}
+  ctx.beginPath();ctx.moveTo(patch.x,patch.y+12);
+  ctx.bezierCurveTo(patch.x-26,patch.y-30,head.x+(patch.x-head.x)*.2+20,head.y+40,head.x,head.y+6);
+  ctx.lineCap='round';ctx.strokeStyle=PAL.pink;ctx.lineWidth=16;ctx.stroke();
+  ctx.setLineDash([6,10]);ctx.strokeStyle=PAL.yellow;ctx.lineWidth=16;ctx.lineCap='butt';ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.ellipse(head.x,head.y,19,14,-.2,0,Math.PI*2);ctx.fillStyle='#ff6fb8';ctx.fill();
+  ctx.beginPath();ctx.moveTo(head.x+4,head.y+8);ctx.lineTo(head.x+8,head.y+18);ctx.lineTo(head.x+11,head.y+14);ctx.moveTo(head.x+8,head.y+18);ctx.lineTo(head.x+4,head.y+20);ctx.strokeStyle=PAL.pink;ctx.lineWidth=2;ctx.stroke();
+  circle(head.x-7,head.y-5,3.2,PAL.yellow);circle(head.x+7,head.y-5,3.2,PAL.yellow);
+  circle(head.x-7,head.y-5,1.4,'#1c1036');circle(head.x+7,head.y-5,1.4,'#1c1036');
+  ctx.restore();
 }
 function drawPointTags(){for(const tag of pointTags){ctx.save();ctx.globalAlpha=Math.min(1,tag.life*2);ctx.font='700 18px Fredoka, system-ui';ctx.textAlign='center';const penalty=tag.label.startsWith('−');ctx.lineWidth=4;ctx.strokeStyle=PAL.void;ctx.strokeText(tag.label,tag.x,tag.y);ctx.fillStyle=penalty?PAL.pink:PAL.yellow;ctx.fillText(tag.label,tag.x,tag.y);ctx.restore()}}
 function drawHole(){
