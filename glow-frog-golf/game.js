@@ -78,7 +78,7 @@ let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].ho
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
 const pointers=new Map();let pinch=null,gestureBlocked=false,dragStart=null,winTime=0,winFrom=null,winTimer=null;
 
-function cameraTarget(){const s=view.s,w=view.w,h=view.h;let fx=frog.x,fy=frog.y;if(typeof tgt!=='undefined'&&tgt&&fireMode==='target'&&!moving&&!won){fx+=(tgt.x-frog.x)*.45;fy+=(tgt.y-frog.y)*.45}return{x:w*.5-fx*s,y:h*.5-fy*s}}
+function cameraTarget(){const s=view.s,w=view.w,h=view.h;let fx=frog.x,fy=frog.y;if(typeof tgt!=='undefined'&&tgt&&fireMode==='target'&&!moving&&!won){fx+=(tgt.x-frog.x)*.5;fy+=(tgt.y-frog.y)*.5}return{x:w*.5-fx*s,y:h*.5-fy*s}}
 function setZoom(next,anchorX=view.w/2,anchorY=view.h/2){
   const before={x:(anchorX-view.x)/view.s,y:(anchorY-view.y)/view.s};
   zoom=Math.max(.25,Math.min(2.3,next));
@@ -575,11 +575,15 @@ function shotMag(p){return(settings.minimumPower+(760-settings.minimumPower)*p)*
 function firstHop(p){return shotMag(p)*(.25+.45*Math.sqrt(p))}
 function maxRange(){return firstHop(1)}
 function meterValue(){const u=(meterT%METER_PERIOD)/METER_PERIOD;return u<.5?u*2:2-u*2}
-function clampTarget(){if(!tgt)return;let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math.hypot(dx,dy);const R=maxRange();if(d>R){tgt.x=frog.x+dx/d*R;tgt.y=frog.y+dy/d*R;d=R}
-  // Rocks stop a shot: the target can't pass a rock line, it sits on the rocks so the bounce is clear.
-  tgt.blocked=false;if(d<1)return;const ux=dx/d,uy=dy/d,rd=(x,y)=>{let m=Infinity;for(const q of barriers){const c=closest(x,y,q.a,q.b),v=Math.hypot(x-c.x,y-c.y)-q.r;if(v<m)m=v}return m};
+function clampTarget(){if(!tgt)return;let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math.hypot(dx,dy);const MR=maxRange();if(d>MR){tgt.x=frog.x+dx/d*MR;tgt.y=frog.y+dy/d*MR;d=MR}
+  // Anything the frog can't hop over stops the target ON it (rocks, palm trunks, the rail), so the bounce is clear.
+  tgt.blocked=false;if(d<1)return;const ux=dx/d,uy=dy/d,trunks=palmTrunks();
+  const rd=(x,y)=>{let m=Infinity;for(const q of barriers){const c=closest(x,y,q.a,q.b),v=Math.hypot(x-c.x,y-c.y)-q.r-R;if(v<m)m=v}for(const t of trunks){const v=Math.hypot(x-t.x,y-t.y)-t.r-R;if(v<m)m=v}return m};
   if(rd(frog.x,frog.y)<0)return;
-  for(let t=0;t<=d;t+=6){const x=frog.x+ux*t,y=frog.y+uy*t;if(rd(x,y)<0){let best=t,bv=rd(x,y);for(let u=t;u<=Math.min(d,t+80);u+=3){const v=rd(frog.x+ux*u,frog.y+uy*u);if(v<bv){bv=v;best=u}else if(v>bv+2)break}tgt.x=frog.x+ux*best;tgt.y=frog.y+uy*best;tgt.blocked=true;return}}
+  for(let t=0;t<=d;t+=6){const x=frog.x+ux*t,y=frog.y+uy*t;
+    if(!inside(x,y)){let lo=Math.max(0,t-6),hi=t;for(let k=0;k<12;k++){const m=(lo+hi)/2;if(inside(frog.x+ux*m,frog.y+uy*m))lo=m;else hi=m}tgt.x=frog.x+ux*lo;tgt.y=frog.y+uy*lo;tgt.blocked=true;return}
+    if(rd(x,y)<0){let best=t,bv=rd(x,y);for(let u=t;u<=Math.min(d,t+80);u+=3){const v=rd(frog.x+ux*u,frog.y+uy*u);if(v<bv){bv=v;best=u}else if(v>bv+2)break}tgt.x=frog.x+ux*best;tgt.y=frog.y+uy*best;tgt.blocked=true;return}}
+  if(edgeDistance(course,tgt.x,tgt.y)<2)tgt.blocked=true;
 }
 function initTarget(){const dx=hole.x-frog.x,dy=hole.y-frog.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,maxRange()*.6);tgt={x:frog.x+dx/d*r,y:frog.y+dy/d*r};tgtPhase='aim';meterT=0}
 function targetReady(){return fireMode==='target'&&mode!=='title'&&!moving&&!won&&!exploring}
