@@ -54,6 +54,25 @@ function shapePoints(shape){
 function shapeContains(shape,p){return inPolygon(p.x,p.y,shape._polygon||(shape._polygon=shapePoints(shape)))}
 function waterAt(p){return puddles.findIndex(w=>shapeContains(w,p))}
 function sandAt(p){return sands.findIndex(s=>shapeContains(s,p))}
+// Haptics: iPhone has no vibrate API, but toggling a hidden <input switch> plays a
+// system tap (Safari 18+). Android and others use navigator.vibrate.
+let simulating=false;
+let hapticsOn=true;try{hapticsOn=localStorage.getItem('glow-frog-haptics')!=='off'}catch(e){}
+let hapticLabel=null,lastHaptic=0;
+function haptic(force=false){
+  if(!hapticsOn)return;
+  const now=performance.now();if(!force&&now-lastHaptic<70)return;lastHaptic=now;
+  try{
+    if(navigator.vibrate&&navigator.vibrate(15))return;
+    if(!hapticLabel){
+      hapticLabel=document.createElement('label');hapticLabel.setAttribute('aria-hidden','true');
+      hapticLabel.style.cssText='position:fixed;left:-200px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+      const box=document.createElement('input');box.type='checkbox';box.setAttribute('switch','');box.tabIndex=-1;
+      hapticLabel.appendChild(box);document.body.appendChild(hapticLabel);
+    }
+    hapticLabel.click();
+  }catch(e){}
+}
 function collision(p,v){
   // The nearest rail always pushes toward the playable side, including when a fast shot crosses it.
   for(let pass=0;pass<3;pass++){
@@ -70,7 +89,7 @@ function collision(p,v){
     if(!inside(mid.x+n.x*3,mid.y+n.y*3)){n.x*=-1;n.y*=-1}
     p.x=best.q.x+n.x*(R+.2);p.y=best.q.y+n.y*(R+.2);
     const dot=v.x*n.x+v.y*n.y;
-    if(dot<0){v.x=(v.x-2*dot*n.x)*.78;v.y=(v.y-2*dot*n.y)*.78}
+    if(dot<0){v.x=(v.x-2*dot*n.x)*.78;v.y=(v.y-2*dot*n.y)*.78;if(!simulating)haptic()}
   }
   for(const barrier of barriers){
     const q=closest(p.x,p.y,barrier.a,barrier.b),dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy),min=barrier.r+R;
@@ -78,7 +97,7 @@ function collision(p,v){
     const n=d>.001?{x:dx/d,y:dy/d}:{x:0,y:-1};
     p.x=q.x+n.x*(min+.2);p.y=q.y+n.y*(min+.2);
     const dot=v.x*n.x+v.y*n.y;
-    if(dot<0){v.x=(v.x-2*dot*n.x)*.78;v.y=(v.y-2*dot*n.y)*.78}
+    if(dot<0){v.x=(v.x-2*dot*n.x)*.78;v.y=(v.y-2*dot*n.y)*.78;if(!simulating)haptic()}
   }
 }
 const defaults={frogSize:.65,cupSize:.55,indicatorSize:.4,indicatorWidth:.8,shotPower:.95,minimumPower:110,aimResponse:7,smoothingEnd:65,turnSensitivity:1,mineDistance:50,mineAirTime:1.1,flightSpeed:.8,hopHeight:1.4};
@@ -138,7 +157,8 @@ function power(){
   const p=pull**2.2,mag=(settings.minimumPower+(760-settings.minimumPower)*p)/Math.sqrt(zoom)*settings.shotPower*(sandAt(frog)>=0?.25:1);
   return{x:dx/len*mag,y:dy/len*mag,p,pull,ux:dx/len,uy:dy/len};
 }
-function simulate(v,duration,trace=false){let p={...frog},vel={x:v.x,y:v.y},points=[{...p}];const dt=1/90,n=Math.ceil(duration/dt);for(let i=0;i<n;i++){p.x+=vel.x*dt;p.y+=vel.y*dt;collision(p,vel);if(trace&&i%4===0)points.push({...p})}points.push({...p});return{p,vel,points}}
+function simulate(v,duration,trace=false){simulating=true;try{return simulateRun(v,duration,trace)}finally{simulating=false}}
+function simulateRun(v,duration,trace){let p={...frog},vel={x:v.x,y:v.y},points=[{...p}];const dt=1/90,n=Math.ceil(duration/dt);for(let i=0;i<n;i++){p.x+=vel.x*dt;p.y+=vel.y*dt;collision(p,vel);if(trace&&i%4===0)points.push({...p})}points.push({...p});return{p,vel,points}}
 function awardPoints(amount,label,x=frog.x,y=frog.y){
   const before=points;points=Math.max(0,points+amount);
   const applied=points-before;
@@ -160,7 +180,7 @@ function startSwimming(velocity,index){
 function triggerMine(){
   const mine=mines.find(m=>m!==lastMine&&Math.hypot(frog.x-m.x,frog.y-m.y)<22);
   if(!mine)return false;
-  lastMine=mine;awardPoints(1,'+1 mine',mine.x,mine.y);
+  lastMine=mine;haptic();awardPoints(1,'+1 mine',mine.x,mine.y);
   const angle=Math.random()*Math.PI*2,distance=settings.mineDistance/view.s;
   const duration=settings.mineAirTime;
   eventFlight={kind:'mine',time:0,duration,vel:{x:Math.cos(angle)*distance/duration,y:Math.sin(angle)*distance/duration},height:0,spin:(Math.random()<.5?-1:1)*(Math.PI*3+Math.random()*Math.PI*2)/duration};
@@ -184,7 +204,7 @@ function triggerDrum(){
   const hitRadius=31+7*settings.frogSize;
   const drum=drums.find(d=>d!==lastDrum&&Math.hypot(frog.x-d.x,frog.y-d.y)<=hitRadius);
   if(!drum)return false;
-  lastDrum=drum;drum.hitAt=clock;heading=drum.angle+Math.PI/2;awardPoints(1,'+1 drum',drum.x,drum.y);playDrum();
+  lastDrum=drum;drum.hitAt=clock;heading=drum.angle+Math.PI/2;awardPoints(1,'+1 drum',drum.x,drum.y);playDrum();haptic();
   const duration=.82,distance=330;
   eventFlight={kind:'drum',wait:.18,time:0,duration,vel:{x:Math.cos(drum.angle)*distance/duration,y:Math.sin(drum.angle)*distance/duration},height:0,spin:0};
   shot=null;moving=true;hint.textContent='Boom-boom!';
@@ -199,7 +219,7 @@ function triggerLeaf(){
     return ((along-4)/(38+body))**2+(across/(20+body))**2<=1;
   });
   if(!leaf)return false;
-  lastLeaf=leaf;leaf.hitAt=clock;heading=leaf.angle+Math.PI/2;awardPoints(1,'+1 leaf',leaf.x,leaf.y);
+  lastLeaf=leaf;leaf.hitAt=clock;haptic();heading=leaf.angle+Math.PI/2;awardPoints(1,'+1 leaf',leaf.x,leaf.y);
   const duration=.82,distance=330;
   eventFlight={kind:'leaf',wait:.26,time:0,duration,vel:{x:Math.cos(leaf.angle)*distance/duration,y:Math.sin(leaf.angle)*distance/duration},height:0,spin:0};
   shot=null;moving=true;hint.textContent='Leaf fling!';
@@ -211,7 +231,7 @@ function triggerNet(velocity){
   if(!net)return false;
   const speed=Math.hypot(velocity.x,velocity.y);
   if(speed<.01)return false;
-  lastNet=net;net.hitAt=clock;awardPoints(1,'+1 net',net.x,net.y);
+  lastNet=net;net.hitAt=clock;haptic();awardPoints(1,'+1 net',net.x,net.y);
   const dx=velocity.x/speed,dy=velocity.y/speed,duration=.72,distance=260;
   heading=Math.atan2(dy,dx)+Math.PI/2;
   eventFlight={kind:'net',wait:.13,time:0,duration,vel:{x:dx*distance/duration,y:dy*distance/duration},height:0,spin:0};
@@ -242,18 +262,18 @@ function retreatHead(retreat){
 function triggerSnake(){
   const patch=snakes.find(s=>s!==lastSnake&&((frog.x-s.x)/(s.rx+6*settings.frogSize))**2+((frog.y-s.y)/(s.ry+6*settings.frogSize))**2<=1);
   if(!patch)return false;
-  lastSnake=patch;awardPoints(-2,'−2 snake',patch.x,patch.y);
+  lastSnake=patch;haptic();awardPoints(-2,'−2 snake',patch.x,patch.y);
   snakeAttack={patch,from:{...frog},time:0};shot=null;eventFlight=null;moving=true;hint.textContent='Snake!';
   return true;
 }
 function triggerSand(){
   if(sandAt(frog)<0)return false;
-  awardPoints(-1,'−1 sand');
+  awardPoints(-1,'−1 sand');haptic();
   shot=null;eventFlight=null;moving=false;hint.textContent='Stuck in sand · shots have quarter power.';
   for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*55,vy:(Math.random()-.5)*45,life:.5,color:'#e4c58e'});
   return true;
 }
-function launch(){const v=power();if(!v||v.pull<=0)return;aim=null;aimTarget=null;aimAngle=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;strokes++;strokesEl.textContent=strokes;moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
+function launch(){const v=power();if(!v||v.pull<=0)return;aim=null;aimTarget=null;aimAngle=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
   clock+=dt;
   if(snakeRetreat){snakeRetreat.time+=dt;if(snakeRetreat.time>=.48)snakeRetreat=null}
@@ -366,7 +386,7 @@ function update(dt){
   if(!exploring){view.x+=(target.x-view.x)*ease;view.y+=(target.y-view.y)*ease;}
 }
 function win(){
-  won=true;winTime=0;winFrom={...frog};
+  won=true;winTime=0;winFrom={...frog};haptic(true);
   document.querySelector('#eyebrow').textContent=`HOLE 0${levelIndex+1} COMPLETE`;
   document.querySelector('#heading').textContent=strokes===1?'Frog in one!':'Nice hopping!';
   document.querySelector('#message').textContent=`You made it in ${strokes} ${strokes===1?'stroke':'strokes'} and earned ${points} ${points===1?'point':'points'}. Par is ${levels[levelIndex].par}.`;
@@ -698,3 +718,4 @@ function drawSplash(){
   ctx.restore();
 }
 function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle='#0c0823';ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);drawBackground();drawDecor();drawCourse();drawWater();drawSand();drawSnakes();drawTargets();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
+{const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
