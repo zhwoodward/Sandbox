@@ -870,18 +870,20 @@ function islands(){
     }
     items.push(...heroes);
     // Ground cover everywhere else; leaves on the front edge catch the light.
-    let row=0;
-    for(let y=bb.minY+6;y<=bb.maxY;y+=13,row++)for(let x=bb.minX+(row%2)*11;x<=bb.maxX;x+=23+r()*6){
-      const jx=x+(r()-.5)*6,jy=y+(r()-.5)*4;
-      if(!inPolygon(jx,jy,pts)||!clear(jx,jy,14))continue;
+    const cell={},CS=16,near=(x,y)=>{const ci=Math.floor(x/CS),cj=Math.floor(y/CS);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of cell[(ci+a)+','+(cj+b)]||[])if(((q.x-x)/1.7)**2+(q.y-y)**2<q.d*q.d)return true;return false};
+    const want=Math.round(area/190);
+    for(let k=0;k<want*6;k++){
+      const jx=bb.minX+r()*(bb.maxX-bb.minX),jy=bb.minY+r()*(bb.maxY-bb.minY),dmin=8+r()*6;
+      if(!inPolygon(jx,jy,pts)||near(jx,jy)||!clear(jx,jy,14))continue;
+      ((cell[Math.floor(jx/CS)+','+Math.floor(jy/CS)])||(cell[Math.floor(jx/CS)+','+Math.floor(jy/CS)]=[])).push({x:jx,y:jy,d:dmin});
       const front=!inPolygon(jx,jy+30,pts),deep=depth(jx,jy)>55;
-      items.push({type:'leaf',x:jx,y:jy,s:.85+r()*.35,flip:r()<.5?-1:1,tone:front?2:deep?0:(r()<.55?1:0),rim:front?r()<.45:r()<.1,seed:r()});
+      items.push({type:'leaf',x:jx,y:jy,s:.72+r()*.55,flip:r()<.5?-1:1,tone:front?2:deep?0:(r()<.55?1:0),rim:front?r()<.45:r()<.1,seed:r()});
     }
     // Glowing mushrooms along the front edge.
     for(let i=0;i<pts.length;i+=4){const p=pts[i];if(inPolygon(p.x,p.y+16,pts)||r()<.6)continue;const c=r()<.5?PAL.mint:PAL.violet;
       for(let k=0;k<2+Math.floor(r()*2);k++){const x=p.x+(r()-.5)*26,y=p.y-6-r()*8;if(clear(x,y,10))items.push({type:'shroom',x,y,s:.35+r()*.3,seed:r(),c})}}
     for(const it of items)it.lift=it.type==='palm'?0:Math.min(24,depth(it.x,it.y)*.3);
-    items.sort((p,q)=>p.y-q.y);
+    items.sort((p,q)=>(p.y-p.lift)-(q.y-q.lift));
     const flies=[];for(let k=0;k<Math.min(10,2+Math.round(area/18000));k++)flies.push({ph:r()*Math.PI*2,w:.2+r()*.3,w2:.3+r()*.4,blink:r()*6});
     out.push({x:(bb.minX+bb.maxX)/2,y:(bb.minY+bb.maxY)/2,rx:(bb.maxX-bb.minX)/2,ry:(bb.maxY-bb.minY)/2,bb,pts,items,tip,flies});
   }
@@ -892,7 +894,7 @@ function islands(){
     for(let dy=-ry*.85;dy<=ry*.8;dy+=8){const hw=rx*.88*Math.sqrt(Math.max(0,1-(dy/ry)**2));for(let dx=-hw;dx<=hw;dx+=12+r()*5){const t=(dy+ry*.85)/(ry*1.65);
       isl.items.push(r()<.4?{type:'blades',x:sp.x+dx,y:sp.y+dy,s:.8+r()*.4,seed:r(),tone:t<.4?0:1}:{type:'leaf',x:sp.x+dx+(r()-.5)*5,y:sp.y+dy,s:.75+r()*.3,flip:r()<.5?-1:1,tone:t<.35?0:1,rim:t>.3&&r()<.25,seed:r()})}}
     for(const it of isl.items){const u=(it.x-sp.x)/rx,v=(it.y-sp.y)/ry;it.lift=ry*.45*Math.max(0,1-u*u-v*v)}
-    isl.items.sort((p,q)=>p.y-q.y);out.push(isl);
+    isl.items.sort((p,q)=>(p.y-p.lift)-(q.y-q.lift));out.push(isl);
   }
   course._trunks=trunks;
   return course._isl=out;
