@@ -575,7 +575,12 @@ function shotMag(p){return(settings.minimumPower+(760-settings.minimumPower)*p)*
 function firstHop(p){return shotMag(p)*(.25+.45*Math.sqrt(p))}
 function maxRange(){return firstHop(1)}
 function meterValue(){const u=(meterT%METER_PERIOD)/METER_PERIOD;return u<.5?u*2:2-u*2}
-function clampTarget(){if(!tgt)return;const dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math.hypot(dx,dy),R=maxRange();if(d>R){tgt.x=frog.x+dx/d*R;tgt.y=frog.y+dy/d*R}}
+function clampTarget(){if(!tgt)return;let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math.hypot(dx,dy);const R=maxRange();if(d>R){tgt.x=frog.x+dx/d*R;tgt.y=frog.y+dy/d*R;d=R}
+  // Rocks stop a shot: the target can't pass a rock line, it sits on the rocks so the bounce is clear.
+  tgt.blocked=false;if(d<1)return;const ux=dx/d,uy=dy/d,rd=(x,y)=>{let m=Infinity;for(const q of barriers){const c=closest(x,y,q.a,q.b),v=Math.hypot(x-c.x,y-c.y)-q.r;if(v<m)m=v}return m};
+  if(rd(frog.x,frog.y)<0)return;
+  for(let t=0;t<=d;t+=6){const x=frog.x+ux*t,y=frog.y+uy*t;if(rd(x,y)<0){let best=t,bv=rd(x,y);for(let u=t;u<=Math.min(d,t+80);u+=3){const v=rd(frog.x+ux*u,frog.y+uy*u);if(v<bv){bv=v;best=u}else if(v>bv+2)break}tgt.x=frog.x+ux*best;tgt.y=frog.y+uy*best;tgt.blocked=true;return}}
+}
 function initTarget(){const dx=hole.x-frog.x,dy=hole.y-frog.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,maxRange()*.6);tgt={x:frog.x+dx/d*r,y:frog.y+dy/d*r};tgtPhase='aim';meterT=0}
 function targetReady(){return fireMode==='target'&&mode!=='title'&&!moving&&!won&&!exploring}
 function targetStep(dt){
@@ -616,8 +621,8 @@ function drawTarget(){
   ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=locked?PAL.lime:PAL.cream;ctx.globalAlpha=.85;
   ctx.beginPath();ctx.moveTo(frog.x,frog.y);ctx.quadraticCurveTo(frog.x+dx/2,frog.y+dy/2-D*.35,tgt.x,tgt.y);ctx.stroke();ctx.restore();
   ctx.save();ctx.translate(tgt.x,tgt.y);
-  const persp=1-.5*Math.min(1,D/maxRange()),r=26*k*pulse*targetSize*persp,col=locked?PAL.lime:PAL.pink;
-  ctx.beginPath();ctx.ellipse(0,0,r,r*OVAL,0,0,Math.PI*2);ctx.fillStyle=locked?'rgba(182,255,59,.16)':'rgba(255,79,168,.14)';ctx.fill();
+  const persp=1-.5*Math.min(1,D/maxRange()),r=26*k*pulse*targetSize*persp,col=tgt.blocked?PAL.orange:locked?PAL.lime:PAL.pink;
+  ctx.beginPath();ctx.ellipse(0,0,r,r*OVAL,0,0,Math.PI*2);ctx.fillStyle=tgt.blocked?'rgba(255,122,26,.18)':locked?'rgba(182,255,59,.16)':'rgba(255,79,168,.14)';ctx.fill();
   ctx.lineWidth=3*k*Math.max(.6,targetSize*persp);ctx.strokeStyle=col;ctx.stroke();
   ctx.beginPath();ctx.ellipse(0,0,r*.38,r*.38*OVAL,0,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
   ctx.lineWidth=2.5*k*Math.max(.6,targetSize*persp);ctx.beginPath();for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){const c=Math.cos(a),s=Math.sin(a)*OVAL;ctx.moveTo(c*r*1.2,s*r*1.2);ctx.lineTo(c*r*1.6,s*r*1.6)}ctx.stroke();
