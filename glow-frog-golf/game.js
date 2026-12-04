@@ -1,4 +1,4 @@
-const canvas=document.querySelector('#game');let ctx=canvas.getContext('2d');const overlay=document.querySelector('#overlay'),strokesEl=document.querySelector('#strokes'),hint=document.querySelector('#hint');
+const canvas=document.querySelector('#game');let ctx=canvas.getContext('2d');const strokesEl=document.querySelector('#strokes'),hint=document.querySelector('#hint');
 document.addEventListener('selectstart',e=>{if(e.target.id!=='settings-code')e.preventDefault()});
 document.addEventListener('contextmenu',e=>{if(e.target.id!=='settings-code')e.preventDefault()});
 let PLAY_ZOOM=.6;try{const z=parseFloat(localStorage.getItem('glow-frog-zoom'));if(z>=.4&&z<=1.2)PLAY_ZOOM=z}catch(e){}
@@ -456,13 +456,7 @@ function update(dt){
 }
 function win(){
   won=true;winTime=0;winFrom={...frog};haptic(true);
-  document.querySelector('#eyebrow').textContent=`HOLE 0${levelIndex+1} COMPLETE`;
-  document.querySelector('#heading').textContent=strokes===1?'Frog in one!':'Nice hopping!';
-  document.querySelector('#message').textContent=`You made it in ${strokes} ${strokes===1?'stroke':'strokes'} and earned ${points} ${points===1?'point':'points'}. Par is ${levels[levelIndex].par}.`;
-  document.querySelector('#play').textContent=levelIndex<levels.length-1?'Next level':'Play again';
-  document.querySelector('#overlay-close').classList.add('hidden');
-  localStorage.setItem('glow-frog-continue',String(Math.min(levels.length-1,levelIndex+1)));
-  clearTimeout(winTimer);winTimer=setTimeout(()=>overlay.classList.remove('hidden'),1300);
+  clearTimeout(winTimer);winTimer=setTimeout(holeFinished,1300);
 }
 function reset(){
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
@@ -470,38 +464,105 @@ function reset(){
   shot=null;swim=null;eventFlight=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];
   Object.assign(view,cameraTarget());
   hint.textContent=exploring?'Drag to explore · pinch to zoom.':'Drag back anywhere, then release to jump.';
-  overlay.classList.add('hidden');
 }
-function selectLevel(index){
+// ===== Rounds, title screen and results =====
+// A round is the four holes back to back; strokes and points add up across them.
+// Cards are kept as a list of players so multiplayer can slot in later (fewest strokes wins, points break ties).
+const ROUND_KEY='glow-frog-round',BEST_KEY='glow-frog-best-round',HOLE_BEST_KEY='glow-frog-hole-best';
+const $=id=>document.getElementById(id),body=document.body;
+let mode='title',round=null,attract=null,bannerTimer=null;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+function uiOpen(){return mode==='title'||!!document.querySelector('.screen:not(.hidden)')||!menuPanel.classList.contains('hidden')||!settingsPanel.classList.contains('hidden')}
+function openScreen(id){for(const el of document.querySelectorAll('.screen'))el.classList.toggle('hidden',el.id!==id)}
+function closeScreens(){for(const el of document.querySelectorAll('.screen'))el.classList.add('hidden')}
+for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('.screen').classList.add('hidden');
+const toPar=n=>n===0?'E':(n>0?'+':'')+n,parCls=n=>n<0?'under':n>0?'over':'even';
+function resultWord(s,par){if(s===1)return 'Frog in one!';const d=s-par;return d<=-3?'Albatross!':d===-2?'Eagle!':d===-1?'Birdie!':d===0?'Par':d===1?'Bogey':d===2?'Double bogey':'+'+d}
+function totals(card){let s=0,p=0,par=0,n=0;card.forEach((h,i)=>{if(h){s+=h.s;p+=h.p;par+=levels[i].par;n++}});return{s,p,par,n}}
+function cardHTML(card,now=-1){
+  let h='<thead><tr><th>Hole</th><th>Par</th><th>Strokes</th><th>Points</th></tr></thead><tbody>';
+  levels.forEach((L,i)=>{const r=card[i];h+=`<tr class="${i===now?'now':''}"><td class="name">${i+1}<small>${L.name}</small></td><td>${L.par}</td>`+(r?`<td class="${parCls(r.s-L.par)}">${r.s}</td><td class="pt">${r.p}</td>`:'<td class="dash">–</td><td class="dash">–</td>')+'</tr>'});
+  const t=totals(card);
+  h+=`<tr class="total"><td>Total</td><td>${t.par||'–'}</td><td class="${t.n?parCls(t.s-t.par):'dash'}">${t.n?t.s+' <small>('+toPar(t.s-t.par)+')</small>':'–'}</td><td class="pt">${t.n?t.p:'–'}</td></tr></tbody>`;
+  return h;
+}
+// Title screen: the first hole drifts by in map view behind the logo.
+function showTitle(){
+  mode='title';round=load(ROUND_KEY,null);closeScreens();menuPanel.classList.add('hidden');body.classList.add('on-title');$('title-screen').classList.remove('hidden');
+  const live=round&&round.hole<levels.length;
+  $('continue-round').classList.toggle('hidden',!live);
+  if(live){const t=totals(round.card);$('continue-sub').textContent=`Hole ${round.hole+1} of ${levels.length}`+(t.n?` · ${toPar(t.s-t.par)} · ${t.p} points`:'')}
+  $('new-round').classList.toggle('ghost',live);$('new-round').classList.toggle('primary',!live);$('new-round').classList.toggle('tall',!live);
+  const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best.s} strokes (${toPar(best.s-best.par)})</b> · <b>${best.p} points</b>`:'';
+  loadHole(live?round.hole:0);
+  exploring=true;setZoom(.27);attract={t:0};
+}
+function attractStep(dt){
+  if(!attract)return;attract.t+=dt;const b=bounds(),cx=(b.minX+b.maxX)/2,u=.5-.5*Math.cos(attract.t*.08),y=b.maxY-150-(b.maxY-b.minY-300)*u;
+  view.x=view.w/2-cx*view.s;view.y=view.h*.55-y*view.s;
+}
+function leaveTitle(){attract=null;$('title-screen').classList.add('hidden');body.classList.remove('on-title');exploring=false;setZoom(PLAY_ZOOM)}
+function loadHole(index){
   levelIndex=index;const level=levels[index];
   course=level.course;start=level.start;hole=level.hole;barriers=level.barriers;puddles=level.puddles;targets=level.targets;mines=level.mines;drums=level.drums;leaves=level.leaves;nets=level.nets;snakes=level.snakes;sands=level.sands;hawks=level.hawks||[];whirls=level.whirls||[];crocs=level.crocs||[];
-  document.querySelector('#par').textContent=`par ${level.par}`;const hn=document.querySelector('#hole-name');if(hn)hn.textContent=`Hole ${index+1} · ${level.name}`;
-  localStorage.setItem('glow-frog-continue',String(index));
-  continueLevel=index;
-  if(exploring)exploreButton.click();
-  document.querySelector('#level-list').classList.add('hidden');
+  $('par').textContent=`par ${level.par}`;
+  $('hole-name').textContent=mode==='practice'?`Practice · ${level.name}`:`Hole ${index+1} of ${levels.length} · ${level.name}`;
   reset();
 }
-const playButton=document.querySelector('#play'),chooseButton=document.querySelector('#choose-level');
-let continueLevel=Math.max(0,Math.min(levels.length-1,Number(localStorage.getItem('glow-frog-continue'))||0));
-playButton.textContent=`Continue: Level ${continueLevel+1}`;
-playButton.onclick=()=>selectLevel(won?Math.min(levelIndex+1,levels.length-1):continueLevel);
-chooseButton.onclick=()=>document.querySelector('#level-list').classList.toggle('hidden');
-document.querySelector('#level-one').onclick=()=>selectLevel(0);
-document.querySelector('#level-two').onclick=()=>selectLevel(1);
-document.querySelector('#level-three').onclick=()=>selectLevel(2);
-document.querySelector('#level-four').onclick=()=>selectLevel(3);
-document.querySelector('#levels-button').onclick=()=>{
-  menuPanel.classList.add('hidden');
-  document.querySelector('#eyebrow').textContent='CHOOSE A LEVEL';
-  document.querySelector('#heading').textContent='Glow Frog Golf';
-  document.querySelector('#message').textContent='Continue where you left off, or jump to any course.';
-  playButton.textContent=`Continue: Level ${continueLevel+1}`;
-  document.querySelector('#level-list').classList.remove('hidden');
-  document.querySelector('#overlay-close').classList.remove('hidden');
-  overlay.classList.remove('hidden');
-};
-document.querySelector('#overlay-close').onclick=()=>overlay.classList.add('hidden');
+function playHole(index){
+  if(exploring&&mode!=='title')exploreButton.click();
+  leaveTitle();closeScreens();loadHole(index);
+  clearTimeout(bannerTimer);const L=levels[index];
+  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${levels.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=`Par ${L.par}`;
+  $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2200);
+}
+function newRound(){mode='round';round={hole:0,card:levels.map(()=>null)};save(ROUND_KEY,round);playHole(0)}
+function continueRound(){mode='round';round=load(ROUND_KEY,null);if(!round)return newRound();playHole(round.hole)}
+function practiceHole(i){mode='practice';playHole(i)}
+function showPractice(){
+  const best=load(HOLE_BEST_KEY,{});
+  $('hole-picks').innerHTML=levels.map((L,i)=>{const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${i+1}</span><span class="t">${L.name}<small>Par ${L.par}</small></span><span class="b">${b?`Best ${b.s}<br>${b.p} pts`:''}</span></button>`}).join('');
+  for(const b of document.querySelectorAll('.hole-pick'))b.onclick=()=>practiceHole(+b.dataset.hole);
+  openScreen('practice-screen');
+}
+function holeFinished(){
+  const L=levels[levelIndex],res={s:strokes,p:points};
+  const best=load(HOLE_BEST_KEY,{}),b=best[levelIndex];if(!b||res.s<b.s||(res.s===b.s&&res.p>b.p)){best[levelIndex]=res;save(HOLE_BEST_KEY,best)}
+  $('result-eyebrow').textContent=(mode==='practice'?'PRACTICE · ':`HOLE ${levelIndex+1} · `)+L.name.toUpperCase();
+  const w=$('result-word');w.textContent=resultWord(res.s,L.par);w.classList.toggle('over',res.s>L.par&&res.s!==1);
+  $('result-strokes').textContent=res.s;$('result-par').textContent=L.par;$('result-points').textContent=res.p;
+  const card=$('result-card'),next=$('result-next'),again=$('result-again'),title=$('result-title');
+  if(mode==='round'){
+    round.card[levelIndex]=res;round.hole=levelIndex+1;save(ROUND_KEY,round);
+    card.innerHTML=cardHTML(round.card,levelIndex);card.classList.remove('hidden');
+    const last=levelIndex>=levels.length-1;next.textContent=last?'See final score':`Next: Hole ${levelIndex+2}`;next.onclick=last?showFinal:()=>playHole(levelIndex+1);
+    again.classList.add('hidden');title.classList.add('hidden');
+  }else{
+    card.classList.add('hidden');next.textContent='Play again';next.onclick=()=>practiceHole(levelIndex);
+    again.textContent='Choose another hole';again.classList.remove('hidden');again.onclick=showPractice;
+    title.classList.remove('hidden');title.onclick=showTitle;
+  }
+  openScreen('result-screen');
+}
+function showFinal(){
+  const t=totals(round.card),d=t.s-t.par,w=$('final-word');
+  w.textContent=d===0?'Even par':toPar(d);w.classList.toggle('over',d>0);
+  $('final-strokes').textContent=t.s;$('final-par').textContent=t.par;$('final-points').textContent=t.p;
+  const best=load(BEST_KEY,null),badges=[];
+  if(!best||t.s<best.s||(t.s===best.s&&t.p>best.p)){save(BEST_KEY,{s:t.s,p:t.p,par:t.par});if(best)badges.push('New best round')}
+  if(best&&t.p>best.p)badges.push('Most points yet');
+  $('final-badges').innerHTML=badges.map(b=>`<span class="badge">${b}</span>`).join('');
+  $('final-card').innerHTML=cardHTML(round.card);
+  save(ROUND_KEY,null);round=null;
+  openScreen('final-screen');
+}
+$('new-round').onclick=newRound;$('continue-round').onclick=continueRound;$('practice').onclick=showPractice;
+$('howto-button').onclick=()=>openScreen('howto-screen');$('title-settings').onclick=()=>settingsPanel.classList.remove('hidden');
+$('final-again').onclick=newRound;$('final-title').onclick=showTitle;
+$('resume').onclick=()=>menuPanel.classList.add('hidden');
+$('quit').onclick=()=>{if(mode==='round'&&round){round.hole=levelIndex;save(ROUND_KEY,round)}if(exploring)exploreButton.click();showTitle()};
+$('scorecard-button').onclick=()=>{menuPanel.classList.add('hidden');$('scorecard-card').innerHTML=cardHTML(round?round.card:[],levelIndex);openScreen('scorecard-screen')};
+document.getElementById('menu-button').addEventListener('click',()=>{$('scorecard-button').classList.toggle('hidden',mode!=='round');$('reset').classList.toggle('hidden',mode==='round');$('quit').lastChild.textContent=mode==='round'?'Save and quit to title':'Quit to title'});
 function pointerDistance(){const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 function pointerCenter(){const [a,b]=[...pointers.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 const exploreButton=document.getElementById('explore');
@@ -524,7 +585,7 @@ canvas.addEventListener('pointerdown',e=>{
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
   if(exploring){if(pointers.size>=2){const center=pointerCenter();pinch={distance:pointerDistance(),zoom,anchor:{x:(center.x-view.x)/view.s,y:(center.y-view.y)/view.s}}}return}
   if(pointers.size>=2){aim=null;aimTarget=null;aimAngle=null;dragStart=null;gestureBlocked=true;return}
-  if(moving||won||!overlay.classList.contains('hidden')||gestureBlocked)return;
+  if(moving||won||uiOpen()||gestureBlocked)return;
   dragStart={x:e.clientX,y:e.clientY};aimTarget={...frog};aimAngle=null;aim={...frog};
 });
 canvas.addEventListener('pointermove',e=>{
@@ -1532,9 +1593,10 @@ function mapSnapshot(){
     return course._snap={c,x:b.minX-M,y:b.minY-M,w:w/k,h:h/k};
   }catch(e){return course._snap=null}
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawAim();drawFrog();drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawAim();drawFrog();drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
 if(z){const show=()=>out.textContent=PLAY_ZOOM.toFixed(2)+'×';z.value=PLAY_ZOOM;show();
 const m=document.getElementById('menu'),peek=on=>m.classList.toggle('peek',on);for(const ev of ['pointerdown','touchstart'])z.addEventListener(ev,()=>peek(true),{passive:true});for(const ev of ['pointerup','pointercancel','touchend','change'])z.addEventListener(ev,()=>peek(false));z.addEventListener('input',()=>{PLAY_ZOOM=Number(z.value);show();try{localStorage.setItem('glow-frog-zoom',String(PLAY_ZOOM))}catch(e){}updateSettingsCode();if(!exploring){setZoom(PLAY_ZOOM);Object.assign(view,cameraTarget())}})}}
+showTitle();

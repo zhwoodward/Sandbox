@@ -83,7 +83,62 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .code-row button{padding:0 16px;border-radius:12px;background:var(--mint);color:#04140d;font-weight:600;font-size:16px}
 .copy-status{min-height:18px;font-size:13px;color:var(--mint);margin:6px 0 0}
 @media(orientation:landscape) and (max-height:520px){body::after{content:"Turn your phone upright to play";position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:32px;background:var(--void);color:var(--lime);font:400 28px/1.2 var(--display);text-shadow:2px 2px 0 var(--mint-deep);text-align:center}}
-</style></head><body>
+
+/* Title screen: live course drifting behind, logo up top, actions in the thumb zone */
+.title-screen{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:space-between;padding:calc(64px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#07060fe6 0%,#07060f55 34%,#07060f33 55%,#07060fee 82%)}
+.logo{text-align:center}
+.logo .glow{display:block;font-family:var(--display);font-size:clamp(46px,15vw,64px);line-height:.95;color:var(--mint);text-shadow:0 0 18px #3dffb099,0 0 2px #c8ffe9}
+.logo .name{display:block;font-family:var(--display);font-size:clamp(52px,17vw,74px);line-height:.95;color:var(--lime);text-shadow:3px 3px 0 var(--mint-deep),0 0 24px #b6ff3b44}
+.logo .tag{margin:16px 0 0;color:var(--mute);font-size:15px;font-weight:500}
+.actions{width:min(100%,360px);margin:0 auto}
+.actions .btn{margin-top:10px}
+.btn .sub-label{display:block;font-size:13px;font-weight:500;opacity:.75;margin-top:1px}
+.btn.primary.tall{min-height:64px}
+.links{display:flex;justify-content:center;gap:6px;margin-top:14px}
+.links button{padding:10px 14px;border-radius:99px;font-size:15px;font-weight:500;color:var(--mute)}
+.links button:active{color:var(--cream)}
+.best{margin:12px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+.best b{color:var(--orange);font-weight:600}
+
+/* Hole intro banner */
+.banner{position:fixed;left:0;right:0;top:24%;z-index:2;text-align:center;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;text-shadow:0 2px 12px #000}
+.banner.show{opacity:1;transform:none}
+.banner .k{font-size:14px;font-weight:600;letter-spacing:.08em;color:var(--mint)}
+.banner .n{font-family:var(--display);font-size:clamp(38px,12vw,52px);line-height:1.05;color:var(--lime);margin:4px 0}
+.banner .p{font-size:17px;font-weight:500;color:var(--cream)}
+
+/* Results */
+.result-word{font-family:var(--display);font-weight:400;font-size:clamp(44px,14vw,58px);line-height:1;margin:12px 0 4px;color:var(--lime);text-shadow:2px 2px 0 var(--mint-deep),0 0 22px #b6ff3b44}
+.result-word.over{color:var(--pink);text-shadow:2px 2px 0 #5a1238}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 4px}
+.stat{padding:10px 6px;border-radius:14px;background:#ffffff08;border:1px solid var(--line)}
+.stat b{display:block;font-size:26px;font-weight:600;line-height:1.1}
+.stat span{font-size:12px;font-weight:500;color:var(--mute)}
+.stat.pts b{color:var(--orange)}
+.card{width:100%;border-collapse:collapse;margin:14px 0 4px;font-size:15px}
+.card th{font-size:12px;font-weight:500;color:var(--mute);padding:4px 6px;text-align:center}
+.card td{padding:8px 6px;text-align:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.card td:first-child,.card th:first-child{text-align:left}
+.card td.name{color:var(--cream);font-weight:500}
+.card td.name small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.card tr.now td{background:#3dffb012}
+.card .under{color:var(--lime);font-weight:600}.card .over{color:var(--pink);font-weight:600}.card .even{color:var(--cream);font-weight:600}
+.card .pt{color:var(--orange)}
+.card tr.total td{border-top:1.5px solid #3dffb066;font-weight:600}
+.card .dash{color:#ffffff40}
+.badge{display:inline-block;margin:10px 4px 0;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:600;background:#ff7a1a1f;border:1px solid #ff7a1a66;color:var(--orange)}
+.holes{display:grid;gap:8px;margin-top:12px}
+.hole-pick{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:8px 14px;border-radius:14px;background:#ffffff08;border:1px solid var(--line);text-align:left}
+.hole-pick .num{font-family:var(--display);font-size:26px;color:var(--mint);width:34px;text-align:center}
+.hole-pick .t{flex:1;font-size:17px;font-weight:500}.hole-pick .t small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.hole-pick .b{font-size:13px;color:var(--orange);text-align:right}
+.howto{margin:10px 0 0;padding:0;list-style:none;text-align:left}
+.howto li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.4;color:#ddd7ee}
+.howto li:first-child{border-top:0}
+.howto i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#3dffb01f;color:var(--mint);font-style:normal;font-weight:600}
+body.on-title .hud,body.on-title .bottom,body.on-title .explore-zoom{display:none!important}
+.row.danger{color:#ffb3d6}
+</style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
 <div class="hud">
@@ -104,12 +159,14 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
   </button>
 </div>
 
-<div class="menu hidden" id="menu" role="dialog" aria-modal="true" aria-label="Game menu"><div class="sign">
-  <div class="head"><h2>Menu</h2><button id="menu-close" class="close" aria-label="Close menu">×</button></div>
+<div class="menu hidden" id="menu" role="dialog" aria-modal="true" aria-label="Paused"><div class="sign">
+  <div class="head"><h2>Paused</h2><button id="menu-close" class="close" aria-label="Resume">×</button></div>
+  <button class="btn primary" id="resume">Resume</button>
   <label class="setting menu-zoom"><span>Course zoom <output id="play-zoom-value">0.60×</output></span><input id="play-zoom" type="range" min="0.4" max="1.2" step="0.05" value="0.6"></label><p class="sub">Drag to preview. Smaller shows more of the course.<span id="menu-zoom" hidden>0.70×</span></p>
-  <button class="row" id="levels-button"><i>⛳</i>Choose level</button>
+  <button class="row" id="scorecard-button"><i>▤</i>Scorecard</button>
   <button class="row" id="settings-button"><i>⚙</i>Settings</button>
   <button class="row" id="reset"><i>↻</i>Restart hole</button>
+  <button class="row" id="quit"><i>⌂</i>Save and quit to title</button>
 </div></div>
 
 <div class="settings hidden" id="settings" role="dialog" aria-modal="true" aria-label="Game settings"><div class="sign">
@@ -141,19 +198,60 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
   <div class="code"><label for="settings-code">Settings code</label><div class="code-row"><input id="settings-code" readonly aria-label="Settings code"><button id="copy-settings" type="button">Copy</button></div><p class="copy-status" id="copy-status" role="status"></p></div>
 </div></div>
 
-<div class="overlay" id="overlay"><div class="sign">
-  <button id="overlay-close" class="close" aria-label="Close level menu">×</button>
-  <div class="eyebrow" id="eyebrow">WELCOME TO TIKI SHORES</div>
-  <h1 class="title" id="heading">Glow Frog Golf</h1>
-  <p id="message">Drag back anywhere to hop. Explore the course before a shot, then find the cup.</p>
-  <button class="btn primary" id="play">Continue</button>
-  <button class="btn ghost" id="choose-level">Choose a level</button>
-  <div id="level-list" class="hidden">
-    <button class="lvl" id="level-one"><span class="n">01</span><span class="t">Tiki Shores</span></button>
-    <button class="lvl" id="level-two"><span class="n">02</span><span class="t">Moonlit Marsh</span></button>
-    <button class="lvl" id="level-three"><span class="n">03</span><span class="t">Drum Run</span></button>
-    <button class="lvl" id="level-four"><span class="n">04</span><span class="t">The Long Hook</span></button>
+<div class="title-screen" id="title-screen">
+  <div class="logo"><span class="glow">Glow</span><span class="name">Frog Golf</span><p class="tag">Four holes of blacklight tiki golf</p></div>
+  <div class="actions">
+    <button class="btn primary tall hidden" id="continue-round">Continue round<span class="sub-label" id="continue-sub"></span></button>
+    <button class="btn primary tall" id="new-round">New round<span class="sub-label">Holes 1–4 · scores add up</span></button>
+    <button class="btn ghost" id="practice">Practice a hole</button>
+    <div class="links"><button id="howto-button">How to play</button><button id="title-settings">Settings</button></div>
+    <p class="best" id="best-round"></p>
   </div>
+</div>
+
+<div class="banner" id="banner" aria-live="polite"><div class="k" id="banner-k">HOLE 1 OF 4</div><div class="n" id="banner-n">Tiki Shores</div><div class="p" id="banner-p">Par 6</div></div>
+
+<div class="overlay hidden screen" id="practice-screen" role="dialog" aria-modal="true" aria-label="Practice"><div class="sign">
+  <div class="head"><h2>Practice</h2><button class="close" data-close aria-label="Back">×</button></div>
+  <p class="sub">Play any hole on its own. Practice scores don't count toward a round.</p>
+  <div class="holes" id="hole-picks"></div>
+</div></div>
+
+<div class="overlay hidden screen" id="howto-screen" role="dialog" aria-modal="true" aria-label="How to play"><div class="sign">
+  <div class="head"><h2>How to play</h2><button class="close" data-close aria-label="Back">×</button></div>
+  <ul class="howto">
+    <li><i>1</i><span>Drag back anywhere and let go to hop. Drag further for a bigger jump.</span></li>
+    <li><i>2</i><span>Tap the map button to look around before a shot. Pinch to zoom.</span></li>
+    <li><i>3</i><span>Hit rings, drums, leaves and lily pads for points. Chain them for a combo.</span></li>
+    <li><i>4</i><span>A round is four holes. Fewest strokes wins; on a tie, more points wins.</span></li>
+  </ul>
+  <button class="btn primary" data-close>Got it</button>
+</div></div>
+
+<div class="overlay hidden screen" id="result-screen" role="dialog" aria-modal="true" aria-label="Hole complete"><div class="sign">
+  <div class="eyebrow" id="result-eyebrow">HOLE 1 · TIKI SHORES</div>
+  <div class="result-word" id="result-word">Birdie!</div>
+  <div class="stats"><div class="stat"><b id="result-strokes">5</b><span>strokes</span></div><div class="stat"><b id="result-par">6</b><span>par</span></div><div class="stat pts"><b id="result-points">12</b><span>points</span></div></div>
+  <table class="card" id="result-card"></table>
+  <button class="btn primary" id="result-next">Next hole</button>
+  <button class="btn ghost hidden" id="result-again">Play again</button>
+  <button class="btn ghost hidden" id="result-title">Title screen</button>
+</div></div>
+
+<div class="overlay hidden screen" id="final-screen" role="dialog" aria-modal="true" aria-label="Round complete"><div class="sign">
+  <div class="eyebrow">ROUND COMPLETE</div>
+  <div class="result-word" id="final-word">+2</div>
+  <div class="stats"><div class="stat"><b id="final-strokes">0</b><span>strokes</span></div><div class="stat"><b id="final-par">0</b><span>par</span></div><div class="stat pts"><b id="final-points">0</b><span>points</span></div></div>
+  <div id="final-badges"></div>
+  <table class="card" id="final-card"></table>
+  <button class="btn primary" id="final-again">New round</button>
+  <button class="btn ghost" id="final-title">Title screen</button>
+</div></div>
+
+<div class="overlay hidden screen" id="scorecard-screen" role="dialog" aria-modal="true" aria-label="Scorecard"><div class="sign">
+  <div class="head"><h2>Scorecard</h2><button class="close" data-close aria-label="Back">×</button></div>
+  <table class="card" id="scorecard-card"></table>
+  <button class="btn primary" data-close>Back</button>
 </div></div>
 
 <script src="game.js"></script>
