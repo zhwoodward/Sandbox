@@ -727,6 +727,51 @@ function autoBeds(r,objects,polys,authored=[]){
   }
   return out;
 }
+// Plantings that sit close together become one organic shape (an 8, a bean, a U...).
+// Each cluster's outlines are blended like soft blobs, then the combined edge is traced.
+function polyGap(a,b){let m=Infinity;for(let i=0;i<a.length;i+=3){const p=a[i];if(inPolygon(p.x,p.y,b))return 0;m=Math.min(m,edgeDistance(b,p.x,p.y))}return m}
+function blendBeds(shapes){
+  const C=14,R=120,T=.3,pad=60,boxes=shapes.map(polyBox);
+  const bb=shapes.reduce((b,s)=>{const q=polyBox(s);return{minX:Math.min(b.minX,q.minX),minY:Math.min(b.minY,q.minY),maxX:Math.max(b.maxX,q.maxX),maxY:Math.max(b.maxY,q.maxY)}},{minX:Infinity,minY:Infinity,maxX:-Infinity,maxY:-Infinity});
+  const x0=bb.minX-pad,y0=bb.minY-pad,W=Math.ceil((bb.maxX-bb.minX+2*pad)/C),H=Math.ceil((bb.maxY-bb.minY+2*pad)/C),mask=new Uint8Array(W*H);
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+    const x=x0+i*C,y=y0+j*C;let f=0;
+    for(let n=0;n<shapes.length;n++){const q=boxes[n];if(x<q.minX-R||x>q.maxX+R||y<q.minY-R||y>q.maxY+R)continue;const s=shapes[n];if(inPolygon(x,y,s)){f=9;break}const d=edgeDistance(s,x,y);if(d<R)f+=(1-d/R)**3}
+    if(f>=T&&inside(x,y))mask[j*W+i]=1;
+  }
+  // Trace the outer edge (Moore neighbourhood), clockwise.
+  let s0=-1;for(let k=0;k<W*H;k++)if(mask[k]){s0=k;break}
+  if(s0<0)return null;
+  const dirs=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],at=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&mask[y*W+x];
+  const sx=s0%W,sy=(s0/W)|0;let c=[sx,sy],b=[sx-1,sy];const out=[[sx,sy]];
+  for(let it=0;it<W*H*2;it++){
+    const di=dirs.findIndex(d=>c[0]+d[0]===b[0]&&c[1]+d[1]===b[1]);let moved=false;
+    for(let k=1;k<=8;k++){const d=dirs[(di+k)%8],nx=c[0]+d[0],ny=c[1]+d[1];if(at(nx,ny)){const pd=dirs[(di+k-1)%8];b=[c[0]+pd[0],c[1]+pd[1]];c=[nx,ny];moved=true;break}}
+    if(!moved||(c[0]===sx&&c[1]===sy))break;
+    out.push(c);
+  }
+  if(out.length<6)return null;
+  const pts=[];for(let k=0;k<out.length;k+=4)pts.push([x0+out[k][0]*C,y0+out[k][1]*C]);
+  return shapePoints({points:pts});
+}
+function mergeBeds(beds){
+  const snakeShapes=snakes.map(sp=>{const raw=[];for(let j=0;j<11;j++){const a=j/11*Math.PI*2;raw.push([sp.x+Math.cos(a)*sp.rx*1.12,sp.y+Math.sin(a)*sp.ry*1.05])}return shapePoints({points:raw})});
+  const all=[...beds.map(b=>({pts:b.pts,palms:b.palms||[]})),...snakeShapes.map(pts=>({pts,palms:[],snake:true}))];
+  const parent=all.map((_,i)=>i),find=i=>parent[i]===i?i:(parent[i]=find(parent[i]));
+  for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){
+    const a=polyBox(all[i].pts),b=polyBox(all[j].pts);if(a.minX-130>b.maxX||b.minX-130>a.maxX||a.minY-130>b.maxY||b.minY-130>a.maxY)continue;
+    if(Math.min(polyGap(all[i].pts,all[j].pts),polyGap(all[j].pts,all[i].pts))<130)parent[find(i)]=find(j);
+  }
+  const groups={};all.forEach((s,i)=>(groups[find(i)]||(groups[find(i)]=[])).push(s));
+  const out=[];
+  for(const g of Object.values(groups)){
+    if(g.every(s=>s.snake))continue;
+    if(g.length===1){out.push(g[0]);continue}
+    const merged=blendBeds(g.map(s=>s.pts));
+    if(merged)out.push({pts:merged,palms:g.flatMap(s=>s.palms)});else out.push(...g.filter(s=>!s.snake));
+  }
+  return out;
+}
 function islands(){
   if(course._isl)return course._isl;
   const L=levels[levelIndex],r=rng(levelIndex*313+5),out=[],trunks=[];
@@ -735,8 +780,8 @@ function islands(){
   const clear=(x,y,pad)=>inside(x,y)&&edgeDistance(course,x,y)>22&&!objects.some(([o,rad])=>Math.hypot(o.x-x,o.y-y)<rad+pad)
     &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+pad})&&waterAt({x,y})<0&&sandAt({x,y})<0&&!polys.some(w=>edgeDistance(w,x,y)<pad*.7&&!isleShapes(w).some(i=>inPolygon(x,y,i)));
   const authored=L.beds||[],fill=!L.beds||L.fill?autoBeds(r,objects,polys,authored):[];
-  for(const bed of [...authored,...fill]){
-    const pts=shapePoints({points:bed.points}),bb=polyBox(pts),area=polyArea(pts),items=[],tip=r()<.65?PAL.mint:PAL.violet;
+  for(const bed of mergeBeds([...authored,...fill].map(b=>({pts:shapePoints({points:b.points}),palms:b.palms||[]})))){
+    const pts=bed.pts,bb=polyBox(pts),area=polyArea(pts),items=[],tip=r()<.65?PAL.mint:PAL.violet;
     const depth=(x,y)=>edgeDistance(pts,x,y);
     for(const [x,y] of bed.palms||[]){items.push({type:'palm',x,y,H:140+r()*50,lean:(r()-.5)*.6,seed:r(),lift:0});trunks.push({x,y,r:8})}
     // Hero plants spaced through the interior.
