@@ -1,6 +1,7 @@
 // Network first: you always get the latest build when online.
 // Every page you open is kept, so it still works offline later.
-const CACHE = 'sandbox-v2';
+const CACHE = 'sandbox-v3';
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const CORE = ['./', './index.html', './projects.json', './manifest.webmanifest', './icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -17,7 +18,14 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (FONT_HOSTS.includes(url.hostname)) {
+    // Fonts: cached copy first, so text looks right offline too.
+    e.respondWith(caches.match(req.url).then(hit => hit || fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req.url, copy)); } return res; })));
+    return;
+  }
+  if (url.origin !== location.origin) return;
   // A fresh request by URL: skips the 10-minute browser cache GitHub Pages sets,
   // and avoids copying a page navigation's settings, which Safari rejects.
   const fresh = new Request(req.url, { cache: 'no-store', credentials: 'same-origin' });
