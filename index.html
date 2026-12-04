@@ -41,6 +41,7 @@ fetch('projects.json',{cache:'no-store'}).then(r=>r.json()).then(ps=>{
   document.getElementById('list').innerHTML=ps.length?ps.map(p=>`<a class="p" href="${esc(p.path)}"><b>${esc(p.name)}</b><span>${esc(p.note||'')}</span></a>`).join(''):'<p class="empty">No projects yet.</p>';
 }).catch(()=>{document.getElementById('list').innerHTML='<p class="empty">Could not load the project list.</p>'});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{})}catch(e){}
 document.getElementById('foot').textContent=navigator.onLine?'':'Offline: showing saved copies.';
 }
 </script>

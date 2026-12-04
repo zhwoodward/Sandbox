@@ -115,6 +115,7 @@ const PWA=[
  {id:'notif',t:'Notifications',w:'On iPhone, only home screen apps can ask for this.',auto:testNotif,b:'Ask',run:askNotif},
  {id:'push',t:'Push messages',w:'Lets a server wake the app with a message.',auto:()=>'PushManager' in window?['ok','Push is available here.']:['no','No push support in this context.']},
  {id:'badge',t:'Icon badge',w:'A number on the home screen icon.',auto:()=>navigator.setAppBadge?['mid','Available. Tap to try setting 3.']:['no','Not available here.'],b:'Set 3',run:setBadge},
+ {id:'badgeclear',t:'Clear icon badge',w:'Removes the number from the home screen icon.',auto:()=>navigator.clearAppBadge?['mid','Available. Tap to clear.']:['no','Not available here.'],b:'Clear',run:clearBadge},
  {id:'install',t:'Install prompt',w:'Android Chrome offers "Install app" when a page qualifies.',auto:()=>['mid','No install offer yet. iPhone never shows one; Android may take a moment.'],b:'Install',run:doInstall},
  {id:'persist',t:'Protected storage',w:'Asks the phone not to clear this app\'s saved data.',auto:testPersist},
  {id:'standalone',t:'Opened as an app',w:'No browser bars, its own window.',auto:()=>standalone?['ok','Yes, this is running as an installed app.']:['no','No, this is running inside a browser or the Claude app.']},
@@ -169,6 +170,7 @@ async function askNotif(){
  }catch(e){set('notif','no','Request blocked: '+(e.message||e.name))}
 }
 async function setBadge(){try{await navigator.setAppBadge(3);set('badge','ok','Badge set to 3. Check the icon.')}catch(e){set('badge','no','Refused: '+(e.message||e.name))}}
+async function clearBadge(){try{await navigator.clearAppBadge();set('badgeclear','ok','Badge cleared.')}catch(e){set('badgeclear','no','Refused: '+(e.message||e.name))}}
 async function doInstall(){if(!installEvt)return set('install','mid','No install offer from the browser. On iPhone, use Share then Add to Home Screen.');installEvt.prompt();const c=await installEvt.userChoice;set('install',c.outcome==='accepted'?'ok':'mid','You chose: '+c.outcome+'.')}
 async function testPersist(){
  if(!navigator.storage?.persist)return['no','Not available here.'];
