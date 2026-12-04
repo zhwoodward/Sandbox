@@ -616,12 +616,14 @@ function borderDecor(){
     const size=(.55+r()*.75)*(1+1.1*d/M),rad=28*size;
     const kRoll=r(),kind0=d>220&&kRoll<.06?'palm':'plant';
     const deep=(px,py)=>inside(px,py)&&edgeDistance(course,px,py)>(kind0==='palm'?60:34);
-    if(d<12||deep(x,y-50*size)||deep(x-22*size,y-18*size)||deep(x+22*size,y-18*size))continue;
+    const above=inside(x,y-50*size)||inside(x,y-d-8);
+    if(d<12||deep(x,y-50*size)||inside(x-24*size,y)||inside(x+24*size,y))continue;
+    if(!above&&(inside(x-22*size,y-18*size)||inside(x+22*size,y-18*size)||inside(x,y-38*size)||d<rad*.5+18))continue;
     const gx=Math.floor(x/G),gy=Math.floor(y/G);let clash=false;
     for(let ix=gx-3;ix<=gx+3&&!clash;ix++)for(let iy=gy-3;iy<=gy+3&&!clash;iy++){const cell=grid.get(ix+','+iy);if(cell)clash=cell.some(p=>Math.hypot(p.x-x,p.y-y)<(p.rad+rad)*.52)}
     if(clash)continue;
     const roll=r(),kind=kind0==='palm'&&!inside(x,y-170*size)&&!inside(x+60*size,y-150*size)&&!inside(x-60*size,y-150*size)?'palm':d<260&&roll<.035?'torch':d<260&&roll<.06?'tiki':roll<.1?'rock':PLANTS[Math.floor(r()*PLANTS.length)];
-    const p={x,y,rad,size,kind,seed:r(),flip:r()<.5?-1:1,front:inside(x,y-50*size)||inside(x-22*size,y-18*size)||inside(x+22*size,y-18*size)||d<rad+14,dim:Math.round(Math.min(.9,Math.pow(Math.max(0,(d-50)/420),.8)*.9)*20)/20};
+    const p={x,y,rad,size,kind,seed:r(),flip:r()<.5?-1:1,front:above&&(inside(x,y-50*size)||d<rad+14),dim:Math.round(Math.min(.9,Math.pow(Math.max(0,(d-50)/420),.8)*.9)*20)/20};
     out.push(p);const key=gx+','+gy;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(p);
   }
   const torches=out.filter(p=>p.kind==='torch');
