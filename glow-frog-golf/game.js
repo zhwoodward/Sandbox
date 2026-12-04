@@ -8,7 +8,7 @@ const levels=[
   // Hole 1 · Tiki Shores — an S-shaped hole. Hook right around a big pond (or cut across it, with a
   // drum → bounce pad → ring combo onto its island), get forced left by a rock arc, then hook right through
   // a waist past a leaf → pad → ring combo, over a sand "Sahara" to a green guarded by a lion's-mouth trap.
-  {name:'Tiki Shores',par:6,fill:true,
+  {name:'Tiki Shores',par:8,fill:true,totems:[[330,3600],[1950,2750],[640,1480]],
    course:[{x:250,y:4200},{x:120,y:3950},{x:130,y:3600},{x:230,y:3250},{x:260,y:2900},{x:300,y:2550},{x:420,y:2250},{x:560,y:1950},{x:500,y:1650},{x:380,y:1350},{x:420,y:1050},{x:620,y:800},{x:820,y:560},{x:1100,y:380},{x:1450,y:300},{x:1800,y:380},{x:2050,y:620},{x:2120,y:950},{x:1980,y:1250},{x:1700,y:1450},{x:1640,y:1700},{x:1800,y:1950},{x:2050,y:2200},{x:2200,y:2550},{x:2220,y:2950},{x:2100,y:3300},{x:1850,y:3550},{x:1500,y:3750},{x:1300,y:4000},{x:1150,y:4220},{x:700,y:4300}],
    start:{x:560,y:4020},hole:{x:1450,y:745},
    fair:{
@@ -46,8 +46,8 @@ const levels=[
      {points:[[1200,4100],[1350,3950],[1300,3800],[1150,3900]]},
      {points:[[520,3150],[560,3030],[600,2960],[690,2960],[700,3060],[610,3150]],palms:[[640,3040]]}],
    barriers:[]},
-  {name:'Moonlit Marsh',par:7,course:[{x:280,y:360},{x:1000,y:360},{x:1050,y:520},{x:980,y:950},{x:1050,y:1320},{x:930,y:2100},{x:270,y:2100},{x:170,y:1930},{x:240,y:1450},{x:170,y:1080},{x:240,y:650}],start:{x:700,y:1900},hole:{x:600,y:500},barriers:[{a:{x:270,y:1250},b:{x:500,y:1250},r:14},{a:{x:760,y:740},b:{x:940,y:740},r:14}],puddles:[{x:630,y:1600,rx:255,ry:145},{x:610,y:960,rx:240,ry:155}],targets:[{x:790,y:1880},{x:360,y:1320},{x:840,y:1210},{x:430,y:570}],mines:[{x:430,y:1830},{x:780,y:1080}],drums:[],leaves:[],nets:[],snakes:[],sands:[{x:360,y:760,rx:150,ry:104}]},
-  {name:'Drum Run',par:5,course:[{x:310,y:260},{x:930,y:260},{x:1030,y:440},{x:1010,y:1050},{x:960,y:1510},{x:1020,y:1960},{x:880,y:2110},{x:280,y:2110},{x:170,y:1900},{x:210,y:1310},{x:170,y:820},{x:230,y:420}],start:{x:520,y:1880},hole:{x:820,y:610},barriers:[{a:{x:290,y:1380},b:{x:430,y:1380},r:14},{a:{x:770,y:1070},b:{x:930,y:1070},r:14}],puddles:[],targets:[{x:370,y:1680},{x:560,y:910},{x:790,y:760}],mines:[{x:350,y:1110}],drums:[{x:520,y:1510,angle:-1.07},{x:680,y:1220,angle:-1.94}],leaves:[{x:760,y:1740,angle:-2.38}],nets:[{x:700,y:870,r:36}],snakes:[{x:380,y:1000,rx:72,ry:50}],sands:[{x:470,y:720,rx:180,ry:110}]},
+  {name:'Moonlit Marsh',par:9,course:[{x:280,y:360},{x:1000,y:360},{x:1050,y:520},{x:980,y:950},{x:1050,y:1320},{x:930,y:2100},{x:270,y:2100},{x:170,y:1930},{x:240,y:1450},{x:170,y:1080},{x:240,y:650}],start:{x:700,y:1900},hole:{x:600,y:500},barriers:[{a:{x:270,y:1250},b:{x:500,y:1250},r:14},{a:{x:760,y:740},b:{x:940,y:740},r:14}],puddles:[{x:630,y:1600,rx:255,ry:145},{x:610,y:960,rx:240,ry:155}],targets:[{x:790,y:1880},{x:360,y:1320},{x:840,y:1210},{x:430,y:570}],mines:[{x:430,y:1830},{x:780,y:1080}],drums:[],leaves:[],nets:[],snakes:[],sands:[{x:360,y:760,rx:150,ry:104}]},
+  {name:'Drum Run',par:7,course:[{x:310,y:260},{x:930,y:260},{x:1030,y:440},{x:1010,y:1050},{x:960,y:1510},{x:1020,y:1960},{x:880,y:2110},{x:280,y:2110},{x:170,y:1900},{x:210,y:1310},{x:170,y:820},{x:230,y:420}],start:{x:520,y:1880},hole:{x:820,y:610},barriers:[{a:{x:290,y:1380},b:{x:430,y:1380},r:14},{a:{x:770,y:1070},b:{x:930,y:1070},r:14}],puddles:[],targets:[{x:370,y:1680},{x:560,y:910},{x:790,y:760}],mines:[{x:350,y:1110}],drums:[{x:520,y:1510,angle:-1.07},{x:680,y:1220,angle:-1.94}],leaves:[{x:760,y:1740,angle:-2.38}],nets:[{x:700,y:870,r:36}],snakes:[{x:380,y:1000,rx:72,ry:50}],sands:[{x:470,y:720,rx:180,ry:110}]},
   {name:'The Long Hook',par:16,course:[{x:360,y:350},{x:2260,y:350},{x:2390,y:620},{x:2370,y:1790},{x:2270,y:2440},{x:1970,y:2810},{x:1560,y:3000},{x:1190,y:3230},{x:950,y:3530},{x:910,y:4300},{x:1050,y:4920},{x:1450,y:5260},{x:1980,y:5450},{x:2330,y:5840},{x:2380,y:6960},{x:2300,y:7580},{x:2060,y:7940},{x:450,y:7940},{x:200,y:7720},{x:140,y:6850},{x:220,y:6000},{x:410,y:5430},{x:480,y:4830},{x:390,y:4000},{x:400,y:3310},{x:580,y:2890},{x:930,y:2590},{x:1500,y:2380},{x:1770,y:2090},{x:1850,y:1340},{x:1660,y:1040},{x:540,y:1020},{x:280,y:820}],start:{x:710,y:7510},hole:{x:670,y:660},barriers:[{a:{x:1000,y:7060},b:{x:1470,y:6970},r:16},{a:{x:690,y:4840},b:{x:830,y:4700},r:14},{a:{x:1740,y:5650},b:{x:1990,y:5790},r:15},{a:{x:1240,y:2600},b:{x:1430,y:2520},r:14},{a:{x:1860,y:1630},b:{x:2110,y:1600},r:15}],puddles:[
     {points:[[1150,7790],[1390,7770],[1580,7700],[1630,7550],[1580,7430],[1440,7380],[1350,7260],[1140,7300],[1050,7430],[1110,7570]]},
     {points:[[490,6450],[650,6370],[790,6410],[880,6550],[840,6740],[750,6890],[530,6940],[390,6820],[400,6610]]},
@@ -235,6 +235,7 @@ function awardPoints(amount,label,x=frog.x,y=frog.y){
 }
 function scoreLanding(){for(const target of targets){const d=Math.hypot(frog.x-target.x,frog.y-target.y);if(d<19){awardPoints(2,'+2',target.x,target.y);return}if(d<43){awardPoints(1,'+1',target.x,target.y);return}}}
 function inCup(){
+  if(typeof players!=='undefined'&&players.length&&!cupOpen())return false;
   // Match the black opening, with a little allowance for the frog's visible body.
   return Math.hypot(frog.x-hole.x,frog.y-hole.y)<=19*settings.cupSize+3*settings.frogSize;
 }
@@ -456,7 +457,7 @@ function update(dt){
 }
 function win(){
   won=true;winTime=0;winFrom={...frog};haptic(true);
-  clearTimeout(winTimer);winTimer=setTimeout(holeFinished,1300);
+  clearTimeout(winTimer);holedOut();
 }
 function reset(){
   if(typeof tgt!=='undefined'){tgt=null;tgtPhase='aim';tap=null}
@@ -466,10 +467,10 @@ function reset(){
   Object.assign(view,cameraTarget());
   hint.textContent=exploring?'Drag to explore · pinch to zoom.':'Drag back anywhere, then release to jump.';
 }
-// ===== Rounds, title screen and results =====
-// A round is the four holes back to back; strokes and points add up across them.
-// Cards are kept as a list of players so multiplayer can slot in later (fewest strokes wins, points break ties).
-const ROUND_KEY='glow-frog-round',BEST_KEY='glow-frog-best-round',HOLE_BEST_KEY='glow-frog-hole-best';
+// ===== Rounds, players, totems and the computer =====
+// A round is four holes. Each hole: light 3 tiki totems to open the cup, then hole out.
+// Hole score = points + 10 per stroke under par (−10 per stroke over). Highest total over 4 holes wins.
+const ROUND_KEY='glow-frog-round2',BEST_KEY='glow-frog-best-score',HOLE_BEST_KEY='glow-frog-hole-best2',SETUP_KEY='glow-frog-setup';
 const $=id=>document.getElementById(id),body=document.body;
 let mode='title',round=null,attract=null,bannerTimer=null;
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -477,25 +478,172 @@ function uiOpen(){return mode==='title'||!!document.querySelector('.screen:not(.
 function openScreen(id){for(const el of document.querySelectorAll('.screen'))el.classList.toggle('hidden',el.id!==id)}
 function closeScreens(){for(const el of document.querySelectorAll('.screen'))el.classList.add('hidden')}
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('.screen').classList.add('hidden');
-const toPar=n=>n===0?'E':(n>0?'+':'')+n,parCls=n=>n<0?'under':n>0?'over':'even';
+const toPar=n=>n===0?'E':(n>0?'+':'')+n,sign=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 function resultWord(s,par){if(s===1)return 'Frog in one!';const d=s-par;return d<=-3?'Albatross!':d===-2?'Eagle!':d===-1?'Birdie!':d===0?'Par':d===1?'Bogey':d===2?'Double bogey':'+'+d}
-function totals(card){let s=0,p=0,par=0,n=0;card.forEach((h,i)=>{if(h){s+=h.s;p+=h.p;par+=levels[i].par;n++}});return{s,p,par,n}}
-function cardHTML(card,now=-1){
-  let h='<thead><tr><th>Hole</th><th>Par</th><th>Strokes</th><th>Points</th></tr></thead><tbody>';
-  levels.forEach((L,i)=>{const r=card[i];h+=`<tr class="${i===now?'now':''}"><td class="name">${i+1}<small>${L.name}</small></td><td>${L.par}</td>`+(r?`<td class="${parCls(r.s-L.par)}">${r.s}</td><td class="pt">${r.p}</td>`:'<td class="dash">–</td><td class="dash">–</td>')+'</tr>'});
-  const t=totals(card);
-  h+=`<tr class="total"><td>Total</td><td>${t.par||'–'}</td><td class="${t.n?parCls(t.s-t.par):'dash'}">${t.n?t.s+' <small>('+toPar(t.s-t.par)+')</small>':'–'}</td><td class="pt">${t.n?t.p:'–'}</td></tr></tbody>`;
-  return h;
+const PAR_BONUS=10,STROKE_CAP=5;
+const OVER_PENALTY=5,holeScore=(r,par)=>r.p+(r.s<=par?PAR_BONUS*(par-r.s):-OVER_PENALTY*(r.s-par));
+// --- Players ---
+const SKINS=[
+  {body:'#b6ff3b',limb:'#8fe02a',limbDark:'#74c41c',bump:'#e2ff9a',eye:'#120a22',dot:'#b6ff3b'},
+  {body:'#ff6fbf',limb:'#e9479f',limbDark:'#c93184',bump:'#ffc2e3',eye:'#120a22',dot:'#ff6fbf'},
+  {body:'#ffa23a',limb:'#f07f12',limbDark:'#cc6406',bump:'#ffd7a3',eye:'#120a22',dot:'#ffa23a'},
+  {body:'#7fdcff',limb:'#4bbde8',limbDark:'#2f9cc8',bump:'#cdf1ff',eye:'#120a22',dot:'#7fdcff'}];
+const CPU_NAMES=['Moss','Bongo','Kiki'];
+
+let lastSeen=null,players=[],turnIdx=0,turnWait=0,wasMoving=false,cpu=null,cpuAim=null,toastTimer=null;
+const active=()=>players[turnIdx];
+const segD=(t,a,b)=>{if(Math.hypot(b.x-a.x,b.y-a.y)<.01)return Math.hypot(t.x-a.x,t.y-a.y);const c=closest(t.x,t.y,a,b);return Math.hypot(c.x-t.x,c.y-t.y)};
+const isCpuTurn=()=>mode!=='title'&&!!active()?.cpu;
+function setSkin(i){Object.assign(FROG,SKINS[i]||SKINS[0])}
+function makePlayers(cfg){return [{name:'You',cpu:false,skin:0,card:[]},...Array.from({length:cfg.cpus},(_,i)=>({name:CPU_NAMES[i],cpu:true,skin:i+1,level:cfg.level,card:[]}))]}
+// --- Totems ---
+function totemSpots(L){
+  if(L._totems)return L._totems;
+  if(L.totems)return L._totems=L.totems.map(([x,y])=>({x,y}));
+  // Auto: three spots spread along the hole, alternating sides of the straight line, away from hazards.
+  const sx=L.start.x,sy=L.start.y,hx=L.hole.x,hy=L.hole.y,dx=hx-sx,dy=hy-sy,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,out=[];
+  const ok=(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>90&&waterAt({x,y})<0&&sandAt({x,y})<0&&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+50});
+  const b=bounds();[[.22,1],[.5,-1],[.76,1]].forEach(([t,side])=>{let best=null,bv=-1;
+    for(let y=b.minY;y<b.maxY;y+=50)for(let x=b.minX;x<b.maxX;x+=50){const px=x-sx,py=y-sy,along=(px*ux+py*uy)/len,perp=(px*-uy+py*ux)*side;if(Math.abs(along-t)>.1||!ok(x,y))continue;const v=Math.min(perp,420)-Math.abs(along-t)*400;if(v>bv){bv=v;best={x,y}}}
+    out.push(best||{x:sx+dx*t,y:sy+dy*t})});
+  return L._totems=out;
 }
-// Title screen: the first hole drifts by in map view behind the logo.
+const totems=()=>totemSpots(levels[levelIndex]);
+function cupOpen(p=active()){return !p||p.lit.every(Boolean)}
+function checkTotems(){
+  const p=active();if(!p||won||mode==='title')return;
+  const from=lastSeen||frog;lastSeen={...frog};
+  totems().forEach((t,i)=>{if(p.lit[i])return;if(segD(t,from,frog)<34){p.lit[i]=true;const n=p.lit.filter(Boolean).length;awardPoints(5,`+5 totem ${n}/3`,t.x,t.y-70);haptic(true);
+    for(let k=0;k<18;k++)particles.push({x:t.x,y:t.y-60,vx:(Math.random()-.5)*160,vy:(Math.random()-.8)*140,life:.8,color:k%2?PAL.orange:PAL.lime});
+    if(n===3){pointTags.push({x:hole.x,y:hole.y-40,life:1.8,label:'Cup open!'});if(!p.cpu)toast('Cup open!')}
+    updateHud()}});
+}
+function drawTotem(t,i){
+  const lit=!!active()?.lit[i],k=1;
+  ctx.save();ctx.translate(t.x,t.y);
+  ctx.beginPath();ctx.ellipse(0,0,34,34*OVAL,0,0,Math.PI*2);
+  if(lit){ctx.fillStyle='rgba(255,122,26,.18)';ctx.fill()}else{ctx.setLineDash([5,6]);ctx.lineWidth=2;ctx.strokeStyle='rgba(61,255,176,.55)';ctx.stroke();ctx.setLineDash([])}
+  ctx.beginPath();ctx.ellipse(0,0,15,15*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.55)';ctx.fill();
+  const wood=lit?'#4a2a5e':'#30245a',carve=lit?PAL.orange:'#5a4b92',eye=lit?PAL.lime:'#3dffb0';
+  // Three stacked faces.
+  for(let f=0;f<3;f++){const y0=-f*26-4,w=13-f*.6;
+    ctx.beginPath();ctx.moveTo(-w,y0);ctx.lineTo(-w-1,y0-24);ctx.quadraticCurveTo(0,y0-29,w+1,y0-24);ctx.lineTo(w,y0);ctx.closePath();ctx.fillStyle=wood;ctx.fill();
+    ctx.fillStyle=carve;ctx.fillRect(-w+2,y0-20,2*w-4,3);
+    for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*5,y0-14,3.4,2.6,0,0,Math.PI*2);ctx.fillStyle=eye;ctx.globalAlpha=lit?1:.55;ctx.shadowColor=eye;ctx.shadowBlur=lit?10:5;ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1}
+    ctx.beginPath();ctx.moveTo(-6,y0-6);ctx.quadraticCurveTo(0,y0-1,6,y0-6);ctx.lineWidth=2.4;ctx.strokeStyle=carve;ctx.stroke()}
+  if(lit){const f=Math.sin(clock*9+i)*2;ctx.beginPath();ctx.moveTo(-6,-82);ctx.quadraticCurveTo(-7,-94,0,-106+f);ctx.quadraticCurveTo(7,-94,6,-82);ctx.closePath();ctx.fillStyle=PAL.orange;ctx.shadowColor=PAL.orange;ctx.shadowBlur=16;ctx.fill();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.moveTo(-3,-83);ctx.quadraticCurveTo(0,-92,0,-97+f);ctx.quadraticCurveTo(3,-90,3,-83);ctx.fillStyle='#ffe3a0';ctx.fill()}
+  else{ctx.font='600 13px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='rgba(200,255,233,.8)';ctx.fillText(String(i+1),0,-86)}
+  ctx.restore();
+}
+function drawCupLid(){
+  if(cupOpen())return;
+  ctx.save();ctx.translate(hole.x,hole.y);ctx.scale(settings.cupSize,settings.cupSize*OVAL);
+  circle(0,0,21,'#2a1f45');ctx.lineWidth=2.5;ctx.strokeStyle='#6d5fa0';ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.stroke();
+  for(let i=0;i<3;i++){const a=-Math.PI/2+i*Math.PI*2/3,on=active().lit[i];circle(Math.cos(a)*10,Math.sin(a)*10,3.6,on?PAL.orange:'#4b3d78',on?8:0)}
+  ctx.restore();
+}
+// --- HUD ---
+function updateHud(){
+  const p=active();if(!p)return;
+  const multi=players.length>1;
+  $('who').classList.toggle('hidden',!multi);if(multi){$('who').textContent=p.cpu?`${p.name}'s turn`:'Your turn';$('who').style.color=SKINS[p.skin].dot}
+  $('pips').innerHTML=p.lit.map(l=>`<i class="${l?'on':''}"></i>`).join('');
+  const L=levels[levelIndex],board=$('board');
+  board.classList.toggle('hidden',!multi);
+  if(multi)board.innerHTML=players.map((q,i)=>{const live=i===turnIdx?{s:strokes,p:points}:{s:q.strokes,p:q.points},tot=roundTotal(q)+(q.done?holeScore(live,L.par):live.p);return `<div class="${i===turnIdx?'now':''}${q.done?' done':''}"><i style="background:${SKINS[q.skin].dot}"></i>${q.name}<b>${tot}</b></div>`}).join('');
+}
+function toast(text){const t=$('turn-toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1400)}
+function roundTotal(p){return (p.card||[]).reduce((a,r,i)=>a+(r?holeScore(r,levels[i].par):0),0)}
+// --- Turns ---
+function stashPlayer(p){p.frog={...frog};p.heading=heading;p.strokes=strokes;p.points=points}
+function loadPlayer(i){
+  turnIdx=i;const p=players[i];
+  frog={...p.frog};heading=p.heading||0;strokes=p.strokes;points=p.points;combo=0;
+  shot=null;swim=null;eventFlight=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
+  tgt=null;tgtPhase='aim';tap=null;cpu=null;cpuAim=null;wasMoving=false;lastSeen=null;
+  strokesEl.textContent=strokes;$('points').textContent=points;setSkin(p.skin);updateHud();
+}
+function setupPlayers(){
+  const n=players.length;
+  players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.done=false;p.picked=false});
+  loadPlayer(0);
+}
+function nextTurn(){
+  stashPlayer(active());
+  for(let k=1;k<=players.length;k++){const i=(turnIdx+k)%players.length;if(!players[i].done){const changed=i!==turnIdx;loadPlayer(i);if(changed&&players.length>1)toast(players[i].cpu?`${players[i].name}'s turn`:'Your turn');return}}
+  holeFinished();
+}
+function shotEnded(){
+  const p=active();
+  if(strokes>=levels[levelIndex].par+STROKE_CAP){p.done=true;p.picked=true;pointTags.push({x:frog.x,y:frog.y-30,life:1.4,label:'Picked up'})}
+  turnWait=.75;
+}
+function holedOut(){active().done=true;stashPlayer(active());setTimeout(()=>{if(mode==='title')return;if(players.every(p=>p.done))holeFinished();else nextTurn()},1300)}
+function turnStep(dt){
+  if(mode==='title'||!players.length)return;
+  checkTotems();
+  if(wasMoving&&!moving&&!won)shotEnded();
+  wasMoving=moving;
+  if(turnWait>0){turnWait-=dt;if(turnWait<=0){turnWait=0;nextTurn()}return}
+  if(isCpuTurn()&&!moving&&!won&&!uiOpen())cpuStep(dt);
+  if(!moving)updateHud();
+}
+// --- Computer player: tries a fan of shots in a quick physics preview and picks the best, with aim error by level ---
+const CPU_LEVELS={easy:{ang:.16,pow:.2,pick:3},normal:{ang:.08,pow:.1,pick:2},hard:{ang:.03,pow:.04,pick:1}};
+function previewShot(p,ang){
+  const speed=settings.flightSpeed,mag=shotMag(p),pull=Math.pow(p,1/2.2),maxPhase=pull<=.2?0:pull<.5?1:2,save={...frog};
+  let vel={x:Math.cos(ang)*mag*speed,y:Math.sin(ang)*mag*speed},dur=(.25+.45*Math.sqrt(p))/speed;const lands=[],trace=[];
+  try{for(let ph=0;ph<=maxPhase;ph++){const r=simulate(vel,dur,true);trace.push(...r.points);lands.push(r.p);frog={...r.p};vel={x:r.vel.x*(ph===0?.4/speed:.34),y:r.vel.y*(ph===0?.4/speed:.34)};dur=ph===0?.38:.27}}finally{frog=save}
+  return{lands,trace,end:lands[lands.length-1]};
+}
+function rateShot(r,goal,p){
+  const lit=p.lit,ts=totems();let v=-Math.hypot(r.end.x-goal.x,r.end.y-goal.y),gain=0;
+  ts.forEach((t,i)=>{if(!lit[i]&&r.trace.some((q,k)=>k&&segD(t,r.trace[k-1],q)<28)){v+=500;gain++}});
+  const open=lit.filter(Boolean).length+gain>=3,cupR=19*settings.cupSize;
+  if(open&&r.lands.some(q=>Math.hypot(q.x-hole.x,q.y-hole.y)<cupR))v+=3000;
+  if(open&&!lit.every(Boolean))v+=0;
+  const first=r.lands[0];if(waterAt(first)>=0)v-=260;
+  for(const q of r.lands){if(sandAt(q)>=0)v-=120;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=220;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)v+=25}
+  return v;
+}
+function cpuGoal(p){const ts=totems();let best=null,bd=1e9;ts.forEach((t,i)=>{if(p.lit[i])return;const d=Math.hypot(t.x-frog.x,t.y-frog.y);if(d<bd){bd=d;best=t}});return best||hole}
+function cpuStep(dt){
+  const p=active();
+  if(!cpu){const goal=cpuGoal(p),a0=Math.atan2(goal.y-frog.y,goal.x-frog.x),cands=[];
+    for(let k=-12;k<=12;k++)for(const pw of [.12,.22,.34,.46,.58,.7,.82,.92,1])cands.push({ang:a0+k*.1,p:pw});
+    for(let k=0;k<16;k++)for(const pw of [.3,.7,1])cands.push({ang:k*Math.PI/8,p:pw});
+    cpu={goal,cands,i:0,best:[],t:0};return}
+  cpu.t+=dt;
+  if(cpu.i<cpu.cands.length){const until=Math.min(cpu.cands.length,cpu.i+40);for(;cpu.i<until;cpu.i++){const c=cpu.cands[cpu.i],r=previewShot(c.p,c.ang);cpu.best.push({...c,v:rateShot(r,cpu.goal,p),land:r.lands[0]})}
+    if(cpu.i>=cpu.cands.length){cpu.best.sort((a,b)=>b.v-a.v);const L=CPU_LEVELS[p.level]||CPU_LEVELS.normal,pick=cpu.best[Math.floor(Math.random()*Math.min(L.pick,cpu.best.length))];
+      cpu.shot={ang:pick.ang+(Math.random()*2-1)*L.ang,p:Math.max(.08,Math.min(1,pick.p*(1+(Math.random()*2-1)*L.pow)))};cpuAim={x:pick.land.x,y:pick.land.y}}
+    return}
+  if(cpu.t<1.1)return;
+  const c=cpu.shot,mag=shotMag(c.p),ux=Math.cos(c.ang),uy=Math.sin(c.ang);cpu=null;cpuAim=null;
+  launch({x:ux*mag,y:uy*mag,p:c.p,pull:Math.max(.05,Math.pow(c.p,1/2.2)),ux,uy});
+}
+function drawCpuAim(){
+  if(!cpuAim||!isCpuTurn()||moving)return;const k=1/zoom,dx=cpuAim.x-frog.x,dy=cpuAim.y-frog.y,D=Math.hypot(dx,dy),col=SKINS[active().skin].dot;
+  ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(frog.x,frog.y);ctx.quadraticCurveTo(frog.x+dx/2,frog.y+dy/2-D*.35,cpuAim.x,cpuAim.y);ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.ellipse(cpuAim.x,cpuAim.y,16*k,16*k*OVAL,0,0,Math.PI*2);ctx.lineWidth=3*k;ctx.strokeStyle=col;ctx.stroke();
+}
+function drawOtherFrogs(front){
+  if(mode==='title')return;
+  const me={frog,heading,shot,swim,eventFlight,won,whirlTrip,snakeAttack,aim};
+  players.forEach((p,i)=>{if(i===turnIdx||p.done||!p.frog||(p.frog.y>me.frog.y)!==front)return;
+    frog=p.frog;heading=p.heading||0;shot=null;swim=null;eventFlight=null;won=false;whirlTrip=null;snakeAttack=null;aim=null;setSkin(p.skin);
+    try{drawFrog()}finally{({frog,heading,shot,swim,eventFlight,won,whirlTrip,snakeAttack,aim}=me);setSkin(active().skin)}});
+}
+// --- Title, setup and holes ---
 function showTitle(){
   mode='title';round=load(ROUND_KEY,null);closeScreens();menuPanel.classList.add('hidden');body.classList.add('on-title');$('title-screen').classList.remove('hidden');
   const live=round&&round.hole<levels.length;
   $('continue-round').classList.toggle('hidden',!live);
-  if(live){const t=totals(round.card);$('continue-sub').textContent=`Hole ${round.hole+1} of ${levels.length}`+(t.n?` · ${toPar(t.s-t.par)} · ${t.p} points`:'')}
+  if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`Hole ${round.hole+1} of ${levels.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
   $('new-round').classList.toggle('ghost',live);$('new-round').classList.toggle('primary',!live);$('new-round').classList.toggle('tall',!live);
-  const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best.s} strokes (${toPar(best.s-best.par)})</b> · <b>${best.p} points</b>`:'';
-  loadHole(live?round.hole:0);
+  const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best} points</b>`:'';
+  players=[];loadHole(live?round.hole:0);
   exploring=true;setZoom(.27);attract={t:0};
 }
 function attractStep(dt){
@@ -508,34 +656,55 @@ function loadHole(index){
   course=level.course;start=level.start;hole=level.hole;barriers=level.barriers;puddles=level.puddles;targets=level.targets;mines=level.mines;drums=level.drums;leaves=level.leaves;nets=level.nets;snakes=level.snakes;sands=level.sands;hawks=level.hawks||[];whirls=level.whirls||[];crocs=level.crocs||[];
   $('par').textContent=`par ${level.par}`;
   $('hole-name').textContent=mode==='practice'?`Practice · ${level.name}`:`Hole ${index+1} of ${levels.length} · ${level.name}`;
-  reset();
+  reset();totemSpots(level);
+  if(players.length)setupPlayers();
 }
 function playHole(index){
   if(exploring&&mode!=='title')exploreButton.click();
-  leaveTitle();closeScreens();loadHole(index);
+  leaveTitle();closeScreens();loadHole(index);Object.assign(view,cameraTarget());
   clearTimeout(bannerTimer);const L=levels[index];
-  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${levels.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=`Par ${L.par}`;
-  $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2200);
+  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${levels.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=`Par ${L.par} · light 3 totems to open the cup`;
+  $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
 }
-function newRound(){mode='round';round={hole:0,card:levels.map(()=>null)};save(ROUND_KEY,round);playHole(0)}
-function continueRound(){mode='round';round=load(ROUND_KEY,null);if(!round)return newRound();playHole(round.hole)}
-function practiceHole(i){mode='practice';playHole(i)}
+function showSetup(){
+  const cfg=load(SETUP_KEY,{cpus:1,level:'normal'});
+  const sync=()=>{for(const b of document.querySelectorAll('[data-cpus]'))b.setAttribute('aria-pressed',String(+b.dataset.cpus===cfg.cpus));for(const b of document.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',String(b.dataset.level===cfg.level));$('level-row').classList.toggle('hidden',!cfg.cpus)};
+  for(const b of document.querySelectorAll('[data-cpus]'))b.onclick=()=>{cfg.cpus=+b.dataset.cpus;sync()};
+  for(const b of document.querySelectorAll('[data-level]'))b.onclick=()=>{cfg.level=b.dataset.level;sync()};
+  $('setup-start').onclick=()=>{save(SETUP_KEY,cfg);newRound(cfg)};
+  sync();openScreen('setup-screen');
+}
+function newRound(cfg){mode='round';players=makePlayers(cfg);round={hole:0,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:[]}))};save(ROUND_KEY,round);playHole(0)}
+function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup();mode='round';players=round.players.map(p=>({...p,card:p.card||[]}));playHole(round.hole)}
+function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:0,card:[]}];playHole(i)}
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
-  $('hole-picks').innerHTML=levels.map((L,i)=>{const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${i+1}</span><span class="t">${L.name}<small>Par ${L.par}</small></span><span class="b">${b?`Best ${b.s}<br>${b.p} pts`:''}</span></button>`}).join('');
+  $('hole-picks').innerHTML=levels.map((L,i)=>{const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${i+1}</span><span class="t">${L.name}<small>Par ${L.par}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
   for(const b of document.querySelectorAll('.hole-pick'))b.onclick=()=>practiceHole(+b.dataset.hole);
   openScreen('practice-screen');
 }
+// --- Results ---
+function standingsHTML(rows,cols){
+  return `<thead><tr><th>Player</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`+rows.map(r=>`<tr class="${r.me?'now':''}"><td class="name"><i class="dot" style="background:${r.dot}"></i>${r.name}</td>${r.cells.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+'</tbody>';
+}
+function scorecardHTML(){
+  const cols=[...levels.map((_,i)=>'H'+(i+1)),'Total'];
+  const src=round?round.players:players;
+  return standingsHTML(src.map((p,i)=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[...levels.map((L,h)=>p.card[h]?holeScore(p.card[h],L.par):'<span class="dash">–</span>'),`<b class="pt">${roundTotal(p)}</b>`]})),cols);
+}
 function holeFinished(){
-  const L=levels[levelIndex],res={s:strokes,p:points};
-  const best=load(HOLE_BEST_KEY,{}),b=best[levelIndex];if(!b||res.s<b.s||(res.s===b.s&&res.p>b.p)){best[levelIndex]=res;save(HOLE_BEST_KEY,best)}
+  stashPlayer(active());
+  const L=levels[levelIndex],me=players[0],res={s:me.strokes,p:me.points},sc=holeScore(res,L.par);
+  const best=load(HOLE_BEST_KEY,{});if(best[levelIndex]==null||sc>best[levelIndex]){best[levelIndex]=sc;save(HOLE_BEST_KEY,best)}
   $('result-eyebrow').textContent=(mode==='practice'?'PRACTICE · ':`HOLE ${levelIndex+1} · `)+L.name.toUpperCase();
-  const w=$('result-word');w.textContent=resultWord(res.s,L.par);w.classList.toggle('over',res.s>L.par&&res.s!==1);
-  $('result-strokes').textContent=res.s;$('result-par').textContent=L.par;$('result-points').textContent=res.p;
+  const w=$('result-word');w.textContent=me.picked?'Picked up':resultWord(res.s,L.par);w.classList.toggle('over',res.s>L.par&&res.s!==1);
+  $('result-strokes').textContent=res.s;$('result-points').textContent=res.p;$('result-score').textContent=sc;
+  $('result-breakdown').textContent=`${res.p} points ${sign(sc-res.p)} par bonus (+10 per stroke under par, −5 per stroke over)`;
   const card=$('result-card'),next=$('result-next'),again=$('result-again'),title=$('result-title');
   if(mode==='round'){
-    round.card[levelIndex]=res;round.hole=levelIndex+1;save(ROUND_KEY,round);
-    card.innerHTML=cardHTML(round.card,levelIndex);card.classList.remove('hidden');
+    players.forEach((p,i)=>{round.players[i].card[levelIndex]={s:p.strokes,p:p.points}});round.hole=levelIndex+1;save(ROUND_KEY,round);
+    const multi=players.length>1;card.classList.toggle('hidden',!multi&&false);
+    card.innerHTML=multi?standingsHTML(round.players.map(p=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[p.card[levelIndex].s,p.card[levelIndex].p,`<b>${holeScore(p.card[levelIndex],L.par)}</b>`,`<b class="pt">${roundTotal(p)}</b>`]})).sort((a,b)=>parseInt(b.cells[3].replace(/<[^>]+>/g,''))-parseInt(a.cells[3].replace(/<[^>]+>/g,''))),['Strokes','Pts','Hole','Total']):scorecardHTML();
     const last=levelIndex>=levels.length-1;next.textContent=last?'See final score':`Next: Hole ${levelIndex+2}`;next.onclick=last?showFinal:()=>playHole(levelIndex+1);
     again.classList.add('hidden');title.classList.add('hidden');
   }else{
@@ -546,23 +715,25 @@ function holeFinished(){
   openScreen('result-screen');
 }
 function showFinal(){
-  const t=totals(round.card),d=t.s-t.par,w=$('final-word');
-  w.textContent=d===0?'Even par':toPar(d);w.classList.toggle('over',d>0);
-  $('final-strokes').textContent=t.s;$('final-par').textContent=t.par;$('final-points').textContent=t.p;
-  const best=load(BEST_KEY,null),badges=[];
-  if(!best||t.s<best.s||(t.s===best.s&&t.p>best.p)){save(BEST_KEY,{s:t.s,p:t.p,par:t.par});if(best)badges.push('New best round')}
-  if(best&&t.p>best.p)badges.push('Most points yet');
+  const ranked=round.players.map(p=>({...p,total:roundTotal(p)})).sort((a,b)=>b.total-a.total),me=round.players[0],myTotal=roundTotal(me),multi=round.players.length>1;
+  const w=$('final-word');
+  if(multi){const top=ranked[0],tie=ranked[1]&&ranked[1].total===top.total;w.textContent=tie?'Tie!':top.cpu?`${top.name} wins`:'You win!';w.classList.toggle('over',!tie&&top.cpu)}
+  else{w.textContent=`${myTotal} points`;w.classList.remove('over')}
+  const strokesTotal=me.card.reduce((a,r)=>a+(r?r.s:0),0),parTotal=levels.reduce((a,L)=>a+L.par,0);
+  $('final-strokes').textContent=strokesTotal;$('final-par').textContent=toPar(strokesTotal-parTotal);$('final-points').textContent=myTotal;
+  const best=load(BEST_KEY,null),badges=[];if(best==null||myTotal>best){save(BEST_KEY,myTotal);if(best!=null)badges.push('New best round')}
   $('final-badges').innerHTML=badges.map(b=>`<span class="badge">${b}</span>`).join('');
-  $('final-card').innerHTML=cardHTML(round.card);
-  save(ROUND_KEY,null);round=null;
+  $('final-card').innerHTML=scorecardHTML();
+  save(ROUND_KEY,null);
+  $('final-again').onclick=()=>newRound(load(SETUP_KEY,{cpus:round.players.length-1,level:'normal'}));
   openScreen('final-screen');
 }
-$('new-round').onclick=newRound;$('continue-round').onclick=continueRound;$('practice').onclick=showPractice;
+$('new-round').onclick=showSetup;$('continue-round').onclick=continueRound;$('practice').onclick=showPractice;
 $('howto-button').onclick=()=>openScreen('howto-screen');$('title-settings').onclick=()=>settingsPanel.classList.remove('hidden');
-$('final-again').onclick=newRound;$('final-title').onclick=showTitle;
+$('final-title').onclick=showTitle;
 $('resume').onclick=()=>menuPanel.classList.add('hidden');
 $('quit').onclick=()=>{if(mode==='round'&&round){round.hole=levelIndex;save(ROUND_KEY,round)}if(exploring)exploreButton.click();showTitle()};
-$('scorecard-button').onclick=()=>{menuPanel.classList.add('hidden');$('scorecard-card').innerHTML=cardHTML(round?round.card:[],levelIndex);openScreen('scorecard-screen')};
+$('scorecard-button').onclick=()=>{menuPanel.classList.add('hidden');$('scorecard-card').innerHTML=scorecardHTML();openScreen('scorecard-screen')};
 document.getElementById('menu-button').addEventListener('click',()=>{$('scorecard-button').classList.toggle('hidden',mode!=='round');$('reset').classList.toggle('hidden',mode==='round');$('quit').lastChild.textContent=mode==='round'?'Save and quit to title':'Quit to title'});
 // ===== Firing style: target + power meter (optional) =====
 // Drag anywhere to slide the target (relative, like an invisible joystick), tap to lock it,
@@ -586,7 +757,7 @@ function clampTarget(){if(!tgt)return;let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math
   if(edgeDistance(course,tgt.x,tgt.y)<2)tgt.blocked=true;
 }
 function initTarget(){const dx=hole.x-frog.x,dy=hole.y-frog.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,maxRange()*.6);tgt={x:frog.x+dx/d*r,y:frog.y+dy/d*r};tgtPhase='aim';meterT=0}
-function targetReady(){return fireMode==='target'&&mode!=='title'&&!moving&&!won&&!exploring}
+function targetReady(){return fireMode==='target'&&mode!=='title'&&!moving&&!won&&!exploring&&!isCpuTurn()&&turnWait<=0}
 function targetStep(dt){
   const show=targetReady();
   if(show&&!tgt)initTarget();
@@ -657,7 +828,7 @@ canvas.addEventListener('pointerdown',e=>{
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
   if(exploring){if(pointers.size>=2){const center=pointerCenter();pinch={distance:pointerDistance(),zoom,anchor:{x:(center.x-view.x)/view.s,y:(center.y-view.y)/view.s}}}return}
   if(pointers.size>=2){aim=null;aimTarget=null;aimAngle=null;dragStart=null;tap=null;gestureBlocked=true;return}
-  if(moving||won||uiOpen()||gestureBlocked)return;
+  if(moving||won||uiOpen()||gestureBlocked||isCpuTurn())return;
   if(fireMode==='target'){targetDown(e);return}
   dragStart={x:e.clientX,y:e.clientY};aimTarget={...frog};aimAngle=null;aim={...frog};
 });
@@ -685,7 +856,7 @@ function endPointer(e,cancel=false){
 }
 canvas.addEventListener('pointerup',e=>endPointer(e));canvas.addEventListener('pointercancel',e=>endPointer(e,true));
 canvas.addEventListener('wheel',e=>{if(!exploring)return;e.preventDefault();setZoom(zoom*Math.exp(-e.deltaY*.002),e.clientX,e.clientY)},{passive:false});
-document.querySelector('#reset').onclick=()=>{menuPanel.classList.add('hidden');reset()};
+document.querySelector('#reset').onclick=()=>{menuPanel.classList.add('hidden');loadHole(levelIndex)};
 // ===== Art: blacklight tiki arcade =====
 // One palette for the whole game, so course, scenery, hazards and UI read as one brand.
 const PAL=(()=>{const mint='#3dffb0',mintHi='#c8ffe9',lime='#b6ff3b',violet='#7b5cff',pink='#ff4fa8',orange='#ff7a1a',orangeHi='#ffc48a',cream='#fff1d6',green='#1f8a4a',greenDark='#145c33';
@@ -1167,6 +1338,7 @@ function uprights(){
   for(const isl of islands()){for(const it of isl.items)out.push({k:it.y-(it.lift||0),it,isl});
     if(isl.snake){const sp=snakes.find(p=>p.x===isl.x&&p.y===isl.y);if(sp)out.push({k:sp.y,snake:sp})}}
   for(const rk of rockList())out.push({k:rk.y,rock:rk});
+  totemSpots(levels[levelIndex]).forEach((t,i)=>out.push({k:t.y,totem:t,ti:i}));
   out.sort((p,q)=>p.k-q.k);
   return course._up=out;
 }
@@ -1176,6 +1348,7 @@ function drawPalms(front){
   const fade=it=>{if(!front)return 1;const cx=it.x+it.lean*it.H*.4,cy=it.y-it.H;return Math.hypot(frog.x-cx,frog.y-cy)<it.H*.45?.35:1};
   for(const u of uprights()){
     if(u.snake){const sp=u.snake;if((snakeAttack?.patch===sp||snakeRetreat?.patch===sp)&&(sp.y>frog.y)===front)drawSnakeBody(sp);continue}
+    if(u.totem){if((u.totem.y>frog.y)===front&&mode!=='title')drawTotem(u.totem,u.ti);continue}
     if(u.rock){const k=u.rock;if((k.y>frog.y)!==front||!onScreen(r,k.x,k.y,90))continue;drawTallRock(k);continue}
     const it=u.it;
     if(!onScreen(r,it.x,it.y,it.type==='palm'?220:70))continue;
@@ -1668,7 +1841,7 @@ function mapSnapshot(){
     return course._snap={c,x:b.minX-M,y:b.minY-M,w:w/k,h:h/k};
   }catch(e){return course._snap=null}
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);targetStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawTarget();drawAim();drawFrog();drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawHole();drawCupLid();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawFrog();drawOtherFrogs(true);drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');

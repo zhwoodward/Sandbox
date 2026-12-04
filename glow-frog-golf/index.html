@@ -151,15 +151,32 @@ body.on-title .hud,body.on-title .bottom,body.on-title .explore-zoom{display:non
 .meter.full{border-color:var(--lime);box-shadow:0 0 18px #b6ff3b88}.meter.full .fill{background:var(--lime)}
 .fire-tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));padding:7px 14px;border-radius:99px;font-size:13px;font-weight:500;color:var(--cream);white-space:nowrap;pointer-events:none}
 body.on-title .meter,body.on-title .fire-tip{display:none!important}
+
+.seg.four{grid-template-columns:repeat(4,1fr)}.seg.three{grid-template-columns:repeat(3,1fr)}
+.who{font-size:14px;font-weight:600;margin-top:1px}
+.pips{display:flex;justify-content:flex-end;gap:5px;margin-top:5px}
+.pips i{width:10px;height:14px;border-radius:3px 3px 2px 2px;background:#2a1f45;border:1.5px solid #6d5fa0}
+.pips i.on{background:var(--orange);border-color:#ffc48a;box-shadow:0 0 8px #ff7a1a}
+.board{position:absolute;left:4px;top:60px;display:grid;gap:3px;font-size:13px;font-weight:500;color:var(--mute);text-shadow:0 1px 6px #000}
+.board div{display:flex;align-items:center;gap:6px}.board div.now{color:var(--cream)}.board div.done{opacity:.55}
+.board i{width:9px;height:9px;border-radius:50%}.board b{margin-left:4px;color:var(--orange);font-weight:600}
+.turn-toast{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translate(-50%,-6px);padding:8px 16px;border-radius:99px;font-size:15px;font-weight:600;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:2}
+.turn-toast.show{opacity:1;transform:translate(-50%,0)}
+.card i.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.sub.small{font-size:13px;margin:6px 0 0}
+body.on-title .turn-toast{display:none}
 </style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
 <div class="hud">
+  <div class="board hidden" id="board"></div>
   <button id="menu-button" class="round plaque" aria-label="Open menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <div class="score" aria-live="polite">
     <div class="hole" id="hole-name">Hole 1 · Tiki Shores</div>
+    <div class="who hidden" id="who">Your turn</div>
     <div class="line"><b id="strokes">0</b><span id="par">par 6</span></div>
     <span class="points"><b id="points">0</b> points</span>
+    <div class="pips" id="pips" aria-label="Totems lit"></div>
   </div>
 </div>
 
@@ -218,7 +235,7 @@ body.on-title .meter,body.on-title .fire-tip{display:none!important}
   <div class="logo"><span class="glow">Glow</span><span class="name">Frog Golf</span><p class="tag">Four holes of blacklight tiki golf</p></div>
   <div class="actions">
     <button class="btn primary tall hidden" id="continue-round">Continue round<span class="sub-label" id="continue-sub"></span></button>
-    <button class="btn primary tall" id="new-round">New round<span class="sub-label">Holes 1–4 · scores add up</span></button>
+    <button class="btn primary tall" id="new-round">New round<span class="sub-label">4 holes · solo or vs the computer</span></button>
     <button class="btn ghost" id="practice">Practice a hole</button>
     <div class="links"><button id="howto-button">How to play</button><button id="title-settings">Settings</button></div>
     <p class="best" id="best-round"></p>
@@ -227,7 +244,18 @@ body.on-title .meter,body.on-title .fire-tip{display:none!important}
 
 <div class="meter hidden" id="meter" aria-hidden="true"><div class="fill" id="meter-fill"></div></div>
 
+<div class="turn-toast plaque" id="turn-toast" aria-live="polite"></div>
 <div class="banner" id="banner" aria-live="polite"><div class="k" id="banner-k">HOLE 1 OF 4</div><div class="n" id="banner-n">Tiki Shores</div><div class="p" id="banner-p">Par 6</div></div>
+
+<div class="overlay hidden screen" id="setup-screen" role="dialog" aria-modal="true" aria-label="New round"><div class="sign">
+  <div class="head"><h2>New round</h2><button class="close" data-close aria-label="Back">×</button></div>
+  <p class="seg-label">Opponents</p>
+  <div class="seg four" role="group" aria-label="Computer opponents"><button data-cpus="0">Solo</button><button data-cpus="1">1 CPU</button><button data-cpus="2">2 CPU</button><button data-cpus="3">3 CPU</button></div>
+  <div id="level-row"><p class="seg-label">Computer skill</p>
+  <div class="seg three" role="group" aria-label="Computer skill"><button data-level="easy">Easy</button><button data-level="normal">Normal</button><button data-level="hard">Hard</button></div></div>
+  <p class="sub">Players take turns, one hop each. Light 3 totems to open the cup. Most points after 4 holes wins.</p>
+  <button class="btn primary" id="setup-start">Start round</button>
+</div></div>
 
 <div class="overlay hidden screen" id="practice-screen" role="dialog" aria-modal="true" aria-label="Practice"><div class="sign">
   <div class="head"><h2>Practice</h2><button class="close" data-close aria-label="Back">×</button></div>
@@ -240,8 +268,9 @@ body.on-title .meter,body.on-title .fire-tip{display:none!important}
   <ul class="howto">
     <li><i>1</i><span>Drag back anywhere and let go to hop. Drag further for a bigger jump.</span></li>
     <li><i>2</i><span>Tap the map button to look around before a shot. Pinch to zoom.</span></li>
-    <li><i>3</i><span>Hit rings, drums, leaves and lily pads for points. Chain them for a combo.</span></li>
-    <li><i>4</i><span>A round is four holes. Fewest strokes wins; on a tie, more points wins.</span></li>
+    <li><i>3</i><span>The cup is sealed. Hop past all 3 tiki totems to light them and open it.</span></li>
+    <li><i>4</i><span>Hit rings, drums, leaves and lily pads for points. Chain them for a combo.</span></li>
+    <li><i>5</i><span>Hole score = points + 10 for each stroke under par (−5 for each over). Highest total after 4 holes wins.</span></li>
   </ul>
   <button class="btn primary" data-close>Got it</button>
 </div></div>
@@ -249,7 +278,8 @@ body.on-title .meter,body.on-title .fire-tip{display:none!important}
 <div class="overlay hidden screen" id="result-screen" role="dialog" aria-modal="true" aria-label="Hole complete"><div class="sign">
   <div class="eyebrow" id="result-eyebrow">HOLE 1 · TIKI SHORES</div>
   <div class="result-word" id="result-word">Birdie!</div>
-  <div class="stats"><div class="stat"><b id="result-strokes">5</b><span>strokes</span></div><div class="stat"><b id="result-par">6</b><span>par</span></div><div class="stat pts"><b id="result-points">12</b><span>points</span></div></div>
+  <div class="stats"><div class="stat"><b id="result-strokes">5</b><span>strokes</span></div><div class="stat"><b id="result-points">12</b><span>points</span></div><div class="stat pts"><b id="result-score">22</b><span>hole score</span></div></div>
+  <p class="sub small" id="result-breakdown"></p>
   <table class="card" id="result-card"></table>
   <button class="btn primary" id="result-next">Next hole</button>
   <button class="btn ghost hidden" id="result-again">Play again</button>
@@ -259,7 +289,7 @@ body.on-title .meter,body.on-title .fire-tip{display:none!important}
 <div class="overlay hidden screen" id="final-screen" role="dialog" aria-modal="true" aria-label="Round complete"><div class="sign">
   <div class="eyebrow">ROUND COMPLETE</div>
   <div class="result-word" id="final-word">+2</div>
-  <div class="stats"><div class="stat"><b id="final-strokes">0</b><span>strokes</span></div><div class="stat"><b id="final-par">0</b><span>par</span></div><div class="stat pts"><b id="final-points">0</b><span>points</span></div></div>
+  <div class="stats"><div class="stat"><b id="final-strokes">0</b><span>strokes</span></div><div class="stat"><b id="final-par">E</b><span>to par</span></div><div class="stat pts"><b id="final-points">0</b><span>your score</span></div></div>
   <div id="final-badges"></div>
   <table class="card" id="final-card"></table>
   <button class="btn primary" id="final-again">New round</button>
