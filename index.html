@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sandbox</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sandbox">
+<meta name="theme-color" content="#16191c">
+<style>
+:root{color-scheme:dark;--bg:#16191c;--panel:#1f2327;--line:#2e343a;--ink:#f2f4f5;--mute:#9aa5ae;--red:#e8251a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;
+ padding:calc(env(safe-area-inset-top) + 24px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 18px)}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-size:34px;line-height:1.05;margin:0 0 4px;display:flex;align-items:center;gap:12px}
+h1 i{width:22px;height:22px;border-radius:50%;background:var(--red);box-shadow:0 0 0 5px #2b3035}
+.sub{color:var(--mute);margin:0 0 24px}
+a.p{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;color:inherit;text-decoration:none;min-height:44px}
+a.p:active{background:#2a2f34}
+a.p b{display:block;font-size:18px}
+a.p span{color:var(--mute);font-size:14px}
+.empty,.foot{color:var(--mute);font-size:14px}
+.foot{margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><i></i>Sandbox</h1>
+  <p class="sub">Test builds from Claude.</p>
+  <div id="list"><p class="empty">Loading projects…</p></div>
+  <p class="foot" id="foot"></p>
+</div>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+fetch('projects.json',{cache:'no-store'}).then(r=>r.json()).then(ps=>{
+  document.getElementById('list').innerHTML=ps.length?ps.map(p=>`<a class="p" href="${esc(p.path)}"><b>${esc(p.name)}</b><span>${esc(p.note||'')}</span></a>`).join(''):'<p class="empty">No projects yet.</p>';
+}).catch(()=>{document.getElementById('list').innerHTML='<p class="empty">Could not load the project list.</p>'});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+document.getElementById('foot').textContent=navigator.onLine?'':'Offline: showing saved copies.';
+}
+</script>
+</body>
+</html>
