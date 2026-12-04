@@ -5,16 +5,35 @@ let PLAY_ZOOM=.6;try{const z=parseFloat(localStorage.getItem('glow-frog-zoom'));
 const W=1200,H=2340,R=5.25,MAX_PULL=85;
 const levelOneCourse=[{x:47,y:181},{x:352,y:181},{x:367,y:225},{x:352,y:342},{x:285,y:392},{x:342,y:453},{x:353,y:667},{x:318,y:697},{x:66,y:697},{x:44,y:662},{x:46,y:504},{x:107,y:454},{x:49,y:406},{x:37,y:277}].map(({x,y})=>({x:x*3,y:y*3}));
 const levels=[
-  // Hole 1 · Tiki Shores — open meadow into a gentle dogleg right. Intro hole, about 4–5 shots.
-  {name:'Tiki Shores',par:5,course:[{x:350,y:3470},{x:130,y:3360},{x:90,y:3000},{x:160,y:2560},{x:270,y:2100},{x:400,y:1660},{x:570,y:1230},{x:740,y:830},{x:860,y:500},{x:1000,y:260},{x:1240,y:170},{x:1430,y:250},{x:1490,y:520},{x:1440,y:820},{x:1300,y:1060},{x:1190,y:1360},{x:1130,y:1700},{x:1110,y:2050},{x:1080,y:2380},{x:1190,y:2740},{x:1220,y:3110},{x:1100,y:3410},{x:720,y:3480}],
+  // Hole 1 · Tiki Shores — strategic intro. A pond splits the middle: carry it, skirt it right past a ring
+  // and a mine, or take the narrow left strip where a net can bounce you on. A rock cape juts in at the
+  // bend, a snake hides in the right-hand planting, a leaf launcher waits at the corner, mines lurk in
+  // the left foliage, and a sand "lion's mouth" guards the front of the green.
+  {name:'Tiki Shores',par:5,
+   course:[{x:350,y:3470},{x:130,y:3360},{x:90,y:3000},{x:160,y:2560},{x:270,y:2100},{x:400,y:1660},{x:570,y:1230},{x:740,y:830},{x:860,y:500},{x:1000,y:260},{x:1240,y:170},{x:1430,y:250},{x:1490,y:520},{x:1440,y:820},{x:1300,y:1060},{x:1190,y:1360},{x:1130,y:1700},{x:1110,y:2050},{x:1080,y:2380},{x:1190,y:2740},{x:1220,y:3110},{x:1100,y:3410},{x:720,y:3480}],
    start:{x:520,y:3230},hole:{x:1190,y:440},
-   barriers:[{a:{x:1000,y:1700},b:{x:1065,y:1585},r:15}],
-   puddles:[{points:[[330,2000],[420,1890],[540,1880],[600,1960],[560,2060],[430,2090]]},{points:[[1060,2690],[1010,2600],[910,2590],[870,2670],[920,2750],[1010,2760]]}],
-   targets:[{x:570,y:2520},{x:800,y:1560},{x:1010,y:990}],
-   mines:[{x:960,y:2250}],
+   fairway:[{x:520,y:3230},{x:600,y:2700},{x:900,y:2420},{x:970,y:1950},{x:880,y:1550},{x:930,y:1180},{x:1060,y:850},{x:1190,y:440}],
+   rocks:[{r:17,points:[[470,1630],[545,1570],[610,1505],[650,1430]]},{r:16,points:[[860,640],[905,560],[975,505]]}],
+   puddles:[
+     {points:[[430,2020],[540,1930],[700,1940],[850,2030],[880,2160],[800,2290],[640,2320],[480,2260],[420,2140]]},
+     {points:[[1060,2690],[1010,2600],[910,2590],[870,2670],[920,2750],[1010,2760]]}],
+   targets:[{x:570,y:2520},{x:985,y:1960},{x:1010,y:990}],
+   mines:[{x:960,y:2280},{x:790,y:930},{x:705,y:1065}],
    drums:[{x:300,y:2930,angle:-1.2},{x:880,y:2860,angle:-1.95}],
-   leaves:[],nets:[],snakes:[],
-   sands:[{points:[[1290,610],[1400,560],[1450,650],[1390,740],[1300,720]]}]},
+   leaves:[{x:930,y:1260,angle:-1.0}],
+   nets:[{x:335,y:2230,r:34}],
+   snakes:[{x:1035,y:1490,rx:70,ry:48}],
+   sands:[{points:[[1120,560],[1260,555],[1235,640],[1150,650]]},{points:[[1330,640],[1420,600],[1450,690],[1380,750]]}],
+   beds:[
+     {points:[[110,3340],[300,3420],[340,3330],[210,3190],[115,3150]]},
+     {points:[[130,2960],[260,2900],[300,2720],[255,2540],[185,2470],[150,2680]]},
+     {points:[[300,1960],[400,1925],[455,1780],[430,1650],[560,1515],[660,1420],[610,1300],[490,1330],[385,1590],[300,1810]],palms:[[400,1740],[440,1800]]},
+     {points:[[610,1200],[700,1185],[765,1000],[860,820],[880,700],[800,700],[700,900],[630,1080]]},
+     {points:[[990,1790],[1100,1770],[1150,1500],[1175,1300],[1120,1265],[1040,1350],[960,1560],[950,1710]]},
+     {points:[[1000,300],[1200,230],[1400,280],[1445,390],[1300,335],[1100,355],[985,420]]},
+     {points:[[1350,800],[1445,760],[1440,900],[1330,1000],[1290,920]],palms:[[1385,860],[1365,935]]},
+     {points:[[1130,2470],[1190,2700],[1230,2950],[1150,2950],[1090,2700],[1060,2520]]}],
+   barriers:[]},
   {name:'Moonlit Marsh',par:7,course:[{x:280,y:360},{x:1000,y:360},{x:1050,y:520},{x:980,y:950},{x:1050,y:1320},{x:930,y:2100},{x:270,y:2100},{x:170,y:1930},{x:240,y:1450},{x:170,y:1080},{x:240,y:650}],start:{x:700,y:1900},hole:{x:600,y:500},barriers:[{a:{x:270,y:1250},b:{x:500,y:1250},r:14},{a:{x:760,y:740},b:{x:940,y:740},r:14}],puddles:[{x:630,y:1600,rx:255,ry:145},{x:610,y:960,rx:240,ry:155}],targets:[{x:790,y:1880},{x:360,y:1320},{x:840,y:1210},{x:430,y:570}],mines:[{x:430,y:1830},{x:780,y:1080}],drums:[],leaves:[],nets:[],snakes:[],sands:[{x:360,y:760,rx:150,ry:104}]},
   {name:'Drum Run',par:5,course:[{x:310,y:260},{x:930,y:260},{x:1030,y:440},{x:1010,y:1050},{x:960,y:1510},{x:1020,y:1960},{x:880,y:2110},{x:280,y:2110},{x:170,y:1900},{x:210,y:1310},{x:170,y:820},{x:230,y:420}],start:{x:520,y:1880},hole:{x:820,y:610},barriers:[{a:{x:290,y:1380},b:{x:430,y:1380},r:14},{a:{x:770,y:1070},b:{x:930,y:1070},r:14}],puddles:[],targets:[{x:370,y:1680},{x:560,y:910},{x:790,y:760}],mines:[{x:350,y:1110}],drums:[{x:520,y:1510,angle:-1.07},{x:680,y:1220,angle:-1.94}],leaves:[{x:760,y:1740,angle:-2.38}],nets:[{x:700,y:870,r:36}],snakes:[{x:380,y:1000,rx:72,ry:50}],sands:[{x:470,y:720,rx:180,ry:110}]},
   {name:'The Long Hook',par:16,course:[{x:360,y:350},{x:2260,y:350},{x:2390,y:620},{x:2370,y:1790},{x:2270,y:2440},{x:1970,y:2810},{x:1560,y:3000},{x:1190,y:3230},{x:950,y:3530},{x:910,y:4300},{x:1050,y:4920},{x:1450,y:5260},{x:1980,y:5450},{x:2330,y:5840},{x:2380,y:6960},{x:2300,y:7580},{x:2060,y:7940},{x:450,y:7940},{x:200,y:7720},{x:140,y:6850},{x:220,y:6000},{x:410,y:5430},{x:480,y:4830},{x:390,y:4000},{x:400,y:3310},{x:580,y:2890},{x:930,y:2590},{x:1500,y:2380},{x:1770,y:2090},{x:1850,y:1340},{x:1660,y:1040},{x:540,y:1020},{x:280,y:820}],start:{x:710,y:7510},hole:{x:670,y:660},barriers:[{a:{x:1000,y:7060},b:{x:1470,y:6970},r:16},{a:{x:690,y:4840},b:{x:830,y:4700},r:14},{a:{x:1740,y:5650},b:{x:1990,y:5790},r:15},{a:{x:1240,y:2600},b:{x:1430,y:2520},r:14},{a:{x:1860,y:1630},b:{x:2110,y:1600},r:15}],puddles:[
@@ -42,6 +61,7 @@ function roundCorners(pts,R=90){
   return out;
 }
 for(const L of levels)L.course=roundCorners(L.course,L.name==='The Long Hook'?170:110);
+for(const L of levels)for(const ch of L.rocks||[])for(let i=0;i<ch.points.length-1;i++)L.barriers.push({a:{x:ch.points[i][0],y:ch.points[i][1]},b:{x:ch.points[i+1][0],y:ch.points[i+1][1]},r:ch.r});
 let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].hole,barriers=levels[0].barriers,puddles=levels[0].puddles,targets=levels[0].targets,mines=levels[0].mines,drums=levels[0].drums,leaves=levels[0].leaves,nets=levels[0].nets,snakes=levels[0].snakes,sands=levels[0].sands;
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
 const pointers=new Map();let pinch=null,gestureBlocked=false,dragStart=null,winTime=0,winFrom=null,winTimer=null;
@@ -640,7 +660,7 @@ function polylineDistance(pts,x,y){let m=Infinity;for(let i=0;i<pts.length-1;i++
 // The fairway: one clear path from tee past the bonus rings to the cup.
 function fairway(){
   if(course._fair)return course._fair;
-  const pts=[start,...targets,hole],out=[];
+  const pts=levels[levelIndex].fairway||[start,...targets,hole],out=[];
   for(let i=0;i<pts.length-1;i++){
     const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
     for(let t=0;t<1;t+=.08){const t2=t*t,t3=t2*t;const f=k=>.5*(2*p1[k]+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);out.push({x:f('x'),y:f('y')})}
@@ -652,60 +672,96 @@ const FAIR_W=190;
 // Islands: rounded mounds in 3/4 view. Plants rise with the dome, a hero sits on top, and the
 // ground cover, ferns and monsteras step down to glowing mushrooms at the front edge.
 const BUSH=['#071a12','#0d2e20','#155038'],OVAL=.72;
+// Foliage beds: authored, any shape, like the tree lines and planted rough of a real course.
+// Levels without authored beds get organic blobs placed off the fairway.
+function polyArea(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j].x+p[i].x)*(p[j].y-p[i].y);return Math.abs(a/2)}
+function autoBeds(r,objects,polys){
+  const b=bounds(),fair=fairway(),out=[],want=Math.max(3,Math.round((b.maxX-b.minX)*(b.maxY-b.minY)/150000));
+  for(let i=0;i<900&&out.length<want;i++){
+    const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY),rad=70+r()*80;
+    if(!inside(x,y)||edgeDistance(course,x,y)<rad*.6)continue;
+    if(polylineDistance(fair,x,y)<FAIR_W/2+rad+10)continue;
+    if(objects.some(([o,orad])=>Math.hypot(o.x-x,o.y-y)<orad+rad*.5))continue;
+    if(polys.some(p=>inPolygon(x,y,p)))continue;
+    if(out.some(o=>Math.hypot(o.x-x,o.y-y)<o.rad+rad+40))continue;
+    const pts=[],ph=r()*6,sx=1+r()*.6;
+    for(let j=0;j<9;j++){const a=j/9*Math.PI*2,w=1+.22*Math.sin(j*2.3+ph)+.12*Math.sin(j*4.1+ph);pts.push([x+Math.cos(a)*rad*w*sx,y+Math.sin(a)*rad*w*.7])}
+    const palms=rad>110&&r()<.35?[[x-20,y-10],[x+25,y+5]]:[];
+    out.push({points:pts,palms,x,y,rad:rad*sx});
+  }
+  return out;
+}
 function islands(){
   if(course._isl)return course._isl;
-  const r=rng(levelIndex*313+5),b=bounds(),fair=fairway(),out=[],trunks=[];
-  const objects=[...mines.map(m=>[m,30]),...drums.map(d=>[d,40]),...leaves.map(l=>[l,50]),...nets.map(n=>[n,n.r+12]),...snakes.map(s=>[s,Math.max(s.rx,s.ry)+10]),...targets.map(t=>[t,50]),...barriers.map(q=>[{x:(q.a.x+q.b.x)/2,y:(q.a.y+q.b.y)/2},Math.hypot(q.a.x-q.b.x,q.a.y-q.b.y)/2+q.r]),[hole,60],[start,60]];
+  const L=levels[levelIndex],r=rng(levelIndex*313+5),out=[],trunks=[];
+  const objects=[...mines.map(m=>[m,26]),...drums.map(d=>[d,34]),...leaves.map(l=>[l,46]),...nets.map(n=>[n,n.r+8]),...snakes.map(s=>[s,Math.max(s.rx,s.ry)+6]),...targets.map(t=>[t,46]),[hole,70],[start,50]];
   const polys=[...puddles,...sands].map(p=>p._polygon||(p._polygon=shapePoints(p)));
-  const want=Math.max(3,Math.round((b.maxX-b.minX)*(b.maxY-b.minY)/120000));
-  for(let i=0;i<900&&out.length<want;i++){
-    const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY),rad=60+r()*60;
-    if(!inside(x,y)||edgeDistance(course,x,y)<rad+34)continue;
-    if(polylineDistance(fair,x,y)<FAIR_W/2+rad+22)continue;
-    if(objects.some(([o,orad])=>Math.hypot(o.x-x,o.y-y)<orad+rad+30))continue;
-    if(polys.some(p=>inPolygon(x,y,p)||edgeDistance(p,x,y)<rad+40))continue;
-    if(out.some(o=>Math.hypot(o.x-x,o.y-y)<o.r0+rad+60))continue;
-    const rx=rad*(1+r()*.25),ry=rad*.62,dome=ry*.6,pts=[],ph=r()*6;
-    for(let j=0;j<11;j++){const a=j/11*Math.PI*2,w=1+.08*Math.sin(j*2.3+ph)+.04*Math.sin(j*4.1+ph);pts.push({x:x+Math.cos(a)*rx*w,y:y+Math.sin(a)*ry*w})}
-    const isl={x,y,r0:rad,rx,ry,dome,rad:rad*1.4+200,pts,items:[],tip:r()<.6?PAL.mint:PAL.violet,flies:[]};
-    const add=it=>isl.items.push(it);
-    const palmy=rad>80&&r()<.35;
-    if(palmy){const n=2+Math.floor(r()*2);for(let k=0;k<n;k++){const px=x+(k-(n-1)/2)*rx*.42+(r()-.5)*14,py=y-ry*.1+(r()-.5)*ry*.3;add({type:'palm',x:px,y:py,H:140+r()*50,lean:(r()-.5)*.7,seed:r()});trunks.push({x:px,y:py,r:15})}}
-    else add({type:r()<.55?'monstera':'banana',x:x+(r()-.5)*rx*.25,y:y-ry*.12,s:1.25+r()*.3,seed:r(),hero:true});
-    // Mid layer: ferns and smaller monsteras around the hero.
-    const mid=3+Math.floor(r()*3);
-    for(let k=0;k<mid;k++){const a=k/mid*Math.PI*2+r()*.6,d=.45+r()*.2;add({type:r()<.6?'fern':'monstera',x:x+Math.cos(a)*rx*d,y:y+Math.sin(a)*ry*d,s:.6+r()*.35,seed:r(),flip:r()<.5?-1:1})}
-    // Ground cover over the whole dome.
-    for(let dy=-ry*.85;dy<=ry*.8;dy+=10){
-      const hw=rx*.85*Math.sqrt(Math.max(0,1-(dy/ry)**2));
-      for(let dx=-hw;dx<=hw;dx+=16+r()*7){const t=(dy+ry*.85)/(ry*1.65);add({type:'leaf',x:x+dx+(r()-.5)*6,y:y+dy+(r()-.5)*4,s:(.8+r()*.35)*(1-.3*Math.abs(dx)/Math.max(1,hw)),flip:r()<.5?-1:1,tone:t<.3?0:t<.65?1:2,rim:t>.25&&r()<.22,seed:r()})}
+  const clear=(x,y,pad)=>inside(x,y)&&edgeDistance(course,x,y)>22&&!objects.some(([o,rad])=>Math.hypot(o.x-x,o.y-y)<rad+pad)
+    &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+pad})&&!polys.some(w=>inPolygon(x,y,w)||edgeDistance(w,x,y)<pad*.7);
+  for(const bed of L.beds||autoBeds(r,objects,polys)){
+    const pts=shapePoints({points:bed.points}),bb=polyBox(pts),area=polyArea(pts),items=[],tip=r()<.65?PAL.mint:PAL.violet;
+    const depth=(x,y)=>edgeDistance(pts,x,y);
+    for(const [x,y] of bed.palms||[]){items.push({type:'palm',x,y,H:140+r()*50,lean:(r()-.5)*.6,seed:r(),lift:0});trunks.push({x,y,r:8})}
+    // Hero plants spaced through the interior.
+    const heroes=[],nH=Math.max(1,Math.round(area/15000));
+    for(let k=0;k<nH*25&&heroes.length<nH;k++){
+      const x=bb.minX+r()*(bb.maxX-bb.minX),y=bb.minY+r()*(bb.maxY-bb.minY);
+      if(!inPolygon(x,y,pts)||depth(x,y)<26||!clear(x,y,28))continue;
+      if(heroes.some(h=>Math.hypot(h.x-x,h.y-y)<105)||items.some(p=>p.type==='palm'&&Math.hypot(p.x-x,p.y-y)<60))continue;
+      const type=['monstera','banana','fern','fern','monstera','banana'][Math.floor(r()*6)];
+      heroes.push({type,x,y,s:type==='fern'?.75+r()*.35:.9+r()*.5,seed:r(),flip:r()<.5?-1:1});
     }
-    // Front edge: glowing mushrooms, maybe a flower cluster and a rock.
-    const fa=Math.PI*.5+(r()-.5)*1.2;
-    for(let k=0;k<3+Math.floor(r()*4);k++){const a=fa+(k-2)*.22;add({type:'shroom',x:x+Math.cos(a)*rx*.8,y:y+Math.sin(a)*ry*.85,s:.35+r()*.3,seed:r(),c:r()<.5?PAL.mint:PAL.violet})}
-    if(r()<.5){const a=Math.PI*.5+(r()<.5?-1:1)*(.9+r()*.4);for(let k=0;k<3;k++)add({type:'bloom',x:x+Math.cos(a+k*.15)*rx*.7,y:y+Math.sin(a+k*.15)*ry*.75,s:.8+r()*.3,seed:r()})}
-    if(r()<.4)add({type:'rock',x:x+(r()<.5?-1:1)*rx*.78,y:y+ry*.5,s:.55+r()*.3,seed:r()});
-    for(const it of isl.items)it.lift=domeLift(isl,it.x,it.y);
-    isl.items.sort((p,q)=>p.y-q.y);
-    for(let k=0;k<4+Math.floor(r()*4);k++)isl.flies.push({ph:r()*Math.PI*2,w:.3+r()*.4,w2:.4+r()*.5,blink:r()*6});
-    out.push(isl);
+    items.push(...heroes);
+    // Ground cover everywhere else; leaves on the front edge catch the light.
+    let row=0;
+    for(let y=bb.minY+6;y<=bb.maxY;y+=11,row++)for(let x=bb.minX+(row%2)*9;x<=bb.maxX;x+=19+r()*6){
+      const jx=x+(r()-.5)*6,jy=y+(r()-.5)*4;
+      if(!inPolygon(jx,jy,pts)||!clear(jx,jy,14))continue;
+      const front=!inPolygon(jx,jy+30,pts),deep=depth(jx,jy)>55;
+      items.push({type:'leaf',x:jx,y:jy,s:.75+r()*.35,flip:r()<.5?-1:1,tone:front?2:deep?0:(r()<.55?1:0),rim:front?r()<.45:r()<.1,seed:r()});
+    }
+    // Glowing mushrooms along the front edge.
+    for(let i=0;i<pts.length;i+=4){const p=pts[i];if(inPolygon(p.x,p.y+16,pts)||r()<.6)continue;const c=r()<.5?PAL.mint:PAL.violet;
+      for(let k=0;k<2+Math.floor(r()*2);k++){const x=p.x+(r()-.5)*26,y=p.y-6-r()*8;if(clear(x,y,10))items.push({type:'shroom',x,y,s:.35+r()*.3,seed:r(),c})}}
+    for(const it of items)it.lift=it.type==='palm'?0:Math.min(24,depth(it.x,it.y)*.3);
+    items.sort((p,q)=>p.y-q.y);
+    const flies=[];for(let k=0;k<Math.min(10,2+Math.round(area/18000));k++)flies.push({ph:r()*Math.PI*2,w:.2+r()*.3,w2:.3+r()*.4,blink:r()*6});
+    out.push({x:(bb.minX+bb.maxX)/2,y:(bb.minY+bb.maxY)/2,rx:(bb.maxX-bb.minX)/2,ry:(bb.maxY-bb.minY)/2,bb,pts,items,tip,flies});
   }
-  // Snake pits get the same mound treatment: a dome of tall dark grass with violet tips.
+  // Snake pits: a dome of tall dark grass with violet tips.
   for(const sp of snakes){
-    const rx=sp.rx*1.12,ry=sp.ry*1.05,pts=[];for(let j=0;j<11;j++){const a=j/11*Math.PI*2,w=1+.08*Math.sin(j*2.7+sp.x*.1);pts.push({x:sp.x+Math.cos(a)*rx*w,y:sp.y+Math.sin(a)*ry*w})}
-    const isl={x:sp.x,y:sp.y,r0:Math.max(rx,ry),rx,ry,dome:ry*.45,rad:Math.max(rx,ry)*1.4+120,pts,items:[],tip:PAL.violet,flies:[],snake:true};
+    const rx=sp.rx*1.12,ry=sp.ry*1.05,raw=[];for(let j=0;j<11;j++){const a=j/11*Math.PI*2,w=1+.08*Math.sin(j*2.7+sp.x*.1);raw.push([sp.x+Math.cos(a)*rx*w,sp.y+Math.sin(a)*ry*w])}
+    const pts=shapePoints({points:raw}),isl={x:sp.x,y:sp.y,rx,ry,bb:polyBox(pts),pts,items:[],tip:PAL.violet,flies:[],snake:true};
     for(let dy=-ry*.85;dy<=ry*.8;dy+=8){const hw=rx*.88*Math.sqrt(Math.max(0,1-(dy/ry)**2));for(let dx=-hw;dx<=hw;dx+=12+r()*5){const t=(dy+ry*.85)/(ry*1.65);
       isl.items.push(r()<.4?{type:'blades',x:sp.x+dx,y:sp.y+dy,s:.8+r()*.4,seed:r(),tone:t<.4?0:1}:{type:'leaf',x:sp.x+dx+(r()-.5)*5,y:sp.y+dy,s:.75+r()*.3,flip:r()<.5?-1:1,tone:t<.35?0:1,rim:t>.3&&r()<.25,seed:r()})}}
-    for(const it of isl.items)it.lift=domeLift(isl,it.x,it.y);
+    for(const it of isl.items){const u=(it.x-sp.x)/rx,v=(it.y-sp.y)/ry;it.lift=ry*.45*Math.max(0,1-u*u-v*v)}
     isl.items.sort((p,q)=>p.y-q.y);out.push(isl);
   }
   course._trunks=trunks;
   return course._isl=out;
 }
-function domeLift(isl,x,y){const u=(x-isl.x)/isl.rx,v=(y-isl.y)/isl.ry;return isl.dome*Math.max(0,1-u*u-v*v)}
-function groundLift(x,y){let m=0;for(const isl of course._isl||[])if(Math.abs(x-isl.x)<isl.rx&&Math.abs(y-isl.y)<isl.ry)m=Math.max(m,domeLift(isl,x,y));return m}
 function palmTrunks(){if(!course._trunks)islands();return course._trunks}
-// UV rim: a soft wide glow plus a bright line, added with light so it actually glows.
+// Tall rocks along every rock formation; they stand taller than any hop.
+function rockList(){
+  if(course._rocks)return course._rocks;
+  const out=[];
+  for(const q of barriers){
+    const len=Math.hypot(q.b.x-q.a.x,q.b.y-q.a.y),n=Math.max(1,Math.round(len/(q.r*1.3))),r=rng(Math.round(q.a.x*7+q.a.y*3));
+    for(let i=0;i<=n;i++){const t=i/n;out.push({x:q.a.x+(q.b.x-q.a.x)*t+(r()-.5)*5,y:q.a.y+(q.b.y-q.a.y)*t+(r()-.5)*5,s:q.r/15*(.85+r()*.4),seed:r(),c:r()<.6?PAL.mint:PAL.violet})}
+  }
+  out.sort((p,q)=>p.y-q.y);
+  return course._rocks=out;
+}
+function drawTallRock(k){
+  const r=rng(Math.floor(k.seed*1e6)+11),W=17+r()*8,h=46+r()*24;
+  ctx.save();ctx.translate(k.x,k.y);ctx.scale(k.s,k.s);
+  ctx.beginPath();ctx.moveTo(-W,-h*.15);ctx.lineTo(-W*.92,-h*.6);ctx.lineTo(-W*.45,-h*.95);ctx.lineTo(W*.1,-h);ctx.lineTo(W*.62,-h*.8);ctx.lineTo(W*.95,-h*.4);ctx.lineTo(W,-h*.15);
+  ctx.quadraticCurveTo(W*.95,h*.1,0,h*.1);ctx.quadraticCurveTo(-W*.95,h*.1,-W,-h*.15);ctx.closePath();ctx.fillStyle='#262238';ctx.fill();
+  ctx.beginPath();ctx.moveTo(-W*.92,-h*.6);ctx.lineTo(-W*.45,-h*.95);ctx.lineTo(W*.1,-h);ctx.lineTo(-W*.05,-h*.5);ctx.lineTo(-W*.6,-h*.32);ctx.closePath();ctx.fillStyle='#4a4370';ctx.fill();
+  ctx.beginPath();ctx.moveTo(W*.1,-h);ctx.lineTo(W*.62,-h*.8);ctx.lineTo(W*.95,-h*.4);ctx.lineTo(W,-h*.15);ctx.quadraticCurveTo(W*.95,h*.1,W*.2,h*.09);ctx.lineTo(-W*.05,-h*.5);ctx.closePath();ctx.fillStyle='#15121f';ctx.fill();
+  uvRim(()=>{ctx.beginPath();ctx.moveTo(-W*.5,-h*.25);ctx.lineTo(-W*.25,-h*.5);ctx.lineTo(-W*.35,-h*.7);ctx.lineTo(-W*.1,-h*.85)},k.c,1.6);
+  ctx.restore();
+}
 function uvRim(draw,col,w=1.6){const a=ctx.globalAlpha;ctx.strokeStyle=col;ctx.lineCap='round';draw();ctx.globalAlpha=a*.22;ctx.lineWidth=w*4;ctx.stroke();ctx.globalAlpha=a*.95;ctx.lineWidth=w;ctx.stroke();ctx.globalAlpha=a}
 function bushLeaf(it,tip){
   const sway=Math.sin(clock*1.3+it.seed*9+it.x*.01)*.05;
@@ -780,61 +836,47 @@ function drawIslandItem(it,isl,fade){
   else if(it.type==='shroom')glowShroom(it);
   else if(it.type==='blades'){ctx.save();ctx.translate(it.x,it.y-it.lift);ctx.scale(it.s,it.s);const sw=Math.sin(clock*1.6+it.seed*9)*.06;
     for(let k=0;k<4;k++){ctx.save();ctx.rotate((k-1.5)*.22+sw);leaf(30+((k*7)%3)*6,3.6,BUSH[it.tone+(k%2)]);if(k===1)uvRim(()=>{ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(1.5,-28,0,-34)},isl.tip,1.2);ctx.restore()}ctx.restore()}
-  else if(it.type==='bloom')flower(it.x,it.y-it.lift-14*it.s,1.3*it.s);
-  else if(it.type==='rock'){ctx.save();ctx.translate(it.x,it.y-it.lift-26*it.s);ctx.scale(it.s,it.s);drawRock(it.seed);ctx.restore()}
-  else if(it.type==='palm'){ctx.save();ctx.translate(it.x,it.y-it.lift);drawPalm(it.H,it.lean,it.seed,fade(it));ctx.restore()}
+  else if(it.type==='palm'){ctx.save();ctx.translate(it.x,it.y);drawPalm(it.H,it.lean,it.seed,fade(it));ctx.restore()}
 }
-// Ground pass: a rounded mound in flat terraces, with a front face and a shadow.
+// Ground pass: each bed is a low raised planting with a front face and a flat shadow; rocks get one glow colour.
 function drawIslands(r){
   for(const isl of islands()){
-    if(!onScreen(r,isl.x,isl.y,isl.rad))continue;
-    const ring=(k,dy)=>{ctx.save();ctx.translate(isl.x,isl.y+dy);ctx.scale(k,k);ctx.translate(-isl.x,-isl.y);smoothPath(isl.pts);ctx.restore()};
-    ctx.save();ctx.translate(16,12);smoothPath(isl.pts);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill();ctx.restore();
-    ring(1,10);ctx.fillStyle='#030806';ctx.fill();
-    ring(1,0);ctx.fillStyle='#06120d';ctx.fill();
-    ring(.72,-isl.dome*.4);ctx.fillStyle='#0a1d15';ctx.fill();
-    ring(.42,-isl.dome*.75);ctx.fillStyle='#0e271c';ctx.fill();
+    const b=isl.bb;if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY>r.b)continue;
+    ctx.save();ctx.translate(14,12);tracePolygon(isl.pts);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(0,9);tracePolygon(isl.pts);ctx.fillStyle='#030806';ctx.fill();ctx.restore();
+    tracePolygon(isl.pts);ctx.fillStyle='#06120d';ctx.fill();
     for(const it of isl.items)if(it.type==='palm'){ctx.beginPath();ctx.ellipse(it.x+it.H*.3,it.y+6,it.H*.32,it.H*.09,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill()}
   }
+  const rocks=rockList();if(rocks.length){ctx.beginPath();for(const k of rocks){if(!onScreen(r,k.x,k.y,60))continue;ctx.moveTo(k.x+28*k.s,k.y);ctx.ellipse(k.x,k.y,28*k.s,28*k.s*OVAL,0,0,Math.PI*2)}ctx.fillStyle='rgba(61,255,176,.15)';ctx.fill()}
 }
+// Upright pass, run twice around the frog: things behind it first, things in front after.
+// Leaves in front of the frog hide it. A high hop clears foliage, never rocks or palms.
 function drawPalms(front){
-  const r=viewRect(200),h=eventFlight?.height||shot?.height||0,high=h>16;
+  const r=viewRect(120),h=eventFlight?.height||shot?.height||0,high=h>16;
   const fade=it=>{if(!front)return 1;const cx=it.x+it.lean*it.H*.4,cy=it.y-it.H;return Math.hypot(frog.x-cx,frog.y-cy)<it.H*.45?.35:1};
   for(const isl of islands()){
-    if(!onScreen(r,isl.x,isl.y,isl.rad))continue;
+    const b=isl.bb;if(b.maxX<r.l||b.minX>r.r||b.maxY+20<r.t||b.minY-200>r.b)continue;
     for(const it of isl.items){
+      if(!onScreen(r,it.x,it.y,it.type==='palm'?220:70))continue;
       const inFront=it.y>frog.y&&(!high||it.type==='palm');
       if(inFront!==front)continue;
       drawIslandItem(it,isl,fade);
     }
   }
+  for(const k of rockList()){if((k.y>frog.y)!==front||!onScreen(r,k.x,k.y,90))continue;drawTallRock(k)}
 }
-// Fireflies drift over the mounds.
+// Fireflies drift over the beds.
 function drawFireflies(){
   const r=viewRect(100);ctx.save();ctx.globalCompositeOperation='lighter';
   for(const isl of course._isl||[]){
-    if(!onScreen(r,isl.x,isl.y,isl.rad))continue;
+    if(!isl.flies.length)continue;const b=isl.bb;if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY>r.b)continue;
     for(const f of isl.flies){
-      const t=clock,x=isl.x+Math.cos(t*f.w+f.ph)*isl.rx*.95+Math.sin(t*f.w2*2.3+f.ph)*12,y=isl.y-isl.dome-20+Math.sin(t*f.w2+f.ph*1.7)*isl.ry*.9+Math.cos(t*1.7+f.ph)*6;
+      const t=clock,x=isl.x+Math.cos(t*f.w+f.ph)*isl.rx*.85+Math.sin(t*f.w2*2.3+f.ph)*12,y=isl.y-30+Math.sin(t*f.w2+f.ph*1.7)*isl.ry*.8+Math.cos(t*1.7+f.ph)*6;
       const on=.35+.65*Math.max(0,Math.sin(t*2.2+f.blink));
       ctx.globalAlpha=.25*on;circle(x,y,7,PAL.lime);ctx.globalAlpha=on;circle(x,y,1.8,'#efffc0');
     }
   }
   ctx.restore();
-}
-// Glowing rocks replace the old bar barriers (same collision).
-function drawRockWall(q){
-  const len=Math.hypot(q.b.x-q.a.x,q.b.y-q.a.y),n=Math.max(2,Math.round(len/(q.r*1.5))),r=rng(Math.round(q.a.x*7+q.a.y*3));
-  const rocks=[];for(let i=0;i<=n;i++){const t=i/n;rocks.push({x:q.a.x+(q.b.x-q.a.x)*t+(r()-.5)*4,y:q.a.y+(q.b.y-q.a.y)*t+(r()-.5)*4,s:q.r/14*(.85+r()*.5),seed:r(),c:r()<.6?PAL.mint:PAL.violet})}
-  rocks.sort((p,q2)=>p.y-q2.y);
-  ctx.beginPath();for(const k of rocks){ctx.moveTo(k.x+24*k.s,k.y+4);ctx.ellipse(k.x,k.y+4,24*k.s,24*k.s*OVAL,0,0,Math.PI*2)}ctx.fillStyle='rgba(61,255,176,.16)';ctx.fill();
-  for(const k of rocks){
-    ctx.save();ctx.translate(k.x,k.y+8*k.s);ctx.scale(k.s,k.s);
-    ctx.beginPath();ctx.ellipse(6,2,20,6,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fill();
-    ctx.translate(0,-26);drawRock(k.seed);
-    const rr=rng(Math.floor(k.seed*1e6)+3);uvRim(()=>{ctx.beginPath();ctx.moveTo(-6+rr()*6,26-4);ctx.lineTo(-2+rr()*4,26-12);ctx.lineTo(4+rr()*4,26-16)},k.c,1.5);
-    ctx.restore();
-  }
 }
 // Side-view rock and palm, used in the border scenery.
 function drawRock(seed){
@@ -941,7 +983,6 @@ function drawCourse(){
   ctx.save();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2.4;
   for(let i=0;i<course.length;i++){const a=course[i],b=course[(i+1)%course.length],len=Math.hypot(b.x-a.x,b.y-a.y),nx=-(b.y-a.y)/len,ny=(b.x-a.x)/len;for(let j=40;j<len-20;j+=56){const x=a.x+(b.x-a.x)*j/len,y=a.y+(b.y-a.y)*j/len;if(!onScreen(r,x,y))continue;ctx.beginPath();ctx.moveTo(x-nx*7,y-ny*7);ctx.lineTo(x+nx*7,y+ny*7);ctx.stroke()}}
   ctx.restore();
-  for(const barrier of barriers)drawRockWall(barrier);
 }
 function pondPads(w){
   if(w._pads)return w._pads;
