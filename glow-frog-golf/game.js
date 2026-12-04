@@ -594,8 +594,6 @@ function targetStep(dt){
   if(show&&tgtPhase==='meter')meterT+=dt;
   const m=$('meter'),on=show&&tgtPhase==='meter';m.classList.toggle('hidden',!on);
   if(on){const v=meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%'}
-  const tip=$('fire-tip');tip.classList.toggle('hidden',!show||uiOpen());
-  if(show)tip.textContent=tgtPhase==='aim'?'Drag to move the target · tap to lock':'Tap to hop · top of the meter is full power';
 }
 function fireTarget(){
   const v=meterValue(),perfect=v>=FULL_ZONE,m=perfect?1:v*MISS_POWER,dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);
