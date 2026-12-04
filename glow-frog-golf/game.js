@@ -569,7 +569,8 @@ document.getElementById('menu-button').addEventListener('click',()=>{$('scorecar
 // then tap again as the meter swings. Top of the meter is full power: you land on the target.
 var fireMode='sling';try{if(localStorage.getItem('glow-frog-fire')==='target')fireMode='target'}catch(e){}
 var tgt=null,tgtPhase='aim',meterT=0,tap=null;
-const METER_PERIOD=1.5,FULL_ZONE=.92;
+const METER_PERIOD=1.5,FULL_ZONE=.95,MISS_POWER=.82;
+var targetSize=.7;try{const v=parseFloat(localStorage.getItem('glow-frog-target-size'));if(v>=.3&&v<=1.6)targetSize=v}catch(e){}
 function shotMag(p){return(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*(sandAt(frog)>=0?.25:1)}
 function firstHop(p){return shotMag(p)*(.25+.45*Math.sqrt(p))}
 function maxRange(){return firstHop(1)}
@@ -583,15 +584,16 @@ function targetStep(dt){
   if(tgt)clampTarget();
   if(show&&tgtPhase==='meter')meterT+=dt;
   const m=$('meter'),on=show&&tgtPhase==='meter';m.classList.toggle('hidden',!on);
-  if(on){const v=meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%';m.classList.toggle('full',v>=FULL_ZONE)}
+  if(on){const v=meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%'}
   const tip=$('fire-tip');tip.classList.toggle('hidden',!show||uiOpen());
   if(show)tip.textContent=tgtPhase==='aim'?'Drag to move the target · tap to lock':'Tap to hop · top of the meter is full power';
 }
 function fireTarget(){
-  const v=meterValue(),m=v>=FULL_ZONE?1:v,dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);
+  const v=meterValue(),perfect=v>=FULL_ZONE,m=perfect?1:v*MISS_POWER,dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);
   if(D<4){tgtPhase='aim';return}
   const want=D*m;let lo=0,hi=1;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(firstHop(mid)<want)lo=mid;else hi=mid}
   const p=(lo+hi)/2,dist=Math.max(firstHop(p),1),dur=.25+.45*Math.sqrt(p),mag=Math.min(dist,want||dist)/dur,ux=dx/D,uy=dy/D;
+  if(perfect){pointTags.push({x:frog.x,y:frog.y-30,life:1.1,label:'Perfect!'});haptic(true)}
   tgt=null;tgtPhase='aim';meterT=0;
   launch({x:ux*mag,y:uy*mag,p,pull:Math.max(.05,Math.pow(p,1/2.2)),ux,uy});
 }
@@ -614,15 +616,16 @@ function drawTarget(){
   ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=locked?PAL.lime:PAL.cream;ctx.globalAlpha=.85;
   ctx.beginPath();ctx.moveTo(frog.x,frog.y);ctx.quadraticCurveTo(frog.x+dx/2,frog.y+dy/2-D*.35,tgt.x,tgt.y);ctx.stroke();ctx.restore();
   ctx.save();ctx.translate(tgt.x,tgt.y);
-  const r=26*k*pulse,col=locked?PAL.lime:PAL.pink;
+  const persp=1-.5*Math.min(1,D/maxRange()),r=26*k*pulse*targetSize*persp,col=locked?PAL.lime:PAL.pink;
   ctx.beginPath();ctx.ellipse(0,0,r,r*OVAL,0,0,Math.PI*2);ctx.fillStyle=locked?'rgba(182,255,59,.16)':'rgba(255,79,168,.14)';ctx.fill();
-  ctx.lineWidth=3*k;ctx.strokeStyle=col;ctx.stroke();
+  ctx.lineWidth=3*k*Math.max(.6,targetSize*persp);ctx.strokeStyle=col;ctx.stroke();
   ctx.beginPath();ctx.ellipse(0,0,r*.38,r*.38*OVAL,0,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
-  ctx.lineWidth=2.5*k;ctx.beginPath();for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){const c=Math.cos(a),s=Math.sin(a)*OVAL;ctx.moveTo(c*r*1.2,s*r*1.2);ctx.lineTo(c*r*1.6,s*r*1.6)}ctx.stroke();
+  ctx.lineWidth=2.5*k*Math.max(.6,targetSize*persp);ctx.beginPath();for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){const c=Math.cos(a),s=Math.sin(a)*OVAL;ctx.moveTo(c*r*1.2,s*r*1.2);ctx.lineTo(c*r*1.6,s*r*1.6)}ctx.stroke();
   ctx.restore();
 }
 function setFireMode(m){fireMode=m;try{localStorage.setItem('glow-frog-fire',m)}catch(e){}tgt=null;tgtPhase='aim';tap=null;aim=null;aimTarget=null;dragStart=null;
-  for(const b of document.querySelectorAll('[data-fire]'))b.setAttribute('aria-pressed',String(b.dataset.fire===m))}
+  for(const b of document.querySelectorAll('[data-fire]'))b.setAttribute('aria-pressed',String(b.dataset.fire===m));$('target-size-row').classList.toggle('hidden',m!=='target')}
+{const z=$('target-size'),o=$('target-size-value'),show=()=>o.textContent=targetSize.toFixed(2)+'×';z.value=targetSize;show();const mp=$('menu'),pk=on=>mp.classList.toggle('peek',on);for(const ev of ['pointerdown','touchstart'])z.addEventListener(ev,()=>pk(true),{passive:true});for(const ev of ['pointerup','pointercancel','touchend','change'])z.addEventListener(ev,()=>pk(false));z.addEventListener('input',()=>{targetSize=Number(z.value);show();try{localStorage.setItem('glow-frog-target-size',String(targetSize))}catch(e){}})}
 for(const b of document.querySelectorAll('[data-fire]'))b.onclick=()=>setFireMode(b.dataset.fire);
 setFireMode(fireMode);
 function pointerDistance(){const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
