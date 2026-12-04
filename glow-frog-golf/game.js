@@ -11,7 +11,14 @@ const levels=[
   {name:'Tiki Shores',par:6,fill:true,
    course:[{x:250,y:4200},{x:120,y:3950},{x:130,y:3600},{x:230,y:3250},{x:260,y:2900},{x:300,y:2550},{x:420,y:2250},{x:560,y:1950},{x:500,y:1650},{x:380,y:1350},{x:420,y:1050},{x:620,y:800},{x:820,y:560},{x:1100,y:380},{x:1450,y:300},{x:1800,y:380},{x:2050,y:620},{x:2120,y:950},{x:1980,y:1250},{x:1700,y:1450},{x:1640,y:1700},{x:1800,y:1950},{x:2050,y:2200},{x:2200,y:2550},{x:2220,y:2950},{x:2100,y:3300},{x:1850,y:3550},{x:1500,y:3750},{x:1300,y:4000},{x:1150,y:4220},{x:700,y:4300}],
    start:{x:560,y:4020},hole:{x:1450,y:745},
-   patches:[[580,4000,170,120,0],[1260,3560,150,90,-.4],[1600,3040,300,210,-.3],[1830,2700,150,120,.4],[980,2040,250,170,.2],[640,1560,120,170,.1],[1540,1560,110,190,-.1],[1460,790,250,170,0]],
+   fair:{
+     pools:[[580,4000,190,140,0],[1600,3040,300,220,-.3],[1820,2690,170,130,.4],[1260,3560,140,95,-.4],[980,2040,260,180,.2],[650,1460,140,160,.1],[1460,800,260,190,0]],
+     paths:[
+       [[560,3900,150],[400,3760,130],[340,3580,120],[470,3450,110],[680,3420,110],[770,3340,100]],
+       [[1250,3420,130],[1290,3000,115],[1140,2640,120],[1010,2250,150]],
+       [[1140,1900,140],[1390,1760,130],[1530,1570,125]],
+       [[1520,1440,120],[1500,1200,140],[1470,980,170]],
+       [[880,1950,120],[700,1760,110],[650,1560,120]]]},
    rocks:[{r:18,points:[[1150,2610],[1300,2490],[1480,2425],[1660,2445]]},{r:17,points:[[1050,1560],[1200,1430],[1330,1385]]},{r:16,points:[[2000,1100],[1900,1180],[1820,1290]]}],
    puddles:[{points:[[720,3500],[790,3460],[880,3490],[900,3580],[830,3640],[740,3620]]},{points:[[1170,1760],[1240,1720],[1330,1750],[1340,1830],[1270,1870],[1180,1850]]},{points:[[360,3260],[420,2980],[400,2700],[560,2560],[800,2590],[1000,2700],[1060,2950],[980,3200],[760,3280],[560,3330]],isles:[[[455,3175],[515,2990],[610,2810],[770,2815],[750,3050],[615,3200]]]}],
    targets:[{x:640,y:2890},{x:1370,y:3410},{x:1600,y:3040},{x:980,y:2030},{x:1500,y:1320}],
@@ -714,7 +721,8 @@ function autoBeds(r,objects,polys,authored=[]){
   for(let i=0;i<900&&out.length<want;i++){
     const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY),rad=70+r()*80;
     if(!inside(x,y)||edgeDistance(course,x,y)<rad*.6)continue;
-    if(pa?pa.some(([px,py,rx,ry])=>Math.hypot((x-px)/(rx+rad+30),(y-py)/(ry*OVAL+rad*.7+30))<1):polylineDistance(fair,x,y)<FAIR_W/2+rad+10)continue;
+    const fsh=fairShapes();if(fsh&&fsh.some(sh=>inPolygon(x,y,sh)||edgeDistance(sh,x,y)<rad*.8+20))continue;
+    if(fsh?false:pa?pa.some(([px,py,rx,ry])=>Math.hypot((x-px)/(rx+rad+30),(y-py)/(ry*OVAL+rad*.7+30))<1):polylineDistance(fair,x,y)<FAIR_W/2+rad+10)continue;
     if(authoredPts.some(p=>inPolygon(x,y,p)||edgeDistance(p,x,y)<rad+30))continue;
     if(barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+rad*.6}))continue;
     if(objects.some(([o,orad])=>Math.hypot(o.x-x,o.y-y)<orad+rad*.5))continue;
@@ -724,6 +732,48 @@ function autoBeds(r,objects,polys,authored=[]){
     for(let j=0;j<9;j++){const a=j/9*Math.PI*2,w=1+.22*Math.sin(j*2.3+ph)+.12*Math.sin(j*4.1+ph);pts.push([x+Math.cos(a)*rad*w*sx,y+Math.sin(a)*rad*w*.7])}
     const palms=rad>110&&r()<.35?[[x-20,y-10],[x+25,y+5]]:[];
     out.push({points:pts,palms,x,y,rad:rad*sx});
+  }
+  return out;
+}
+// ===== Fairways as smooth pools of light and paths (not one connected strip) =====
+// A path is a Catmull-Rom centreline with smoothly varying width, outlined into one smooth shape.
+function pathOutline(sp){
+  const P=sp.map(([x,y,w])=>({x,y,w})),n=P.length,cl=[];
+  for(let i=0;i<n-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(n-1,i+2)];
+    for(let k=0;k<12;k++){const t=k/12,t2=t*t,t3=t2*t,f=c=>.5*(2*p1[c]+(-p0[c]+p2[c])*t+(2*p0[c]-5*p1[c]+4*p2[c]-p3[c])*t2+(-p0[c]+3*p1[c]-3*p2[c]+p3[c])*t3),s=t*t*(3-2*t);cl.push({x:f('x'),y:f('y'),w:p1.w+(p2.w-p1.w)*s})}}
+  cl.push({...P[n-1]});
+  const L=[],R=[];
+  for(let i=0;i<cl.length;i++){const a=cl[Math.max(0,i-1)],b=cl[Math.min(cl.length-1,i+1)],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d,h=cl[i].w/2;L.push({x:cl[i].x+nx*h,y:cl[i].y+ny*h});R.push({x:cl[i].x-nx*h,y:cl[i].y-ny*h})}
+  // Round caps: forward at the end, backward at the start.
+  const e=cl[cl.length-1],e0=cl[cl.length-2],s0=cl[0],s1=cl[1],ae=Math.atan2(e.y-e0.y,e.x-e0.x),as=Math.atan2(s1.y-s0.y,s1.x-s0.x),endCap=[],startCap=[];
+  for(let k=1;k<8;k++){const a=ae+Math.PI/2-k/8*Math.PI;endCap.push({x:e.x+Math.cos(a)*e.w/2,y:e.y+Math.sin(a)*e.w/2})}
+  for(let k=1;k<8;k++){const a=as-Math.PI/2-k/8*Math.PI;startCap.push({x:s0.x+Math.cos(a)*s0.w/2,y:s0.y+Math.sin(a)*s0.w/2})}
+  return [...L,...endCap,...R.reverse(),...startCap];
+}
+// A pool is a soft, slightly irregular blob.
+function poolOutline([x,y,rx,ry,rot=0],seed){
+  const raw=[],c=Math.cos(rot),s=Math.sin(rot);
+  for(let j=0;j<10;j++){const a=j/10*Math.PI*2,w=1+.1*Math.sin(j*2.3+seed)+.06*Math.sin(j*3.7+seed*2),u=Math.cos(a)*rx*w,v=Math.sin(a)*ry*OVAL*w;raw.push([x+u*c-v*s,y+u*s+v*c])}
+  return shapePoints({points:raw});
+}
+function fairShapes(){
+  if(course._fair2!==undefined)return course._fair2;
+  const F=levels[levelIndex].fair;if(!F)return course._fair2=null;
+  return course._fair2=[...(F.pools||[]).map((p,i)=>poolOutline(p,i*1.7+levelIndex)),...(F.paths||[]).map(pathOutline)];
+}
+// Border jungle in sections: a few stretches along the rail, each tapering in and out.
+function borderSections(r){
+  const pts=[],step=30;
+  for(let i=0;i<course.length;i++){const a=course[i],b=course[(i+1)%course.length],len=Math.hypot(b.x-a.x,b.y-a.y);
+    for(let t=0;t<len;t+=step){const x=a.x+(b.x-a.x)*t/len,y=a.y+(b.y-a.y)*t/len;let nx=-(b.y-a.y)/len,ny=(b.x-a.x)/len;if(!inside(x+nx*12,y+ny*12)){nx=-nx;ny=-ny}pts.push({x,y,nx,ny})}}
+  const out=[];let i=Math.floor(r()*pts.length/3);const end=i+pts.length;
+  while(i<end){
+    const on=Math.round((380+r()*520)/step),off=Math.round((280+r()*560)/step);
+    const run=[];for(let k=0;k<on;k++)run.push(pts[(i+k)%pts.length]);i+=on+off;
+    if(run.length<6)continue;
+    const peak=90+r()*130,ph=r()*6,outer=[],innerP=[];
+    run.forEach((p,k)=>{const u=k/(run.length-1),taper=Math.pow(Math.sin(Math.PI*u),.7),d=Math.max(30,peak*taper*(1+.25*Math.sin(k*.5+ph)));outer.push([p.x+p.nx*14,p.y+p.ny*14]);innerP.push([p.x+p.nx*(14+d),p.y+p.ny*(14+d)])});
+    out.push({points:[...outer,...innerP.reverse()]});
   }
   return out;
 }
@@ -779,7 +829,7 @@ function islands(){
   const polys=[...puddles,...sands].map(p=>p._polygon||(p._polygon=shapePoints(p)));
   const clear=(x,y,pad)=>inside(x,y)&&edgeDistance(course,x,y)>22&&!objects.some(([o,rad])=>Math.hypot(o.x-x,o.y-y)<rad+pad)
     &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+pad})&&waterAt({x,y})<0&&sandAt({x,y})<0&&!polys.some(w=>edgeDistance(w,x,y)<pad*.7&&!isleShapes(w).some(i=>inPolygon(x,y,i)));
-  const authored=L.beds||[],fill=!L.beds||L.fill?autoBeds(r,objects,polys,authored):[];
+  const authored=[...(L.beds||[]),...borderSections(r)],fill=!L.beds||L.fill?autoBeds(r,objects,polys,authored):[];
   for(const bed of mergeBeds([...authored,...fill].map(b=>({pts:shapePoints({points:b.points}),palms:b.palms||[]})))){
     const pts=bed.pts,bb=polyBox(pts),area=polyArea(pts),items=[],tip=r()<.65?PAL.mint:PAL.violet;
     const depth=(x,y)=>edgeDistance(pts,x,y);
@@ -1119,7 +1169,7 @@ function grassMarks(){
   for(let i=0;i<n;i++){
     const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);
     if(!inside(x,y)||edgeDistance(course,x,y)<45||Math.hypot(hole.x-x,hole.y-y)<55)continue;
-    const pa=levels[levelIndex].patches,onFair=(pa?pa.some(([px,py,rx,ry,rot])=>{const c=Math.cos(-(rot||0)),sn=Math.sin(-(rot||0)),dx=x-px,dy=y-py,u=dx*c-dy*sn,v=dx*sn+dy*c;return (u/rx)**2+(v/(ry*OVAL))**2<.85}):polylineDistance(fair,x,y)<FAIR_W/2-12)||targets.some(t=>Math.hypot(t.x-x,t.y-y)<FAIR_W*.62-12)||Math.hypot(hole.x-x,hole.y-y)<FAIR_W*.8-12;
+    const fs2=fairShapes(),pa=levels[levelIndex].patches,onFair=fs2?fs2.some(sh=>inPolygon(x,y,sh)):(pa?pa.some(([px,py,rx,ry,rot])=>{const c=Math.cos(-(rot||0)),sn=Math.sin(-(rot||0)),dx=x-px,dy=y-py,u=dx*c-dy*sn,v=dx*sn+dy*c;return (u/rx)**2+(v/(ry*OVAL))**2<.85}):polylineDistance(fair,x,y)<FAIR_W/2-12)||targets.some(t=>Math.hypot(t.x-x,t.y-y)<FAIR_W*.62-12)||Math.hypot(hole.x-x,hole.y-y)<FAIR_W*.8-12;
     if(!onFair&&r()<.8)continue;
     out.push({x,y,k:r()<.62?0:1,s:.8+r()*.7,onFair});
   }
@@ -1141,8 +1191,9 @@ function drawCourse(){
   ctx.save();tracePolygon(course);ctx.clip();
   ctx.lineJoin='round';ctx.lineCap='round';
   // Translucent layers: where the fairway and a green overlap, they add up to a lighter shade.
-  const tint='rgba(120,255,190,.06)',patches=levels[levelIndex].patches;
-  if(patches){ctx.fillStyle=tint;for(const [x,y,rx,ry,rot] of patches){ctx.beginPath();ctx.ellipse(x,y,rx,ry*OVAL,rot||0,0,Math.PI*2);ctx.fill()}}
+  const tint='rgba(120,255,190,.06)',patches=levels[levelIndex].patches,fs=fairShapes();
+  if(fs){ctx.fillStyle=tint;for(const sh of fs){tracePolygon(sh);ctx.fill()}}
+  else if(patches){ctx.fillStyle=tint;for(const [x,y,rx,ry,rot] of patches){ctx.beginPath();ctx.ellipse(x,y,rx,ry*OVAL,rot||0,0,Math.PI*2);ctx.fill()}}
   else{ctx.beginPath();fair.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=tint;ctx.lineWidth=FAIR_W;ctx.stroke()}
   ctx.fillStyle=tint;for(const t of targets){ctx.beginPath();ctx.ellipse(t.x,t.y,FAIR_W*.62,FAIR_W*.62*OVAL,0,0,Math.PI*2);ctx.fill()}
   ctx.beginPath();ctx.ellipse(hole.x,hole.y,FAIR_W*.8,FAIR_W*.8*OVAL,0,0,Math.PI*2);ctx.fill();
