@@ -1,7 +1,8 @@
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d'),overlay=document.querySelector('#overlay'),strokesEl=document.querySelector('#strokes'),hint=document.querySelector('#hint');
 document.addEventListener('selectstart',e=>{if(e.target.id!=='settings-code')e.preventDefault()});
 document.addEventListener('contextmenu',e=>{if(e.target.id!=='settings-code')e.preventDefault()});
-const PLAY_ZOOM=.7,W=1200,H=2340,R=5.25,MAX_PULL=85;
+let PLAY_ZOOM=.7;try{const z=parseFloat(localStorage.getItem('glow-frog-zoom'));if(z>=.4&&z<=1.2)PLAY_ZOOM=z}catch(e){}
+const W=1200,H=2340,R=5.25,MAX_PULL=85;
 const levelOneCourse=[{x:47,y:181},{x:352,y:181},{x:367,y:225},{x:352,y:342},{x:285,y:392},{x:342,y:453},{x:353,y:667},{x:318,y:697},{x:66,y:697},{x:44,y:662},{x:46,y:504},{x:107,y:454},{x:49,y:406},{x:37,y:277}].map(({x,y})=>({x:x*3,y:y*3}));
 const levels=[
   {name:'Tiki Shores',par:6,course:levelOneCourse,start:{x:330,y:1851},hole:{x:858,y:765},barriers:[{a:{x:345,y:1470},b:{x:700,y:1470},r:14},{a:{x:640,y:1110},b:{x:880,y:1110},r:14}],puddles:[],targets:[{x:520,y:1700},{x:830,y:1350},{x:610,y:920}],mines:[{x:780,y:1550},{x:430,y:1030}],drums:[{x:520,y:1270,angle:-1.32}],leaves:[],nets:[],snakes:[],sands:[{x:875,y:980,rx:160,ry:110}]},
@@ -981,3 +982,7 @@ function drawSplash(){
 }
 function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);drawBackground();drawBorder();drawCourse();drawWater();drawSand();drawSnakes();drawTargets();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
+
+{const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
+if(z){const show=()=>out.textContent=PLAY_ZOOM.toFixed(2)+'×';z.value=PLAY_ZOOM;show();
+const m=document.getElementById('menu'),peek=on=>m.classList.toggle('peek',on);for(const ev of ['pointerdown','touchstart'])z.addEventListener(ev,()=>peek(true),{passive:true});for(const ev of ['pointerup','pointercancel','touchend','change'])z.addEventListener(ev,()=>peek(false));z.addEventListener('input',()=>{PLAY_ZOOM=Number(z.value);show();try{localStorage.setItem('glow-frog-zoom',String(PLAY_ZOOM))}catch(e){}updateSettingsCode();if(!exploring){setZoom(PLAY_ZOOM);Object.assign(view,cameraTarget())}})}}
