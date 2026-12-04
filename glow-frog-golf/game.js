@@ -614,12 +614,14 @@ function borderDecor(){
     const d=edgeDistance(course,x,y);if(d>M)continue;
     if(r()>.95-.75*d/M)continue;
     const size=(.55+r()*.75)*(1+1.1*d/M),rad=28*size;
-    if(d<rad*.5+18||inside(x,y-38*size)||inside(x-22*size,y)||inside(x+22*size,y))continue;
+    const kRoll=r(),kind0=d>220&&kRoll<.06?'palm':'plant';
+    const deep=(px,py)=>inside(px,py)&&edgeDistance(course,px,py)>(kind0==='palm'?60:34);
+    if(d<12||deep(x,y-50*size)||deep(x-22*size,y-18*size)||deep(x+22*size,y-18*size))continue;
     const gx=Math.floor(x/G),gy=Math.floor(y/G);let clash=false;
     for(let ix=gx-3;ix<=gx+3&&!clash;ix++)for(let iy=gy-3;iy<=gy+3&&!clash;iy++){const cell=grid.get(ix+','+iy);if(cell)clash=cell.some(p=>Math.hypot(p.x-x,p.y-y)<(p.rad+rad)*.52)}
     if(clash)continue;
-    const roll=r(),kind=d<260&&roll<.035?'torch':d<260&&roll<.06?'tiki':roll<.1?'rock':d>220&&roll<.16?'palm':PLANTS[Math.floor(r()*PLANTS.length)];
-    const p={x,y,rad,size,kind,seed:r(),flip:r()<.5?-1:1,dim:Math.round(Math.min(.9,Math.pow(Math.max(0,(d-50)/420),.8)*.9)*20)/20};
+    const roll=r(),kind=kind0==='palm'&&!inside(x,y-170*size)&&!inside(x+60*size,y-150*size)&&!inside(x-60*size,y-150*size)?'palm':d<260&&roll<.035?'torch':d<260&&roll<.06?'tiki':roll<.1?'rock':PLANTS[Math.floor(r()*PLANTS.length)];
+    const p={x,y,rad,size,kind,seed:r(),flip:r()<.5?-1:1,front:inside(x,y-50*size)||inside(x-22*size,y-18*size)||inside(x+22*size,y-18*size)||d<rad+14,dim:Math.round(Math.min(.9,Math.pow(Math.max(0,(d-50)/420),.8)*.9)*20)/20};
     out.push(p);const key=gx+','+gy;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(p);
   }
   const torches=out.filter(p=>p.kind==='torch');
@@ -668,15 +670,17 @@ function tikiHead(p){
 }
 const GLOW={fan:'61,255,176',spike:'61,255,176',broad:'255,122,26',fern:'123,92,255',cattail:'255,122,26',pads:'61,255,176',shroom:'255,79,168',blade:'123,92,255',flower:'255,79,168',berry:'255,79,168',bush:'123,92,255',palm:'61,255,176',rock:'123,92,255',torch:'255,122,26',tiki:'255,122,26'};
 function farView(){return view.s<.42}
-function drawBorder(){
-  const r=viewRect(90),list=borderDecor().filter(p=>onScreen(r,p.x,p.y,70*p.size)),far=farView();
+function drawBorder(front=false){
+  const r=viewRect(90),all=borderDecor().filter(p=>onScreen(r,p.x,p.y,70*p.size)),list=all.filter(p=>!!p.front===front),far=farView();
+  if(!front){
   // Torches light their surroundings: a warm pool, drawn first.
-  ctx.fillStyle='rgba(255,122,26,.09)';ctx.beginPath();for(const p of list)if(p.kind==='torch'){const f=1+.06*Math.sin(clock*11+p.seed*20);ctx.moveTo(p.x+150*f,p.y-20);ctx.ellipse(p.x,p.y-20,150*f,120*f,0,0,Math.PI*2)}ctx.fill();
-  ctx.beginPath();for(const p of list)if(p.kind==='torch'){ctx.moveTo(p.x+80,p.y-20);ctx.ellipse(p.x,p.y-20,80,64,0,0,Math.PI*2)}ctx.fill();
+  ctx.fillStyle='rgba(255,122,26,.09)';ctx.beginPath();for(const p of all)if(p.kind==='torch'){const f=1+.06*Math.sin(clock*11+p.seed*20);ctx.moveTo(p.x+150*f,p.y-20);ctx.ellipse(p.x,p.y-20,150*f,120*f,0,0,Math.PI*2)}ctx.fill();
+  ctx.beginPath();for(const p of all)if(p.kind==='torch'){ctx.moveTo(p.x+80,p.y-20);ctx.ellipse(p.x,p.y-20,80,64,0,0,Math.PI*2)}ctx.fill();
+  }
   if(far){for(const p of list){if(p.size<1.1&&p.kind!=='torch')continue;DIM=p.kind==='torch'?0:Math.min(.92,Math.max(0,p.dim+.38-p.lit*.45));drawPlant(p)}DIM=0;return}
   // UV glow first: each plant sits in a soft pool of its own colour, fading with distance.
   // Grouped by colour so each colour is one fill.
-  const groups={};for(const p of list){if(p.dim>.7||p.kind==='torch')continue;const k=GLOW[p.kind]||'123,92,255';(groups[k]||(groups[k]=[])).push(p)}
+  const groups={};if(!front)for(const p of all){if(p.dim>.7||p.kind==='torch')continue;const k=GLOW[p.kind]||'123,92,255';(groups[k]||(groups[k]=[])).push(p)}
   for(const [k,ps] of Object.entries(groups)){ctx.beginPath();for(const p of ps){const rx=30*p.size,ry=24*p.size;ctx.moveTo(p.x+rx,p.y-6*p.size);ctx.ellipse(p.x,p.y-6*p.size,rx,ry,0,0,Math.PI*2)}ctx.fillStyle=`rgba(${k},.11)`;ctx.fill()}
   // The plants themselves sit darker, so the glow reads as light.
   for(const p of list){DIM=p.kind==='torch'?0:Math.min(.92,Math.max(0,Math.round((p.dim+.38-p.lit*.45)*20)/20));drawPlant(p)}
@@ -898,6 +902,7 @@ function drawPalms(front){
     }
   }
   for(const isl of islands())if(isl.snake){const sp=snakes.find(p=>p.x===isl.x&&p.y===isl.y);if(sp&&(snakeAttack?.patch===sp||snakeRetreat?.patch===sp)&&(sp.y>frog.y)===front&&!isl.items.some(it=>it.y>sp.y))drawSnakeBody(sp)}
+  if(front)drawBorder(true);
   for(const k of rockList()){if((k.y>frog.y)!==front||!onScreen(r,k.x,k.y,90))continue;drawTallRock(k)}
 }
 // Fireflies drift over the beds.
