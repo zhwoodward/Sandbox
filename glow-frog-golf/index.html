@@ -138,6 +138,19 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .howto i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#3dffb01f;color:var(--mint);font-style:normal;font-weight:600}
 body.on-title .hud,body.on-title .bottom,body.on-title .explore-zoom{display:none!important}
 .row.danger{color:#ffb3d6}
+
+/* Firing style switch */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:12px 0 4px;border-radius:14px;background:#ffffff08;border:1px solid var(--line)}
+.seg button{min-height:42px;border-radius:10px;font-size:15px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--mint);color:#04140d;font-weight:600}
+.seg-label{font-size:15px;font-weight:500;margin:16px 0 0}
+/* Power meter */
+.meter{position:fixed;right:calc(22px + env(safe-area-inset-right));top:50%;transform:translateY(-50%);width:22px;height:min(46vh,340px);border-radius:99px;background:#07060fcc;border:1.5px solid #fff1d666;overflow:hidden;pointer-events:none;z-index:1}
+.meter .zone{position:absolute;left:0;right:0;top:0;height:8%;background:#b6ff3b33;border-bottom:1.5px dashed #b6ff3b}
+.meter .fill{position:absolute;left:3px;right:3px;bottom:3px;border-radius:99px;background:linear-gradient(0deg,var(--pink),var(--orange))}
+.meter.full{border-color:var(--lime);box-shadow:0 0 18px #b6ff3b88}.meter.full .fill{background:var(--lime)}
+.fire-tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));padding:7px 14px;border-radius:99px;font-size:13px;font-weight:500;color:var(--cream);white-space:nowrap;pointer-events:none}
+body.on-title .meter,body.on-title .fire-tip{display:none!important}
 </style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
@@ -163,6 +176,8 @@ body.on-title .hud,body.on-title .bottom,body.on-title .explore-zoom{display:non
   <div class="head"><h2>Paused</h2><button id="menu-close" class="close" aria-label="Resume">×</button></div>
   <button class="btn primary" id="resume">Resume</button>
   <label class="setting menu-zoom"><span>Course zoom <output id="play-zoom-value">0.60×</output></span><input id="play-zoom" type="range" min="0.4" max="1.2" step="0.05" value="0.6"></label><p class="sub">Drag to preview. Smaller shows more of the course.<span id="menu-zoom" hidden>0.70×</span></p>
+  <p class="seg-label">Firing style</p>
+  <div class="seg" role="group" aria-label="Firing style"><button data-fire="sling" aria-pressed="true">Slingshot</button><button data-fire="target" aria-pressed="false">Target + meter</button></div>
   <button class="row" id="scorecard-button"><i>▤</i>Scorecard</button>
   <button class="row" id="settings-button"><i>⚙</i>Settings</button>
   <button class="row" id="reset"><i>↻</i>Restart hole</button>
@@ -208,6 +223,9 @@ body.on-title .hud,body.on-title .bottom,body.on-title .explore-zoom{display:non
     <p class="best" id="best-round"></p>
   </div>
 </div>
+
+<div class="meter hidden" id="meter" aria-hidden="true"><div class="zone"></div><div class="fill" id="meter-fill"></div></div>
+<div class="fire-tip plaque hidden" id="fire-tip"></div>
 
 <div class="banner" id="banner" aria-live="polite"><div class="k" id="banner-k">HOLE 1 OF 4</div><div class="n" id="banner-n">Tiki Shores</div><div class="p" id="banner-p">Par 6</div></div>
 

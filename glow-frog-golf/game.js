@@ -78,7 +78,7 @@ let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].ho
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
 const pointers=new Map();let pinch=null,gestureBlocked=false,dragStart=null,winTime=0,winFrom=null,winTimer=null;
 
-function cameraTarget(){const s=view.s,w=view.w,h=view.h;return{x:w*.5-frog.x*s,y:h*.5-frog.y*s}}
+function cameraTarget(){const s=view.s,w=view.w,h=view.h;let fx=frog.x,fy=frog.y;if(typeof tgt!=='undefined'&&tgt&&fireMode==='target'&&!moving&&!won){fx+=(tgt.x-frog.x)*.45;fy+=(tgt.y-frog.y)*.45}return{x:w*.5-fx*s,y:h*.5-fy*s}}
 function setZoom(next,anchorX=view.w/2,anchorY=view.h/2){
   const before={x:(anchorX-view.x)/view.s,y:(anchorY-view.y)/view.s};
   zoom=Math.max(.25,Math.min(2.3,next));
@@ -340,7 +340,7 @@ function triggerSand(){
   for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*55,vy:(Math.random()-.5)*45,life:.5,color:'#e4c58e'});
   return true;
 }
-function launch(){const v=power();if(!v||v.pull<=0)return;aim=null;aimTarget=null;aimAngle=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
+function launch(override){const v=override||power();if(!v||v.pull<=0)return;aim=null;aimTarget=null;aimAngle=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
   clock+=dt;
   if(snakeRetreat){snakeRetreat.time+=dt;if(snakeRetreat.time>=.48)snakeRetreat=null}
@@ -459,6 +459,7 @@ function win(){
   clearTimeout(winTimer);winTimer=setTimeout(holeFinished,1300);
 }
 function reset(){
+  if(typeof tgt!=='undefined'){tgt=null;tgtPhase='aim';tap=null}
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
   combo=0;frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
   shot=null;swim=null;eventFlight=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];
@@ -563,6 +564,67 @@ $('resume').onclick=()=>menuPanel.classList.add('hidden');
 $('quit').onclick=()=>{if(mode==='round'&&round){round.hole=levelIndex;save(ROUND_KEY,round)}if(exploring)exploreButton.click();showTitle()};
 $('scorecard-button').onclick=()=>{menuPanel.classList.add('hidden');$('scorecard-card').innerHTML=cardHTML(round?round.card:[],levelIndex);openScreen('scorecard-screen')};
 document.getElementById('menu-button').addEventListener('click',()=>{$('scorecard-button').classList.toggle('hidden',mode!=='round');$('reset').classList.toggle('hidden',mode==='round');$('quit').lastChild.textContent=mode==='round'?'Save and quit to title':'Quit to title'});
+// ===== Firing style: target + power meter (optional) =====
+// Drag anywhere to slide the target (relative, like an invisible joystick), tap to lock it,
+// then tap again as the meter swings. Top of the meter is full power: you land on the target.
+var fireMode='sling';try{if(localStorage.getItem('glow-frog-fire')==='target')fireMode='target'}catch(e){}
+var tgt=null,tgtPhase='aim',meterT=0,tap=null;
+const METER_PERIOD=1.5,FULL_ZONE=.92;
+function shotMag(p){return(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*(sandAt(frog)>=0?.25:1)}
+function firstHop(p){return shotMag(p)*(.25+.45*Math.sqrt(p))}
+function maxRange(){return firstHop(1)}
+function meterValue(){const u=(meterT%METER_PERIOD)/METER_PERIOD;return u<.5?u*2:2-u*2}
+function clampTarget(){if(!tgt)return;const dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math.hypot(dx,dy),R=maxRange();if(d>R){tgt.x=frog.x+dx/d*R;tgt.y=frog.y+dy/d*R}}
+function initTarget(){const dx=hole.x-frog.x,dy=hole.y-frog.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,maxRange()*.6);tgt={x:frog.x+dx/d*r,y:frog.y+dy/d*r};tgtPhase='aim';meterT=0}
+function targetReady(){return fireMode==='target'&&mode!=='title'&&!moving&&!won&&!exploring}
+function targetStep(dt){
+  const show=targetReady();
+  if(show&&!tgt)initTarget();
+  if(tgt)clampTarget();
+  if(show&&tgtPhase==='meter')meterT+=dt;
+  const m=$('meter'),on=show&&tgtPhase==='meter';m.classList.toggle('hidden',!on);
+  if(on){const v=meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%';m.classList.toggle('full',v>=FULL_ZONE)}
+  const tip=$('fire-tip');tip.classList.toggle('hidden',!show||uiOpen());
+  if(show)tip.textContent=tgtPhase==='aim'?'Drag to move the target · tap to lock':'Tap to hop · top of the meter is full power';
+}
+function fireTarget(){
+  const v=meterValue(),m=v>=FULL_ZONE?1:v,dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);
+  if(D<4){tgtPhase='aim';return}
+  const want=D*m;let lo=0,hi=1;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(firstHop(mid)<want)lo=mid;else hi=mid}
+  const p=(lo+hi)/2,dist=Math.max(firstHop(p),1),dur=.25+.45*Math.sqrt(p),mag=Math.min(dist,want||dist)/dur,ux=dx/D,uy=dy/D;
+  tgt=null;tgtPhase='aim';meterT=0;
+  launch({x:ux*mag,y:uy*mag,p,pull:Math.max(.05,Math.pow(p,1/2.2)),ux,uy});
+}
+function targetDown(e){tap={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY,t:performance.now(),moved:false}}
+function targetMove(e){
+  if(!tap)return;const dx=e.clientX-tap.x,dy=e.clientY-tap.y;tap.x=e.clientX;tap.y=e.clientY;
+  if(Math.hypot(e.clientX-tap.sx,e.clientY-tap.sy)>9){if(!tap.moved&&tgtPhase==='meter'){tgtPhase='aim';meterT=0}tap.moved=true}
+  if(tap.moved&&tgt&&tgtPhase==='aim'){tgt.x+=dx*1.4/view.s;tgt.y+=dy*1.4/view.s;clampTarget()}
+}
+function targetUp(cancel){
+  if(!tap)return;const quick=!tap.moved&&performance.now()-tap.t<400;tap=null;
+  if(cancel||!quick||!tgt)return;
+  if(tgtPhase==='aim'){tgtPhase='meter';meterT=0;haptic()}
+  else fireTarget();
+}
+function drawTarget(){
+  if(!targetReady()||!tgt)return;
+  const dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy),locked=tgtPhase==='meter',k=1/zoom,pulse=1+.06*Math.sin(clock*5);
+  // Dotted arc from the frog to the landing spot.
+  ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=locked?PAL.lime:PAL.cream;ctx.globalAlpha=.85;
+  ctx.beginPath();ctx.moveTo(frog.x,frog.y);ctx.quadraticCurveTo(frog.x+dx/2,frog.y+dy/2-D*.35,tgt.x,tgt.y);ctx.stroke();ctx.restore();
+  ctx.save();ctx.translate(tgt.x,tgt.y);
+  const r=26*k*pulse,col=locked?PAL.lime:PAL.pink;
+  ctx.beginPath();ctx.ellipse(0,0,r,r*OVAL,0,0,Math.PI*2);ctx.fillStyle=locked?'rgba(182,255,59,.16)':'rgba(255,79,168,.14)';ctx.fill();
+  ctx.lineWidth=3*k;ctx.strokeStyle=col;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,0,r*.38,r*.38*OVAL,0,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();
+  ctx.lineWidth=2.5*k;ctx.beginPath();for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){const c=Math.cos(a),s=Math.sin(a)*OVAL;ctx.moveTo(c*r*1.2,s*r*1.2);ctx.lineTo(c*r*1.6,s*r*1.6)}ctx.stroke();
+  ctx.restore();
+}
+function setFireMode(m){fireMode=m;try{localStorage.setItem('glow-frog-fire',m)}catch(e){}tgt=null;tgtPhase='aim';tap=null;aim=null;aimTarget=null;dragStart=null;
+  for(const b of document.querySelectorAll('[data-fire]'))b.setAttribute('aria-pressed',String(b.dataset.fire===m))}
+for(const b of document.querySelectorAll('[data-fire]'))b.onclick=()=>setFireMode(b.dataset.fire);
+setFireMode(fireMode);
 function pointerDistance(){const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 function pointerCenter(){const [a,b]=[...pointers.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 const exploreButton=document.getElementById('explore');
@@ -584,8 +646,9 @@ canvas.addEventListener('pointerdown',e=>{
   if(!drumAudio){try{drumAudio=new (window.AudioContext||window.webkitAudioContext)();drumAudio.resume()}catch{}}
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
   if(exploring){if(pointers.size>=2){const center=pointerCenter();pinch={distance:pointerDistance(),zoom,anchor:{x:(center.x-view.x)/view.s,y:(center.y-view.y)/view.s}}}return}
-  if(pointers.size>=2){aim=null;aimTarget=null;aimAngle=null;dragStart=null;gestureBlocked=true;return}
+  if(pointers.size>=2){aim=null;aimTarget=null;aimAngle=null;dragStart=null;tap=null;gestureBlocked=true;return}
   if(moving||won||uiOpen()||gestureBlocked)return;
+  if(fireMode==='target'){targetDown(e);return}
   dragStart={x:e.clientX,y:e.clientY};aimTarget={...frog};aimAngle=null;aim={...frog};
 });
 canvas.addEventListener('pointermove',e=>{
@@ -599,10 +662,12 @@ canvas.addEventListener('pointermove',e=>{
     }else{view.x+=e.clientX-previous.x;view.y+=e.clientY-previous.y}
     return;
   }
+  if(fireMode==='target'&&!gestureBlocked){targetMove(e);return}
   if(dragStart&&!gestureBlocked)aimTarget={x:frog.x+(e.clientX-dragStart.x)/view.s,y:frog.y+(e.clientY-dragStart.y)/view.s};
 });
 function endPointer(e,cancel=false){
   if(!pointers.has(e.pointerId))return;
+  if(fireMode==='target'&&!exploring)targetUp(cancel||gestureBlocked||pointers.size>1);
   if(!exploring&&dragStart&&!gestureBlocked&&!cancel){aimTarget={x:frog.x+(e.clientX-dragStart.x)/view.s,y:frog.y+(e.clientY-dragStart.y)/view.s};updateAim(.016);launch()}
   pointers.delete(e.pointerId);
   if(pointers.size<2)pinch=null;
@@ -1593,7 +1658,7 @@ function mapSnapshot(){
     return course._snap={c,x:b.minX-M,y:b.minY-M,w:w/k,h:h/k};
   }catch(e){return course._snap=null}
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawAim();drawFrog();drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);targetStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawTarget();drawAim();drawFrog();drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
