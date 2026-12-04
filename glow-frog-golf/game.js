@@ -881,7 +881,8 @@ function islands(){
     }
     // Glowing mushrooms along the front edge.
     for(let i=0;i<pts.length;i+=4){const p=pts[i];if(inPolygon(p.x,p.y+16,pts)||r()<.6)continue;const c=r()<.5?PAL.mint:PAL.violet;
-      for(let k=0;k<2+Math.floor(r()*2);k++){const x=p.x+(r()-.5)*26,y=p.y-6-r()*8;if(clear(x,y,10))items.push({type:'shroom',x,y,s:.35+r()*.3,seed:r(),c})}}
+      for(let k=0;k<2+Math.floor(r()*2);k++){const x=p.x+(r()-.5)*26,y=p.y-3-r()*5;if(clear(x,y,10))items.push({type:'shroom',x,y,s:.35+r()*.3,seed:r(),c})}}
+    {const sh=items.filter(i=>i.type==='shroom');for(let k=items.length-1;k>=0;k--){const l=items[k];if(l.type==='leaf'&&sh.some(m=>l.y>m.y-4&&l.y<m.y+22&&Math.abs(l.x-m.x)<26))items.splice(k,1)}}
     for(const it of items)it.lift=it.type==='palm'?0:Math.min(24,depth(it.x,it.y)*.3);
     items.sort((p,q)=>(p.y-p.lift)-(q.y-q.lift));
     const flies=[];for(let k=0;k<Math.min(10,2+Math.round(area/18000));k++)flies.push({ph:r()*Math.PI*2,w:.2+r()*.3,w2:.3+r()*.4,blink:r()*6});
@@ -924,7 +925,7 @@ function drawTallRock(k){
 function uvRim(draw,col,w=1.6){const a=ctx.globalAlpha;ctx.strokeStyle=col;ctx.lineCap='round';draw();ctx.globalAlpha=a*.22;ctx.lineWidth=w*4;ctx.stroke();ctx.globalAlpha=a*.95;ctx.lineWidth=w;ctx.stroke();ctx.globalAlpha=a}
 function bushLeaf(it,tip){
   const sway=Math.sin(clock*1.3+it.seed*9+it.x*.01)*.05;
-  ctx.save();ctx.translate(it.x,it.y-it.lift);ctx.scale(it.s*it.flip,it.s);ctx.rotate(sway);
+  ctx.save();ctx.translate(it.x,it.y-it.lift+8*it.s);ctx.scale(it.s*it.flip,it.s);ctx.rotate(sway);
   ctx.fillStyle=BUSH[it.tone];
   ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(-12,-27,-24,-9);ctx.quadraticCurveTo(-13,-17,0,-10);ctx.closePath();ctx.fill();
   ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(13,-29,26,-8);ctx.quadraticCurveTo(14,-17,0,-10);ctx.closePath();ctx.fill();
@@ -1010,24 +1011,30 @@ function drawIslands(r){
 }
 // Upright pass, run twice around the frog: things behind it first, things in front after.
 // Leaves in front of the frog hide it. A high hop clears foliage, never rocks or palms.
+function uprights(){
+  if(course._up)return course._up;
+  const out=[];
+  for(const isl of islands()){for(const it of isl.items)out.push({k:it.y-(it.lift||0),it,isl});
+    if(isl.snake){const sp=snakes.find(p=>p.x===isl.x&&p.y===isl.y);if(sp)out.push({k:sp.y,snake:sp})}}
+  for(const rk of rockList())out.push({k:rk.y,rock:rk});
+  out.sort((p,q)=>p.k-q.k);
+  return course._up=out;
+}
+// Everything upright (plants from every bed, rocks, snakes) sorts together by where it stands on screen.
 function drawPalms(front){
   const far=farView(),r=viewRect(120),h=eventFlight?.height||shot?.height||0,high=h>16;
   const fade=it=>{if(!front)return 1;const cx=it.x+it.lean*it.H*.4,cy=it.y-it.H;return Math.hypot(frog.x-cx,frog.y-cy)<it.H*.45?.35:1};
-  for(const isl of islands()){
-    const b=isl.bb;if(b.maxX<r.l||b.minX>r.r||b.maxY+20<r.t||b.minY-200>r.b)continue;
-    const sp=isl.snake?snakes.find(p=>p.x===isl.x&&p.y===isl.y):null,live=sp&&(snakeAttack?.patch===sp||snakeRetreat?.patch===sp);let snakeDone=!live||((sp.y>frog.y)!==front);
-    for(const it of isl.items){
-      if(!snakeDone&&it.y>sp.y){drawSnakeBody(sp);snakeDone=true}
-      if(!onScreen(r,it.x,it.y,it.type==='palm'?220:70))continue;
-      if(far&&(it.type==='leaf'||it.type==='shroom'||it.type==='blades'))continue;
-      const inFront=it.y>frog.y&&(!high||it.type==='palm');
-      if(inFront!==front)continue;
-      drawIslandItem(it,isl,fade);
-    }
+  for(const u of uprights()){
+    if(u.snake){const sp=u.snake;if((snakeAttack?.patch===sp||snakeRetreat?.patch===sp)&&(sp.y>frog.y)===front)drawSnakeBody(sp);continue}
+    if(u.rock){const k=u.rock;if((k.y>frog.y)!==front||!onScreen(r,k.x,k.y,90))continue;drawTallRock(k);continue}
+    const it=u.it;
+    if(!onScreen(r,it.x,it.y,it.type==='palm'?220:70))continue;
+    if(far&&(it.type==='leaf'||it.type==='shroom'||it.type==='blades'))continue;
+    const inFront=u.k>frog.y&&(!high||it.type==='palm');
+    if(inFront!==front)continue;
+    drawIslandItem(it,u.isl,fade);
   }
-  for(const isl of islands())if(isl.snake){const sp=snakes.find(p=>p.x===isl.x&&p.y===isl.y);if(sp&&(snakeAttack?.patch===sp||snakeRetreat?.patch===sp)&&(sp.y>frog.y)===front&&!isl.items.some(it=>it.y>sp.y))drawSnakeBody(sp)}
   if(front)drawBorder(true);
-  for(const k of rockList()){if((k.y>frog.y)!==front||!onScreen(r,k.x,k.y,90))continue;drawTallRock(k)}
 }
 // Fireflies drift over the beds.
 function drawFireflies(){
