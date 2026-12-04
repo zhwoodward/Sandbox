@@ -1,7 +1,7 @@
 # Sandbox
 
 Personal test area for phone-first prototypes, served by GitHub Pages at
-https://zhwoodward.github.io/sandbox/
+https://zhwoodward.github.io/Sandbox/
 
 - `index.html` — launcher that lists the projects in `projects.json`
 - `sw.js` — network-first service worker: always the latest build online, last-opened copy offline
