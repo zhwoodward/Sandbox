@@ -547,9 +547,9 @@ function drawBackground(){
   ctx.fillStyle='rgba(5,4,14,.8)';ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
   // Light spill: the carpet brightens toward the glowing rails.
   ctx.save();ctx.lineJoin='round';
-  for(const [w,a] of [[640,.2],[380,.26],[200,.32]]){ctx.globalAlpha=a;tracePolygon(course);ctx.strokeStyle=carpetPattern;ctx.lineWidth=w;ctx.stroke()}
+  for(const [w,a] of [[420,.3],[180,.35]]){ctx.globalAlpha=a;tracePolygon(course);ctx.strokeStyle=carpetPattern;ctx.lineWidth=w;ctx.stroke()}
   ctx.globalAlpha=1;
-  for(const [w,a] of [[260,.045],[120,.07]]){tracePolygon(course);ctx.strokeStyle=`rgba(61,255,176,${a})`;ctx.lineWidth=w;ctx.stroke()}
+  for(const [w,a] of [[160,.07]]){tracePolygon(course);ctx.strokeStyle=`rgba(61,255,176,${a})`;ctx.lineWidth=w;ctx.stroke()}
   ctx.restore();
 }
 
@@ -630,13 +630,13 @@ function fairway(){
   return course._fair=out;
 }
 const FAIR_W=190;
-// Islands: raised mounds with upright bushes, What-the-Golf style. The ground is seen from above;
-// anything that stands up is drawn upright and sorted front to back with the frog, so leaves can hide it.
-const BUSH=['#071a12','#0d2e20','#155038'];
+// Islands: rounded mounds in 3/4 view. Plants rise with the dome, a hero sits on top, and the
+// ground cover, ferns and monsteras step down to glowing mushrooms at the front edge.
+const BUSH=['#071a12','#0d2e20','#155038'],OVAL=.72;
 function islands(){
   if(course._isl)return course._isl;
   const r=rng(levelIndex*313+5),b=bounds(),fair=fairway(),out=[],trunks=[];
-  const objects=[...mines.map(m=>[m,30]),...drums.map(d=>[d,40]),...leaves.map(l=>[l,50]),...nets.map(n=>[n,n.r+12]),...snakes.map(s=>[s,Math.max(s.rx,s.ry)+10]),...targets.map(t=>[t,50]),[hole,60],[start,60]];
+  const objects=[...mines.map(m=>[m,30]),...drums.map(d=>[d,40]),...leaves.map(l=>[l,50]),...nets.map(n=>[n,n.r+12]),...snakes.map(s=>[s,Math.max(s.rx,s.ry)+10]),...targets.map(t=>[t,50]),...barriers.map(q=>[{x:(q.a.x+q.b.x)/2,y:(q.a.y+q.b.y)/2},Math.hypot(q.a.x-q.b.x,q.a.y-q.b.y)/2+q.r]),[hole,60],[start,60]];
   const polys=[...puddles,...sands].map(p=>p._polygon||(p._polygon=shapePoints(p)));
   const want=Math.max(3,Math.round((b.maxX-b.minX)*(b.maxY-b.minY)/120000));
   for(let i=0;i<900&&out.length<want;i++){
@@ -646,57 +646,127 @@ function islands(){
     if(objects.some(([o,orad])=>Math.hypot(o.x-x,o.y-y)<orad+rad+30))continue;
     if(polys.some(p=>inPolygon(x,y,p)||edgeDistance(p,x,y)<rad+40))continue;
     if(out.some(o=>Math.hypot(o.x-x,o.y-y)<o.r0+rad+60))continue;
-    const rx=rad*(1+r()*.25),ry=rad*.62,pts=[],ph=r()*6;
-    for(let j=0;j<11;j++){const a=j/11*Math.PI*2,w=1+.1*Math.sin(j*2.3+ph)+.05*Math.sin(j*4.1+ph);pts.push({x:x+Math.cos(a)*rx*w,y:y+Math.sin(a)*ry*w})}
-    const tip=r()<.6?PAL.mint:PAL.violet,items=[],palmy=rad>80&&r()<.4;
-    if(palmy){const n=2+Math.floor(r()*2);for(let k=0;k<n;k++){const px=x+(k-(n-1)/2)*rx*.45+(r()-.5)*14,py=y-ry*.15+(r()-.5)*ry*.4;items.push({type:'palm',x:px,y:py,H:130+r()*50,lean:(r()-.5)*.7,seed:r()});trunks.push({x:px,y:py,r:12})}}
-    // Rows of the same leaf, back to front; darker at the back, lit at the front.
-    const accent=r()<.45?(r()<.6?'bloom':'cattail'):null;
-    for(let dy=-ry*.8;dy<=ry*.75;dy+=9){
-      const t=(dy+ry*.8)/(ry*1.55),hw=rx*.82*Math.sqrt(Math.max(0,1-(dy/ry)**2));
-      for(let dx=-hw;dx<=hw;dx+=15+r()*6){
-        const edge=Math.abs(dx)/Math.max(1,hw),s=(1.15-.45*edge)*(.85+r()*.3)*(palmy?.75:1);
-        items.push({type:accent&&t>.35&&r()<.06?accent:'leaf',x:x+dx+(r()-.5)*6,y:y+dy+(r()-.5)*4,s,flip:r()<.5?-1:1,tone:t<.34?0:t<.7?1:2,rim:t>.6&&r()<.35,seed:r()});
-      }
+    const rx=rad*(1+r()*.25),ry=rad*.62,dome=ry*.6,pts=[],ph=r()*6;
+    for(let j=0;j<11;j++){const a=j/11*Math.PI*2,w=1+.08*Math.sin(j*2.3+ph)+.04*Math.sin(j*4.1+ph);pts.push({x:x+Math.cos(a)*rx*w,y:y+Math.sin(a)*ry*w})}
+    const isl={x,y,r0:rad,rx,ry,dome,rad:rad*1.4+200,pts,items:[],tip:r()<.6?PAL.mint:PAL.violet,flies:[]};
+    const add=it=>isl.items.push(it);
+    const palmy=rad>80&&r()<.35;
+    if(palmy){const n=2+Math.floor(r()*2);for(let k=0;k<n;k++){const px=x+(k-(n-1)/2)*rx*.42+(r()-.5)*14,py=y-ry*.1+(r()-.5)*ry*.3;add({type:'palm',x:px,y:py,H:140+r()*50,lean:(r()-.5)*.7,seed:r()});trunks.push({x:px,y:py,r:12})}}
+    else add({type:r()<.55?'monstera':'banana',x:x+(r()-.5)*rx*.25,y:y-ry*.12,s:1.25+r()*.3,seed:r(),hero:true});
+    // Mid layer: ferns and smaller monsteras around the hero.
+    const mid=3+Math.floor(r()*3);
+    for(let k=0;k<mid;k++){const a=k/mid*Math.PI*2+r()*.6,d=.45+r()*.2;add({type:r()<.6?'fern':'monstera',x:x+Math.cos(a)*rx*d,y:y+Math.sin(a)*ry*d,s:.6+r()*.35,seed:r(),flip:r()<.5?-1:1})}
+    // Ground cover over the whole dome.
+    for(let dy=-ry*.85;dy<=ry*.8;dy+=10){
+      const hw=rx*.85*Math.sqrt(Math.max(0,1-(dy/ry)**2));
+      for(let dx=-hw;dx<=hw;dx+=16+r()*7){const t=(dy+ry*.85)/(ry*1.65);add({type:'leaf',x:x+dx+(r()-.5)*6,y:y+dy+(r()-.5)*4,s:(.8+r()*.35)*(1-.3*Math.abs(dx)/Math.max(1,hw)),flip:r()<.5?-1:1,tone:t<.3?0:t<.65?1:2,rim:t>.25&&r()<.22,seed:r()})}
     }
-    if(r()<.4)items.push({type:'rock',x:x+(r()<.5?-1:1)*rx*.75,y:y+ry*.55,s:.5+r()*.3,seed:r(),flip:1});
-    items.sort((p,q)=>p.y-q.y);
-    out.push({x,y,r0:rad,rx,ry,rad:rad*1.4+180,pts,items,tip});
+    // Front edge: glowing mushrooms, maybe a flower cluster and a rock.
+    const fa=Math.PI*.5+(r()-.5)*1.2;
+    for(let k=0;k<3+Math.floor(r()*4);k++){const a=fa+(k-2)*.22;add({type:'shroom',x:x+Math.cos(a)*rx*.8,y:y+Math.sin(a)*ry*.85,s:.35+r()*.3,seed:r(),c:r()<.5?PAL.mint:PAL.violet})}
+    if(r()<.5){const a=Math.PI*.5+(r()<.5?-1:1)*(.9+r()*.4);for(let k=0;k<3;k++)add({type:'bloom',x:x+Math.cos(a+k*.15)*rx*.7,y:y+Math.sin(a+k*.15)*ry*.75,s:.8+r()*.3,seed:r()})}
+    if(r()<.4)add({type:'rock',x:x+(r()<.5?-1:1)*rx*.78,y:y+ry*.5,s:.55+r()*.3,seed:r()});
+    for(const it of isl.items)it.lift=domeLift(isl,it.x,it.y);
+    isl.items.sort((p,q)=>p.y-q.y);
+    for(let k=0;k<4+Math.floor(r()*4);k++)isl.flies.push({ph:r()*Math.PI*2,w:.3+r()*.4,w2:.4+r()*.5,blink:r()*6});
+    out.push(isl);
   }
   course._trunks=trunks;
   return course._isl=out;
 }
+function domeLift(isl,x,y){const u=(x-isl.x)/isl.rx,v=(y-isl.y)/isl.ry;return isl.dome*Math.max(0,1-u*u-v*v)}
+function groundLift(x,y){let m=0;for(const isl of course._isl||[])if(Math.abs(x-isl.x)<isl.rx&&Math.abs(y-isl.y)<isl.ry)m=Math.max(m,domeLift(isl,x,y));return m}
 function palmTrunks(){if(!course._trunks)islands();return course._trunks}
-// One leaf, repeated: a pair of drooping blades from a node, like What the Golf's bushes.
+// UV rim: a soft wide glow plus a bright line, added with light so it actually glows.
+function uvRim(draw,col,w=1.6){const a=ctx.globalAlpha;ctx.strokeStyle=col;ctx.lineCap='round';draw();ctx.globalAlpha=a*.22;ctx.lineWidth=w*4;ctx.stroke();ctx.globalAlpha=a*.95;ctx.lineWidth=w;ctx.stroke();ctx.globalAlpha=a}
 function bushLeaf(it,tip){
   const sway=Math.sin(clock*1.3+it.seed*9+it.x*.01)*.05;
-  ctx.save();ctx.translate(it.x,it.y);ctx.scale(it.s*it.flip,it.s);ctx.rotate(sway);
-  const c=BUSH[it.tone];ctx.fillStyle=c;
+  ctx.save();ctx.translate(it.x,it.y-it.lift);ctx.scale(it.s*it.flip,it.s);ctx.rotate(sway);
+  ctx.fillStyle=BUSH[it.tone];
   ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(-12,-27,-24,-9);ctx.quadraticCurveTo(-13,-17,0,-10);ctx.closePath();ctx.fill();
   ctx.beginPath();ctx.moveTo(0,-15);ctx.quadraticCurveTo(13,-29,26,-8);ctx.quadraticCurveTo(14,-17,0,-10);ctx.closePath();ctx.fill();
   ctx.beginPath();ctx.moveTo(0,-21);ctx.lineTo(4,-15);ctx.lineTo(0,-9);ctx.lineTo(-4,-15);ctx.closePath();ctx.fillStyle=BUSH[Math.min(2,it.tone+1)];ctx.fill();
-  if(it.rim){ctx.beginPath();ctx.moveTo(3,-17);ctx.quadraticCurveTo(13,-27,24,-11);ctx.strokeStyle=tip;ctx.lineWidth=1.4;ctx.globalAlpha=.85;ctx.stroke();ctx.globalAlpha=1}
+  if(it.rim)uvRim(()=>{ctx.beginPath();ctx.moveTo(3,-17);ctx.quadraticCurveTo(13,-27,24,-11)},tip,1.3);
   ctx.restore();
 }
-function drawIslandItem(it,isl,frogFade){
-  if(it.type==='leaf')bushLeaf(it,isl.tip);
-  else if(it.type==='bloom'){bushLeaf({...it,tone:2,rim:false},isl.tip);flower(it.x,it.y-24*it.s,1.3*it.s)}
-  else if(it.type==='cattail'){line([{x:it.x,y:it.y-8},{x:it.x,y:it.y-44*it.s}],BUSH[2],2.2);ctx.beginPath();ctx.ellipse(it.x,it.y-50*it.s,4,9,0,0,Math.PI*2);ctx.fillStyle=PAL.orange;ctx.fill()}
-  else if(it.type==='rock'){ctx.save();ctx.translate(it.x,it.y-26*it.s);ctx.scale(it.s,it.s);drawRock(it.seed);ctx.restore()}
-  else if(it.type==='palm'){ctx.save();ctx.translate(it.x,it.y);drawPalm(it.H,it.lean,it.seed,frogFade(it));ctx.restore()}
+// Monstera: big split leaves on long stems.
+function monstera(it,tip){
+  const r=rng(Math.floor(it.seed*1e6)),n=it.hero?5:3;
+  ctx.save();ctx.translate(it.x,it.y-it.lift);ctx.scale(it.s*(it.flip||1),it.s);
+  for(let i=0;i<n;i++){
+    const a=-Math.PI/2+(i/(n-1||1)-.5)*1.9+(r()-.5)*.2+Math.sin(clock*1.1+it.seed*7+i)*.04,L=34+r()*16,lx=Math.cos(a)*L,ly=Math.sin(a)*L;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(lx*.3,ly*.7,lx,ly);ctx.strokeStyle=BUSH[1];ctx.lineWidth=2.4;ctx.stroke();
+    ctx.save();ctx.translate(lx,ly);ctx.rotate(a+Math.PI/2+.3*Math.sign(lx||1));
+    const W=17+r()*5,H=22+r()*6,leaf=()=>{ctx.beginPath();ctx.moveTo(0,4);ctx.bezierCurveTo(-W,0,-W*.9,-H,0,-H*.9);ctx.bezierCurveTo(W*.9,-H,W,0,0,4);ctx.closePath()};
+    leaf();ctx.fillStyle=i%2?BUSH[1]:BUSH[2];ctx.fill();
+    ctx.fillStyle=BUSH[0];for(const s of [-1,1])for(let k=0;k<3;k++){const y=-H*(.25+k*.22);ctx.beginPath();ctx.moveTo(s*W*.95,y+3);ctx.lineTo(s*W*.35,y);ctx.lineTo(s*W*.95,y-3);ctx.closePath();ctx.fill();ctx.beginPath();ctx.ellipse(s*W*.28,y-2,1.8,2.6,0,0,Math.PI*2);ctx.fill()}
+    ctx.beginPath();ctx.moveTo(0,3);ctx.lineTo(0,-H*.85);ctx.strokeStyle=BUSH[0];ctx.lineWidth=1.2;ctx.stroke();
+    if(i%2===0)uvRim(()=>{ctx.beginPath();ctx.moveTo(-2,-H*.88);ctx.bezierCurveTo(-W*.9,-H,-W,0,-W*.3,2)},tip,1.4);
+    ctx.restore();
+  }
+  ctx.restore();
 }
-// Ground pass: the mound itself, with a front face and a flat shadow.
+// Banana / bird-of-paradise: tall paddle leaves, an orange bloom on the hero.
+function banana(it,tip){
+  const r=rng(Math.floor(it.seed*1e6));
+  ctx.save();ctx.translate(it.x,it.y-it.lift);ctx.scale(it.s,it.s);
+  for(let i=0;i<4;i++){
+    const a=-Math.PI/2+(i-1.5)*.42+Math.sin(clock*1.1+it.seed*7+i)*.04,L=46+r()*18;
+    ctx.save();ctx.rotate(a+Math.PI/2);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-L*.45);ctx.strokeStyle=BUSH[1];ctx.lineWidth=3;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,-L*.4);ctx.bezierCurveTo(-11,-L*.5,-10,-L*.95,0,-L);ctx.bezierCurveTo(10,-L*.95,11,-L*.5,0,-L*.4);ctx.fillStyle=i%2?BUSH[2]:BUSH[1];ctx.fill();
+    ctx.strokeStyle=BUSH[0];ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(0,-L*.42);ctx.lineTo(0,-L*.97);ctx.stroke();
+    for(let k=0;k<3;k++){const y=-L*(.55+k*.13);ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(9*(k%2?1:-1),y-5);ctx.stroke()}
+    if(i%2)uvRim(()=>{ctx.beginPath();ctx.moveTo(0,-L);ctx.bezierCurveTo(10,-L*.95,11,-L*.5,1,-L*.42)},tip,1.4);
+    ctx.restore();
+  }
+  if(it.hero){ctx.save();ctx.translate(6,-44);ctx.rotate(-.3);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(18,-3);ctx.lineTo(4,4);ctx.closePath();ctx.fillStyle=PAL.pink;ctx.fill();for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(4,-1);ctx.lineTo(10+k*3,-14+k*2);ctx.lineTo(8+k*3,-2);ctx.closePath();ctx.fillStyle=PAL.orange;ctx.fill()}ctx.restore()}
+  ctx.restore();
+}
+// Fern: arching fronds with small leaflets.
+function fern(it,tip){
+  ctx.save();ctx.translate(it.x,it.y-it.lift);ctx.scale(it.s*(it.flip||1),it.s);
+  for(let i=0;i<6;i++){
+    const a=-Math.PI/2+(i-2.5)*.42+Math.sin(clock*1.2+it.seed*9+i)*.05,L=38,ex=Math.cos(a)*L,ey=Math.sin(a)*L*.75,mx=Math.cos(a)*L*.6,my=Math.sin(a)*L*.95-10;
+    const P=t=>({x:2*(1-t)*t*mx+t*t*ex,y:2*(1-t)*t*my+t*t*ey});
+    ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.strokeStyle=BUSH[1];ctx.lineWidth=1.8;ctx.stroke();
+    ctx.fillStyle=i%2?BUSH[1]:BUSH[2];
+    for(let t=.2;t<.98;t+=.1){const p=P(t),q=P(t+.02),ang=Math.atan2(q.y-p.y,q.x-p.x),w=6*(1-t*.6);for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x+Math.cos(ang+s*1.2)*w,p.y+Math.sin(ang+s*1.2)*w);ctx.lineTo(p.x+Math.cos(ang)*3,p.y+Math.sin(ang)*3);ctx.closePath();ctx.fill()}}
+    if(i%2===0)uvRim(()=>{ctx.beginPath();const p=P(.6);ctx.moveTo(p.x,p.y);ctx.quadraticCurveTo((p.x+ex)/2,(p.y+ey)/2-3,ex,ey)},tip,1.2);
+  }
+  ctx.restore();
+}
+// Bioluminescent mushrooms: the brightest UV on the mound.
+function glowShroom(it){
+  const x=it.x,y=it.y-it.lift,s=it.s,pulse=.75+.25*Math.sin(clock*2+it.seed*9);
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.25*pulse;ctx.beginPath();ctx.ellipse(x,y-18*s,26*s,20*s,0,0,Math.PI*2);ctx.fillStyle=it.c;ctx.fill();ctx.restore();
+  ctx.fillStyle='#d9e8ff';ctx.fillRect(x-2.5*s,y-18*s,5*s,18*s);
+  ctx.beginPath();ctx.moveTo(x-14*s,y-16*s);ctx.quadraticCurveTo(x-13*s,y-34*s,x,y-35*s);ctx.quadraticCurveTo(x+13*s,y-34*s,x+14*s,y-16*s);ctx.closePath();ctx.fillStyle=it.c;ctx.fill();
+  ctx.beginPath();ctx.ellipse(x-4*s,y-28*s,4*s,2.4*s,-.4,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill();
+}
+function drawIslandItem(it,isl,fade){
+  if(it.type==='leaf')bushLeaf(it,isl.tip);
+  else if(it.type==='monstera')monstera(it,isl.tip);
+  else if(it.type==='banana')banana(it,isl.tip);
+  else if(it.type==='fern')fern(it,isl.tip);
+  else if(it.type==='shroom')glowShroom(it);
+  else if(it.type==='bloom')flower(it.x,it.y-it.lift-14*it.s,1.3*it.s);
+  else if(it.type==='rock'){ctx.save();ctx.translate(it.x,it.y-it.lift-26*it.s);ctx.scale(it.s,it.s);drawRock(it.seed);ctx.restore()}
+  else if(it.type==='palm'){ctx.save();ctx.translate(it.x,it.y-it.lift);drawPalm(it.H,it.lean,it.seed,fade(it));ctx.restore()}
+}
+// Ground pass: a rounded mound in flat terraces, with a front face and a shadow.
 function drawIslands(r){
   for(const isl of islands()){
     if(!onScreen(r,isl.x,isl.y,isl.rad))continue;
-    ctx.save();ctx.translate(14,12);smoothPath(isl.pts);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill();ctx.restore();
-    ctx.save();ctx.translate(0,9);smoothPath(isl.pts);ctx.fillStyle='#030806';ctx.fill();ctx.restore();
-    smoothPath(isl.pts);ctx.fillStyle='#07140e';ctx.fill();
+    const ring=(k,dy)=>{ctx.save();ctx.translate(isl.x,isl.y+dy);ctx.scale(k,k);ctx.translate(-isl.x,-isl.y);smoothPath(isl.pts);ctx.restore()};
+    ctx.save();ctx.translate(16,12);smoothPath(isl.pts);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill();ctx.restore();
+    ring(1,10);ctx.fillStyle='#030806';ctx.fill();
+    ring(1,0);ctx.fillStyle='#06120d';ctx.fill();
+    ring(.72,-isl.dome*.4);ctx.fillStyle='#0a1d15';ctx.fill();
+    ring(.42,-isl.dome*.75);ctx.fillStyle='#0e271c';ctx.fill();
     for(const it of isl.items)if(it.type==='palm'){ctx.beginPath();ctx.ellipse(it.x+it.H*.3,it.y+6,it.H*.32,it.H*.09,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill()}
   }
 }
-// Upright pass, called twice around the frog: things behind it first, things in front after.
-// While the frog is hopping high it clears the bushes, so only palms stay in front of it.
 function drawPalms(front){
   const r=viewRect(200),h=eventFlight?.height||shot?.height||0,high=h>16;
   const fade=it=>{if(!front)return 1;const cx=it.x+it.lean*it.H*.4,cy=it.y-it.H;return Math.hypot(frog.x-cx,frog.y-cy)<it.H*.45?.35:1};
@@ -705,9 +775,36 @@ function drawPalms(front){
     for(const it of isl.items){
       const inFront=it.y>frog.y&&(!high||it.type==='palm');
       if(inFront!==front)continue;
-      const near=front&&it.type!=='palm'&&Math.abs(it.x-frog.x)<22&&it.y-frog.y<30;
+      const near=front&&it.type!=='palm'&&Math.abs(it.x-frog.x)<24&&it.y-frog.y<34;
       if(near)ctx.globalAlpha=.5;drawIslandItem(it,isl,fade);if(near)ctx.globalAlpha=1;
     }
+  }
+}
+// Fireflies drift over the mounds.
+function drawFireflies(){
+  const r=viewRect(100);ctx.save();ctx.globalCompositeOperation='lighter';
+  for(const isl of course._isl||[]){
+    if(!onScreen(r,isl.x,isl.y,isl.rad))continue;
+    for(const f of isl.flies){
+      const t=clock,x=isl.x+Math.cos(t*f.w+f.ph)*isl.rx*.95+Math.sin(t*f.w2*2.3+f.ph)*12,y=isl.y-isl.dome-20+Math.sin(t*f.w2+f.ph*1.7)*isl.ry*.9+Math.cos(t*1.7+f.ph)*6;
+      const on=.35+.65*Math.max(0,Math.sin(t*2.2+f.blink));
+      ctx.globalAlpha=.25*on;circle(x,y,7,PAL.lime);ctx.globalAlpha=on;circle(x,y,1.8,'#efffc0');
+    }
+  }
+  ctx.restore();
+}
+// Glowing rocks replace the old bar barriers (same collision).
+function drawRockWall(q){
+  const len=Math.hypot(q.b.x-q.a.x,q.b.y-q.a.y),n=Math.max(2,Math.round(len/(q.r*1.5))),r=rng(Math.round(q.a.x*7+q.a.y*3));
+  const rocks=[];for(let i=0;i<=n;i++){const t=i/n;rocks.push({x:q.a.x+(q.b.x-q.a.x)*t+(r()-.5)*4,y:q.a.y+(q.b.y-q.a.y)*t+(r()-.5)*4,s:q.r/14*(.85+r()*.5),seed:r(),c:r()<.6?PAL.mint:PAL.violet})}
+  rocks.sort((p,q2)=>p.y-q2.y);
+  for(const k of rocks){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.18+.06*Math.sin(clock*2+k.seed*9);ctx.beginPath();ctx.ellipse(k.x,k.y+4,24*k.s,24*k.s*OVAL,0,0,Math.PI*2);ctx.fillStyle=k.c;ctx.fill();ctx.restore()}
+  for(const k of rocks){
+    ctx.save();ctx.translate(k.x,k.y+8*k.s);ctx.scale(k.s,k.s);
+    ctx.beginPath();ctx.ellipse(6,2,20,6,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.4)';ctx.fill();
+    ctx.translate(0,-26);drawRock(k.seed);
+    const rr=rng(Math.floor(k.seed*1e6)+3);uvRim(()=>{ctx.beginPath();ctx.moveTo(-6+rr()*6,26-4);ctx.lineTo(-2+rr()*4,26-12);ctx.lineTo(4+rr()*4,26-16)},k.c,1.5);
+    ctx.restore();
   }
 }
 // Side-view rock and palm, used in the border scenery.
@@ -783,7 +880,7 @@ function railStroke(pts,w){
   ctx.restore();
 }
 // Flat light: two hard-edged translucent discs instead of a gradient.
-function lightPool(x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(x,y,rad*.6,0,Math.PI*2);ctx.fill()}
+function lightPool(x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,rad,rad*OVAL,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x,y,rad*.6,rad*.6*OVAL,0,0,Math.PI*2);ctx.fill()}
 function drawCourse(){
   const r=viewRect(),fair=fairway();
   tracePolygon(course);ctx.fillStyle=PAL.rough;ctx.fill();
@@ -792,8 +889,8 @@ function drawCourse(){
   // Translucent layers: where the fairway and a green overlap, they add up to a lighter shade.
   const tint='rgba(120,255,190,.06)';
   ctx.beginPath();fair.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=tint;ctx.lineWidth=FAIR_W;ctx.stroke();
-  for(const t of targets)circle(t.x,t.y,FAIR_W*.62,tint);
-  circle(hole.x,hole.y,FAIR_W*.8,tint);
+  ctx.fillStyle=tint;for(const t of targets){ctx.beginPath();ctx.ellipse(t.x,t.y,FAIR_W*.62,FAIR_W*.62*OVAL,0,0,Math.PI*2);ctx.fill()}
+  ctx.beginPath();ctx.ellipse(hole.x,hole.y,FAIR_W*.8,FAIR_W*.8*OVAL,0,0,Math.PI*2);ctx.fill();
   ctx.globalCompositeOperation='lighter';
   lightPool(hole.x,hole.y,230,'rgba(123,92,255,.045)');
   for(const t of targets)if(onScreen(r,t.x,t.y,160))lightPool(t.x,t.y,150,'rgba(123,92,255,.03)');
@@ -814,7 +911,7 @@ function drawCourse(){
   ctx.save();ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2.4;
   for(let i=0;i<course.length;i++){const a=course[i],b=course[(i+1)%course.length],len=Math.hypot(b.x-a.x,b.y-a.y),nx=-(b.y-a.y)/len,ny=(b.x-a.x)/len;for(let j=40;j<len-20;j+=56){const x=a.x+(b.x-a.x)*j/len,y=a.y+(b.y-a.y)*j/len;if(!onScreen(r,x,y))continue;ctx.beginPath();ctx.moveTo(x-nx*7,y-ny*7);ctx.lineTo(x+nx*7,y+ny*7);ctx.stroke()}}
   ctx.restore();
-  for(const barrier of barriers){railStroke([barrier.a,barrier.b],barrier.r*2);for(const end of [barrier.a,barrier.b])circle(end.x,end.y,barrier.r*.55,PAL.mintHi)}
+  for(const barrier of barriers)drawRockWall(barrier);
 }
 function pondPads(w){
   if(w._pads)return w._pads;
@@ -838,7 +935,7 @@ function drawWater(){
     drawShapeMarks(w,'rgba(61,255,176,.11)');
     for(const p of pondPads(w)){
       const bob=Math.sin(clock*1.4+p.a*3)*1.2;
-      ctx.save();ctx.translate(p.x,p.y+bob);ctx.rotate(p.a);ctx.scale(p.s,p.s);
+      ctx.save();ctx.translate(p.x,p.y+bob);ctx.scale(1,OVAL);ctx.rotate(p.a);ctx.scale(p.s,p.s);
       ctx.beginPath();ctx.arc(0,0,19,.32,Math.PI*2-.32);ctx.lineTo(0,0);ctx.closePath();ctx.fillStyle=PAL.mint;ctx.fill();
       ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=1.4;for(const a of [1.2,2.2,3.2,4.2,5.2]){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);ctx.stroke()}
       if(p.bloom){ctx.rotate(-p.a);flower(-4,-4,1.1)}
@@ -889,17 +986,18 @@ function drawSand(){
 }
 function drawTargets(){
   for(const t of targets){
-    ctx.save();ctx.setLineDash([9,7]);ctx.lineDashOffset=-clock*8;
-    ctx.beginPath();ctx.arc(t.x,t.y,43,0,Math.PI*2);ctx.strokeStyle=PAL.yellow;ctx.lineWidth=3.5;ctx.stroke();ctx.restore();
-    circle(t.x,t.y,20,'rgba(255,79,168,.15)');
-    ctx.beginPath();ctx.arc(t.x,t.y,19,0,Math.PI*2);ctx.strokeStyle=PAL.pink;ctx.lineWidth=3;ctx.stroke();
-    ctx.textAlign='center';ctx.font='700 13px Fredoka, system-ui';ctx.fillStyle=PAL.yellow;ctx.fillText('1',t.x,t.y-27);
+    ctx.save();ctx.translate(t.x,t.y);ctx.scale(1,OVAL);
+    ctx.save();ctx.setLineDash([9,7]);ctx.lineDashOffset=-clock*8;ctx.beginPath();ctx.arc(0,0,43,0,Math.PI*2);ctx.strokeStyle=PAL.yellow;ctx.lineWidth=3.5;ctx.stroke();ctx.restore();
+    circle(0,0,20,'rgba(255,79,168,.15)');
+    ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.strokeStyle=PAL.pink;ctx.lineWidth=3;ctx.stroke();
+    ctx.restore();
+    ctx.textAlign='center';ctx.font='700 13px Fredoka, system-ui';ctx.fillStyle=PAL.yellow;ctx.fillText('1',t.x,t.y-43*OVAL+16);
     ctx.font='700 17px Fredoka, system-ui';ctx.fillStyle=PAL.cream;ctx.fillText('2',t.x,t.y+6);
   }
 }
 function drawMines(){
   for(const m of mines){
-    ctx.save();ctx.translate(m.x,m.y);
+    ctx.save();ctx.translate(m.x,m.y);ctx.scale(1,OVAL);
     circle(0,0,22,'#ff7e6444',10);circle(0,0,16,'#342436',8);
     ctx.strokeStyle='#ff9c5d';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,14,0,Math.PI*2);ctx.stroke();
     for(let i=0;i<8;i++){const a=i*Math.PI/4;circle(Math.cos(a)*11,Math.sin(a)*11,1.5,'#ffca75',3)}
@@ -908,7 +1006,7 @@ function drawMines(){
 }
 function drawDrums(){
   for(const d of drums){
-    ctx.save();ctx.translate(d.x,d.y);ctx.rotate(d.angle+Math.PI/2);
+    ctx.save();ctx.translate(d.x,d.y);ctx.scale(1,OVAL);ctx.rotate(d.angle+Math.PI/2);
     const pulse=Math.max(0,1-(clock-(d.hitAt??-10))/.35);
     ctx.scale(1+pulse*.15,1-pulse*.12);
     circle(0,3,31,'#120720',12);circle(0,0,28,'#573224',9);
@@ -939,7 +1037,7 @@ function drawLeaves(){
 // --- Nets, rebuilt as bamboo bounce pads ---
 function drawNets(){
   for(const n of nets){
-    ctx.save();ctx.translate(n.x,n.y);
+    ctx.save();ctx.translate(n.x,n.y);ctx.scale(1,OVAL);
     const age=clock-(n.hitAt??-10);
     let dip=0;
     if(age>=0&&age<.275)dip=Math.sin(age/.275*Math.PI/2);
@@ -1006,10 +1104,11 @@ function drawSnakes(){
 }
 function drawPointTags(){for(const tag of pointTags){ctx.save();ctx.globalAlpha=Math.min(1,tag.life*2);ctx.font='700 18px Fredoka, system-ui';ctx.textAlign='center';const penalty=tag.label.startsWith('−');ctx.lineWidth=4;ctx.strokeStyle=PAL.void;ctx.strokeText(tag.label,tag.x,tag.y);ctx.fillStyle=penalty?PAL.pink:PAL.yellow;ctx.fillText(tag.label,tag.x,tag.y);ctx.restore()}}
 function drawHole(){
-  ctx.save();ctx.translate(hole.x,hole.y);ctx.scale(settings.cupSize,settings.cupSize);
+  ctx.save();ctx.translate(hole.x,hole.y);ctx.scale(settings.cupSize,settings.cupSize);ctx.save();ctx.scale(1,OVAL);
   circle(0,0,34,'rgba(255,79,168,.16)');circle(0,0,26,'rgba(255,79,168,.3)');
   circle(0,0,23,PAL.cream);circle(0,0,19.5,PAL.pink);circle(0,0,17,'#050310');
   for(let i=0;i<7;i++){const a=i*Math.PI*2/7+clock*.35;circle(30*Math.cos(a),30*Math.sin(a),2.2,PAL.pink,6)}
+  ctx.restore();
   // Tiki flag.
   line([{x:6,y:2},{x:6,y:-62}],PAL.cream,3);
   const wave=Math.sin(clock*4)*3;ctx.beginPath();ctx.moveTo(7,-62);ctx.quadraticCurveTo(22,-60+wave,36,-55);ctx.quadraticCurveTo(22,-48-wave,7,-46);ctx.closePath();ctx.fillStyle=PAL.orange;ctx.fill();
@@ -1040,7 +1139,7 @@ function drawLeapingFrog(extension=1){
 }
 function drawFrog(){
   const h=eventFlight?.height||shot?.height||0;ctx.save();ctx.translate(frog.x,frog.y);const dip=won?Math.max(0,Math.min(1,(winTime-.2)/.55)):0;ctx.scale(settings.frogSize*(1-dip),settings.frogSize*(1-dip));ctx.translate(-frog.x,-frog.y);
-  circle(frog.x+2,frog.y+4,11+h*.1,'rgba(4,2,12,.6)',8);
+  ctx.beginPath();ctx.ellipse(frog.x+2,frog.y+4,11+h*.1,(11+h*.1)*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.6)';ctx.fill();
   ctx.save();ctx.translate(frog.x,frog.y-h+dip*12);
   const v=aim&&power(),angle=v?Math.atan2(v.y,v.x)+Math.PI/2:heading;
   ctx.rotate(angle+(eventFlight?eventFlight.spin*eventFlight.time:0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
@@ -1063,7 +1162,7 @@ function drawSplash(){
   if(!won||winTime<.25||winTime>1.2)return;
   const t=(winTime-.25)/.95,spread=10+t*40,alpha=1-t;
   ctx.save();ctx.globalAlpha=alpha;
-  ctx.beginPath();ctx.arc(hole.x,hole.y,spread*settings.cupSize,0,Math.PI*2);
+  ctx.beginPath();ctx.ellipse(hole.x,hole.y,spread*settings.cupSize,spread*settings.cupSize*OVAL,0,0,Math.PI*2);
   ctx.strokeStyle=PAL.pink;ctx.lineWidth=2.5;ctx.shadowColor=PAL.pink;ctx.shadowBlur=12;ctx.stroke();
   for(let i=0;i<9;i++){
     const a=i*Math.PI*2/9-.3,d=(12+38*t)*settings.cupSize;
@@ -1071,7 +1170,7 @@ function drawSplash(){
   }
   ctx.restore();
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);drawBackground();drawBorder();drawCourse();drawWater();drawSand();drawSnakes();drawTargets();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawAim();drawFrog();drawPalms(true);drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();drawGrain();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);drawBackground();drawBorder();drawCourse();drawWater();drawSand();drawSnakes();drawTargets();drawLeaves();drawDrums();drawMines();drawNets();drawHole();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);{const gl=groundLift(frog.x,frog.y);ctx.save();ctx.translate(0,-gl);drawAim();drawFrog();ctx.restore()}drawPalms(true);drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();drawGrain();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
