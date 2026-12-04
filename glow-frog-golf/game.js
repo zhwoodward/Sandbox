@@ -601,7 +601,7 @@ function tikiHead(p){
   ctx.fillStyle=C('#2a1a0c');ctx.fillRect(-9,0,18,8);ctx.fillStyle=C(PAL.cream);for(let x=-7;x<8;x+=4.6)ctx.fillRect(x,1,2.6,3);
   ctx.beginPath();ctx.moveTo(-3,-12);ctx.lineTo(0,-4);ctx.lineTo(3,-12);ctx.strokeStyle=C('#2a1a0c');ctx.lineWidth=2;ctx.stroke();
 }
-function drawBorder(){const r=viewRect(90);OUTLINE=true;for(const p of borderDecor())if(onScreen(r,p.x,p.y,70*p.size)){DIM=p.dim;drawPlant(p)}DIM=0;OUTLINE=false}
+function drawBorder(){const r=viewRect(90);for(const p of borderDecor())if(onScreen(r,p.x,p.y,70*p.size)){DIM=p.dim;drawPlant(p)}DIM=0;OUTLINE=false}
 // --- Course: dark turf with natural variation, shores and rough, then orange rails ---
 function polylineDistance(pts,x,y){let m=Infinity;for(let i=0;i<pts.length-1;i++){const q=closest(x,y,pts[i],pts[i+1]);m=Math.min(m,Math.hypot(x-q.x,y-q.y))}return m}
 // The fairway: one clear path from tee past the bonus rings to the cup.
@@ -632,11 +632,13 @@ function islands(){
     if(out.some(o=>Math.hypot(o.x-x,o.y-y)<o.rad+rad+60))continue;
     const pts=[],ph=r()*6,sx=.8+r()*.45;
     for(let j=0;j<11;j++){const a=j/11*Math.PI*2,w=1+.16*Math.sin(j*2.3+ph)+.08*Math.sin(j*4.1+ph);pts.push({x:x+Math.cos(a)*rad*w*sx,y:y+Math.sin(a)*rad*w/sx})}
-    const shrubs=[],n=2+Math.floor(r()*3);
-    for(let k=0;k<n;k++){const a=r()*Math.PI*2,d=r()*rad*.45;shrubs.push({x:x+Math.cos(a)*d*sx,y:y+Math.sin(a)*d/sx,s:.6+r()*.6,hue:r()})}
-    shrubs.sort((p,q)=>p.y-q.y);
+    const plants=[],n=3+Math.floor(r()*4);
+    for(let k=0;k<n*3&&plants.length<n;k++){const a=r()*Math.PI*2,d=Math.sqrt(r())*rad*.5,px=x+Math.cos(a)*d*sx,py=y+Math.sin(a)*d/sx+rad*.12,size=.5+r()*.45;
+      if(plants.some(p=>Math.hypot(p.x-px,p.y-py)<(p.size+size)*16))continue;
+      plants.push({x:px,y:py,size,kind:PLANTS[Math.floor(r()*PLANTS.length)],seed:r(),flip:r()<.5?-1:1,dim:Math.round(r()*4)/20})}
+    plants.sort((p,q)=>p.y-q.y);
     const accents=[];for(let k=0;k<4+Math.floor(r()*5);k++){const a=r()*Math.PI*2,d=(.35+r()*.5)*rad;accents.push({x:x+Math.cos(a)*d*sx*.85,y:y+Math.sin(a)*d/sx*.85,c:[PAL.violet,PAL.pink,PAL.mint,PAL.orange][Math.floor(r()*4)]})}
-    out.push({x,y,rad:rad*1.3,pts,shrubs,accents});
+    out.push({x,y,rad:rad*1.3+60,pts,plants,accents});
   }
   return course._isl=out;
 }
@@ -660,7 +662,7 @@ function drawShrub(x,y,s,hue){
 function railStroke(pts,w){
   const path=()=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y))};
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
-  for(const [ww,col] of [[w+34,'rgba(61,255,176,.07)'],[w+18,'rgba(61,255,176,.14)'],[w+7,PAL.ink],[w,PAL.mint],[Math.max(2,w*.28),PAL.mintHi]]){path();ctx.strokeStyle=col;ctx.lineWidth=ww;ctx.stroke()}
+  for(const [ww,col] of [[w+34,'rgba(61,255,176,.07)'],[w+18,'rgba(61,255,176,.14)'],[w,PAL.mint],[Math.max(2,w*.28),PAL.mintHi]]){path();ctx.strokeStyle=col;ctx.lineWidth=ww;ctx.stroke()}
   ctx.restore();
 }
 function uvPool(x,y,rad,rgb,a){const g=ctx.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,`rgba(${rgb},${a})`);g.addColorStop(1,`rgba(${rgb},0)`);ctx.fillStyle=g;ctx.fillRect(x-rad,y-rad,rad*2,rad*2)}
@@ -698,10 +700,9 @@ function drawCourse(){
   for(const isl of islands()){
     if(!onScreen(r,isl.x,isl.y,isl.rad))continue;
     smoothPath(isl.pts);ctx.strokeStyle='rgba(139,92,255,.12)';ctx.lineWidth=16;ctx.stroke();
-    smoothPath(isl.pts);ctx.fillStyle=PAL.island;ctx.fill();ctx.strokeStyle=PAL.ink;ctx.lineWidth=5;ctx.stroke();
-    smoothPath(isl.pts);ctx.strokeStyle='rgba(139,92,255,.55)';ctx.lineWidth=1.6;ctx.stroke();
+    smoothPath(isl.pts);ctx.fillStyle=PAL.island;ctx.fill();
     for(const a of isl.accents)circle(a.x,a.y,2.6,a.c,6);
-    for(const sh of isl.shrubs)drawShrub(sh.x,sh.y,sh.s,sh.hue);
+    for(const p of isl.plants){DIM=p.dim;drawPlant(p)}DIM=0;
   }
   // Rough along the rails.
   tracePolygon(course);ctx.strokeStyle=PAL.fringe;ctx.lineWidth=70;ctx.lineJoin='round';ctx.stroke();
@@ -738,13 +739,13 @@ function drawWater(){
       const bob=Math.sin(clock*1.4+p.a*3)*1.2;
       ctx.save();ctx.translate(p.x,p.y+bob);ctx.rotate(p.a);ctx.scale(p.s,p.s);
       circle(3,4,19,'rgba(0,0,0,.25)');
-      ctx.beginPath();ctx.arc(0,0,19,.32,Math.PI*2-.32);ctx.lineTo(0,0);ctx.closePath();ctx.fillStyle=PAL.lily;ctx.fill();ctx.strokeStyle=PAL.ink;ctx.lineWidth=2;ctx.stroke();
+      ctx.beginPath();ctx.arc(0,0,19,.32,Math.PI*2-.32);ctx.lineTo(0,0);ctx.closePath();ctx.fillStyle=PAL.lily;ctx.fill();
       ctx.strokeStyle=PAL.lilyDark;ctx.lineWidth=1.4;for(const a of [1.2,2.2,3.2,4.2,5.2]){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*15,Math.sin(a)*15);ctx.stroke()}
       if(p.bloom){ctx.rotate(-p.a);flower(-4,-4,1.1)}
       ctx.restore();
     }
     ctx.restore();
-    tracePolygon(pts);ctx.lineJoin='round';ctx.strokeStyle=PAL.ink;ctx.lineWidth=6;ctx.stroke();ctx.strokeStyle='rgba(77,107,255,.35)';ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle=PAL.uvBlue;ctx.lineWidth=2.4;ctx.stroke();
+    tracePolygon(pts);ctx.lineJoin='round';ctx.strokeStyle='rgba(77,107,255,.35)';ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle=PAL.uvBlue;ctx.lineWidth=2.4;ctx.stroke();
   }
   ctx.restore();
 }
@@ -786,10 +787,10 @@ function drawSand(){
     for(let y=b.minY+8;y<b.maxY;y+=13){ctx.beginPath();for(let x=b.minX-10;x<=b.maxX+10;x+=12){const yy=y+Math.sin(x*.035+y*.05)*3;x===b.minX-10?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.stroke()}
     tracePolygon(pts);ctx.strokeStyle='rgba(60,40,20,.35)';ctx.lineWidth=12;ctx.stroke();
     ctx.restore();
-    tracePolygon(pts);ctx.strokeStyle=PAL.ink;ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle=PAL.sandHi;ctx.lineWidth=1.6;ctx.stroke();
+    tracePolygon(pts);ctx.strokeStyle=PAL.sandHi;ctx.lineWidth=1.6;ctx.stroke();
   }
   ctx.restore();
-  for(const sand of sands)for(const m of sandShrooms(sand))if(onScreen(r,m.x,m.y,20)){circle(m.x,m.y+1,9*m.s*2,'rgba(255,77,94,.12)');OUTLINE=true;mushroom(m.x,m.y+6*m.s,m.s);OUTLINE=false}
+  for(const sand of sands)for(const m of sandShrooms(sand))if(onScreen(r,m.x,m.y,20)){circle(m.x,m.y+1,9*m.s*2,'rgba(255,77,94,.12)');mushroom(m.x,m.y+6*m.s,m.s)}
 }
 
 // --- Bonus rings, coconut bombs, tiki launchers ---
@@ -835,7 +836,7 @@ function drawLeaves(){
     shape();ctx.strokeStyle='rgba(255,122,26,.25)';ctx.lineWidth=10;ctx.stroke();
     shape();ctx.fillStyle=PAL.orange;ctx.fill();
     ctx.save();shape();ctx.clip();ctx.beginPath();ctx.moveTo(0,36);ctx.quadraticCurveTo(-24,30,-30,2);ctx.quadraticCurveTo(-23,-27,0,-45);ctx.closePath();ctx.fillStyle='rgba(255,255,255,.12)';ctx.fill();ctx.restore();
-    shape();ctx.strokeStyle=PAL.ink;ctx.lineWidth=3;ctx.stroke();
+    
     ctx.beginPath();ctx.moveTo(0,32);ctx.quadraticCurveTo(3,-4,0,-41);ctx.strokeStyle='#ffe3c4';ctx.lineWidth=3;ctx.stroke();
     ctx.strokeStyle='#ffc27a';ctx.lineWidth=1.7;
     for(let y=18;y>=-24;y-=12)for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(0,y);ctx.quadraticCurveTo(side*12,y-3,side*(24-Math.abs(y)*.35),y-10);ctx.stroke()}
@@ -886,15 +887,13 @@ function drawSnakes(){
     const edge=[[-1,0],[-.86,-.57],[-.53,-.94],[-.1,-.87],[.32,-1],[.81,-.66],[1,.03],[.8,.64],[.35,.95],[-.13,.86],[-.65,.98],[-.96,.45]];
     ctx.beginPath();
     for(let i=0;i<edge.length;i++){const a=edge[i],b=edge[(i+1)%edge.length];if(i===0)ctx.moveTo((edge.at(-1)[0]+a[0])*.5*patch.rx,(edge.at(-1)[1]+a[1])*.5*patch.ry);ctx.quadraticCurveTo(a[0]*patch.rx,a[1]*patch.ry,(a[0]+b[0])*.5*patch.rx,(a[1]+b[1])*.5*patch.ry)}
-    ctx.closePath();ctx.fillStyle='#030806';ctx.fill();ctx.strokeStyle=PAL.ink;ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='rgba(139,92,255,.4)';ctx.lineWidth=1.6;ctx.stroke();
-    OUTLINE=true;
+    ctx.closePath();ctx.fillStyle='#030806';ctx.fill();
     for(const b of grassBlades(patch)){
       const sw=Math.sin(clock*1.7+b.ph)*.08;
       ctx.save();ctx.translate(b.x,b.y+8);ctx.rotate(b.lean+sw);leaf(b.h,b.w,b.c);
       if(b.uv){ctx.beginPath();ctx.moveTo(0,-b.h*.55);ctx.quadraticCurveTo(b.w*.5,-b.h*.75,0,-b.h);ctx.strokeStyle='rgba(139,92,255,.85)';ctx.lineWidth=1.4;ctx.stroke()}
       ctx.restore();
     }
-    OUTLINE=false;
     ctx.restore();
     if(snakeAttack?.patch===patch||snakeRetreat?.patch===patch){
       const retreat=snakeRetreat?.patch===patch?snakeRetreat:null;
@@ -903,10 +902,9 @@ function drawSnakes(){
       if(retreat){const u=retreat.time/.48;ctx.globalAlpha=Math.min(1,(1-u)/.3)}
       ctx.beginPath();ctx.moveTo(patch.x,patch.y+15);
       ctx.quadraticCurveTo(patch.x+(head.x-patch.x)*.3-18,patch.y-24,head.x,head.y+5);
-      ctx.strokeStyle=PAL.ink;ctx.lineWidth=19;ctx.lineCap='round';ctx.stroke();
-      ctx.strokeStyle=PAL.pink;ctx.lineWidth=13;ctx.stroke();
+      ctx.lineCap='round';ctx.strokeStyle=PAL.pink;ctx.lineWidth=13;ctx.stroke();
       ctx.setLineDash([5,9]);ctx.strokeStyle=PAL.yellow;ctx.lineWidth=13;ctx.lineCap='butt';ctx.stroke();ctx.setLineDash([]);
-      ctx.beginPath();ctx.ellipse(head.x,head.y,15,11,-.2,0,Math.PI*2);ctx.fillStyle='#ff6fb8';ctx.fill();ctx.strokeStyle=PAL.ink;ctx.lineWidth=2.5;ctx.stroke();
+      ctx.beginPath();ctx.ellipse(head.x,head.y,15,11,-.2,0,Math.PI*2);ctx.fillStyle='#ff6fb8';ctx.fill();
       circle(head.x-6,head.y-4,2.6,PAL.yellow);circle(head.x+6,head.y-4,2.6,PAL.yellow);
       circle(head.x-6,head.y-4,1.2,'#1c1036');circle(head.x+6,head.y-4,1.2,'#1c1036');
       ctx.restore();
