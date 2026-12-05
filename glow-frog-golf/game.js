@@ -448,9 +448,9 @@ function triggerSand(){
   return true;
 }
 // Shots wait a beat: the camera moves in on the frog first, then it jumps, and the camera rides along.
-let pendingLaunch=null;const LAUNCH_BEAT=.5;
-function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;pendingLaunch={v,t:LAUNCH_BEAT};moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;cineHold=1}
-function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;launchNow(v)}
+let pendingLaunch=null;const LAUNCH_BEAT=1.1;
+function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;cineHold=1}
+function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
 function launchNow(override){const v=override;if(!v||v.pull<=0)return;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
   releaseLaunch(dt);
@@ -815,10 +815,10 @@ function drawCpuAim(){
 }
 function drawOtherFrogs(front){
   if(mode==='title')return;
-  const me={frog,heading,shot,swim,eventFlight,won,whirlTrip,snakeAttack,aim};
+  const me={frog,heading,shot,swim,eventFlight,won,whirlTrip,snakeAttack,aim,pendingLaunch};
   players.forEach((p,i)=>{if(i===turnIdx||p.done||!p.frog||(p.frog.y>me.frog.y)!==front)return;
-    frog=p.frog;heading=p.heading||0;shot=null;swim=null;eventFlight=null;won=false;whirlTrip=null;snakeAttack=null;aim=null;setSkin(p.skin);
-    try{drawFrog()}finally{({frog,heading,shot,swim,eventFlight,won,whirlTrip,snakeAttack,aim}=me);setSkin(active().skin)}});
+    frog=p.frog;heading=p.heading||0;shot=null;swim=null;eventFlight=null;won=false;whirlTrip=null;snakeAttack=null;aim=null;pendingLaunch=null;setSkin(p.skin);
+    try{drawFrog()}finally{({frog,heading,shot,swim,eventFlight,won,whirlTrip,snakeAttack,aim,pendingLaunch}=me);setSkin(active().skin)}});
 }
 // --- Title, setup and holes ---
 function showTitle(){
@@ -2146,6 +2146,9 @@ function drawFrog(){
   const h=eventFlight?.height||shot?.height||0;ctx.save();ctx.translate(frog.x,frog.y);const dip=won?Math.max(0,Math.min(1,(winTime-.2)/.55)):0;const wm=whirlTrip?.phase==='in'?1-.85*Math.min(1,whirlTrip.t/1.6):1;ctx.scale(settings.frogSize*(1-dip)*wm,settings.frogSize*(1-dip)*wm);ctx.translate(-frog.x,-frog.y);
   ctx.beginPath();ctx.ellipse(frog.x+2,frog.y+4,11+h*.1,(11+h*.1)*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.6)';ctx.fill();
   ctx.save();ctx.translate(frog.x,frog.y-h+dip*12);
+  if(pendingLaunch){const u=1-pendingLaunch.t/LAUNCH_BEAT;let sx=1,sy=1;
+    if(u<.25){}else if(u<.85){const a=(u-.25)/.6,e=1-(1-a)**3;sx=1+.22*e;sy=1-.32*e;ctx.translate(Math.sin(clock*40)*.6*e,0)}else{const a=(u-.85)/.15;sx=1.22-.36*a;sy=.68+.5*a}
+    ctx.translate(0,8);ctx.scale(sx,sy);ctx.translate(0,-8)}
   const v=aim&&power(),angle=v?Math.atan2(v.y,v.x)+Math.PI/2:heading;
   ctx.rotate(angle+(eventFlight?eventFlight.spin*eventFlight.time:0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
   ctx.restore();ctx.restore();
@@ -2207,6 +2210,7 @@ function drawBeacons(){
 }
 function drawPointers(){
   if(mode==='title')return;
+  if(camBoost>1.02&&!exploring){const k=Math.min(1,(camBoost-1)/.8),g=ctx.createRadialGradient(view.w/2,view.h/2,Math.min(view.w,view.h)*.28,view.w/2,view.h/2,Math.max(view.w,view.h)*.62);g.addColorStop(0,'rgba(4,2,12,0)');g.addColorStop(1,`rgba(4,2,12,${.55*k})`);ctx.fillStyle=g;ctx.fillRect(0,0,view.w,view.h)}
   const items=[{x:hole.x,y:hole.y,kind:'cup'}];if(exploring)items.push({x:frog.x,y:frog.y,kind:'frog'});
   const m=34,top=view.h>600?118:96;
   for(const it of items){
