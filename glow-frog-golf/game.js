@@ -190,11 +190,14 @@ const WORLDS=[
    deco:[[-290,-30,'palm',1],[270,-50,'skullrock',1.2],[-170,110,'chest',1],[200,110,'xmark',1],[-60,-160,'palm',.8]]}];
 for(const w of WORLDS){w.gate={x:w.c[0],y:w.c[1]-60};w.spawn={x:w.c[0]+(w.c[0]<1250?150:w.c[0]>1250?-150:0),y:w.c[1]+150}}
 // One big island: each world is a region of it; the ground colours blend into each other at the borders.
+// The island's shoreline; it stands up out of the ocean as one plateau (cliff edges all round).
+const MAP_ISLAND=[[1250,40],[1800,80],[2300,330],[2500,800],[2560,1400],[2520,1900],[2560,2400],[2380,2900],[2000,3330],[1500,3520],[1000,3520],[560,3330],[220,2950],[60,2450],[110,1900],[40,1400],[90,800],[330,300],[760,70]];
 const MAP_LEVEL={name:'World Map',map:true,par:0,
-  course:[[1250,40],[1800,80],[2300,330],[2500,800],[2560,1400],[2520,1900],[2560,2400],[2380,2900],[2000,3330],[1500,3520],[1000,3520],[560,3330],[220,2950],[60,2450],[110,1900],[40,1400],[90,800],[330,300],[760,70]].map(([x,y])=>({x,y})),
+  plateaus:[(()=>{const ys=MAP_ISLAND.map(p=>p[1]),cy=(Math.min(...ys)+Math.max(...ys))/2;return{points:MAP_ISLAND.map(([x,y])=>[x,cy+(y-cy)/.8]),h:1}})()],
+  course:[{x:-500,y:-450},{x:3100,y:-450},{x:3100,y:4000},{x:-500,y:4000}],
   start:{...WORLDS[0].spawn},hole:{x:-99999,y:-99999},
   // Boulders for scenery: the frog bounces off them, but there's nothing to score on the map.
-  puddles:[],
+  puddles:[{points:[[-3000,-3000],[6500,-3000],[6500,7500],[-3000,7500]],isles:[],_pads:[],ocean:true}],
   barriers:[{a:{x:820,y:3120},b:{x:900,y:3160},r:22},{a:{x:1560,y:1960},b:{x:1640,y:1990},r:22},{a:{x:380,y:1620},b:{x:450,y:1660},r:20},{a:{x:2160,y:2720},b:{x:2230,y:2690},r:20}],
   targets:[],mines:[],drums:[],leaves:[],nets:[],snakes:[],sands:[],hawks:[],whirls:[],crocs:[],rocks:[],beds:[],
   extras:{purples:[],coconuts:[],swarms:[],shrooms:[],thorns:[],orbs:[],geysers:[]}};
@@ -522,7 +525,7 @@ function update(dt){
       // +10 for every full second up on the water.
       while(blast.secs<Math.floor(Math.min(blast.time,blast.hold+.35))){blast.secs++;awardPoints(10,'+10 geyser',frog.x,frog.y-liftShown-blast.height*settings.frogSize-30);const tg=pointTags[pointTags.length-1];if(tg)tg._l=1;SFX.coin(false)}
     }else
-    blast.height=(blast.kind==='hawk'?300:blast.kind==='pad'?45:blast.kind==='whirl'?120:blast.kind==='croc'?140:blast.kind==='mine'?230:blast.kind==='drum'?180:blast.kind==='net'?170:blast.kind==='snack'?50:blast.kind==='purple'?55:150)*Math.sin(Math.PI*blast.time/blast.duration);
+    blast.height=(blast.kind==='hawk'?300:blast.kind==='pad'?45:blast.kind==='whirl'?120:blast.kind==='croc'?140:blast.kind==='mine'?230:blast.kind==='drum'?180:blast.kind==='net'?170:blast.kind==='snack'?50:blast.kind==='purple'?55:blast.kind==='climb'?60:150)*Math.sin(Math.PI*blast.time/blast.duration);
     if(blast.time>=blast.duration){
       eventFlight=null;
       if(blast.kind==='snack')SFX.buzzOff();flightBase=0;settleTerrain();
@@ -543,6 +546,17 @@ function update(dt){
         shot={phase:2,time:0,vel:{x:dx*115,y:dy*115},duration:.30,strength:.4,height:0,shoreHop:true};
         hint.textContent='One last hop onto shore!';
       }
+    }else if(swim.ocean){
+      // Invisible joystick: drag anywhere; direction steers, distance sets the pace.
+      if(joy&&Math.hypot(joy.x-joy.x0,joy.y-joy.y0)>8){const jx=joy.x-joy.x0,jy=joy.y-joy.y0,l=Math.hypot(jx,jy);swim.dx=jx/l;swim.dy=jy/l;swim.go=Math.min(1,l/70);heading=Math.atan2(swim.dy,swim.dx)+Math.PI/2}
+      else swim.go=Math.max(0,swim.go-dt*3);
+      if(swim.go>0){swim.time=(swim.time+dt*(.6+.6*swim.go))%.75;const sp=(60+150*swimExtension(swim.time))*swim.go,nx=frog.x+swim.dx*sp*dt,ny=frog.y+swim.dy*sp*dt;
+        if(elevAt({x:nx,y:ny})>0){
+          // Reached the cliff: one hop back up onto the island.
+          const dur=.5;swim=null;SFX.launch();haptic();
+          eventFlight={kind:'climb',wait:.05,time:0,duration:dur,vel:{x:(nx-frog.x)/Math.hypot(nx-frog.x,ny-frog.y)*80/dur,y:(ny-frog.y)/Math.hypot(nx-frog.x,ny-frog.y)*80/dur},height:0,spin:0};
+          hint.textContent='Back on the island!';
+        }else if(inside(nx,ny)){frog.x=nx;frog.y=ny}}
     }else{
       // Breaststroke: continuous glide, with a faster push and slower tucked recovery.
       const steps=Math.max(1,Math.ceil(dt*100)),step=dt/steps;
@@ -612,7 +626,7 @@ function update(dt){
   particles=particles.filter(p=>p.life>0);
   for(const tag of pointTags){tag.life-=dt;tag.y-=dt*25}pointTags=pointTags.filter(tag=>tag.life>0);
   // Cinematic framing: when something happens to the frog, the camera moves in; it eases back out a beat after things settle.
-  const cine=!exploring&&mode!=='title'&&!!(pendingLaunch||shot||eventFlight||swim||snakeAttack||whirlTrip);
+  const cine=!exploring&&mode!=='title'&&!(swim&&swim.ocean)&&!!(pendingLaunch||shot||eventFlight||swim||snakeAttack||whirlTrip);
   cineHold=cine?.9:Math.max(0,cineHold-dt);
   if(!exploring){const want=cineHold>0?Math.max(CINE_ZOOM,CINE_ABS/zoom):1,old=view.s;camBoost+=(want-camBoost)*(1-Math.exp(-dt*(want>camBoost?5:1.8)));const next=Math.min(view.w/400,view.h/780)*1.35*zoom*camBoost;if(Math.abs(next-old)>1e-4){const cx=(view.w/2-view.x)/old,cy=(view.h/2-view.y)/old;view.s=next;view.x=view.w/2-cx*next;view.y=view.h/2-cy*next}}
   const target=cameraTarget(),ease=1-Math.exp(-dt*(turnIntro>0?1.7:shot||swim||eventFlight||snakeAttack?4.2:4.6));
@@ -1294,7 +1308,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 5';
+const BUILD='2026-12-05 · 6';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1442,6 +1456,7 @@ function plateauSilhouette(pl){const pts=silhouettePts(pl);ctx.moveTo(pts[0].x,p
 // Drawn like the sketch: one flat violet wall from the ground (or the terrace below) up to the top,
 // then the top in deep green with a soft lighter rim just inside its edge.
 function drawPlateaus(){
+  if(levels[levelIndex].map)return;
   const r=viewRect(140);
   for(const pl of plats()){const b=pl.box,top=pl.h*LIFT;if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY-top>r.b)continue;
     ctx.beginPath();plateauSilhouette(pl);ctx.fillStyle='#261A48';ctx.fill();
@@ -1579,6 +1594,7 @@ canvas.addEventListener('pointerdown',e=>{
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
   if(exploring){if(pointers.size>=2){const center=pointerCenter();pinch={distance:pointerDistance(),zoom,anchor:{x:(center.x-view.x)/view.s,y:(center.y-view.y)/view.s}}}return}
   if(pointers.size>=2){aim=null;aimTarget=null;aimAngle=null;dragStart=null;tap=null;gestureBlocked=true;return}
+  if(swim&&swim.ocean&&!uiOpen()){joy={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};return}
   if(moving||won||uiOpen()||gestureBlocked||isCpuTurn()||turnIntro>0)return;
   if(fireMode==='target'){targetDown(e);return}
   dragStart={x:e.clientX,y:e.clientY};aimTarget={...frog};aimAngle=null;aim={...frog};
@@ -1594,11 +1610,14 @@ canvas.addEventListener('pointermove',e=>{
     }else{view.x+=e.clientX-previous.x;view.y+=e.clientY-previous.y}
     return;
   }
+  if(joy&&joy.id===e.pointerId){joy.x=e.clientX;joy.y=e.clientY;return}
   if(fireMode==='target'&&!gestureBlocked){targetMove(e);return}
   if(dragStart&&!gestureBlocked)aimTarget={x:frog.x+(e.clientX-dragStart.x)/view.s,y:frog.y+(e.clientY-dragStart.y)/view.s};
 });
+let joy=null;
 function endPointer(e,cancel=false){
   if(!pointers.has(e.pointerId))return;
+  if(joy&&joy.id===e.pointerId){joy=null;pointers.delete(e.pointerId);return}
   if(fireMode==='target'&&!exploring)targetUp(cancel||gestureBlocked||pointers.size>1);
   if(!exploring&&dragStart&&!gestureBlocked&&!cancel){aimTarget={x:frog.x+(e.clientX-dragStart.x)/view.s,y:frog.y+(e.clientY-dragStart.y)/view.s};updateAim(.016);launch()}
   pointers.delete(e.pointerId);
@@ -1656,6 +1675,7 @@ function makeCarpet(){
   try{carpetPattern.setTransform(new DOMMatrix().scale(1/S))}catch(e){}
 }
 function drawBackground(){
+  if(levels[levelIndex].map){drawOcean();return}
   if(!carpetPattern)makeCarpet();
   const r=viewRect(20);
   ctx.fillStyle=carpetPattern;ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
@@ -1754,6 +1774,7 @@ function tikiHead(p){
 const GLOW={fan:'61,255,176',spike:'61,255,176',broad:'255,122,26',fern:'123,92,255',cattail:'255,122,26',pads:'61,255,176',shroom:'255,79,168',blade:'123,92,255',flower:'255,79,168',berry:'255,79,168',bush:'123,92,255',palm:'61,255,176',rock:'123,92,255',torch:'255,122,26',tiki:'255,122,26'};
 function farView(){return view.s<.42}
 function drawBorder(front=false){
+  if(levels[levelIndex].map)return;
   const r=viewRect(90),all=borderDecor().filter(p=>onScreen(r,p.x,p.y,70*p.size)),list=all.filter(p=>!!p.front===front),far=farView();
   if(!front){
   // Torches light their surroundings: a warm pool, drawn first.
@@ -2181,6 +2202,7 @@ function tryWhirl(){
 }
 function landOnWater(vel,idx){
   SFX.splash();
+  if(levels[levelIndex].map){const sp=Math.hypot(vel.x,vel.y)||1;swim={index:idx,dx:vel.x/sp,dy:vel.y/sp,phase:'swim',time:0,ocean:true,go:0};heading=Math.atan2(swim.dy,swim.dx)+Math.PI/2;shot=null;eventFlight=null;moving=true;hint.textContent='Slide a finger to swim back to the island';return}
   const sp=Math.hypot(vel.x,vel.y)||1,dx0=vel.x/sp,dy0=vel.y/sp;
   if(tryCroc(dx0,dy0))return;
   if(tryWhirl())return;
@@ -2295,9 +2317,9 @@ function groundPool(x,y,rad,col){ctx.save();ctx.globalCompositeOperation='lighte
 function onGround(x,y,fn){const L=liftAt(x,y);behindPlateaus(x,y,Math.round(L/LIFT),()=>{ctx.save();ctx.translate(0,-L);fn();ctx.restore()})}
 function lightPool(x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,rad,rad*OVAL,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x,y,rad*.6,rad*.6*OVAL,0,0,Math.PI*2);ctx.fill()}
 function drawCourse(){
+  if(levels[levelIndex].map){drawMapIsland();return}
   const r=viewRect(),fair=fairway();
   tracePolygon(course);ctx.fillStyle=PAL.rough;ctx.fill();
-  if(levels[levelIndex].map)drawMapZones();
   ctx.save();tracePolygon(course);ctx.clip();
   ctx.lineJoin='round';ctx.lineCap='round';
   // Translucent layers: where the fairway and a green overlap, they add up to a lighter shade.
@@ -2340,6 +2362,7 @@ function pondPads(w){
   return w._pads=pads;
 }
 function drawWater(){
+  if(levels[levelIndex].map)return;
   if(!puddles.length)return;
   const vr=viewRect(40);ctx.save();
   for(const w of puddles){
@@ -2701,7 +2724,7 @@ function showTitle(){
   const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best} points</b>`:'';
   mapZones();if(!MAP_LEVEL.fair){const gs=WORLDS.map(w=>w.gate);MAP_LEVEL.fair={pools:gs.map((g,i)=>[g.x,g.y+30,190+(i*53%70),150+(i*37%50),(i%3-1)*.25]),paths:gs.slice(1).map((g,i)=>{const p=gs[i],mx=(p.x+g.x)/2+(i%2?120:-120),my=(p.y+g.y)/2;return[[p.x,p.y+40,120],[mx,my,90+(i*29%50)],[g.x,g.y+40,120]]})}}
   const at=Math.max(0,Math.min(WORLDS.length-1,load(MAP_AT_KEY,0)|0));mapIsland=at;MAP_LEVEL.start={...WORLDS[at].spawn};
-  players=[{name:'You',cpu:false,skin:0,card:[]}];loadHole(MAP_INDEX);
+  players=[{name:'You',cpu:false,skin:0,card:[]}];loadHole(MAP_INDEX);MAP_LEVEL.puddles[0]._isles=[mapFoot()];liftShown=LIFT;
   $('hole-name').textContent='World map';hint.textContent='Land in a world’s ring to play it.';
   setZoom(Math.min(PLAY_ZOOM,.38));Object.assign(view,cameraTarget());
 }
@@ -2728,7 +2751,7 @@ const hash2=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.f
 function mapWarp(p){const A=110;return{x:p.x+A*(Math.sin(p.y*.0042+1.3)+.55*Math.sin(p.y*.011+p.x*.003+4.1)+.3*Math.sin(p.y*.021+2.6)),y:p.y+A*(Math.sin(p.x*.0047+.7)+.5*Math.sin(p.x*.012-p.y*.004+2.2))}}
 function mapZones(){
   if(MAP_LEVEL._zones)return MAP_LEVEL._zones;
-  const b=polyBox(MAP_LEVEL.course),M=400,box=[{x:b.minX-M,y:b.minY-M},{x:b.maxX+M,y:b.minY-M},{x:b.maxX+M,y:b.maxY+M},{x:b.minX-M,y:b.maxY+M}];
+  const b=polyBox(MAP_ISLAND.map(([x,y])=>({x,y}))),M=400,box=[{x:b.minX-M,y:b.minY-M},{x:b.maxX+M,y:b.minY-M},{x:b.maxX+M,y:b.maxY+M},{x:b.minX-M,y:b.maxY+M}];
   const clip=(poly,nx,ny,c)=>{const out=[];for(let k=0;k<poly.length;k++){const p=poly[k],q=poly[(k+1)%poly.length],fp=p.x*nx+p.y*ny-c,fq=q.x*nx+q.y*ny-c;if(fp<=0)out.push(p);if((fp<0)!==(fq<0)){const t=fp/(fp-fq);out.push({x:p.x+(q.x-p.x)*t,y:p.y+(q.y-p.y)*t})}}return out};
   const zones=WORLDS.map((w,i)=>{let poly=box;const [xi,yi]=w.c,wi=w.wt||0;
     WORLDS.forEach((o,j)=>{if(j===i)return;const [xj,yj]=o.c,wj=o.wt||0;poly=clip(poly,2*(xj-xi),2*(yj-yi),xj*xj+yj*yj-xi*xi-yi*yi-wj+wi)});
@@ -2740,14 +2763,52 @@ function mapZones(){
 }
 // Each world's ground is a flat zone colour standing in for the rough; the usual fairway tint, grass marks,
 // edge shade, rail and border plants then go on top exactly as on a hole. No lines between zones.
+function mapFoot(){return MAP_LEVEL._plats?MAP_LEVEL._plats[0].foot:(levelIndex===MAP_INDEX?plats()[0].foot:shapePoints({points:MAP_ISLAND}))}
+function drawOcean(){
+  const r=viewRect(60);
+  const gr=ctx.createLinearGradient(0,r.t,0,r.b);gr.addColorStop(0,'#041722');gr.addColorStop(1,'#03101a');ctx.fillStyle=gr;ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
+  ctx.strokeStyle='rgba(120,220,255,.09)';ctx.lineWidth=3;ctx.lineCap='round';const S=170;
+  for(let gx=Math.floor(r.l/S)*S;gx<r.r;gx+=S)for(let gy=Math.floor(r.t/S)*S;gy<r.b;gy+=S){const h=hash2(gx,gy);if(h<.35)continue;
+    const x=gx+h*120+Math.sin(clock*.6+h*9)*10,y=gy+hash2(gy,gx)*120;ctx.beginPath();ctx.arc(x,y,12,Math.PI*1.1,Math.PI*1.9);ctx.arc(x+22,y,12,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}
+}
+// The island: cliff walls standing out of the sea, then the top (zones, fairway tint, grass marks) raised by LIFT,
+// with the soft lighter rim inside its edge like the plateaus. No rail, no border plants.
+function drawMapIsland(){
+  const pl=plats()[0],foot=pl.foot,r=viewRect(80),md=meadow();
+  ctx.save();ctx.lineJoin='round';
+  // surf: glowing shallows hugging the base of the cliffs
+  tracePolygon(foot);ctx.strokeStyle='rgba(110,225,255,.07)';ctx.lineWidth=120;ctx.stroke();
+  tracePolygon(foot);ctx.strokeStyle='rgba(110,225,255,.12)';ctx.lineWidth=44;ctx.stroke();
+  tracePolygon(foot);ctx.strokeStyle='rgba(220,250,255,'+(.35+.15*Math.sin(clock*1.6))+')';ctx.lineWidth=4;ctx.stroke();
+  // cliff wall
+  ctx.beginPath();plateauSilhouette(pl);ctx.fillStyle='#211a3c';ctx.fill();
+  ctx.save();ctx.beginPath();plateauSilhouette(pl);ctx.clip();ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=3;
+  for(let k=0;k<foot.length;k+=3){const q=foot[k];if(q.x<r.l||q.x>r.r||q.y<r.t||q.y>r.b+LIFT)continue;ctx.beginPath();ctx.moveTo(q.x+3,q.y-LIFT+4);ctx.lineTo(q.x-2,q.y-6);ctx.stroke()}
+  ctx.restore();
+  // top
+  ctx.save();ctx.translate(0,-LIFT);tracePolygon(foot);ctx.clip();
+  tracePolygon(foot);ctx.fillStyle=PAL.rough;ctx.fill();
+  drawMapZones();
+  if(md){ctx.fillStyle='rgba(120,255,190,.06)';ctx.beginPath();for(const l of md.loops){l.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}ctx.fill('evenodd')}
+  if(!farView())for(const m of grassMarks()){if(!onScreen(r,m.x,m.y)||!inPolygon(m.x,m.y,foot))continue;
+    ctx.fillStyle=m.onFair?'rgba(0,0,0,.4)':'rgba(255,255,255,.035)';const s=m.s*1.15,x=m.x,y=m.y;
+    if(m.k===0){ctx.beginPath();ctx.moveTo(x-5*s,y);ctx.lineTo(x-3.6*s,y-3*s);ctx.lineTo(x-1.6*s,y-1.3*s);ctx.lineTo(x,y-4.6*s);ctx.lineTo(x+1.6*s,y-1.3*s);ctx.lineTo(x+3.6*s,y-3*s);ctx.lineTo(x+5*s,y);ctx.closePath();ctx.fill()}
+    else ctx.fillRect(x-8*s,y-.8,16*s,1.8)}
+  tracePolygon(foot);ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=70;ctx.stroke();
+  tracePolygon(foot);ctx.strokeStyle='#35544B';ctx.globalAlpha=.7;ctx.lineWidth=5;ctx.stroke();ctx.globalAlpha=1;
+  ctx.restore();
+  // boulders on top
+  ctx.save();ctx.translate(0,-LIFT);for(const q of barriers){const n=Math.max(2,Math.round(Math.hypot(q.b.x-q.a.x,q.b.y-q.a.y)/30)+1);for(let k=0;k<n;k++){const t=k/(n-1),x=q.a.x+(q.b.x-q.a.x)*t,y=q.a.y+(q.b.y-q.a.y)*t;if(x<r.l||x>r.r||y<r.t||y>r.b+60)continue;PROPS.rock(x,y+q.r*.5,q.r/24*(k%2?.85:1.05))}}ctx.restore();
+  ctx.restore();
+}
 function drawMapZones(){
-  const zones=mapZones(),r=viewRect(80);ctx.save();tracePolygon(course);ctx.clip();
+  const zones=mapZones(),r=viewRect(80);ctx.save();
   zones.forEach((z,i)=>{const bx=z._box||(z._box=polyBox(z));if(bx.maxX<r.l||bx.minX>r.r||bx.maxY<r.t||bx.minY>r.b)return;tracePolygon(z);ctx.fillStyle=WORLDS[i].top;ctx.fill()});
   ctx.restore();
 }
-function drawMapGates(){const r=viewRect(120);WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l&&g.x<r.r&&g.y>r.t&&g.y<r.b)drawGate(w,i)})}
-function drawMapSigns(){const r=viewRect(260);WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l&&g.x<r.r&&g.y>r.t&&g.y<r.b+120)drawSign(w,i)})}
-function drawMapProps(front){const r=viewRect(120);for(const p of mapProps())if((p.y>frog.y)===front&&p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b+120)PROPS[p.k](p.x,p.y,p.s)}
+function drawMapGates(){const r=viewRect(120);WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l&&g.x<r.r&&g.y>r.t-LIFT&&g.y<r.b+LIFT)onGround(g.x,g.y,()=>drawGate(w,i))})}
+function drawMapSigns(){const r=viewRect(260);ctx.save();ctx.translate(0,-LIFT);WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l&&g.x<r.r&&g.y>r.t&&g.y<r.b+120)drawSign(w,i)});ctx.restore()}
+function drawMapProps(front){const r=viewRect(120);ctx.save();ctx.translate(0,-LIFT);for(const p of mapProps())if((p.y>frog.y)===front&&p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b+160)PROPS[p.k](p.x,p.y,p.s);ctx.restore()}
 function drawGate(w,i){
   const g=w.gate,near=Math.hypot(frog.x-g.x,frog.y-g.y)<58&&!moving,pulse=1+.05*Math.sin(clock*4);
   ctx.save();ctx.translate(g.x,g.y);
@@ -2805,5 +2866,5 @@ const PROPS={
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(-22,-26,44,26);ctx.beginPath();ctx.moveTo(-10,-38);ctx.lineTo(-10,0);ctx.moveTo(10,-38);ctx.lineTo(10,0);ctx.stroke();circle(0,-20,4,'#ffd23f',8);ctx.restore()},
   xmark(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s*OVAL);ctx.strokeStyle='#ff4f4f';ctx.lineWidth=8;ctx.lineCap='round';ctx.shadowColor='#ff4f4f';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(-20,-20);ctx.lineTo(20,20);ctx.moveTo(20,-20);ctx.lineTo(-20,20);ctx.stroke();ctx.restore()},
 };
-function mapProps(){if(MAP_LEVEL._props)return MAP_LEVEL._props;const z=mapZones(),out=[];WORLDS.forEach((w,i)=>{const g=w.gate;for(const [dx,dy,k,s] of w.deco){const p={x:g.x+dx,y:g.y+60+dy,k,s};if(inPolygon(p.x,p.y,z[i])&&inPolygon(p.x,p.y,course)&&Math.hypot(p.x-g.x,p.y-g.y)>90)out.push(p)}});return MAP_LEVEL._props=out}
+function mapProps(){if(MAP_LEVEL._props)return MAP_LEVEL._props;const z=mapZones(),out=[];WORLDS.forEach((w,i)=>{const g=w.gate;for(const [dx,dy,k,s] of w.deco){const p={x:g.x+dx,y:g.y+60+dy,k,s};if(inPolygon(p.x,p.y,z[i])&&inPolygon(p.x,p.y,mapFoot())&&edgeDistance(mapFoot(),p.x,p.y)>60&&Math.hypot(p.x-g.x,p.y-g.y)>90)out.push(p)}});return MAP_LEVEL._props=out}
 showTitle();
