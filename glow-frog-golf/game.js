@@ -1341,7 +1341,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 15';
+const BUILD='2026-12-05 · 16';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1674,7 +1674,7 @@ const PAL=(()=>{const mint='#3dffb0',mintHi='#c8ffe9',lime='#b6ff3b',violet='#7b
 let DIM=0,OUTLINE=false;const _shade={};
 function C(c){if(!DIM||typeof c!=='string'||c[0]!=='#'||c.length!==7)return c;const k=c+DIM;if(_shade[k])return _shade[k];const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return _shade[k]=`rgb(${Math.round(r+(24-r)*DIM)},${Math.round(g+(20-g)*DIM)},${Math.round(b+(56-b)*DIM)})`}
 function line(points,color,width,glow=0){color=C(color);ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowBlur=DIM?0:glow;ctx.shadowColor=color;ctx.stroke();ctx.shadowBlur=0}
-function circle(x,y,r,color,glow=0){color=C(color);ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.shadowBlur=DIM?0:glow;ctx.shadowColor=typeof color==='string'?color:'#000';ctx.fill();ctx.shadowBlur=0;if(OUTLINE){ctx.strokeStyle=PAL.ink;ctx.lineWidth=2;ctx.stroke()}}
+function circle(x,y,r,color,glow=0){color=C(color);if(propsGray)glow=0;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.shadowBlur=DIM?0:glow;ctx.shadowColor=typeof color==='string'?color:'#000';ctx.fill();ctx.shadowBlur=0;if(OUTLINE){ctx.strokeStyle=PAL.ink;ctx.lineWidth=2;ctx.stroke()}}
 function rng(seed){let s=(seed>>>0)||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
 function viewRect(pad=80){const s=view.s;return{l:-view.x/s-pad,t:-view.y/s-pad,r:(view.w-view.x)/s+pad,b:(view.h-view.y)/s+pad}}
 function onScreen(r,x,y,m=0){return x>r.l-m&&x<r.r+m&&y>r.t-m&&y<r.b+m}
@@ -2160,7 +2160,7 @@ function drawPalms(front){
   for(const u of uprights()){
     if(u.snake){const sp=u.snake;if((snakeAttack?.patch===sp||snakeRetreat?.patch===sp)&&(sp.y>frog.y)===front)drawSnakeBody(sp);continue}
     if(u.totem){if((u.totem.y>frog.y)===front&&mode!=='title')drawTotem(u.totem,u.ti);continue}
-    if(u.rock){const k=u.rock;if((k.y>frog.y)!==front||!onScreen(r,k.x,k.y,90))continue;drawTallRock(k);continue}
+    if(u.rock){const k=u.rock;if((k.y>frog.y)!==front||!onScreen(r,k.x,k.y,90))continue;if(mode==='map'&&!worldOpen(islandAt(k))){propsGray=true;ctx.save();ctx.shadowBlur=0;drawTallRock(k);ctx.restore();propsGray=false;const L=liftAt(k.x,k.y);ctx.save();ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';ctx.fillRect(k.x-80*k.s,k.y-L-140*k.s,160*k.s,170*k.s);ctx.restore()}else drawTallRock(k);continue}
     const it=u.it;
     if(!onScreen(r,it.x,it.y,it.type==='palm'?220:70))continue;
     if(far&&(it.type==='leaf'||it.type==='shroom'||it.type==='blades'))continue;
@@ -2743,6 +2743,7 @@ function drawPointers(){
 }
 function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
 function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawGeyserColumn();drawFrog();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+{const t=document.getElementById('unlock-all');if(t){t.checked=!!load('glow-frog-unlock-all',false);t.addEventListener('change',()=>save('glow-frog-unlock-all',t.checked))}}
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
@@ -2769,10 +2770,11 @@ function showTitle(){
 }
 function mapShotEnded(){
   strokes=0;if(won)return;
+  {const k=WORLDS.findIndex((w,i)=>!worldOpen(i)&&Math.hypot(frog.x-w.gate.x,frog.y-w.gate.y)<70);if(k>0)toast(`Locked · beat ${bossOf(WORLDS[k-1].id).name} to open ${WORLDS[k].name}`)}
   const i=islandAt(frog);if(i!==mapIsland){mapIsland=i;save(MAP_AT_KEY,i)}
   const w=WORLDS.find(w=>inGate(w,frog));
 }
-function mapCupNear(r){return WORLDS.find(w=>Math.hypot(frog.x-w.gate.x,frog.y-w.gate.y)<r)}
+function mapCupNear(r){return WORLDS.find((w,i)=>worldOpen(i)&&Math.hypot(frog.x-w.gate.x,frog.y-w.gate.y)<r)}
 // Each world's cup works like a hole's: the frog drops in (no bounce), then the world card opens.
 let mapCupWorld=null;
 function mapCupIn(w){
@@ -2843,6 +2845,7 @@ function drawMapIsland(){
     ctx.fillStyle=m.onFair?'rgba(0,0,0,.4)':'rgba(255,255,255,.035)';const s=m.s*1.15,x=m.x,y=m.y;
     if(m.k===0){ctx.beginPath();ctx.moveTo(x-5*s,y);ctx.lineTo(x-3.6*s,y-3*s);ctx.lineTo(x-1.6*s,y-1.3*s);ctx.lineTo(x,y-4.6*s);ctx.lineTo(x+1.6*s,y-1.3*s);ctx.lineTo(x+3.6*s,y-3*s);ctx.lineTo(x+5*s,y);ctx.closePath();ctx.fill()}
     else ctx.fillRect(x-8*s,y-.8,16*s,1.8)}
+  {const z=mapZones();ctx.save();ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';WORLDS.forEach((w,i)=>{if(!worldOpen(i)){tracePolygon(z[i]);ctx.fill()}});ctx.restore()}
   tracePolygon(foot);ctx.strokeStyle='rgba(0,0,0,.16)';ctx.lineWidth=50;ctx.stroke();
   tracePolygon(foot);ctx.strokeStyle='#35544B';ctx.globalAlpha=.7;ctx.lineWidth=5;ctx.stroke();ctx.globalAlpha=1;
   ctx.restore();
@@ -2852,15 +2855,37 @@ function drawMapIsland(){
 }
 function drawMapZones(){
   const zones=mapZones(),r=viewRect(80);ctx.save();
-  zones.forEach((z,i)=>{const bx=z._box||(z._box=polyBox(z));if(bx.maxX<r.l||bx.minX>r.r||bx.maxY<r.t||bx.minY>r.b)return;tracePolygon(z);ctx.fillStyle=WORLDS[i].top;ctx.fill()});
+  zones.forEach((z,i)=>{const bx=z._box||(z._box=polyBox(z));if(bx.maxX<r.l||bx.minX>r.r||bx.maxY<r.t||bx.minY>r.b)return;tracePolygon(z);ctx.fillStyle=worldOpen(i)?WORLDS[i].top:LOCK_GROUND;ctx.fill()});
+  ctx.restore();
+}
+// Worlds unlock in order: beat a world's boss (win their frog) to open the next. A testing switch opens them all.
+var UNLOCK_ALL_KEY='glow-frog-unlock-all';
+function worldOpen(i){return i===0||load(UNLOCK_ALL_KEY,false)||ownedFrogs().includes(bossOf(WORLDS[i-1].id).id)}
+// Locked worlds: lights off, everything in greys, and the Rai stone lies over the cup to seal it.
+var LOCK_GROUND='#2a2a2f';
+function drawSealedCup(w){
+  const g=w.gate,L=liftAt(g.x,g.y),S=settings.cupSize*MAP_CUP;ctx.save();ctx.translate(g.x,g.y-L);ctx.scale(S,S);
+  ctx.save();ctx.scale(1,OVAL);circle(0,0,24,'#4a4a52');circle(0,0,19.5,'#3a3a40');circle(0,0,17,'#151518');ctx.restore();
+  // the stone, lying flat on the cup: thickness first, then its face with the carved hole
+  ctx.beginPath();ctx.ellipse(0,0,27,27*OVAL,0,0,Math.PI*2);ctx.fillStyle='#55555c';ctx.fill();
+  ctx.beginPath();ctx.ellipse(0,-6,27,27*OVAL,0,0,Math.PI*2);ctx.fillStyle='#8e8e96';ctx.fill();
+  ctx.beginPath();ctx.ellipse(0,-6,22,22*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(0,0,0,.18)';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,-6,8,8*OVAL,0,0,Math.PI*2);ctx.fillStyle='#2c2c31';ctx.fill();
+  ctx.beginPath();ctx.ellipse(-9,-12,7,3,-.3,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.12)';ctx.fill();
   ctx.restore();
 }
 // Map cups are drawn trampoline-sized (MAP_CUP times a hole's cup) so they're easy to spot and land in.
-const MAP_CUP=2.2;function cupScale(){return mode==='map'?MAP_CUP:1}
-function drawMapGates(){const r=viewRect(220),keep=hole,cs=settings.cupSize;settings.cupSize=cs*MAP_CUP;mapCupDraw=true;WORLDS.forEach((w,i)=>{const g=w.gate;if(!(g.x>r.l&&g.x<r.r&&g.y>r.t-LIFT&&g.y<r.b+LIFT))return;hole=w===mapCupWorld?keep:g;drawHole()});mapCupDraw=false;settings.cupSize=cs;hole=keep}
-let mapCupDraw=false;
+var MAP_CUP=2.2;function cupScale(){return mode==='map'?MAP_CUP:1}
+function drawMapGates(){const r=viewRect(220),keep=hole,cs=settings.cupSize;settings.cupSize=cs*MAP_CUP;mapCupDraw=true;WORLDS.forEach((w,i)=>{const g=w.gate;if(!(g.x>r.l&&g.x<r.r&&g.y>r.t-LIFT&&g.y<r.b+LIFT))return;if(!worldOpen(i)){settings.cupSize=cs;drawSealedCup(w);settings.cupSize=cs*MAP_CUP;return}hole=w===mapCupWorld?keep:g;drawHole()});mapCupDraw=false;settings.cupSize=cs;hole=keep}
+var mapCupDraw=false;
 function drawMapSigns(){const r=viewRect(260);ctx.save();ctx.translate(0,-LIFT);WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l&&g.x<r.r&&g.y>r.t&&g.y<r.b+120)drawSign(w,i)});ctx.restore()}
-function drawMapProps(front){const r=viewRect(120);ctx.save();ctx.translate(0,-LIFT);for(const p of mapProps())if((p.y>frog.y)===front&&p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b+160)PROPS[p.k](p.x,p.y,p.s);ctx.restore()}
+var propsGray=false;
+function drawMapProps(front){const r=viewRect(120);ctx.save();ctx.translate(0,-LIFT);for(const p of mapProps())if((p.y>frog.y)===front&&p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b+160){
+  if(worldOpen(p.w)){PROPS[p.k](p.x,p.y,p.s);continue}
+  propsGray=true;ctx.save();ctx.shadowBlur=0;PROPS[p.k](p.x,p.y,p.s);ctx.restore();propsGray=false;
+  // drain the colour from what was just drawn, then dim it a touch
+  ctx.save();ctx.globalCompositeOperation='saturation';ctx.fillStyle='#808080';ctx.fillRect(p.x-70*p.s,p.y-150*p.s,140*p.s,170*p.s);ctx.restore()}
+  ctx.restore()}
 function drawGate(w,i){
   const g=w.gate,near=Math.hypot(frog.x-g.x,frog.y-g.y)<58&&!moving,pulse=1+.05*Math.sin(clock*4);
   ctx.save();ctx.translate(g.x,g.y);
@@ -2873,10 +2898,11 @@ function drawGate(w,i){
   ctx.restore();
 }
 function drawSign(w,i){
-  const g=w.gate,y=g.y-200;
-  ctx.save();ctx.textAlign='center';
-  ctx.font='700 15px Fredoka, system-ui';ctx.lineWidth=5;ctx.strokeStyle='rgba(4,3,10,.85)';ctx.strokeText('WORLD '+(i+1),g.x,y-30);ctx.fillStyle=PAL.cream;ctx.fillText('WORLD '+(i+1),g.x,y-30);
-  ctx.font='800 30px Fredoka, system-ui';ctx.lineWidth=7;ctx.strokeText(w.name,g.x,y);ctx.fillStyle=w.accent;ctx.shadowColor=w.accent;ctx.shadowBlur=12;ctx.fillText(w.name,g.x,y);ctx.shadowBlur=0;
+  const g=w.gate,open=worldOpen(i),y=g.y-(open?200:90);
+  ctx.save();ctx.textAlign='center';if(!open){ctx.globalAlpha=.75}
+  ctx.font='700 15px Fredoka, system-ui';ctx.lineWidth=5;ctx.strokeStyle='rgba(4,3,10,.85)';ctx.strokeText('WORLD '+(i+1),g.x,y-30);ctx.fillStyle=open?PAL.cream:'#b8b8c0';ctx.fillText('WORLD '+(i+1),g.x,y-30);
+  ctx.font='800 30px Fredoka, system-ui';ctx.lineWidth=7;ctx.strokeText(w.name,g.x,y);ctx.fillStyle=open?w.accent:'#9a9aa3';ctx.shadowColor=w.accent;ctx.shadowBlur=open?12:0;ctx.fillText(w.name,g.x,y);ctx.shadowBlur=0;
+  if(!open){ctx.font='700 13px Fredoka, system-ui';ctx.lineWidth=4;const t='LOCKED · beat '+bossOf(WORLDS[i-1].id).name;ctx.strokeText(t,g.x,y+22);ctx.fillStyle='#b8b8c0';ctx.fillText(t,g.x,y+22)}
   ctx.restore();
 }
 // Placeholder props, drawn upright on the islands (simple shapes in each world's colours).
@@ -2888,6 +2914,7 @@ const PROPS={
     ctx.translate(11+sway,-96);for(const a of [-2.7,-2.1,-1.5,-.9,-.35,.3]){ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(22,-12,46,6);ctx.quadraticCurveTo(22,0,0,4);ctx.closePath();ctx.fillStyle='#1f8a4a';ctx.fill();ctx.strokeStyle=PAL.mint;ctx.lineWidth=1.6;ctx.stroke();ctx.restore()}
     circle(-3,4,5,'#5a3a1e');circle(4,6,5,'#5a3a1e');ctx.restore()},
   torch(x,y,s){shadowAt(x,y,10*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#5a3a1e';ctx.fillRect(-3,-56,6,56);ctx.fillStyle='#8a5a2e';ctx.fillRect(-6,-62,12,9);
+    if(propsGray){ctx.restore();return}
     const f=1+.15*Math.sin(clock*13+x);ctx.beginPath();ctx.moveTo(-6,-62);ctx.quadraticCurveTo(-8,-74*f,0,-86*f);ctx.quadraticCurveTo(8,-74*f,6,-62);ctx.closePath();ctx.fillStyle=PAL.orange;ctx.shadowColor=PAL.orange;ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;
     ctx.beginPath();ctx.moveTo(-3,-62);ctx.quadraticCurveTo(-3,-70*f,0,-76*f);ctx.quadraticCurveTo(3,-70*f,3,-62);ctx.fillStyle='#ffe3a0';ctx.fill();ctx.restore()},
   cactus(x,y,s){shadowAt(x+6*s,y,18*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#2f7a3e';ctx.strokeStyle='#8dff7a';ctx.lineWidth=1.6;
@@ -2918,5 +2945,5 @@ const PROPS={
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(-22,-26,44,26);ctx.beginPath();ctx.moveTo(-10,-38);ctx.lineTo(-10,0);ctx.moveTo(10,-38);ctx.lineTo(10,0);ctx.stroke();circle(0,-20,4,'#ffd23f',8);ctx.restore()},
   xmark(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s*OVAL);ctx.strokeStyle='#ff4f4f';ctx.lineWidth=8;ctx.lineCap='round';ctx.shadowColor='#ff4f4f';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(-20,-20);ctx.lineTo(20,20);ctx.moveTo(20,-20);ctx.lineTo(-20,20);ctx.stroke();ctx.restore()},
 };
-function mapProps(){if(MAP_LEVEL._props)return MAP_LEVEL._props;const z=mapZones(),out=[];WORLDS.forEach((w,i)=>{const g=w.gate;for(const [dx,dy,k,s] of w.deco){const p={x:g.x+dx,y:g.y+60+dy,k,s};if(inPolygon(p.x,p.y,z[i])&&inPolygon(p.x,p.y,mapFoot())&&edgeDistance(mapFoot(),p.x,p.y)>60&&Math.hypot(p.x-g.x,p.y-g.y)>90)out.push(p)}});return MAP_LEVEL._props=out}
+function mapProps(){if(MAP_LEVEL._props)return MAP_LEVEL._props;const z=mapZones(),out=[];WORLDS.forEach((w,i)=>{const g=w.gate;for(const [dx,dy,k,s] of w.deco){const p={x:g.x+dx,y:g.y+60+dy,k,s,w:i};if(inPolygon(p.x,p.y,z[i])&&inPolygon(p.x,p.y,mapFoot())&&edgeDistance(mapFoot(),p.x,p.y)>60&&Math.hypot(p.x-g.x,p.y-g.y)>90)out.push(p)}});return MAP_LEVEL._props=out}
 showTitle();
