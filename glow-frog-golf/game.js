@@ -674,7 +674,25 @@ const SKINS=[
   {body:'#b6ff3b',limb:'#8fe02a',limbDark:'#74c41c',bump:'#e2ff9a',eye:'#120a22',dot:'#b6ff3b'},
   {body:'#ff6fbf',limb:'#e9479f',limbDark:'#c93184',bump:'#ffc2e3',eye:'#120a22',dot:'#ff6fbf'},
   {body:'#ffa23a',limb:'#f07f12',limbDark:'#cc6406',bump:'#ffd7a3',eye:'#120a22',dot:'#ffa23a'},
-  {body:'#7fdcff',limb:'#4bbde8',limbDark:'#2f9cc8',bump:'#cdf1ff',eye:'#120a22',dot:'#7fdcff'}];
+  {body:'#7fdcff',limb:'#4bbde8',limbDark:'#2f9cc8',bump:'#cdf1ff',eye:'#120a22',dot:'#7fdcff'},
+  // World bosses (index 4+): placeholder looks until each gets its signature design.
+  {body:'#2fe6c8',limb:'#1fbfa5',limbDark:'#139c86',bump:'#b9fff1',eye:'#120a22',dot:'#2fe6c8',acc:'lei'},
+  {body:'#e8b35a',limb:'#cf933a',limbDark:'#a8722a',bump:'#ffe2ad',eye:'#120a22',dot:'#e8b35a',acc:'hat'},
+  {body:'#3a3446',limb:'#2a2534',limbDark:'#1c1824',bump:'#ff6a3a',eye:'#ffcf9a',dot:'#ff6a3a',acc:'ember'},
+  {body:'#c9763a',limb:'#a95e2a',limbDark:'#874820',bump:'#f2c08f',eye:'#120a22',dot:'#c9763a',acc:'cap-shroom'},
+  {body:'#bfe8ff',limb:'#93cfee',limbDark:'#6fb2d8',bump:'#ffffff',eye:'#120a22',dot:'#bfe8ff',acc:'beanie'},
+  {body:'#5fae5a',limb:'#4a9246',limbDark:'#377535',bump:'#b8e6a8',eye:'#120a22',dot:'#5fae5a',acc:'flatcap'},
+  {body:'#7d6bff',limb:'#6352e0',limbDark:'#4a3bbf',bump:'#cfc6ff',eye:'#120a22',dot:'#7d6bff',acc:'pirate'}];
+// The frog collection: you start with Glow; beat a world's boss (win the round against them) to win their frog.
+const FROGS=[{id:'glow',name:'Glow',skin:0,blurb:'Your starter frog.'},
+  {id:'kahuna',name:'King Kahuna',skin:4,world:'tiki'},{id:'sandy',name:'Sheriff Sandy',skin:5,world:'desert'},{id:'ember',name:'Ember',skin:6,world:'blacksand'},
+  {id:'morel',name:'Old Morel',skin:7,world:'mushroom'},{id:'frostbite',name:'Frostbite',skin:8,world:'polar'},{id:'fergus',name:'Fergus',skin:9,world:'cliffs'},{id:'croak',name:'Cap\u2019n Croak',skin:10,world:'pirates'}];
+const FROGS_KEY='glow-frog-frogs',ME_KEY='glow-frog-me';
+const ownedFrogs=()=>{const o=load(FROGS_KEY,['glow']);return o.includes('glow')?o:['glow',...o]};
+const myFrog=()=>{const id=load(ME_KEY,'glow');return FROGS.find(f=>f.id===id&&ownedFrogs().includes(id))||FROGS[0]};
+const mySkin=()=>myFrog().skin;
+const bossOf=worldId=>FROGS.find(f=>f.world===worldId);
+let selectedWorld='tiki';
 const CPU_NAMES=['Moss','Bongo','Kiki'];
 
 let lastSeen=null,players=[],turnIdx=0,turnWait=0,wasMoving=false,cpu=null,cpuAim=null,toastTimer=null;
@@ -682,7 +700,7 @@ const active=()=>players[turnIdx];
 const segD=(t,a,b)=>{if(Math.hypot(b.x-a.x,b.y-a.y)<.01)return Math.hypot(t.x-a.x,t.y-a.y);const c=closest(t.x,t.y,a,b);return Math.hypot(c.x-t.x,c.y-t.y)};
 const isCpuTurn=()=>mode!=='title'&&!!active()?.cpu;
 function setSkin(i){Object.assign(FROG,SKINS[i]||SKINS[0])}
-function makePlayers(cfg){return [{name:'You',cpu:false,skin:0,card:[]},...Array.from({length:Math.min(1,cfg.cpus|0)},(_,i)=>({name:CPU_NAMES[i],cpu:true,skin:i+1,level:cfg.level,card:[]}))]}
+function makePlayers(cfg){const boss=bossOf(selectedWorld);return [{name:'You',cpu:false,skin:mySkin(),card:[]},...Array.from({length:Math.min(1,cfg.cpus|0)},(_,i)=>({name:boss?boss.name:CPU_NAMES[i],cpu:true,skin:boss?boss.skin:i+1,level:cfg.level,card:[]}))]}
 // --- Totems ---
 const TOTEMS_ON=false;
 function totemSpots(L){
@@ -912,6 +930,7 @@ function playHole(index){
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
 }
 function showSetup(){
+  {const boss=bossOf(selectedWorld),b=document.querySelector('[data-cpus="1"]');if(b)b.textContent=boss?'vs '+boss.name:'vs Computer'}
   const cfg=load(SETUP_KEY,{cpus:1,level:'normal'});cfg.cpus=Math.min(1,cfg.cpus|0);
   const sync=()=>{for(const b of document.querySelectorAll('[data-cpus]'))b.setAttribute('aria-pressed',String(+b.dataset.cpus===cfg.cpus));for(const b of document.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',String(b.dataset.level===cfg.level));$('level-row').classList.toggle('hidden',!cfg.cpus)};
   for(const b of document.querySelectorAll('[data-cpus]'))b.onclick=()=>{cfg.cpus=+b.dataset.cpus;sync()};
@@ -919,9 +938,9 @@ function showSetup(){
   $('setup-start').onclick=()=>{save(SETUP_KEY,cfg);newRound(cfg)};
   sync();openScreen('setup-screen');
 }
-function newRound(cfg){mode='round';players=makePlayers(cfg);round={hole:0,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:[]}))};save(ROUND_KEY,round);playHole(0)}
+function newRound(cfg){mode='round';players=makePlayers(cfg);round={hole:0,world:selectedWorld,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:[]}))};save(ROUND_KEY,round);playHole(0)}
 function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup();mode='round';players=round.players.map(p=>({...p,card:p.card||[]}));playHole(round.hole)}
-function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:0,card:[]}];playHole(i)}
+function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:mySkin(),card:[]}];playHole(i)}
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
   $('hole-picks').innerHTML=levels.map((L,i)=>{if(L.map)return '';const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${L.sandbox?"S":i+1}</span><span class="t">${L.name}<small>${L.sandbox?"Sandbox · new tee and cup each play":"Cup 1000 for 8 shots"}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
@@ -966,17 +985,19 @@ function holeFinished(){
   openScreen('result-screen');
 }
 // ===== Results ceremony: "And the results…", scores count up, a drum roll, then the winner takes the stage =====
-function frogFace(skin,big){const c=SKINS[skin];return `<div class="cf${big?' big':''}" style="--b:${c.body};--l:${c.limbDark};--k:${c.bump}"><i class="e l"></i><i class="e r"></i><i class="m"></i></div>`}
+function frogFace(skin,big){const c=SKINS[skin]||SKINS[0];return `<div class="cf${big?' big':''}${c.acc?' acc-'+c.acc:''}" style="--b:${c.body};--l:${c.limbDark};--k:${c.bump}"><i class="e l"></i><i class="e r"></i><i class="m"></i></div>`}
 function showCeremony(){
   if(!round)return;
   const me=round.players[0],multi=round.players.length>1,list=round.players.map((p,i)=>({p,i,t:roundTotal(p)}));
   const ranked=[...list].sort((a,b)=>b.t-a.t),top=ranked[0],tie=multi&&ranked[1].t===top.t;
+  const boss=round.world&&bossOf(round.world),won=multi&&!tie&&top.i===0&&boss&&round.players[1].name===boss.name,fresh=won&&!ownedFrogs().includes(boss.id);
+  if(fresh)save(FROGS_KEY,[...ownedFrogs(),boss.id]);
   const best=load(BEST_KEY,null);round.badges=[];if(best==null||roundTotal(me)>best){save(BEST_KEY,roundTotal(me));if(best!=null)round.badges.push('New best round')}
   save(ROUND_KEY,null);
   const st=$('cer-stage');
   st.innerHTML=list.map(x=>`<div class="cer-col" data-i="${x.i}">${frogFace(x.p.skin)}<div class="cer-name">${x.p.cpu?x.p.name:'You'}</div><div class="cer-score" data-t="${x.t}">0</div></div>`).join('');
   $('cer-title').textContent=multi?'And the results are in…':'Round complete';$('cer-win').textContent='';$('cer-win').className='cer-win';
-  $('cer-actions').classList.add('hidden');$('confetti').innerHTML='';openScreen('ceremony-screen');
+  $('cer-actions').classList.add('hidden');$('confetti').innerHTML='';for(const u of document.querySelectorAll('.cer-unlock'))u.remove();openScreen('ceremony-screen');
   const T=(ms,f)=>setTimeout(()=>{if(!$('ceremony-screen').classList.contains('hidden'))f()},ms);
   T(700,()=>st.classList.add('show'));
   // Count every score up together.
@@ -990,7 +1011,8 @@ function showCeremony(){
     w.classList.add('pop');SFX.win();
     throwConfetti(multi&&!tie?top.p.skin:null);
   });
-  T(6200,()=>$('cer-actions').classList.remove('hidden'));
+  if(fresh)T(5900,()=>{$('cer-win').insertAdjacentHTML('afterend',`<div class="cer-unlock">${frogFace(boss.skin)}<div><b>New frog!</b><span>${boss.name} joined your collection</span></div></div>`);SFX.coin(true)});
+  T(fresh?7000:6200,()=>$('cer-actions').classList.remove('hidden'));
 }
 function throwConfetti(skin){
   const box=$('confetti'),cols=[PAL.lime,PAL.pink,PAL.orange,'#7fe9ff','#9b7bff',PAL.cream];if(skin!=null)cols.push(SKINS[skin].dot,SKINS[skin].dot);
@@ -1010,6 +1032,16 @@ function showFinal(){
   openScreen('final-screen');
 }
 $('continue-round').onclick=continueRound;
+function showFrogs(){
+  const own=ownedFrogs(),me=myFrog().id;
+  $('frog-grid').innerHTML=FROGS.map(f=>{const got=own.includes(f.id),w=f.world&&WORLDS.find(x=>x.id===f.world);
+    return `<button class="frog-card${got?'':' locked'}${f.id===me?' me':''}" data-frog="${f.id}" ${got?'':'disabled'}>${got?frogFace(f.skin,true):'<div class="cf big shadow"><i class="e l"></i><i class="e r"></i><b>?</b></div>'}
+      <span class="fn">${got?f.name:'???'}</span><span class="fs">${f.id===me?'Playing':got?'Tap to play as':'Beat '+(w?w.name:'')}</span></button>`}).join('');
+  for(const b of document.querySelectorAll('[data-frog]'))b.onclick=()=>{save(ME_KEY,b.dataset.frog);setSkin(mySkin());if(players[0]&&!players[0].cpu)players[0].skin=mySkin();SFX.ui();showFrogs()};
+  $('frog-count').textContent=`${own.length} of ${FROGS.length} collected`;
+  openScreen('frogs-screen');
+}
+$('frogs-button').onclick=showFrogs;
 $('menu-practice').onclick=()=>{menuPanel.classList.add('hidden');showPractice()};$('menu-howto').onclick=()=>{menuPanel.classList.add('hidden');openScreen('howto-screen')};
 $('final-title').onclick=showTitle;
 $('resume').onclick=()=>menuPanel.classList.add('hidden');
@@ -1308,7 +1340,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 11';
+const BUILD='2026-12-05 · 12';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2727,7 +2759,7 @@ function showTitle(){
   const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best} points</b>`:'';
   mapZones();if(!MAP_LEVEL.fair){const gs=WORLDS.map(w=>w.gate);MAP_LEVEL.fair={pools:gs.map((g,i)=>[g.x,g.y+30,190+(i*53%70),150+(i*37%50),(i%3-1)*.25]),paths:gs.slice(1).map((g,i)=>{const p=gs[i],mx=(p.x+g.x)/2+(i%2?120:-120),my=(p.y+g.y)/2;return[[p.x,p.y+40,120],[mx,my,90+(i*29%50)],[g.x,g.y+40,120]]})}}
   const at=Math.max(0,Math.min(WORLDS.length-1,load(MAP_AT_KEY,0)|0));mapIsland=at;MAP_LEVEL.start={...WORLDS[at].spawn};
-  players=[{name:'You',cpu:false,skin:0,card:[]}];loadHole(MAP_INDEX);MAP_LEVEL.puddles[0]._isles=[mapFoot()];liftShown=LIFT;
+  players=[{name:'You',cpu:false,skin:mySkin(),card:[]}];loadHole(MAP_INDEX);MAP_LEVEL.puddles[0]._isles=[mapFoot()];liftShown=LIFT;
   $('hole-name').textContent='World map';hint.textContent='Land in a world’s ring to play it.';
   setZoom(Math.min(PLAY_ZOOM,.38));Object.assign(view,cameraTarget());
 }
@@ -2742,6 +2774,7 @@ function openWorld(w){
   $('world-eyebrow').textContent=`WORLD ${n+1}`;$('world-name').textContent=w.name;$('world-name').style.color=w.accent;$('world-blurb').textContent=w.blurb;
   $('world-note').textContent=w.id==='tiki'?'':'Placeholder world: for now it plays the Tiki Island holes.';
   $('world-continue').classList.toggle('hidden',!live);if(live)$('world-continue-sub').textContent=$('continue-sub').textContent;
+  selectedWorld=w.id;$('world-boss').innerHTML=(()=>{const b=bossOf(w.id),got=ownedFrogs().includes(b.id);return `${frogFace(b.skin)}<div><b>Boss: ${b.name}</b><span>${got?'In your collection':'Beat them to win their frog'}</span></div>`})();
   $('world-play').onclick=showSetup;$('world-continue').onclick=continueRound;$('world-practice').onclick=showPractice;
   openScreen('world-screen');
 }

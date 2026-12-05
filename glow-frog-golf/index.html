@@ -231,6 +231,35 @@ body.on-map.map-played .title-screen .best{opacity:0}
 #world-screen h2{margin:2px 0 0}
 #world-screen .note{color:var(--orange)!important;margin:6px 0 4px!important}#world-screen .note:empty{display:none}
 #world-screen .btn{margin-top:10px;width:100%}
+/* Frog collection button: bottom-left on the world map, matching the round plaque buttons. */
+#frogs-button{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:4;display:none}
+body.on-map #frogs-button{display:grid}
+#frogs-button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.on-map .title-screen .actions{left:calc(14px + 46px + 10px + env(safe-area-inset-left))!important}
+.fcount{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.frog-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;max-height:56vh;overflow:auto;padding:12px 2px 4px}
+.frog-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 8px 12px;border-radius:16px;background:#ffffff0a;border:1px solid #ffffff14;color:var(--cream)}
+.frog-card.me{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint),0 0 18px #3dffb033}
+.frog-card .fn{font-weight:600;font-size:15px;margin-top:6px}.frog-card .fs{font-size:12px;color:var(--mute)}
+.frog-card.me .fs{color:var(--mint)}
+.frog-card.locked{opacity:.75}
+.cf.shadow{--b:#1d1830;--l:#15111f;--k:#2a2442;display:grid;place-items:center}.cf.shadow .e:after{display:none}.cf.shadow b{position:relative;top:4px;font-size:22px;color:#5a5078}
+.world-boss{display:flex;align-items:center;gap:14px;margin:14px 0 4px;padding:16px 12px 10px;border-radius:14px;background:#ffffff0a}
+.world-boss .cf{transform:scale(.8);flex:none}.world-boss b{display:block;font-size:15px}.world-boss span{font-size:13px;color:var(--mute)}
+.cer-unlock{display:flex;align-items:center;gap:14px;margin:14px auto 0;padding:16px 16px 10px;border-radius:16px;background:#ffffff12;border:1px solid var(--mint);width:max-content;max-width:90%;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.cer-unlock b{display:block;color:var(--mint);font-size:16px}.cer-unlock span{font-size:14px;color:var(--cream)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+/* Boss accessories (placeholders) */
+.cf.acc-lei:before{content:'';position:absolute;left:6px;right:6px;bottom:-4px;height:9px;border-radius:9px;background:radial-gradient(circle at 10% 50%,#ff4fa8 3px,transparent 4px) 0 0/12px 9px,#ffb347}
+.cf.acc-hat:before{content:'';position:absolute;left:-6px;right:-6px;top:-14px;height:6px;border-radius:6px;background:#7a4a1e;z-index:2}
+.cf.acc-hat:after{content:'';position:absolute;left:16px;right:16px;top:-30px;height:18px;border-radius:8px 8px 2px 2px;background:#8a5a2e;z-index:2;box-shadow:inset 0 -4px 0 #5a3412}
+.cf.acc-ember{box-shadow:inset 0 -6px 0 var(--l),0 0 16px #ff6a3a88}
+.cf.acc-ember:after{content:'';position:absolute;left:50%;top:-26px;width:12px;height:18px;margin-left:-6px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#ff6a3a;box-shadow:0 0 10px #ff6a3a}
+.cf.acc-cap-shroom:after{content:'';position:absolute;left:6px;right:6px;top:-26px;height:22px;border-radius:50% 50% 8px 8px;background:radial-gradient(circle at 30% 40%,#fff1d6 3px,transparent 4px),radial-gradient(circle at 70% 35%,#fff1d6 3px,transparent 4px),#d33d2a;z-index:2}
+.cf.acc-beanie:after{content:'';position:absolute;left:10px;right:10px;top:-24px;height:20px;border-radius:50% 50% 4px 4px;background:repeating-linear-gradient(90deg,#3d7bff 0 6px,#2f5fd0 6px 12px);z-index:2;box-shadow:0 -6px 0 -2px #fff}
+.cf.acc-flatcap:after{content:'';position:absolute;left:8px;right:2px;top:-18px;height:12px;border-radius:12px 16px 4px 4px;background:#6b5a3a;z-index:2;box-shadow:6px 4px 0 -2px #5a4a2e}
+.cf.acc-pirate:before{content:'';position:absolute;right:8px;top:-6px;width:14px;height:12px;border-radius:50%;background:#120a22;z-index:3;box-shadow:-12px -4px 0 -5px #120a22}
+.cf.acc-pirate:after{content:'';position:absolute;left:4px;right:4px;top:-20px;height:12px;border-radius:10px 10px 2px 2px;background:#d33d2a;z-index:2;box-shadow:inset 0 -3px 0 #a52a1c}
 </style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
@@ -247,6 +276,7 @@ body.on-map.map-played .title-screen .best{opacity:0}
   </div>
 </div>
 
+<button id="frogs-button" class="round plaque" aria-label="Your frogs" title="Your frogs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5c0 2.6-3.6 4-8 4s-8-1.4-8-4z"/><circle cx="8" cy="8" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M9 15.5c1.8 1.2 4.2 1.2 6 0"/></svg></button>
 <div class="explore-zoom plaque hidden" id="explore-zoom">Zoom <span id="zoom">0.70×</span></div>
 <div class="bottom">
   <div class="hint" id="hint">Drag back anywhere, then release to jump.</div>
@@ -308,10 +338,17 @@ body.on-map.map-played .title-screen .best{opacity:0}
   <div class="actions"><button class="btn primary hidden" id="continue-round">Continue round<span class="sub-label" id="continue-sub"></span></button><p class="best" id="best-round"></p></div>
 </div>
 
+<div class="overlay hidden screen" id="frogs-screen" role="dialog" aria-modal="true" aria-label="Your frogs"><div class="sign">
+  <div class="head"><div><h2>Your frogs</h2><p class="fcount" id="frog-count"></p></div><button class="close" data-close aria-label="Back">×</button></div>
+  <p class="sub">Beat each world's boss to win their frog. Tap a frog to play as it.</p>
+  <div class="frog-grid" id="frog-grid"></div>
+</div></div>
+
 <div class="overlay hidden screen" id="world-screen" role="dialog" aria-modal="true" aria-label="World"><div class="sign">
   <div class="head"><div><p class="eyebrow" id="world-eyebrow">WORLD 1</p><h2 id="world-name">Tiki Island</h2></div><button class="close" data-close aria-label="Back to the map">×</button></div>
   <p class="sub" id="world-blurb"></p>
   <p class="note" id="world-note"></p>
+  <div class="world-boss" id="world-boss"></div>
   <button class="btn primary tall hidden" id="world-continue">Continue round<span class="sub-label" id="world-continue-sub"></span></button>
   <button class="btn primary tall" id="world-play">Play 4 holes<span class="sub-label">Solo or vs the computer</span></button>
   <button class="btn ghost" id="world-practice">Practice a hole</button>
@@ -378,7 +415,7 @@ body.on-map.map-played .title-screen .best{opacity:0}
   <div class="cer-title" id="cer-title">And the results are in…</div>
   <div class="cer-stage" id="cer-stage"></div>
   <div class="cer-win" id="cer-win"></div>
-  <div class="cer-actions hidden" id="cer-actions"><button class="btn primary" id="cer-card">See scorecard</button><button class="btn ghost" id="cer-again">Play again</button><button class="btn ghost" id="cer-title-btn">Title screen</button></div>
+  <div class="cer-actions hidden" id="cer-actions"><button class="btn primary" id="cer-card">See scorecard</button><button class="btn ghost" id="cer-again">Play again</button><button class="btn ghost" id="cer-title-btn">Back to the map</button></div>
   <div class="confetti" id="confetti"></div>
 </div>
 
