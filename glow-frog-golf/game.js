@@ -2610,6 +2610,17 @@ function drawBeacons(){
       if(q.me){ctx.beginPath();ctx.moveTo(q.f.x,q.f.y-(R*OVAL+46*k));ctx.lineTo(q.f.x-9*k,q.f.y-(R*OVAL+62*k));ctx.lineTo(q.f.x+9*k,q.f.y-(R*OVAL+62*k));ctx.closePath();ctx.fillStyle=q.c;ctx.fill()}ctx.restore()}}
 }
 let vignette=null;
+// A little Rai stone (the cup's marker) for the edge pointer: carved disc with its thickness and the hole through it.
+function drawRaiIcon(x,y,R){
+  const T=R*.32,h=R*.32;ctx.save();ctx.translate(x,y);
+  ctx.beginPath();ctx.ellipse(T*.6,-T*.35,R,R,0,0,Math.PI*2);ctx.fillStyle='#8a8070';ctx.fill();
+  ctx.save();ctx.shadowColor='#ffe3a0';ctx.shadowBlur=8;circle(0,0,R,'#d9cfb8');ctx.restore();
+  ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.lineWidth=1.2;ctx.strokeStyle='#b5a98f';ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,R-3,0,Math.PI*2);ctx.strokeStyle='rgba(143,134,118,.6)';ctx.lineWidth=1;ctx.stroke();
+  circle(0,0,h,'#120a22');ctx.beginPath();ctx.arc(0,0,h,-Math.PI*.6,Math.PI*.4);ctx.strokeStyle='#8a8070';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(-R*.35,-R*.4,R*.24,R*.13,-.5,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.4)';ctx.fill();
+  ctx.restore();
+}
 function drawPointers(){
   if(mode==='title')return;
   if(camBoost>1.02&&!exploring){const k=Math.min(1,(camBoost-1)/.8);if(!vignette||vignette.w!==view.w||vignette.h!==view.h){const c=document.createElement('canvas');c.width=Math.ceil(view.w/2);c.height=Math.ceil(view.h/2);const g=c.getContext('2d'),gr=g.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*.28,c.width/2,c.height/2,Math.max(c.width,c.height)*.62);gr.addColorStop(0,'rgba(4,2,12,0)');gr.addColorStop(1,'rgba(4,2,12,.55)');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);vignette={c,w:view.w,h:view.h}}ctx.globalAlpha=k;ctx.drawImage(vignette.c,0,0,view.w,view.h);ctx.globalAlpha=1}
@@ -2624,7 +2635,7 @@ function drawPointers(){
     ctx.save();ctx.translate(px,py);
     ctx.save();ctx.rotate(ang);ctx.beginPath();ctx.moveTo(30,0);ctx.lineTo(18,-9);ctx.lineTo(18,9);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.restore();
     ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fillStyle='rgba(8,5,20,.88)';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=col;ctx.stroke();
-    if(it.kind==='cup'){ctx.fillStyle=PAL.cream;ctx.fillRect(-4,-10,2,18);ctx.beginPath();ctx.moveTo(-2,-10);ctx.lineTo(9,-6);ctx.lineTo(-2,-2);ctx.closePath();ctx.fillStyle=PAL.orange;ctx.fill();ctx.beginPath();ctx.ellipse(-3,8,7,2.5,0,0,Math.PI*2);ctx.fillStyle=PAL.pink;ctx.fill()}
+    if(it.kind==='cup')drawRaiIcon(0,0,11);
     else{circle(0,1,8,col);circle(-4,-5,3,'#e2ff9a');circle(4,-5,3,'#e2ff9a');circle(-4,-5,1.3,'#120a22');circle(4,-5,1.3,'#120a22')}
     const d=Math.round(Math.hypot(it.x-frog.x,it.y-frog.y)/10);
     if(it.kind==='cup'){ctx.font='600 12px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle=PAL.cream;ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText(d+'m',0,py>view.h/2?-26:34);ctx.shadowBlur=0}
