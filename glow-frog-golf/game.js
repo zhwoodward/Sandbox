@@ -1112,7 +1112,7 @@ function makeCoconuts(L,r,b,free){
 function popOrbs(from){
   if(mode==='title')return;
   for(const o of extras().orbs){if(o.taken||segD(o,from,frog)>ORB_R[o.v]+12)continue;o.taken=true;o.popAt=clock;const v=ORB_VAL[o.v];awardPoints(v,`+${v} orb`,o.x,o.y-34);haptic();
-    for(let k=0;k<10;k++){const a=k*Math.PI/5;particles.push({x:o.x,y:o.y-24,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.5,color:ORB_COL[o.v]})}}
+    for(let k=0;k<10;k++){const a=k*Math.PI/5;particles.push({x:o.x,y:o.y-liftAt(o.x,o.y)-24,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.5,color:ORB_COL[o.v]})}}
 }
 function triggerCoconut(){
   const c=extras().coconuts.find(c=>!c.cracked&&Math.hypot(frog.x-c.x,frog.y-c.y)<34);if(!c)return false;
@@ -1124,7 +1124,7 @@ function triggerCoconut(){
 function drawOrbs(){
   const r=viewRect(40);
   for(const o of extras().orbs){
-    if(o.taken){const t=clock-(o.popAt||-9);if(t<.35){ctx.beginPath();ctx.arc(o.x,o.y-24,ORB_R[o.v]*(1+t*3),0,Math.PI*2);ctx.strokeStyle=ORB_COL[o.v];ctx.globalAlpha=1-t/.35;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}continue}
+    if(o.taken){const t=clock-(o.popAt||-9);if(t<.35){ctx.beginPath();ctx.arc(o.x,o.y-liftAt(o.x,o.y)-24,ORB_R[o.v]*(1+t*3),0,Math.PI*2);ctx.strokeStyle=ORB_COL[o.v];ctx.globalAlpha=1-t/.35;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}continue}
     if(!onScreen(r,o.x,o.y,40))continue;const R=ORB_R[o.v],ol=liftAt(o.x,o.y),y=o.y-ol-24-4*Math.sin(clock*2+o.ph);
     ctx.beginPath();ctx.ellipse(o.x,o.y-ol,R*.8,R*.8*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.35)';ctx.fill();
     ctx.beginPath();ctx.arc(o.x,y,R,0,Math.PI*2);ctx.fillStyle=ORB_COL[o.v]+'40';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ORB_COL[o.v];ctx.shadowColor=ORB_COL[o.v];ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
@@ -1384,7 +1384,7 @@ function shotPreview(){
 function drawPreview(locked,k){
   const pv=shotPreview();if(!pv)return;
   // Orbs on the path light up with their value.
-  for(const o of pv.orbs){const R=ORB_R[o.v]+8+2*Math.sin(clock*8),y=o.y-24;ctx.beginPath();ctx.arc(o.x,y,R,0,Math.PI*2);ctx.strokeStyle=ORB_COL[o.v];ctx.lineWidth=2.5;ctx.stroke();
+  for(const o of pv.orbs){const R=ORB_R[o.v]+8+2*Math.sin(clock*8),y=o.y-liftAt(o.x,o.y)-24-4*Math.sin(clock*2+o.ph);ctx.beginPath();ctx.arc(o.x,y,R,0,Math.PI*2);ctx.strokeStyle=ORB_COL[o.v];ctx.lineWidth=2.5;ctx.stroke();
     ctx.font='700 13px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle=ORB_COL[o.v];ctx.fillText('+'+ORB_VAL[o.v],o.x,y-R-5)}
 }
 function drawTarget(){
