@@ -940,6 +940,16 @@ function showSetup(){
   sync();openScreen('setup-screen');
 }
 function newRound(cfg){mode='round';players=makePlayers(cfg);round={hole:0,world:selectedWorld,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:[]}))};save(ROUND_KEY,round);playHole(0)}
+// Testing: jump straight to the last hole of a round against the boss of the world you're standing in.
+// Earlier holes are filled in level (same score for both), so the last hole decides it.
+function playFinalBoss(){
+  closeScreens();settingsPanel.classList.add('hidden');menuPanel.classList.add('hidden');
+  const w=WORLDS[Math.max(0,mapIsland)]||WORLDS[0];selectedWorld=w.id;
+  const cfg={...load(SETUP_KEY,{}),cpus:1};cfg.level=cfg.level||'normal';
+  mode='round';players=makePlayers(cfg);const last=roundHoles.length-1;
+  round={hole:last,world:selectedWorld,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:Array.from({length:last},()=>({s:6,p:300,cup:1000}))}))};
+  players.forEach((p,i)=>p.card=round.players[i].card);save(ROUND_KEY,round);playHole(last);
+}
 function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup();mode='round';players=round.players.map(p=>({...p,card:p.card||[]}));playHole(round.hole)}
 function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:mySkin(),card:[]}];playHole(i)}
 function showPractice(){
@@ -1341,7 +1351,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 17';
+const BUILD='2026-12-05 · 18';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2748,6 +2758,7 @@ function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt
   if(Date.now()-armed>3000){armed=Date.now();b.textContent='Tap again to reset everything';return}
   for(const k of ['glow-frog-round2','glow-frog-best-score','glow-frog-hole-best2','glow-frog-frogs','glow-frog-me','glow-frog-map-at','glow-frog-unlock-all'])try{localStorage.removeItem(k)}catch(e){}
   location.reload()})}
+{const b=document.getElementById('final-boss');if(b)b.onclick=playFinalBoss}
 {const t=document.getElementById('unlock-all');if(t){t.checked=!!load('glow-frog-unlock-all',false);t.addEventListener('change',()=>save('glow-frog-unlock-all',t.checked))}}
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
