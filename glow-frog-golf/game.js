@@ -1220,8 +1220,8 @@ const SFX=(()=>{
   };
   // Background music: "Moonlit Lagoon" — Zach's track, ported note-for-note from moonlit-lagoon.js
   // (same chords, bass, bell melody, drums, shaker, reverb, echo and settings), played through the game's music bus.
-  const SONG={bpm:80,master:40,volume:{pads:100,bass:100,bells:100,drums:100,bongos:100,shaker:100},
-    patterns:{drums:[0,8],bongos:[],shaker:[0,8]},reverb:28,decay:3.4,echo:45,feedback:35,brightness:2100,attack:700,density:100,bellOctave:0,wave:'sine'};
+  const SONG={bpm:80,master:40,volume:{pads:100,bass:100,bells:29,drums:100,bongos:100,shaker:100},
+    patterns:{drums:[4,12],bongos:[2,12],shaker:[0,2,4,6,8,10,12,14]},reverb:28,decay:3.4,echo:45,feedback:35,brightness:2100,attack:700,density:100,bellOctave:0,wave:'soft bell'};
   const M_CHORDS=[[57,60,64,67,71],[53,57,60,64,67],[55,59,62,65,69],[52,56,59,62,65]],M_BASS=[45,41,43,40],
     M_MELODY=[76,null,79,null,null,83,81,null,79,null,null,76,74,null,72,null,72,null,76,null,79,null,81,null,null,79,76,null,74,null,72,null,74,null,77,null,81,null,79,null,77,null,74,null,71,null,69,null,71,null,76,null,77,null,74,null,71,null,null,68,71,null,76,null];
   // The track was made to play straight to the speakers at master 40; the music bus sits at .22 under a .9 master,
