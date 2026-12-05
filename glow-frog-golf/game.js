@@ -1340,7 +1340,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 12';
+const BUILD='2026-12-05 · 13';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1528,7 +1528,7 @@ function clampTarget(){if(!tgt)return;let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math
 // On the world map there's no cup to aim at, so the target comes back where your last shot went (same direction and reach).
 let mapAim=null;
 function initTarget(){if(mode==='map'&&mapAim){tgt={x:frog.x+mapAim.ux*mapAim.r,y:frog.y+mapAim.uy*mapAim.r};heading=Math.atan2(mapAim.uy,mapAim.ux)+Math.PI/2;tgtPhase='aim';meterT=0;return}const dx=hole.x-frog.x,dy=hole.y-frog.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,maxRange()*.6);tgt={x:frog.x+dx/d*r,y:frog.y+dy/d*r};tgtPhase='aim';meterT=0}
-function targetReady(){return fireMode==='target'&&mode!=='title'&&!moving&&!won&&!exploring&&!isCpuTurn()&&turnWait<=0&&turnIntro<=0}
+function targetReady(){return fireMode==='target'&&mode!=='title'&&!(mode==='map'&&gatePending)&&!uiOpen()&&!moving&&!won&&!exploring&&!isCpuTurn()&&turnWait<=0&&turnIntro<=0}
 function targetStep(dt){
   const show=targetReady();
   if(show&&!tgt)initTarget();
@@ -1630,7 +1630,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(exploring){if(pointers.size>=2){const center=pointerCenter();pinch={distance:pointerDistance(),zoom,anchor:{x:(center.x-view.x)/view.s,y:(center.y-view.y)/view.s}}}return}
   if(pointers.size>=2){aim=null;aimTarget=null;aimAngle=null;dragStart=null;tap=null;gestureBlocked=true;return}
   if(swim&&swim.ocean&&!uiOpen()){joy={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};return}
-  if(moving||won||uiOpen()||gestureBlocked||isCpuTurn()||turnIntro>0)return;
+  if(moving||won||uiOpen()||gestureBlocked||isCpuTurn()||turnIntro>0||gatePending)return;
   if(fireMode==='target'){targetDown(e);return}
   dragStart={x:e.clientX,y:e.clientY};aimTarget={...frog};aimAngle=null;aim={...frog};
 });
@@ -2746,7 +2746,7 @@ if(z){const show=()=>out.textContent=PLAY_ZOOM.toFixed(2)+'×';z.value=PLAY_ZOOM
 const m=document.getElementById('menu'),peek=on=>m.classList.toggle('peek',on);for(const ev of ['pointerdown','touchstart'])z.addEventListener(ev,()=>peek(true),{passive:true});for(const ev of ['pointerup','pointercancel','touchend','change'])z.addEventListener(ev,()=>peek(false));z.addEventListener('input',()=>{PLAY_ZOOM=Number(z.value);show();try{localStorage.setItem('glow-frog-zoom',String(PLAY_ZOOM))}catch(e){}updateSettingsCode();if(!exploring){setZoom(PLAY_ZOOM);Object.assign(view,cameraTarget())}})}}
 // ===== World map: play, gates and drawing =====
 const MAP_AT_KEY='glow-frog-map-at';
-let mapIsland=-1,gateOpenAt=0;
+let mapIsland=-1,gateOpenAt=0,gatePending=false;
 // Which world's zone a point is in.
 function islandAt(p){const z=mapZones();for(let i=0;i<z.length;i++)if(inPolygon(p.x,p.y,z[i]))return i;let bi=0,bd=1e9;WORLDS.forEach((w,i)=>{const d=Math.hypot(p.x-w.c[0],p.y-w.c[1]);if(d<bd){bd=d;bi=i}});return bi}
 function inGate(w,p){return Math.hypot(p.x-w.gate.x,p.y-w.gate.y)<58}
@@ -2767,7 +2767,8 @@ function mapShotEnded(){
   strokes=0;
   const i=islandAt(frog);if(i!==mapIsland){mapIsland=i;save(MAP_AT_KEY,i)}
   const w=WORLDS.find(w=>inGate(w,frog));
-  if(w){gateOpenAt=clock;SFX.turn();haptic(true);setTimeout(()=>{if(mode==='map'&&!moving)openWorld(w)},650)}
+  // Landed in a ring: no aim until the world card has been and gone.
+  if(w){gateOpenAt=clock;gatePending=true;tgt=null;SFX.turn();haptic(true);setTimeout(()=>{gatePending=false;if(mode==='map'&&!moving)openWorld(w)},650)}
 }
 function openWorld(w){
   const n=WORLDS.indexOf(w),live=round&&round.hole<roundHoles.length;
