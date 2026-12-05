@@ -894,11 +894,16 @@ function holeFinished(){
   if(mode==='round'){
     players.forEach((p,i)=>{round.players[i].card[levelIndex]={s:p.strokes,p:p.points,cup:p.cup||0}});round.hole=levelIndex+1;save(ROUND_KEY,round);
     const multi=players.length>1;card.classList.toggle('hidden',!multi&&false);
-    card.innerHTML=multi?standingsHTML(round.players.map(p=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[p.card[levelIndex].s,p.card[levelIndex].p,p.card[levelIndex].cup,`<b class="pt">${roundTotal(p)}</b>`]})).sort((a,b)=>parseInt(b.cells[3].replace(/<[^>]+>/g,''))-parseInt(a.cells[3].replace(/<[^>]+>/g,''))),['Shots','Pts','Cup','Total']):scorecardHTML();
+    // This hole: shots, points, cup and the hole score (points + cup). Round standings sit separately below.
+    const rows=round.players.map(p=>{const c=p.card[levelIndex];return {me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[c.s,c.p,c.cup||0,`<b>${holeScore(c)}</b>`]}});
+    card.innerHTML=multi?standingsHTML(rows,['Shots','Pts','Cup','Hole']):'';card.classList.toggle('hidden',!multi);
+    const ranked=round.players.map(p=>({p,t:roundTotal(p)})).sort((a,b)=>b.t-a.t);
+    $('result-round').innerHTML=`<div class="rt-head">Round after ${levelIndex+1} of ${roundHoles.length}</div>`+ranked.map((r,i)=>`<div class="rt-row${r.p.cpu?'':' me'}"><span class="rt-place">${i+1}</span><i class="dot" style="background:${SKINS[r.p.skin].dot}"></i><span class="rt-name">${r.p.name}</span><b class="rt-total">${r.t}</b></div>`).join('');
+    $('result-round').classList.remove('hidden');
     const last=levelIndex>=roundHoles.length-1;next.textContent=last?'See final score':`Next: Hole ${levelIndex+2}`;next.onclick=last?showFinal:()=>playHole(levelIndex+1);
     again.classList.add('hidden');title.classList.add('hidden');
   }else{
-    card.classList.add('hidden');next.textContent='Play again';next.onclick=()=>practiceHole(levelIndex);
+    card.classList.add('hidden');$('result-round').classList.add('hidden');next.textContent='Play again';next.onclick=()=>practiceHole(levelIndex);
     again.textContent='Choose another hole';again.classList.remove('hidden');again.onclick=showPractice;
     title.classList.remove('hidden');title.onclick=showTitle;
   }

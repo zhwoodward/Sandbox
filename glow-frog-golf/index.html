@@ -173,6 +173,15 @@ body.on-title .turn-toast{display:none}
 .turn-card .who{white-space:nowrap;font-family:var(--display);font-size:30px;line-height:1.05;color:var(--cream)}
 .turn-card .sub{font-size:14px;color:var(--mute);margin-top:2px}
 body.on-title .turn-card{display:none}
+.round-total{margin:14px 0 4px;padding:10px 14px;border-radius:16px;background:#ffffff08;border:1px solid var(--line);text-align:left}
+.rt-head{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.rt-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.rt-row+.rt-row{border-top:1px solid var(--line)}
+.rt-place{font-family:var(--display);font-size:22px;width:20px;color:var(--mint)}
+.rt-row .dot{width:10px;height:10px;border-radius:50%}
+.rt-name{flex:1;font-size:17px;font-weight:500}
+.rt-total{font-size:26px;font-weight:600;color:var(--orange);font-variant-numeric:tabular-nums}
+.rt-row.me .rt-name{color:var(--cream)}
 </style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
@@ -291,6 +300,7 @@ body.on-title .turn-card{display:none}
   <div class="stats"><div class="stat"><b id="result-strokes">0</b><span>encounters</span></div><div class="stat"><b id="result-points">0</b><span>cup</span></div><div class="stat pts"><b id="result-score">0</b><span>hole score</span></div></div>
   <p class="sub small" id="result-breakdown"></p>
   <table class="card" id="result-card"></table>
+  <div class="round-total hidden" id="result-round"></div>
   <button class="btn primary" id="result-next">Next hole</button>
   <button class="btn ghost hidden" id="result-again">Play again</button>
   <button class="btn ghost hidden" id="result-title">Title screen</button>
