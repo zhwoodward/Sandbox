@@ -156,7 +156,7 @@ const levels=[
    hawks:[{x:1400,y:750,drops:[[600,2500],[2400,2300],[1500,2800],[700,1300]]}],
    whirls:[],
    crocs:[{x:1250,y:1950,angle:.3}],
-   nets:[{x:1755,y:1945,r:30}],
+   nets:[{x:1755,y:1945,r:30},{x:2060,y:2290,r:24},{x:860,y:2480,r:46},{x:2600,y:1700,r:24},{x:1250,y:700,r:34},{x:450,y:1280,r:26}],
    snakes:[{x:550,y:720,rx:70,ry:48}],
    sands:[{points:[[1150,2850],[1300,2820],[1340,2920],[1200,2960]]},{points:[[2180,1150],[2280,1120],[2270,1200],[2190,1210]]},{points:[[740,1000],[840,980],[860,1060],[760,1080]]},{points:[[1650,2800],[1750,2780],[1760,2880],[1660,2890]]}],
    extras:{swarms:[[500,1500,6],[650,1850,7],[450,2150,5],[880,2000,6],[2420,1850,6],[2300,2550,6],[1500,2450,5]],
@@ -328,7 +328,7 @@ function power(){
 function simulate(v,duration,trace=false){simulating=true;try{return simulateRun(v,duration,trace)}finally{simulating=false}}
 function simulateRun(v,duration,trace){let p={...frog},vel={x:v.x,y:v.y},points=[{...p}];const dt=1/90,n=Math.ceil(duration/dt);for(let i=0;i<n;i++){p.x+=vel.x*dt;p.y+=vel.y*dt;collision(p,vel);if(trace&&i%4===0)points.push({...p})}points.push({...p});return{p,vel,points}}
 let combo=0;
-const CHAIN_MAX=5;
+const CHAIN_MAX=10;
 function awardPoints(amount,label,x=frog.x,y=frog.y){
   // Chains: every further event in the same launch is worth more (x2, x3...). Swim strokes and penalties don't chain.
   if(amount>0&&!/stroke|totem|cup/.test(label||'')){const bug=/bug/.test(label||'');if(!bug)combo=Math.min(CHAIN_MAX,combo+1);const m=Math.max(1,combo);if(m>1){const base=amount;amount*=m;label=(label||'+'+base).replace(/^\+\d+/,'+'+amount)+' ×'+m}}
@@ -336,7 +336,8 @@ function awardPoints(amount,label,x=frog.x,y=frog.y){
   const applied=points-before;
   document.querySelector('#points').textContent=points;
   const shown=amount<0?(applied===0?'0 points':(label||`−${-applied}`).replace(/^−\d+/,`−${-applied}`)):(label||`+${amount}`);
-  pointTags.push({x,y,life:1.1,label:shown});
+  const stack=pointTags.filter(t=>t.life>.75&&Math.abs(t.x-x)<60&&Math.abs(t.y-y)<60).length;
+  pointTags.push({x,y:y-stack*20,life:1.3,label:shown});
 }
 function scoreLanding(){for(const target of targets){const d=Math.hypot(frog.x-target.x,frog.y-target.y),hi=target.gold?200:60,lo=target.gold?100:30;if(d<19){awardPoints(hi,'+'+hi,target.x,target.y);return}if(d<43){awardPoints(lo,'+'+lo,target.x,target.y);return}}}
 function inCup(){
@@ -378,8 +379,8 @@ function triggerDrum(){
   const drum=drums.find(d=>d!==lastDrum&&Math.hypot(frog.x-d.x,frog.y-d.y)<=hitRadius);
   if(!drum)return false;
   lastDrum=drum;drum.hitAt=clock;heading=drum.angle+Math.PI/2;awardPoints(30,'+30 drum',drum.x,drum.y);playDrum();haptic();
-  const duration=.82,distance=330;
-  eventFlight={kind:'drum',wait:.18,time:0,duration,vel:{x:Math.cos(drum.angle)*distance/duration,y:Math.sin(drum.angle)*distance/duration},height:0,spin:0};
+  const duration=.95,distance=330;
+  eventFlight={kind:'drum',wait:.45,time:0,duration,vel:{x:Math.cos(drum.angle)*distance/duration,y:Math.sin(drum.angle)*distance/duration},height:0,spin:0};
   shot=null;moving=true;hint.textContent='Boom-boom!';
   for(let i=0;i<12;i++){const a=i*Math.PI/6;particles.push({x:drum.x,y:drum.y,vx:Math.cos(a)*80,vy:Math.sin(a)*80,life:.45,color:'#ffe198'})}
   return true;
@@ -393,8 +394,8 @@ function triggerLeaf(){
   });
   if(!leaf)return false;
   lastLeaf=leaf;leaf.hitAt=clock;haptic();heading=leaf.angle+Math.PI/2;awardPoints(30,'+30 leaf',leaf.x,leaf.y);
-  const duration=.82,distance=330;
-  eventFlight={kind:'leaf',wait:.26,time:0,duration,vel:{x:Math.cos(leaf.angle)*distance/duration,y:Math.sin(leaf.angle)*distance/duration},height:0,spin:0};
+  const duration=.95,distance=330;
+  eventFlight={kind:'leaf',wait:.5,time:0,duration,vel:{x:Math.cos(leaf.angle)*distance/duration,y:Math.sin(leaf.angle)*distance/duration},height:0,spin:0};
   shot=null;moving=true;hint.textContent='Leaf fling!';
   for(let i=0;i<9;i++){const a=leaf.angle+(i-4)*.18;particles.push({x:leaf.x,y:leaf.y,vx:Math.cos(a)*(60+i*4),vy:Math.sin(a)*(60+i*4),life:.5,color:'#ffb26b'})}
   return true;
@@ -404,10 +405,10 @@ function triggerNet(velocity){
   if(!net)return false;
   const speed=Math.hypot(velocity.x,velocity.y);
   if(speed<.01)return false;
-  lastNet=net;net.hitAt=clock;haptic();awardPoints(30,'+30 net',net.x,net.y);
-  const dx=velocity.x/speed,dy=velocity.y/speed,duration=.72,distance=260;
+  lastNet=net;net.hitAt=clock;haptic();const np=net.r<30?60:net.r<40?30:20;awardPoints(np,`+${np} net`,net.x,net.y);
+  const dx=velocity.x/speed,dy=velocity.y/speed,duration=.85,distance=net.r<30?340:net.r<40?270:210;
   heading=Math.atan2(dy,dx)+Math.PI/2;
-  eventFlight={kind:'net',wait:.13,time:0,duration,vel:{x:dx*distance/duration,y:dy*distance/duration},height:0,spin:0};
+  eventFlight={kind:'net',wait:.35,time:0,duration,vel:{x:dx*distance/duration,y:dy*distance/duration},height:0,spin:0};
   shot=null;moving=true;hint.textContent='Boing!';
   for(let i=0;i<12;i++){const a=i*Math.PI/6;particles.push({x:net.x,y:net.y,vx:Math.cos(a)*60,vy:Math.sin(a)*60,life:.45,color:'#36e6ff'})}
   return true;
@@ -479,7 +480,7 @@ function update(dt){
       else{
         const landingWater=waterAt(frog);
         if(landingWater>=0)landOnWater(blast.vel,landingWater);
-        else if(!triggerSand()&&!triggerThorns()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
+        else if(!triggerCoconut()&&!triggerSand()&&!triggerThorns()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
       }
     }
     }
@@ -537,7 +538,7 @@ function update(dt){
           shot.height=0;
           const landingWater=waterAt(frog);
           if(landingWater>=0)landOnWater(shot.vel,landingWater);
-          else if(triggerSand()||triggerThorns()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
+          else if(triggerCoconut()||triggerSand()||triggerThorns()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
             // A course event replaces this hop before ordinary bounce resolution.
           }else{
           for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:hop===0?'#b6ff3b':'#ff4fa8'});
@@ -557,9 +558,14 @@ function update(dt){
   for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}
   particles=particles.filter(p=>p.life>0);
   for(const tag of pointTags){tag.life-=dt;tag.y-=dt*25}pointTags=pointTags.filter(tag=>tag.life>0);
+  // Cinematic framing: when something happens to the frog, the camera moves in; it eases back out a beat after things settle.
+  const cine=!exploring&&mode!=='title'&&!!(eventFlight||swim||snakeAttack||whirlTrip||(shot&&shot.phase>0));
+  cineHold=cine?.9:Math.max(0,cineHold-dt);
+  if(!exploring){const want=cineHold>0?CINE_ZOOM:1,old=view.s;camBoost+=(want-camBoost)*(1-Math.exp(-dt*2.4));const next=Math.min(view.w/400,view.h/780)*1.35*zoom*camBoost;if(Math.abs(next-old)>1e-4){const cx=(view.w/2-view.x)/old,cy=(view.h/2-view.y)/old;view.s=next;view.x=view.w/2-cx*next;view.y=view.h/2-cy*next}}
   const target=cameraTarget(),ease=1-Math.exp(-dt*(shot||swim||eventFlight||snakeAttack?4.2:4.6));
   if(!exploring){view.x+=(target.x-view.x)*ease;view.y+=(target.y-view.y)*ease;}
 }
+let camBoost=1,cineHold=0;const CINE_ZOOM=1.5;
 function win(){
   won=true;winTime=0;winFrom={...frog};haptic(true);
   clearTimeout(winTimer);holedOut();
@@ -624,7 +630,7 @@ function cupOpen(p=active()){return !TOTEMS_ON||!p||p.lit.every(Boolean)}
 function checkTotems(){
   const p=active();if(!p||won||mode==='title')return;
   const from=lastSeen||frog;lastSeen={...frog};
-  if(moving)eatBugs(from);
+  if(moving){eatBugs(from);popOrbs(from)}
   totems().forEach((t,i)=>{if(p.lit[i])return;if(segD(t,from,frog)<34){p.lit[i]=true;const n=p.lit.filter(Boolean).length;awardPoints(5,`+5 totem ${n}/3`,t.x,t.y-70);haptic(true);
     for(let k=0;k<18;k++)particles.push({x:t.x,y:t.y-60,vx:(Math.random()-.5)*160,vy:(Math.random()-.8)*140,life:.8,color:k%2?PAL.orange:PAL.lime});
     if(n===3){pointTags.push({x:hole.x,y:hole.y-40,life:1.8,label:'Cup open!'});if(!p.cpu)toast('Cup open!')}
@@ -692,7 +698,7 @@ function shotEnded(){
   const p=active();(p.visits||(p.visits=[])).push({x:frog.x,y:frog.y});
   if(p.cpu&&p.expect){const now=navField(p.expect.goal)(frog.x,frog.y),was=navField(p.expect.goal)(p.expect.land.x,p.expect.land.y);if(now>was+450)(p.traps||(p.traps=[])).push(p.expect.land);p.expect=null}
   if(strokes>=MAX_SHOTS&&!p.done){p.done=true;p.picked=true;p.cup=0;pointTags.push({x:frog.x,y:frog.y-30,life:1.6,label:'Out of shots'})}
-  turnWait=.75;
+  turnWait=1.2;
 }
 function holedOut(){const p=active();p.done=true;p.cup=cupValue(strokes);
   pointTags.push({x:hole.x,y:hole.y-50,life:1.8,label:(strokes===1?'Hole in one! +':'Frog-in! +')+p.cup});
@@ -747,6 +753,9 @@ function rateShot(r,goal,p){
   if(p.traps)for(const q of r.lands.slice(0,1))for(const t of p.traps)if(Math.hypot(q.x-t.x,q.y-t.y)<90)v-=1500;
   const ex=extras();for(const q of r.lands){if(sandAt(q)>=0)v-=160;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=260;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)bonus+=t.gold?380:140;for(const s of ex.shrooms)if(Math.hypot(q.x-s.x,q.y-s.y)<32)bonus+=220;for(const t of ex.thorns)if(Math.hypot(q.x-t.x,q.y-t.y)<36)v-=300}
   for(const g of ex.bugs)if(!g.eaten&&r.trace.some((q,k)=>k&&segD(g,r.trace[k-1],q)<20))bonus+=75;
+  for(const o of ex.orbs)if(!o.taken&&r.trace.some((q,k)=>k&&segD(o,r.trace[k-1],q)<ORB_R[o.v]+10))bonus+=ORB_VAL[o.v]*2.2;
+  for(const c of ex.coconuts)if(!c.cracked&&r.lands.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<30))bonus+=380;
+  for(const n of nets)if(r.lands.some(q=>Math.hypot(q.x-n.x,q.y-n.y)<n.r))bonus+=n.r<30?160:90;
   return v+bonus*greed;
 }
 function cpuGoal(p){const ts=totems();let best=null,bd=1e9;ts.forEach((t,i)=>{if(p.lit[i])return;const d=navField(t)(frog.x,frog.y);if(d<bd){bd=d;best=t}});return best||hole}
@@ -897,7 +906,8 @@ document.getElementById('menu-button').addEventListener('click',()=>{$('scorecar
 function extrasFor(L){
   if(L._extras)return L._extras;
   if(L.extras){const r=rng(4242+levelIndex),bugs=[];for(const [cx,cy,n] of L.extras.swarms||[])for(let k=0;k<n;k++){const a=r()*Math.PI*2,d=12+r()*46,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*OVAL;if(inside(x,y))bugs.push({x,y,ph:r()*6,eaten:false})}
-    return L._extras={bugs,shrooms:(L.extras.shrooms||[]).map(([x,y])=>({x,y,hitAt:-9})),thorns:(L.extras.thorns||[]).map(([x,y])=>({x,y,seed:r()*9}))}}
+    const b=bounds(),free=(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>80;
+    return L._extras={bugs,shrooms:(L.extras.shrooms||[]).map(([x,y])=>({x,y,hitAt:-9})),thorns:(L.extras.thorns||[]).map(([x,y])=>({x,y,seed:r()*9})),orbs:makeOrbs(L,r,b,free),coconuts:makeCoconuts(L,r,b,free)}}
   const r=rng(9001+levelIndex*77),b=bounds(),md=meadow(),onFair=(x,y)=>md?md.at(x,y)<-10:true;
   const free=(x,y,pad)=>inside(x,y)&&edgeDistance(course,x,y)>pad&&waterAt({x,y})<0&&sandAt({x,y})<0&&Math.hypot(x-L.hole.x,y-L.hole.y)>140&&Math.hypot(x-L.start.x,y-L.start.y)>160&&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+30});
   const pick=(n,test,minGap,list)=>{const out=[];for(let k=0;k<n*80&&out.length<n;k++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(!test(x,y)||[...list,...out].some(o=>Math.hypot(o.x-x,o.y-y)<minGap))continue;out.push({x,y})}return out};
@@ -906,10 +916,11 @@ function extrasFor(L){
   const bugs=[];for(const c of swarmCentres){const n=4+Math.floor(r()*4);for(let k=0;k<n;k++){const a=r()*Math.PI*2,d=12+r()*46,x=c.x+Math.cos(a)*d,y=c.y+Math.sin(a)*d*OVAL;if(inside(x,y))bugs.push({x,y,ph:r()*6,eaten:false})}}
   const shrooms=pick(Math.round(area*1.3),(x,y)=>free(x,y,60)&&(md?md.at(x,y)<20:true),230,swarmCentres).map(p=>({...p,hitAt:-9}));
   const thorns=pick(Math.round(area*1.1),(x,y)=>free(x,y,60)&&(md?!onFair(x,y)&&md.at(x,y)<160:true),240,[...swarmCentres,...shrooms]).map(p=>({...p,seed:r()*9}));
-  return L._extras={bugs,shrooms,thorns};
+  const orbs=makeOrbs(L,r,b,(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>70&&Math.hypot(x-L.start.x,y-L.start.y)>150),coconuts=makeCoconuts(L,r,b,(x,y)=>free(x,y,90)&&onFair(x,y));
+  return L._extras={bugs,shrooms,thorns,orbs,coconuts};
 }
 const extras=()=>extrasFor(levels[levelIndex]);
-function resetExtras(){const L=levels[levelIndex];if(L._extras)for(const g of L._extras.bugs)g.eaten=false}
+function resetExtras(){const L=levels[levelIndex];if(!L._extras)return;for(const g of L._extras.bugs)g.eaten=false;for(const o of L._extras.orbs)o.taken=false;for(const c of L._extras.coconuts)c.cracked=false}
 function eatBugs(from){
   if(mode==='title')return;
   for(const g of extras().bugs){if(g.eaten||segD(g,from,frog)>22)continue;g.eaten=true;awardPoints(30,'+30 bug',g.x,g.y-20);
@@ -962,11 +973,72 @@ function trySnack(){
   for(const g of bugs){const d=Math.hypot(g.x-frog.x,g.y-frog.y);if(d<nd){nd=d;near=g}}
   if(!near)return false;
   const swarm=bugs.filter(g=>Math.hypot(g.x-near.x,g.y-near.y)<70),cx=swarm.reduce((a,g)=>a+g.x,0)/swarm.length,cy=swarm.reduce((a,g)=>a+g.y,0)/swarm.length;
-  const dx=cx-frog.x,dy=cy-frog.y,d=Math.max(30,Math.hypot(dx,dy)),dist=Math.min(SNACK_RANGE+40,d+20),duration=.5;
+  const dx=cx-frog.x,dy=cy-frog.y,d=Math.max(30,Math.hypot(dx,dy)),dist=Math.min(SNACK_RANGE+40,d+20),duration=.7;
   snackHops++;heading=Math.atan2(dy,dx)+Math.PI/2;
-  eventFlight={kind:'snack',wait:.35,time:0,duration,vel:{x:dx/d*dist/duration,y:dy/d*dist/duration},height:0,spin:0};
-  shot=null;moving=true;hint.textContent='Snack!';pointTags.push({x:frog.x,y:frog.y-26,life:.9,label:'Snack!'});
+  eventFlight={kind:'snack',notice:{x:cx,y:cy},wait:1.0,time:0,duration,vel:{x:dx/d*dist/duration,y:dy/d*dist/duration},height:0,spin:0};
+  shot=null;moving=true;hint.textContent='Snack!';
   return true;
+}
+// ===== Glow orbs (+50/+100/+200, pass through to pop, they raise the chain) and mystery coconuts =====
+// Orbs float in loose arcs over meadow and water so even an ordinary hop can pop a few.
+// A coconut sits on a carved stone pad: land in the ring and it cracks open for a surprise (points for now; items later).
+const ORB_VAL=[50,100,200],ORB_R=[11,14,18],ORB_COL=['#3dffb0','#9b7bff','#ff8ad0'];
+function makeOrbs(L,r,b,free){
+  const out=[];
+  if(L.extras&&L.extras.orbs){for(const [x,y,v] of L.extras.orbs)out.push({x,y,v:v??0,ph:r()*6,taken:false});return out}
+  const area=(b.maxX-b.minX)*(b.maxY-b.minY)/1e6,n=Math.round(area*2.2);
+  for(let k=0,tries=0;k<n&&tries<n*60;tries++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(!free(x,y))continue;
+    const a=r()*Math.PI*2,len=2+Math.floor(r()*3),gap=70+r()*40;
+    for(let j=0;j<len;j++){const px=x+Math.cos(a)*gap*j,py=y+Math.sin(a)*gap*j*OVAL;if(!inside(px,py)||edgeDistance(course,px,py)<50)continue;const roll=r();out.push({x:px,y:py,v:roll<.68?0:roll<.94?1:2,ph:r()*6,taken:false})}
+    k++}
+  return out;
+}
+function makeCoconuts(L,r,b,free){
+  if(L.extras&&L.extras.coconuts)return L.extras.coconuts.map(([x,y])=>({x,y,cracked:false,crackAt:-9}));
+  const out=[];for(let t=0;t<400&&out.length<3;t++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(free(x,y)&&out.every(o=>Math.hypot(o.x-x,o.y-y)>700))out.push({x,y,cracked:false,crackAt:-9})}
+  return out;
+}
+function popOrbs(from){
+  if(mode==='title')return;
+  for(const o of extras().orbs){if(o.taken||segD(o,from,frog)>ORB_R[o.v]+12)continue;o.taken=true;o.popAt=clock;const v=ORB_VAL[o.v];awardPoints(v,`+${v} orb`,o.x,o.y-34);haptic();
+    for(let k=0;k<10;k++){const a=k*Math.PI/5;particles.push({x:o.x,y:o.y-24,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.5,color:ORB_COL[o.v]})}}
+}
+function triggerCoconut(){
+  const c=extras().coconuts.find(c=>!c.cracked&&Math.hypot(frog.x-c.x,frog.y-c.y)<34);if(!c)return false;
+  c.cracked=true;c.crackAt=clock;const prizes=[50,100,100,150,200,300],v=prizes[Math.floor(Math.random()*prizes.length)];
+  awardPoints(v,`+${v} coconut!`,c.x,c.y-50);haptic(true);
+  for(let k=0;k<16;k++){const a=k*Math.PI/8;particles.push({x:c.x,y:c.y-26,vx:Math.cos(a)*110,vy:Math.sin(a)*90-40,life:.7,color:k%2?'#ffe3a0':PAL.orange})}
+  return false; // the frog stays put; the turn carries on normally
+}
+function drawOrbs(){
+  const r=viewRect(40);
+  for(const o of extras().orbs){
+    if(o.taken){const t=clock-(o.popAt||-9);if(t<.35){ctx.beginPath();ctx.arc(o.x,o.y-24,ORB_R[o.v]*(1+t*3),0,Math.PI*2);ctx.strokeStyle=ORB_COL[o.v];ctx.globalAlpha=1-t/.35;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}continue}
+    if(!onScreen(r,o.x,o.y,40))continue;const R=ORB_R[o.v],y=o.y-24-4*Math.sin(clock*2+o.ph);
+    ctx.beginPath();ctx.ellipse(o.x,o.y,R*.8,R*.8*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.35)';ctx.fill();
+    ctx.beginPath();ctx.arc(o.x,y,R,0,Math.PI*2);ctx.fillStyle=ORB_COL[o.v]+'40';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ORB_COL[o.v];ctx.shadowColor=ORB_COL[o.v];ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
+    circle(o.x-R*.35,y-R*.35,R*.22,'rgba(255,255,255,.8)');
+    if(o.v>0){ctx.font=`600 ${o.v>1?11:10}px Fredoka, system-ui`;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(String(ORB_VAL[o.v]),o.x,y+4)}
+  }
+}
+function drawCoconuts(){
+  const r=viewRect(60);
+  for(const c of extras().coconuts){if(!onScreen(r,c.x,c.y,60))continue;ctx.save();ctx.translate(c.x,c.y);
+    ctx.beginPath();ctx.ellipse(0,0,34,34*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(42,31,69,.9)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=c.cracked?'#4b3d78':PAL.orange;ctx.stroke();
+    ctx.setLineDash([4,6]);ctx.beginPath();ctx.ellipse(0,0,26,26*OVAL,0,0,Math.PI*2);ctx.strokeStyle=c.cracked?'#3a3060':'#ffe3a0';ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
+    if(!c.cracked){const b=Math.sin(clock*3+c.x)*2;ctx.beginPath();ctx.ellipse(0,-16+b,13,12,0,0,Math.PI*2);ctx.fillStyle='#6b3f22';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=PAL.orange;ctx.stroke();
+      for(const [x,y] of [[-4,-20],[3,-21],[0,-15]])circle(x,y+b,1.8,'#2a160b');ctx.font='700 12px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe3a0';ctx.fillText('?',0,-30+b)}
+    else{const t=Math.min(1,(clock-c.crackAt)/.4);for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*(6+t*8),-8,9,8,s*.6,0,Math.PI);ctx.fillStyle='#6b3f22';ctx.fill();ctx.beginPath();ctx.ellipse(s*(6+t*8),-8,6,5,s*.6,0,Math.PI);ctx.fillStyle='#fff1d6';ctx.fill()}}
+    ctx.restore()}
+}
+// The frog notices something: a '!' pops over its head and the thing it spotted pulses, then it goes for it.
+function drawNotice(){
+  const f=eventFlight;if(!f||!f.notice||f.wait<=0)return;
+  const t=1-f.wait/1.0,pop=Math.min(1,t*5),x=frog.x,y=frog.y-46;
+  ctx.save();ctx.translate(x,y);ctx.scale(pop,pop);
+  ctx.beginPath();ctx.ellipse(0,0,13,15,0,0,Math.PI*2);ctx.moveTo(-4,12);ctx.lineTo(0,22);ctx.lineTo(5,12);ctx.fillStyle=PAL.cream;ctx.fill();
+  ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
+  if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
 // ===== Firing style: target + power meter (optional) =====
 // Drag anywhere to slide the target (relative, like an invisible joystick), tap to lock it,
@@ -2078,7 +2150,7 @@ function mapSnapshot(){
     return course._snap={c,x:b.minX-M,y:b.minY-M,w:w/k,h:h/k};
   }catch(e){return course._snap=null}
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawFrog();drawOtherFrogs(true);drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();drawOrbs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawFrog();drawNotice();drawOtherFrogs(true);drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
