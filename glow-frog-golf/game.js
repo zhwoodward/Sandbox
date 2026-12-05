@@ -1135,7 +1135,7 @@ function drawOrbs(){
 }
 function drawCoconuts(){
   const r=viewRect(60);
-  for(const c of extras().coconuts){if(!onScreen(r,c.x,c.y,60))continue;ctx.save();ctx.translate(c.x,c.y-liftAt(c.x,c.y));
+  for(const c of extras().coconuts){if(!onScreen(r,c.x,c.y,60))continue;onGround(c.x,c.y,()=>groundPool(c.x,c.y,80,c.cracked?'rgba(123,92,255,.02)':'rgba(255,150,60,.03)'));ctx.save();ctx.translate(c.x,c.y-liftAt(c.x,c.y));
     ctx.beginPath();ctx.ellipse(0,0,34,34*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(42,31,69,.9)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=c.cracked?'#4b3d78':PAL.orange;ctx.stroke();
     ctx.setLineDash([4,6]);ctx.beginPath();ctx.ellipse(0,0,26,26*OVAL,0,0,Math.PI*2);ctx.strokeStyle=c.cracked?'#3a3060':'#ffe3a0';ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
     if(!c.cracked){ctx.beginPath();ctx.ellipse(0,2,9,9*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.45)';ctx.fill()}
@@ -2144,6 +2144,10 @@ function railStroke(pts,w){
   ctx.restore();
 }
 // Flat light: two hard-edged translucent discs instead of a gradient.
+// A soft two-step glow on the ground under something you can land on (rings, coconuts, nets, drums).
+function groundPool(x,y,rad,col){ctx.save();ctx.globalCompositeOperation='lighter';lightPool(x,y,rad,col);ctx.restore()}
+// Draw fn() for something standing on the ground at (x,y): raised to its plateau, hidden behind plateaus in front.
+function onGround(x,y,fn){const L=liftAt(x,y);behindPlateaus(x,y,Math.round(L/LIFT),()=>{ctx.save();ctx.translate(0,-L);fn();ctx.restore()})}
 function lightPool(x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,rad,rad*OVAL,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(x,y,rad*.6,rad*.6*OVAL,0,0,Math.PI*2);ctx.fill()}
 function drawCourse(){
   const r=viewRect(),fair=fairway();
@@ -2159,7 +2163,6 @@ function drawCourse(){
   ctx.beginPath();ctx.ellipse(hole.x,hole.y,FAIR_W*.8,FAIR_W*.8*OVAL,0,0,Math.PI*2);ctx.fill()}
   ctx.globalCompositeOperation='lighter';
   lightPool(hole.x,hole.y,230,'rgba(123,92,255,.045)');
-  for(const t of targets)if(onScreen(r,t.x,t.y,120))lightPool(t.x,t.y,95,'rgba(123,92,255,.03)');
   ctx.globalCompositeOperation='source-over';
   if(!farView())for(const m of grassMarks()){
     if(!onScreen(r,m.x,m.y))continue;
@@ -2262,17 +2265,20 @@ function drawSand(){
   for(const sand of sands)for(const m of sandShrooms(sand))if(onScreen(r,m.x,m.y,20)){ctx.beginPath();ctx.ellipse(m.x,m.y+6*m.s,14*m.s,4*m.s,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill();mushroom(m.x,m.y+6*m.s,m.s)}
 }
 function drawTargets(){
-  // Gold rings (worth 3 / 6) glow lime so they read as the prize from across the hole.
-  for(const t of targets){
+  // 30/60 rings and 100/200 gold rings share one look; gold is lime and cream so it reads as the prize.
+  const r=viewRect(120);
+  for(const t of targets){if(!onScreen(r,t.x,t.y,120))continue;
     const g=!!t.gold,outer=g?PAL.lime:PAL.yellow,inner=g?'#ffe3a0':PAL.pink;
-    const tl=liftAt(t.x,t.y);ctx.save();ctx.translate(t.x,t.y-tl);ctx.scale(1,OVAL);
-    if(g){circle(0,0,50,'rgba(182,255,59,.10)');ctx.shadowColor=PAL.lime;ctx.shadowBlur=14}
-    ctx.save();ctx.setLineDash([9,7]);ctx.lineDashOffset=-clock*8;ctx.beginPath();ctx.arc(0,0,43,0,Math.PI*2);ctx.strokeStyle=outer;ctx.lineWidth=g?4.5:3.5;ctx.stroke();ctx.restore();ctx.shadowBlur=0;
-    circle(0,0,20,g?'rgba(255,227,160,.22)':'rgba(255,79,168,.15)');
-    ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.strokeStyle=inner;ctx.lineWidth=3;ctx.stroke();
-    ctx.restore();
-    ctx.textAlign='center';ctx.font='700 12px Fredoka, system-ui';ctx.fillStyle=outer;ctx.fillText(g?'100':'30',t.x,t.y-tl-43*OVAL-4);
-    ctx.font='700 15px Fredoka, system-ui';ctx.fillStyle=g?'#ffe3a0':PAL.cream;ctx.fillText(g?'200':'60',t.x,t.y-tl+5);
+    onGround(t.x,t.y,()=>{
+      groundPool(t.x,t.y,95,g?'rgba(182,255,59,.035)':'rgba(123,92,255,.03)');
+      ctx.save();ctx.translate(t.x,t.y);ctx.scale(1,OVAL);
+      ctx.save();ctx.setLineDash([9,7]);ctx.lineDashOffset=-clock*8;ctx.beginPath();ctx.arc(0,0,43,0,Math.PI*2);ctx.strokeStyle=outer;ctx.lineWidth=3.5;ctx.stroke();ctx.restore();
+      circle(0,0,20,g?'rgba(255,227,160,.15)':'rgba(255,79,168,.15)');
+      ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.strokeStyle=inner;ctx.lineWidth=3;ctx.stroke();
+      ctx.restore();
+      ctx.textAlign='center';ctx.font='700 12px Fredoka, system-ui';ctx.fillStyle=outer;ctx.fillText(g?'100':'30',t.x,t.y-43*OVAL-4);
+      ctx.font='700 15px Fredoka, system-ui';ctx.fillStyle=PAL.cream;ctx.fillText(g?'200':'60',t.x,t.y+5);
+    });
   }
 }
 function drawMines(){
@@ -2285,7 +2291,7 @@ function drawMines(){
   }
 }
 function drawDrums(){
-  for(const d of drums){
+  for(const d of drums){groundPool(d.x,d.y,70,'rgba(255,190,110,.03)');
     ctx.save();ctx.translate(d.x,d.y);ctx.scale(1,OVAL);ctx.rotate(d.angle+Math.PI/2);
     const pulse=Math.max(0,1-(clock-(d.hitAt??-10))/.35);
     ctx.scale(1+pulse*.15,1-pulse*.12);
@@ -2299,7 +2305,7 @@ function drawDrums(){
   }
 }
 function drawLeaves(){
-  for(const lf of leaves){
+  for(const lf of leaves){groundPool(lf.x,lf.y,70,'rgba(255,150,60,.03)');
     ctx.save();ctx.translate(lf.x,lf.y);ctx.rotate(lf.angle+Math.PI/2);
     const age=clock-(lf.hitAt??-10),bend=age>=0&&age<.52?Math.sin(Math.PI*age/.52)*.22:0;
     ctx.rotate(bend);
@@ -2316,7 +2322,7 @@ function drawLeaves(){
 }
 // --- Nets, rebuilt as bamboo bounce pads ---
 function drawNets(){
-  for(const n of nets){
+  for(const n of nets){groundPool(n.x,n.y,n.r+42,'rgba(54,230,255,.03)');
     ctx.save();ctx.translate(n.x,n.y);ctx.scale(1,OVAL);
     const age=clock-(n.hitAt??-10);
     let dip=0;
@@ -2324,6 +2330,8 @@ function drawNets(){
     else if(age<.43&&age>=.275)dip=Math.cos((age-.275)/.155*Math.PI/2);
     else if(age>=.43&&age<.85){const t=age-.43;dip=-.16*Math.exp(-8*t)*Math.sin(t*28)}
     circle(3,5,n.r+7,'rgba(0,0,0,.35)');
+    // Side of the hoop (3/4 view): a short band below the rim.
+    const side=6/OVAL;for(let k=side;k>0;k-=1.5){ctx.beginPath();ctx.arc(0,k,n.r,0,Math.PI);ctx.strokeStyle=k>side-2?'#3d2812':'#5c3d1b';ctx.lineWidth=10;ctx.stroke()}
     const inner=n.r-4;
     ctx.save();ctx.beginPath();ctx.arc(0,0,inner,0,Math.PI*2);ctx.clip();
     ctx.fillStyle='#06161a';ctx.fillRect(-inner,-inner,inner*2,inner*2);
@@ -2331,6 +2339,8 @@ function drawNets(){
     ctx.strokeStyle=PAL.cyan;ctx.globalAlpha=.75;ctx.lineWidth=1.8;
     for(let o=-inner;o<=inner;o+=9){for(const vert of [0,1]){ctx.beginPath();for(let t=-inner;t<=inner;t+=3){const p=warp(vert?o:t,vert?t:o);t===-inner?ctx.moveTo(p.x,p.y):ctx.lineTo(p.x,p.y)}ctx.stroke()}}
     ctx.globalAlpha=1;
+    // The inside of the far rim shades the top of the net, so it reads as set down into the hoop.
+    ctx.beginPath();ctx.arc(0,5/OVAL,inner+2,Math.PI*1.08,Math.PI*1.92);ctx.strokeStyle='rgba(0,0,0,.42)';ctx.lineWidth=9;ctx.stroke();
     const flash=Math.max(0,1-age/.4);const c=warp(0,0);
     ctx.beginPath();ctx.arc(c.x,c.y,inner*.42,0,Math.PI*2);ctx.strokeStyle=`rgba(255,79,168,${.55+flash*.45})`;ctx.lineWidth=3;ctx.stroke();
     circle(c.x,c.y,inner*.16,flash>0?PAL.cream:PAL.pink);
