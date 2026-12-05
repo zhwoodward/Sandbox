@@ -174,7 +174,7 @@ const levels=[
 // Each island is an isle in one big ocean, so the frog's own flight, landing and swimming work on it unchanged.
 // Land in an island's glowing ring to open that world. (All open for now; later each unlocks after the one before.)
 const WORLDS=[
-  {id:'tiki',name:'Tiki Island',blurb:'Blacklight tiki golf under the palms. Four holes.',c:[1180,3060],wt:200000,r:[620,430],top:'#112a1e',rim:'#2c6d52',accent:'#3dffb0',
+  {id:'tiki',name:'Tiki Island',blurb:'Blacklight tiki golf under the palms. Four holes.',c:[1180,3060],wt:200000,r:[620,430],top:'#0b1a12',rim:'#2c6d52',accent:'#3dffb0',
    deco:[[-330,-20,'palm',1.1],[-250,110,'palm',.9],[320,-40,'palm',1],[340,90,'torch',1],[-140,-160,'torch',1],[160,-160,'torch',1],[230,170,'palm',.8]]},
   {id:'desert',name:'Dune Desert',blurb:'Sand traps for days, cactus doglegs and mirages.',c:[500,2330],wt:20000,r:[560,420],top:'#4a3418',rim:'#a37a3e',accent:'#ffb347',
    deco:[[-210,-40,'cactus',1.1],[220,-80,'cactus',.9],[-140,130,'cactus',.75],[250,90,'skullrock',.9],[40,170,'dune',1],[-60,-180,'dune',1]]},
@@ -547,16 +547,16 @@ function update(dt){
         hint.textContent='One last hop onto shore!';
       }
     }else if(swim.ocean){
-      // Invisible joystick: drag anywhere; direction steers, distance sets the pace.
-      if(joy&&Math.hypot(joy.x-joy.x0,joy.y-joy.y0)>8){const jx=joy.x-joy.x0,jy=joy.y-joy.y0,l=Math.hypot(jx,jy);swim.dx=jx/l;swim.dy=jy/l;swim.go=Math.min(1,l/70);heading=Math.atan2(swim.dy,swim.dx)+Math.PI/2}
-      else swim.go=Math.max(0,swim.go-dt*3);
-      if(swim.go>0){swim.time=(swim.time+dt*(.6+.6*swim.go))%.75;const sp=(60+150*swimExtension(swim.time))*swim.go,nx=frog.x+swim.dx*sp*dt,ny=frog.y+swim.dy*sp*dt;
+      // Always swimming forward; an invisible joystick (drag anywhere) only steers, turning smoothly toward the drag.
+      if(joy&&Math.hypot(joy.x-joy.x0,joy.y-joy.y0)>8){const want=Math.atan2(joy.y-joy.y0,joy.x-joy.x0),cur=Math.atan2(swim.dy,swim.dx);let d=want-cur;d=Math.atan2(Math.sin(d),Math.cos(d));const a=cur+Math.max(-4.5*dt,Math.min(4.5*dt,d));swim.dx=Math.cos(a);swim.dy=Math.sin(a)}
+      heading=Math.atan2(swim.dy,swim.dx)+Math.PI/2;
+      {swim.time=(swim.time+dt)%.75;const sp=60+150*swimExtension(swim.time),nx=frog.x+swim.dx*sp*dt,ny=frog.y+swim.dy*sp*dt;
         if(elevAt({x:nx,y:ny})>0){
           // Reached the cliff: one hop back up onto the island.
           const dur=.5;swim=null;SFX.launch();haptic();
           eventFlight={kind:'climb',wait:.05,time:0,duration:dur,vel:{x:(nx-frog.x)/Math.hypot(nx-frog.x,ny-frog.y)*80/dur,y:(ny-frog.y)/Math.hypot(nx-frog.x,ny-frog.y)*80/dur},height:0,spin:0};
           hint.textContent='Back on the island!';
-        }else if(inside(nx,ny)){frog.x=nx;frog.y=ny}}
+        }else if(inside(nx,ny)){frog.x=nx;frog.y=ny}else{swim.dx=-swim.dx;swim.dy=-swim.dy}}
     }else{
       // Breaststroke: continuous glide, with a faster push and slower tucked recovery.
       const steps=Math.max(1,Math.ceil(dt*100)),step=dt/steps;
@@ -1308,7 +1308,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 7';
+const BUILD='2026-12-05 · 8';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2202,7 +2202,7 @@ function tryWhirl(){
 }
 function landOnWater(vel,idx){
   SFX.splash();
-  if(levels[levelIndex].map){const sp=Math.hypot(vel.x,vel.y)||1;swim={index:idx,dx:vel.x/sp,dy:vel.y/sp,phase:'swim',time:0,ocean:true,go:0};heading=Math.atan2(swim.dy,swim.dx)+Math.PI/2;shot=null;eventFlight=null;moving=true;hint.textContent='Slide a finger to swim back to the island';return}
+  if(levels[levelIndex].map){const sp=Math.hypot(vel.x,vel.y)||1;swim={index:idx,dx:vel.x/sp,dy:vel.y/sp,phase:'swim',time:0,ocean:true,go:0};heading=Math.atan2(swim.dy,swim.dx)+Math.PI/2;shot=null;eventFlight=null;moving=true;hint.textContent='Slide a finger to steer back to the island';return}
   const sp=Math.hypot(vel.x,vel.y)||1,dx0=vel.x/sp,dy0=vel.y/sp;
   if(tryCroc(dx0,dy0))return;
   if(tryWhirl())return;
