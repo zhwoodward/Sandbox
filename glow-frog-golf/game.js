@@ -174,19 +174,19 @@ const levels=[
 // Each island is an isle in one big ocean, so the frog's own flight, landing and swimming work on it unchanged.
 // Land in an island's glowing ring to open that world. (All open for now; later each unlocks after the one before.)
 const WORLDS=[
-  {id:'tiki',name:'Tiki Island',blurb:'Blacklight tiki golf under the palms. Four holes.',c:[1180,3060],wt:200000,r:[620,430],top:'#0b1a12',rim:'#2c6d52',accent:'#3dffb0',
+  {id:'tiki',name:'Tiki Island',blurb:'Blacklight tiki golf under the palms. Four holes.',c:[1180,3060],wt:200000,r:[620,430],top:'#112a1e',rim:'#2c6d52',accent:'#3dffb0',
    deco:[[-330,-20,'palm',1.1],[-250,110,'palm',.9],[320,-40,'palm',1],[340,90,'torch',1],[-140,-160,'torch',1],[160,-160,'torch',1],[230,170,'palm',.8]]},
-  {id:'desert',name:'Dune Desert',blurb:'Sand traps for days, cactus doglegs and mirages.',c:[500,2330],wt:20000,r:[560,420],top:'#2e2010',rim:'#a37a3e',accent:'#ffb347',
+  {id:'desert',name:'Dune Desert',blurb:'Sand traps for days, cactus doglegs and mirages.',c:[500,2330],wt:20000,r:[560,420],top:'#4a3418',rim:'#a37a3e',accent:'#ffb347',
    deco:[[-210,-40,'cactus',1.1],[220,-80,'cactus',.9],[-140,130,'cactus',.75],[250,90,'skullrock',.9],[40,170,'dune',1],[-60,-180,'dune',1]]},
-  {id:'blacksand',name:'Black Sand Beach',blurb:'Glowing lava rock and black sand under a pink surf.',c:[2060,2470],wt:-120000,r:[560,430],top:'#0b0a10',rim:'#3a3748',accent:'#ff6a3a',
+  {id:'blacksand',name:'Black Sand Beach',blurb:'Glowing lava rock and black sand under a pink surf.',c:[2060,2470],wt:-120000,r:[560,430],top:'#131219',rim:'#3a3748',accent:'#ff6a3a',
    deco:[[-230,-50,'lava',1.1],[240,-40,'lava',.9],[-150,120,'lava',.7],[200,130,'palm',.8],[-60,-170,'lava',.6]]},
-  {id:'mushroom',name:'Mushroom Forest',blurb:'Autumn woods with giant caps and crunchy leaves.',c:[1330,1780],wt:260000,r:[600,420],top:'#24140a',rim:'#7a4622',accent:'#ff8a3d',
+  {id:'mushroom',name:'Mushroom Forest',blurb:'Autumn woods with giant caps and crunchy leaves.',c:[1330,1780],wt:260000,r:[600,420],top:'#341d0c',rim:'#7a4622',accent:'#ff8a3d',
    deco:[[-290,-30,'tree',1.1],[280,-60,'tree',1],[-200,110,'bigshroom',1],[230,110,'bigshroom',.8],[-110,-170,'bigshroom',.7],[150,-175,'tree',.8],[40,170,'leaves',1]]},
-  {id:'polar',name:'Polar Point',blurb:'Ice shelves, snow drifts and slippery greens.',c:[2090,1130],wt:60000,r:[560,430],top:'#283a48',rim:'#d8f1ff',accent:'#9fe8ff',
+  {id:'polar',name:'Polar Point',blurb:'Ice shelves, snow drifts and slippery greens.',c:[2090,1130],wt:60000,r:[560,430],top:'#46607a',rim:'#d8f1ff',accent:'#9fe8ff',
    deco:[[-230,-40,'igloo',1],[240,-70,'ice',1.1],[-170,120,'ice',.8],[230,110,'ice',.7],[60,-175,'ice',.6]]},
-  {id:'cliffs',name:'Emerald Cliffs',blurb:'Sheer sea cliffs, sheep fields and a stone tower.',c:[470,1180],wt:-40000,r:[560,440],top:'#0f2416',rim:'#4f8a55',accent:'#8dff7a',
+  {id:'cliffs',name:'Emerald Cliffs',blurb:'Sheer sea cliffs, sheep fields and a stone tower.',c:[470,1180],wt:-40000,r:[560,440],top:'#173820',rim:'#4f8a55',accent:'#8dff7a',
    deco:[[-220,-60,'tower',1],[240,-40,'rock',.9],[-170,110,'rock',.7],[220,120,'tuft',1],[40,-170,'tuft',1],[-40,160,'tuft',.8]]},
-  {id:'pirates',name:'Pirate Cove',blurb:'Buried treasure, a moored ship and a skull rock.',c:[1380,420],wt:-90000,r:[640,400],top:'#2a1e0e',rim:'#9a7740',accent:'#ffd23f',
+  {id:'pirates',name:'Pirate Cove',blurb:'Buried treasure, a moored ship and a skull rock.',c:[1380,420],wt:-90000,r:[640,400],top:'#423016',rim:'#9a7740',accent:'#ffd23f',
    deco:[[-290,-30,'palm',1],[270,-50,'skullrock',1.2],[-170,110,'chest',1],[200,110,'xmark',1],[-60,-160,'palm',.8]]}];
 for(const w of WORLDS){w.gate={x:w.c[0],y:w.c[1]-60};w.spawn={x:w.c[0]+(w.c[0]<1250?150:w.c[0]>1250?-150:0),y:w.c[1]+150}}
 // One big island: each world is a region of it; the ground colours blend into each other at the borders.
@@ -1308,7 +1308,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 6';
+const BUILD='2026-12-05 · 7';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2794,7 +2794,7 @@ function drawMapIsland(){
     ctx.fillStyle=m.onFair?'rgba(0,0,0,.4)':'rgba(255,255,255,.035)';const s=m.s*1.15,x=m.x,y=m.y;
     if(m.k===0){ctx.beginPath();ctx.moveTo(x-5*s,y);ctx.lineTo(x-3.6*s,y-3*s);ctx.lineTo(x-1.6*s,y-1.3*s);ctx.lineTo(x,y-4.6*s);ctx.lineTo(x+1.6*s,y-1.3*s);ctx.lineTo(x+3.6*s,y-3*s);ctx.lineTo(x+5*s,y);ctx.closePath();ctx.fill()}
     else ctx.fillRect(x-8*s,y-.8,16*s,1.8)}
-  tracePolygon(foot);ctx.strokeStyle='rgba(0,0,0,.28)';ctx.lineWidth=70;ctx.stroke();
+  tracePolygon(foot);ctx.strokeStyle='rgba(0,0,0,.16)';ctx.lineWidth=50;ctx.stroke();
   tracePolygon(foot);ctx.strokeStyle='#35544B';ctx.globalAlpha=.7;ctx.lineWidth=5;ctx.stroke();ctx.globalAlpha=1;
   ctx.restore();
   // boulders on top
