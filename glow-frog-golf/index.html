@@ -165,6 +165,8 @@ body.on-title .meter,body.on-title .fire-tip{display:none!important}
 .card i.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
 .sub.small{font-size:13px;margin:6px 0 0}
 body.on-title .turn-toast{display:none}
+.cupv{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:1px}.cupv b{color:var(--lime);font-weight:600}
+.stat b{font-size:22px}
 </style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
@@ -176,6 +178,7 @@ body.on-title .turn-toast{display:none}
     <div class="who hidden" id="who">Your turn</div>
     <div class="line"><b id="strokes">0</b><span id="par">par 6</span></div>
     <span class="points"><b id="points">0</b> points</span>
+    <span class="cupv">cup <b id="cupv">1000</b></span>
     <div class="pips" id="pips" aria-label="Totems lit"></div>
   </div>
 </div>
@@ -253,7 +256,7 @@ body.on-title .turn-toast{display:none}
   <div class="seg" role="group" aria-label="Opponent"><button data-cpus="0">Solo</button><button data-cpus="1">vs Computer</button></div>
   <div id="level-row"><p class="seg-label">Computer skill</p>
   <div class="seg three" role="group" aria-label="Computer skill"><button data-level="easy">Easy</button><button data-level="normal">Normal</button><button data-level="hard">Hard</button></div></div>
-  <p class="sub">Players take turns, one hop each. Most points after 4 holes wins.</p>
+  <p class="sub">Take turns, one shot each, 8 shots per hole. Cup = 1000 until someone frogs in, then −100 a round. Highest total after 4 holes wins.</p>
   <button class="btn primary" id="setup-start">Start round</button>
 </div></div>
 
@@ -269,7 +272,8 @@ body.on-title .turn-toast{display:none}
     <li><i>1</i><span>Drag back anywhere and let go to hop. Drag further for a bigger jump.</span></li>
     <li><i>2</i><span>Tap the map button to look around before a shot. Pinch to zoom.</span></li>
     <li><i>3</i><span>Grab points everywhere: glow bugs, bounce mushrooms, rings, drums, leaves and lily pads. Chain them for a combo. Watch out for thorns.</span></li>
-    <li><i>4</i><span>Hole score = points + 5 for each stroke under par (−5 for each over). Highest total after 4 holes wins.</span></li>
+    <li><i>4</i><span>You get 8 shots per hole. The cup is worth 1000 (1500 for a hole in one). Once someone frogs in, it drops 100 a round. Solo, it starts dropping after shot 3.</span></li>
+    <li><i>5</i><span>Score = encounter points + cup. The cup is a cash-out, not a finish line: highest total after 4 holes wins.</span></li>
   </ul>
   <button class="btn primary" data-close>Got it</button>
 </div></div>
@@ -277,7 +281,7 @@ body.on-title .turn-toast{display:none}
 <div class="overlay hidden screen" id="result-screen" role="dialog" aria-modal="true" aria-label="Hole complete"><div class="sign">
   <div class="eyebrow" id="result-eyebrow">HOLE 1 · TIKI SHORES</div>
   <div class="result-word" id="result-word">Birdie!</div>
-  <div class="stats"><div class="stat"><b id="result-strokes">5</b><span>strokes</span></div><div class="stat"><b id="result-points">12</b><span>points</span></div><div class="stat pts"><b id="result-score">22</b><span>hole score</span></div></div>
+  <div class="stats"><div class="stat"><b id="result-strokes">0</b><span>encounters</span></div><div class="stat"><b id="result-points">0</b><span>cup</span></div><div class="stat pts"><b id="result-score">0</b><span>hole score</span></div></div>
   <p class="sub small" id="result-breakdown"></p>
   <table class="card" id="result-card"></table>
   <button class="btn primary" id="result-next">Next hole</button>
@@ -288,7 +292,7 @@ body.on-title .turn-toast{display:none}
 <div class="overlay hidden screen" id="final-screen" role="dialog" aria-modal="true" aria-label="Round complete"><div class="sign">
   <div class="eyebrow">ROUND COMPLETE</div>
   <div class="result-word" id="final-word">+2</div>
-  <div class="stats"><div class="stat"><b id="final-strokes">0</b><span>strokes</span></div><div class="stat"><b id="final-par">E</b><span>to par</span></div><div class="stat pts"><b id="final-points">0</b><span>your score</span></div></div>
+  <div class="stats"><div class="stat"><b id="final-strokes">0</b><span>encounters</span></div><div class="stat"><b id="final-par">0</b><span>cup</span></div><div class="stat pts"><b id="final-points">0</b><span>your score</span></div></div>
   <div id="final-badges"></div>
   <table class="card" id="final-card"></table>
   <button class="btn primary" id="final-again">New round</button>

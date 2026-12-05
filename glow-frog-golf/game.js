@@ -328,16 +328,17 @@ function power(){
 function simulate(v,duration,trace=false){simulating=true;try{return simulateRun(v,duration,trace)}finally{simulating=false}}
 function simulateRun(v,duration,trace){let p={...frog},vel={x:v.x,y:v.y},points=[{...p}];const dt=1/90,n=Math.ceil(duration/dt);for(let i=0;i<n;i++){p.x+=vel.x*dt;p.y+=vel.y*dt;collision(p,vel);if(trace&&i%4===0)points.push({...p})}points.push({...p});return{p,vel,points}}
 let combo=0;
+const CHAIN_MAX=5;
 function awardPoints(amount,label,x=frog.x,y=frog.y){
   // Chains: every further event in the same launch is worth more (x2, x3...). Swim strokes and penalties don't chain.
-  if(amount>0&&!/stroke|bug|totem/.test(label||'')){combo++;if(combo>1){const base=amount;amount*=combo;label=(label||'+'+base).replace(/^\+\d+/,'+'+amount)+' ×'+combo}}
+  if(amount>0&&!/stroke|totem|cup/.test(label||'')){const bug=/bug/.test(label||'');if(!bug)combo=Math.min(CHAIN_MAX,combo+1);const m=Math.max(1,combo);if(m>1){const base=amount;amount*=m;label=(label||'+'+base).replace(/^\+\d+/,'+'+amount)+' ×'+m}}
   const before=points;points=Math.max(0,points+amount);
   const applied=points-before;
   document.querySelector('#points').textContent=points;
   const shown=amount<0?(applied===0?'0 points':(label||`−${-applied}`).replace(/^−\d+/,`−${-applied}`)):(label||`+${amount}`);
   pointTags.push({x,y,life:1.1,label:shown});
 }
-function scoreLanding(){for(const target of targets){const d=Math.hypot(frog.x-target.x,frog.y-target.y),hi=target.gold?6:2,lo=target.gold?3:1;if(d<19){awardPoints(hi,'+'+hi,target.x,target.y);return}if(d<43){awardPoints(lo,'+'+lo,target.x,target.y);return}}}
+function scoreLanding(){for(const target of targets){const d=Math.hypot(frog.x-target.x,frog.y-target.y),hi=target.gold?200:60,lo=target.gold?100:30;if(d<19){awardPoints(hi,'+'+hi,target.x,target.y);return}if(d<43){awardPoints(lo,'+'+lo,target.x,target.y);return}}}
 function inCup(){
   if(typeof players!=='undefined'&&players.length&&!cupOpen())return false;
   // Match the black opening, with a little allowance for the frog's visible body.
@@ -352,7 +353,7 @@ function startSwimming(velocity,index){
 function triggerMine(){
   const mine=mines.find(m=>m!==lastMine&&Math.hypot(frog.x-m.x,frog.y-m.y)<22);
   if(!mine)return false;
-  lastMine=mine;haptic();awardPoints(1,'+1 mine',mine.x,mine.y);
+  lastMine=mine;haptic();awardPoints(30,'+30 mine',mine.x,mine.y);
   const angle=Math.random()*Math.PI*2,distance=settings.mineDistance/view.s;
   const duration=settings.mineAirTime;
   eventFlight={kind:'mine',time:0,duration,vel:{x:Math.cos(angle)*distance/duration,y:Math.sin(angle)*distance/duration},height:0,spin:(Math.random()<.5?-1:1)*(Math.PI*3+Math.random()*Math.PI*2)/duration};
@@ -376,7 +377,7 @@ function triggerDrum(){
   const hitRadius=31+7*settings.frogSize;
   const drum=drums.find(d=>d!==lastDrum&&Math.hypot(frog.x-d.x,frog.y-d.y)<=hitRadius);
   if(!drum)return false;
-  lastDrum=drum;drum.hitAt=clock;heading=drum.angle+Math.PI/2;awardPoints(1,'+1 drum',drum.x,drum.y);playDrum();haptic();
+  lastDrum=drum;drum.hitAt=clock;heading=drum.angle+Math.PI/2;awardPoints(30,'+30 drum',drum.x,drum.y);playDrum();haptic();
   const duration=.82,distance=330;
   eventFlight={kind:'drum',wait:.18,time:0,duration,vel:{x:Math.cos(drum.angle)*distance/duration,y:Math.sin(drum.angle)*distance/duration},height:0,spin:0};
   shot=null;moving=true;hint.textContent='Boom-boom!';
@@ -391,7 +392,7 @@ function triggerLeaf(){
     return ((along-4)/(38+body))**2+(across/(20+body))**2<=1;
   });
   if(!leaf)return false;
-  lastLeaf=leaf;leaf.hitAt=clock;haptic();heading=leaf.angle+Math.PI/2;awardPoints(1,'+1 leaf',leaf.x,leaf.y);
+  lastLeaf=leaf;leaf.hitAt=clock;haptic();heading=leaf.angle+Math.PI/2;awardPoints(30,'+30 leaf',leaf.x,leaf.y);
   const duration=.82,distance=330;
   eventFlight={kind:'leaf',wait:.26,time:0,duration,vel:{x:Math.cos(leaf.angle)*distance/duration,y:Math.sin(leaf.angle)*distance/duration},height:0,spin:0};
   shot=null;moving=true;hint.textContent='Leaf fling!';
@@ -403,7 +404,7 @@ function triggerNet(velocity){
   if(!net)return false;
   const speed=Math.hypot(velocity.x,velocity.y);
   if(speed<.01)return false;
-  lastNet=net;net.hitAt=clock;haptic();awardPoints(1,'+1 net',net.x,net.y);
+  lastNet=net;net.hitAt=clock;haptic();awardPoints(30,'+30 net',net.x,net.y);
   const dx=velocity.x/speed,dy=velocity.y/speed,duration=.72,distance=260;
   heading=Math.atan2(dy,dx)+Math.PI/2;
   eventFlight={kind:'net',wait:.13,time:0,duration,vel:{x:dx*distance/duration,y:dy*distance/duration},height:0,spin:0};
@@ -434,13 +435,13 @@ function retreatHead(retreat){
 function triggerSnake(){
   const patch=snakes.find(s=>s!==lastSnake&&((frog.x-s.x)/(s.rx+6*settings.frogSize))**2+((frog.y-s.y)/(s.ry+6*settings.frogSize))**2<=1);
   if(!patch)return false;
-  lastSnake=patch;haptic();awardPoints(-2,'−2 snake',patch.x,patch.y);
+  lastSnake=patch;haptic();awardPoints(-50,'−50 snake',patch.x,patch.y);
   snakeAttack={patch,from:{...frog},time:0};shot=null;eventFlight=null;moving=true;hint.textContent='Snake!';
   return true;
 }
 function triggerSand(){
   if(sandAt(frog)<0)return false;
-  awardPoints(-1,'−1 sand');haptic();
+  awardPoints(-30,'−30 sand');haptic();
   shot=null;eventFlight=null;moving=false;hint.textContent='Stuck in sand · shots have quarter power.';
   for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*55,vy:(Math.random()-.5)*45,life:.5,color:'#e4c58e'});
   return true;
@@ -500,7 +501,7 @@ function update(dt){
         frog.x+=swim.dx*speed*step;frog.y+=swim.dy*speed*step;
         if(tryCroc(swim.dx,swim.dy)||tryWhirl())break;
         if(waterAt(frog)!==swim.index){swim.phase='shore';swim.time=.18;break}
-        if(completedStroke)awardPoints(1,'+1 stroke');
+        if(completedStroke)awardPoints(10,'+10 stroke');
       }
     }
   }else if(shot){
@@ -584,8 +585,12 @@ function closeScreens(){for(const el of document.querySelectorAll('.screen'))el.
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('.screen').classList.add('hidden');
 const toPar=n=>n===0?'E':(n>0?'+':'')+n,sign=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 function resultWord(s,par){if(s===1)return 'Frog in one!';const d=s-par;return d<=-3?'Albatross!':d===-2?'Eagle!':d===-1?'Birdie!':d===0?'Par':d===1?'Bogey':d===2?'Double bogey':'+'+d}
-const PAR_BONUS=5,STROKE_CAP=5,LIP=30;
-const OVER_PENALTY=5,holeScore=(r,par)=>r.p+(r.s<=par?PAR_BONUS*(par-r.s):-OVER_PENALTY*(r.s-par));
+const LIP=30,MAX_SHOTS=8,CUP=1000,HOLE_IN_ONE=1500,CUP_DECAY=100,SOLO_DEADLINE=3;
+// Hole score = encounter points + cup reward. No par. The cup is worth 1000 until someone finishes,
+// then drops 100 a round. Solo plays against a simulated rival who finishes on shot 3.
+let firstFinish=null;
+const holeScore=r=>r.p+(r.cup||0);
+function cupValue(n){if(n===1&&firstFinish===null)return HOLE_IN_ONE;const ref=players.length>1?firstFinish:SOLO_DEADLINE;return ref===null?CUP:Math.max(0,CUP-CUP_DECAY*Math.max(0,n-ref))}
 // --- Players ---
 const SKINS=[
   {body:'#b6ff3b',limb:'#8fe02a',limbDark:'#74c41c',bump:'#e2ff9a',eye:'#120a22',dot:'#b6ff3b'},
@@ -656,12 +661,13 @@ function updateHud(){
   const multi=players.length>1;
   $('who').classList.toggle('hidden',!multi);if(multi){$('who').textContent=p.cpu?`${p.name}'s turn`:'Your turn';$('who').style.color=SKINS[p.skin].dot}
   $('pips').classList.toggle('hidden',!TOTEMS_ON);$('pips').innerHTML=p.lit.map(l=>`<i class="${l?'on':''}"></i>`).join('');
+  $('cupv').textContent=p.done?(p.cup||0):cupValue(strokes+1);$('par').textContent=`/ ${MAX_SHOTS}`;
   const L=levels[levelIndex],board=$('board');
   board.classList.toggle('hidden',!multi);
-  if(multi)board.innerHTML=players.map((q,i)=>{const live=i===turnIdx?{s:strokes,p:points}:{s:q.strokes,p:q.points},tot=roundTotal(q)+(q.done?holeScore(live,L.par):live.p);return `<div class="${i===turnIdx?'now':''}${q.done?' done':''}"><i style="background:${SKINS[q.skin].dot}"></i>${q.name}<b>${tot}</b></div>`}).join('');
+  if(multi)board.innerHTML=players.map((q,i)=>{const live=i===turnIdx?{s:strokes,p:points}:{s:q.strokes,p:q.points},tot=roundTotal(q)+live.p+(q.done?q.cup||0:0);return `<div class="${i===turnIdx?'now':''}${q.done?' done':''}"><i style="background:${SKINS[q.skin].dot}"></i>${q.name}<b>${tot}</b></div>`}).join('');
 }
 function toast(text){const t=$('turn-toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1400)}
-function roundTotal(p){return (p.card||[]).reduce((a,r,i)=>a+(r?holeScore(r,levels[i].par):0),0)}
+function roundTotal(p){return (p.card||[]).reduce((a,r)=>a+(r?holeScore(r):0),0)}
 // --- Turns ---
 function stashPlayer(p){p.frog={...frog};p.heading=heading;p.strokes=strokes;p.points=points}
 function loadPlayer(i){
@@ -672,8 +678,9 @@ function loadPlayer(i){
   strokesEl.textContent=strokes;$('points').textContent=points;setSkin(p.skin);updateHud();
 }
 function setupPlayers(){
+  firstFinish=null;
   const n=players.length;
-  players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.done=false;p.traps=[];p.expect=null;p.visits=[{x:p.frog.x,y:p.frog.y}];p.picked=false});
+  players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.cup=0;p.done=false;p.traps=[];p.expect=null;p.visits=[{x:p.frog.x,y:p.frog.y}];p.picked=false});
   loadPlayer(0);
 }
 function nextTurn(){
@@ -684,10 +691,13 @@ function nextTurn(){
 function shotEnded(){
   const p=active();(p.visits||(p.visits=[])).push({x:frog.x,y:frog.y});
   if(p.cpu&&p.expect){const now=navField(p.expect.goal)(frog.x,frog.y),was=navField(p.expect.goal)(p.expect.land.x,p.expect.land.y);if(now>was+450)(p.traps||(p.traps=[])).push(p.expect.land);p.expect=null}
-  if(strokes>=levels[levelIndex].par+STROKE_CAP){p.done=true;p.picked=true;pointTags.push({x:frog.x,y:frog.y-30,life:1.4,label:'Picked up'})}
+  if(strokes>=MAX_SHOTS&&!p.done){p.done=true;p.picked=true;p.cup=0;pointTags.push({x:frog.x,y:frog.y-30,life:1.6,label:'Out of shots'})}
   turnWait=.75;
 }
-function holedOut(){active().done=true;stashPlayer(active());setTimeout(()=>{if(mode==='title')return;if(players.every(p=>p.done))holeFinished();else nextTurn()},1300)}
+function holedOut(){const p=active();p.done=true;p.cup=cupValue(strokes);
+  pointTags.push({x:hole.x,y:hole.y-50,life:1.8,label:(strokes===1?'Hole in one! +':'Frog-in! +')+p.cup});
+  if(firstFinish===null){firstFinish=strokes;if(players.length>1&&players.some(q=>!q.done))setTimeout(()=>toast(`${p.cpu?p.name:'You'} frogged in · cup drops 100 a round`),300)}
+  stashPlayer(p);setTimeout(()=>{if(mode==='title')return;if(players.every(p=>p.done))holeFinished();else nextTurn()},1300)}
 function turnStep(dt){
   if(mode==='title'||!players.length)return;
   checkTotems();
@@ -723,7 +733,9 @@ function navField(goal){
   return cache[key]=(x,y)=>{const i=Math.round((x-x0)/C),j=Math.round((y-y0)/C);let best=1e9;for(let ring=1;ring<=3&&best>=1e9;ring++)for(let dj=-ring;dj<=ring;dj++)for(let di=-ring;di<=ring;di++){const a=i+di,c=j+dj;if(a<0||c<0||a>=W||c>=H)continue;const q=c*W+a;if(dist[q]>=1e9)continue;const cx=x0+a*C,cy=y0+c*C,v=dist[q]+Math.hypot(x-cx,y-cy);if(v<best&&!blocked(x,y,cx,cy))best=v}return best>=1e9?Math.hypot(x-goal.x,y-goal.y)+2000:best};
 }
 function rateShot(r,goal,p){
-  const lit=p.lit,ts=totems(),nd=navField(goal);let v=-nd(r.end.x,r.end.y),gain=0;
+  // When to head for the cup: greedy early while the cup is full, home-bound when shots run out or the cup is draining.
+  const left=MAX_SHOTS-strokes,greed=left<=2?.15:firstFinish!==null?.6:1.5,pull=left<=2?1.6:greed>1?.6:1;
+  const lit=p.lit,ts=totems(),nd=navField(goal);let v=-nd(r.end.x,r.end.y)*pull,gain=0,bonus=0;
   ts.forEach((t,i)=>{if(!lit[i]&&r.trace.some((q,k)=>k&&segD(t,r.trace[k-1],q)<28)){v+=500;gain++}});
   const open=!TOTEMS_ON||lit.filter(Boolean).length+gain>=3,cupR=19*settings.cupSize;
   if(open&&(r.lands.some(q=>Math.hypot(q.x-hole.x,q.y-hole.y)<cupR)||Math.hypot(r.end.x-hole.x,r.end.y-hole.y)<LIP-4))v+=3000;
@@ -733,9 +745,9 @@ function rateShot(r,goal,p){
   for(const w of whirls)for(const [a,b] of [[w.a,w.b],[w.b,w.a]]){const near=Math.min(...r.trace.map(q=>Math.hypot(q.x-a.x,q.y-a.y)));if(near<30){v+=nd(r.end.x,r.end.y)-nd(b.x,b.y);break}if(near<90){v-=200;break}}
   if(p.visits)for(const q of p.visits)if(Math.hypot(r.end.x-q.x,r.end.y-q.y)<90)v-=350;
   if(p.traps)for(const q of r.lands.slice(0,1))for(const t of p.traps)if(Math.hypot(q.x-t.x,q.y-t.y)<90)v-=1500;
-  const ex=extras();for(const q of r.lands){if(sandAt(q)>=0)v-=160;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=260;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)v+=t.gold?380:140;for(const s of ex.shrooms)if(Math.hypot(q.x-s.x,q.y-s.y)<32)v+=220;for(const t of ex.thorns)if(Math.hypot(q.x-t.x,q.y-t.y)<36)v-=300}
-  for(const g of ex.bugs)if(!g.eaten&&r.trace.some((q,k)=>k&&segD(g,r.trace[k-1],q)<20))v+=75;
-  return v;
+  const ex=extras();for(const q of r.lands){if(sandAt(q)>=0)v-=160;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=260;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)bonus+=t.gold?380:140;for(const s of ex.shrooms)if(Math.hypot(q.x-s.x,q.y-s.y)<32)bonus+=220;for(const t of ex.thorns)if(Math.hypot(q.x-t.x,q.y-t.y)<36)v-=300}
+  for(const g of ex.bugs)if(!g.eaten&&r.trace.some((q,k)=>k&&segD(g,r.trace[k-1],q)<20))bonus+=75;
+  return v+bonus*greed;
 }
 function cpuGoal(p){const ts=totems();let best=null,bd=1e9;ts.forEach((t,i)=>{if(p.lit[i])return;const d=navField(t)(frog.x,frog.y);if(d<bd){bd=d;best=t}});return best||hole}
 function cpuStep(dt){
@@ -799,7 +811,7 @@ function loadHole(index){
   levelIndex=index;const level=levels[index];
   if(level.layouts&&mode!=='title'){const k=(load('glow-frog-layout',-1)+1)%level.layouts.length;save('glow-frog-layout',k);const lay=level.layouts[k];level.start=lay.start;level.hole=lay.hole;level.layoutName=lay.name}
   course=level.course;start=level.start;hole=level.hole;barriers=level.barriers;puddles=level.puddles;targets=level.targets;mines=level.mines;drums=level.drums;leaves=level.leaves;nets=level.nets;snakes=level.snakes;sands=level.sands;hawks=level.hawks||[];whirls=level.whirls||[];crocs=level.crocs||[];
-  $('par').textContent=`par ${level.par}`;
+  $('par').textContent=`/ ${MAX_SHOTS}`;
   $('hole-name').textContent=mode==='practice'?`Practice · ${level.name}`:`Hole ${index+1} of ${roundHoles.length} · ${level.name}`;
   reset();totemSpots(level);extrasFor(level);resetExtras();
   if(players.length)setupPlayers();
@@ -808,7 +820,7 @@ function playHole(index){
   if(exploring&&mode!=='title')exploreButton.click();
   leaveTitle();closeScreens();loadHole(index);Object.assign(view,cameraTarget());
   clearTimeout(bannerTimer);const L=levels[index];
-  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=L.layoutName?`Sandbox · ${L.layoutName}`:`Par ${L.par}`;
+  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`Cup ${CUP} · ${MAX_SHOTS} shots`;
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
 }
 function showSetup(){
@@ -824,7 +836,7 @@ function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup()
 function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:0,card:[]}];playHole(i)}
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
-  $('hole-picks').innerHTML=levels.map((L,i)=>{const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${L.sandbox?"S":i+1}</span><span class="t">${L.name}<small>${L.sandbox?"Sandbox · new tee and cup each play":"Par "+L.par}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
+  $('hole-picks').innerHTML=levels.map((L,i)=>{const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${L.sandbox?"S":i+1}</span><span class="t">${L.name}<small>${L.sandbox?"Sandbox · new tee and cup each play":"Cup 1000 · 8 shots"}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
   for(const b of document.querySelectorAll('.hole-pick'))b.onclick=()=>practiceHole(+b.dataset.hole);
   openScreen('practice-screen');
 }
@@ -835,21 +847,21 @@ function standingsHTML(rows,cols){
 function scorecardHTML(){
   const cols=[...roundHoles.map((_,i)=>'H'+(i+1)),'Total'];
   const src=round?round.players:players;
-  return standingsHTML(src.map((p,i)=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[...roundHoles.map((L,h)=>p.card[h]?holeScore(p.card[h],L.par):'<span class="dash">–</span>'),`<b class="pt">${roundTotal(p)}</b>`]})),cols);
+  return standingsHTML(src.map((p,i)=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[...roundHoles.map((L,h)=>p.card[h]?holeScore(p.card[h]):'<span class="dash">–</span>'),`<b class="pt">${roundTotal(p)}</b>`]})),cols);
 }
 function holeFinished(){
   stashPlayer(active());
-  const L=levels[levelIndex],me=players[0],res={s:me.strokes,p:me.points},sc=holeScore(res,L.par);
+  const L=levels[levelIndex],me=players[0],res={s:me.strokes,p:me.points,cup:me.cup||0},sc=holeScore(res);
   const best=load(HOLE_BEST_KEY,{});if(best[levelIndex]==null||sc>best[levelIndex]){best[levelIndex]=sc;save(HOLE_BEST_KEY,best)}
   $('result-eyebrow').textContent=(mode==='practice'?'PRACTICE · ':`HOLE ${levelIndex+1} · `)+L.name.toUpperCase();
-  const w=$('result-word');w.textContent=me.picked?'Picked up':resultWord(res.s,L.par);w.classList.toggle('over',res.s>L.par&&res.s!==1);
-  $('result-strokes').textContent=res.s;$('result-points').textContent=res.p;$('result-score').textContent=sc;
-  $('result-breakdown').textContent=`${res.p} points ${sign(sc-res.p)} par bonus (+5 per stroke under par, −5 per stroke over)`;
+  const w=$('result-word');w.textContent=me.picked?'Out of shots':res.s===1?'Hole in one!':'Frog-in!';w.classList.toggle('over',!!me.picked);
+  $('result-strokes').textContent=res.p;$('result-points').textContent=res.cup;$('result-score').textContent=sc;
+  $('result-breakdown').textContent=`${res.s} shot${res.s===1?'':'s'} · ${res.p} encounter points + ${res.cup} cup`+(me.picked?' (no cup: out of shots)':'');
   const card=$('result-card'),next=$('result-next'),again=$('result-again'),title=$('result-title');
   if(mode==='round'){
-    players.forEach((p,i)=>{round.players[i].card[levelIndex]={s:p.strokes,p:p.points}});round.hole=levelIndex+1;save(ROUND_KEY,round);
+    players.forEach((p,i)=>{round.players[i].card[levelIndex]={s:p.strokes,p:p.points,cup:p.cup||0}});round.hole=levelIndex+1;save(ROUND_KEY,round);
     const multi=players.length>1;card.classList.toggle('hidden',!multi&&false);
-    card.innerHTML=multi?standingsHTML(round.players.map(p=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[p.card[levelIndex].s,p.card[levelIndex].p,`<b>${holeScore(p.card[levelIndex],L.par)}</b>`,`<b class="pt">${roundTotal(p)}</b>`]})).sort((a,b)=>parseInt(b.cells[3].replace(/<[^>]+>/g,''))-parseInt(a.cells[3].replace(/<[^>]+>/g,''))),['Strokes','Pts','Hole','Total']):scorecardHTML();
+    card.innerHTML=multi?standingsHTML(round.players.map(p=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[p.card[levelIndex].s,p.card[levelIndex].p,p.card[levelIndex].cup,`<b class="pt">${roundTotal(p)}</b>`]})).sort((a,b)=>parseInt(b.cells[3].replace(/<[^>]+>/g,''))-parseInt(a.cells[3].replace(/<[^>]+>/g,''))),['Shots','Pts','Cup','Total']):scorecardHTML();
     const last=levelIndex>=roundHoles.length-1;next.textContent=last?'See final score':`Next: Hole ${levelIndex+2}`;next.onclick=last?showFinal:()=>playHole(levelIndex+1);
     again.classList.add('hidden');title.classList.add('hidden');
   }else{
@@ -864,8 +876,8 @@ function showFinal(){
   const w=$('final-word');
   if(multi){const top=ranked[0],tie=ranked[1]&&ranked[1].total===top.total;w.textContent=tie?'Tie!':top.cpu?`${top.name} wins`:'You win!';w.classList.toggle('over',!tie&&top.cpu)}
   else{w.textContent=`${myTotal} points`;w.classList.remove('over')}
-  const strokesTotal=me.card.reduce((a,r)=>a+(r?r.s:0),0),parTotal=roundHoles.reduce((a,L)=>a+L.par,0);
-  $('final-strokes').textContent=strokesTotal;$('final-par').textContent=toPar(strokesTotal-parTotal);$('final-points').textContent=myTotal;
+  const encTotal=me.card.reduce((a,r)=>a+(r?r.p:0),0),cupTotal=me.card.reduce((a,r)=>a+(r?r.cup||0:0),0);
+  $('final-strokes').textContent=encTotal;$('final-par').textContent=cupTotal;$('final-points').textContent=myTotal;
   const best=load(BEST_KEY,null),badges=[];if(best==null||myTotal>best){save(BEST_KEY,myTotal);if(best!=null)badges.push('New best round')}
   $('final-badges').innerHTML=badges.map(b=>`<span class="badge">${b}</span>`).join('');
   $('final-card').innerHTML=scorecardHTML();
@@ -900,13 +912,13 @@ const extras=()=>extrasFor(levels[levelIndex]);
 function resetExtras(){const L=levels[levelIndex];if(L._extras)for(const g of L._extras.bugs)g.eaten=false}
 function eatBugs(from){
   if(mode==='title')return;
-  for(const g of extras().bugs){if(g.eaten||segD(g,from,frog)>22)continue;g.eaten=true;awardPoints(1,'+1 bug',g.x,g.y-20);
+  for(const g of extras().bugs){if(g.eaten||segD(g,from,frog)>22)continue;g.eaten=true;awardPoints(30,'+30 bug',g.x,g.y-20);
     for(let k=0;k<6;k++)particles.push({x:g.x,y:g.y-14,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90,life:.45,color:'#eaff7a'})}
 }
 let lastShroom=null;
 function triggerShroom(){
   const s=extras().shrooms.find(m=>m!==lastShroom&&Math.hypot(frog.x-m.x,frog.y-(m.y))<30+6*settings.frogSize);if(!s)return false;
-  lastShroom=s;s.hitAt=clock;awardPoints(3,'+3 boing',s.x,s.y-30);haptic();
+  lastShroom=s;s.hitAt=clock;awardPoints(50,'+50 boing',s.x,s.y-30);haptic();
   const ang=heading-Math.PI/2,duration=.6,distance=190;
   eventFlight={kind:'shroom',wait:.1,time:0,duration,vel:{x:Math.cos(ang)*distance/duration,y:Math.sin(ang)*distance/duration},height:0,spin:0};
   shot=null;moving=true;
@@ -915,7 +927,7 @@ function triggerShroom(){
 }
 function triggerThorns(){
   const t=extras().thorns.find(m=>Math.hypot(frog.x-m.x,frog.y-m.y)<34);if(!t)return false;
-  awardPoints(-3,'−3 ouch',t.x,t.y-30);haptic(true);combo=0;
+  awardPoints(-50,'−50 ouch',t.x,t.y-30);haptic(true);combo=0;
   for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*80,life:.4,color:PAL.pink});
   shot=null;moving=false;hint.textContent='Prickled!';
   return true;
@@ -1631,7 +1643,7 @@ let lastHawk=null,padTrail=[],whirlTrip=null,lastCroc=null,lastWhirl=null;
 function tryCroc(dx0,dy0){
   const cr=crocs.find(c=>{if(c===lastCroc)return false;const ca=Math.cos(c.angle),sa=Math.sin(c.angle),dx=frog.x-c.x,dy=frog.y-c.y,u=dx*ca+dy*sa,v=-dx*sa+dy*ca;return Math.abs(u)<66&&Math.abs(v)<26});
   if(!cr)return false;
-  lastCroc=cr;cr.hitAt=clock;haptic(true);awardPoints(2,'+2 croc',cr.x,cr.y);const dur=.8,dist=300;
+  lastCroc=cr;cr.hitAt=clock;haptic(true);awardPoints(30,'+30 croc',cr.x,cr.y);const dur=.8,dist=300;
   eventFlight={kind:'croc',wait:.35,time:0,duration:dur,vel:{x:-dx0*dist/dur,y:-dy0*dist/dur},height:0,spin:(Math.random()<.5?-1:1)*Math.PI*3/dur};shot=null;swim=null;moving=true;hint.textContent='Snap!';return true;
 }
 function stepWhirl(dt){
@@ -1644,7 +1656,7 @@ function stepWhirl(dt){
 }
 function tryWhirl(){
   for(const w of whirls){if(w===lastWhirl)continue;for(const [a,b] of [[w.a,w.b],[w.b,w.a]])if(Math.hypot(frog.x-a.x,frog.y-a.y)<44){
-    lastWhirl=w;w.hitAt=clock;haptic(true);awardPoints(2,'+2 whirlpool',a.x,a.y);whirlTrip={phase:'in',t:0,from:{x:a.x,y:a.y},to:{x:b.x,y:b.y},a0:Math.atan2(frog.y-a.y,frog.x-a.x),w};
+    lastWhirl=w;w.hitAt=clock;haptic(true);awardPoints(30,'+30 whirlpool',a.x,a.y);whirlTrip={phase:'in',t:0,from:{x:a.x,y:a.y},to:{x:b.x,y:b.y},a0:Math.atan2(frog.y-a.y,frog.x-a.x),w};
     shot=null;swim=null;eventFlight=null;moving=true;hint.textContent='Whirlpool!';return true}}
   return false;
 }
@@ -1653,11 +1665,11 @@ function landOnWater(vel,idx){
   if(tryCroc(dx0,dy0))return;
   if(tryWhirl())return;
   if(false)for(const w of whirls)for(const [a,b] of [[w.a,w.b],[w.b,w.a]])if(Math.hypot(frog.x-a.x,frog.y-a.y)<44){
-    w.hitAt=clock;haptic(true);awardPoints(2,'+2 whirlpool',a.x,a.y);whirlTrip={phase:'in',t:0,from:{x:a.x,y:a.y},to:{x:b.x,y:b.y},a0:Math.atan2(frog.y-a.y,frog.x-a.x),w};
+    w.hitAt=clock;haptic(true);awardPoints(30,'+30 whirlpool',a.x,a.y);whirlTrip={phase:'in',t:0,from:{x:a.x,y:a.y},to:{x:b.x,y:b.y},a0:Math.atan2(frog.y-a.y,frog.x-a.x),w};
     shot=null;swim=null;eventFlight=null;moving=true;hint.textContent='Whirlpool!';return}
   const pads=pondPads(puddles[idx]),on=pads.find(p=>!padTrail.includes(p)&&Math.hypot(frog.x-p.x,frog.y-p.y)<19*p.s+7);
   if(on){
-    padTrail.push(on);haptic();awardPoints(1,'+1 pad',on.x,on.y);
+    padTrail.push(on);haptic();awardPoints(30,'+30 pad',on.x,on.y);
     const next=padTrail.length>=4?null:pads.filter(p=>!padTrail.includes(p)).map(p=>{const d=Math.hypot(p.x-on.x,p.y-on.y);return{p,d,dot:((p.x-on.x)*dx0+(p.y-on.y)*dy0)/Math.max(1,d)}}).filter(o=>o.d<230&&o.dot>.15).sort((a,b)=>a.d-b.d)[0];
     const dur=.42,tx=next?next.p.x:on.x+dx0*150,ty=next?next.p.y:on.y+dy0*150;frog.x=on.x;frog.y=on.y;
     eventFlight={kind:'pad',wait:.06,time:0,duration:dur,vel:{x:(tx-frog.x)/dur,y:(ty-frog.y)/dur},height:0,spin:0};shot=null;swim=null;moving=true;hint.textContent='Pad hop!';return}
@@ -1667,7 +1679,7 @@ function landOnWater(vel,idx){
 function triggerHawk(){
   const hk=hawks.find(h=>h!==lastHawk&&Math.hypot(frog.x-h.x,frog.y-h.y)<=24+6*settings.frogSize);
   if(!hk)return false;
-  lastHawk=hk;hk.hitAt=clock;haptic(true);awardPoints(2,'+2 hawk',hk.x,hk.y);
+  lastHawk=hk;hk.hitAt=clock;haptic(true);awardPoints(50,'+50 hawk',hk.x,hk.y);
   const [tx,ty]=hk.drops[Math.floor(Math.random()*hk.drops.length)],dur=1.7;
   eventFlight={kind:'hawk',wait:.45,time:0,duration:dur,vel:{x:(tx-frog.x)/dur,y:(ty-frog.y)/dur},height:0,spin:0};
   shot=null;moving=true;hint.textContent='Hawk!';return true;
