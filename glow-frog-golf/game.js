@@ -1092,7 +1092,7 @@ function drawExtrasGround(){
 }
 // A geyser is a small lava-rock crater (like a Hawaiian spout): a squat cone with a rim, glowing water in the mouth,
 // and loose rocks round its foot. CR_* are its sizes; the column comes out of the mouth at y=-CR_H.
-const CR_B=28,CR_T=14,CR_H=21;
+const CR_B=28,CR_T=15,CR_H=14;
 function craterBody(){ctx.beginPath();ctx.moveTo(-CR_B,0);ctx.lineTo(-CR_T,-CR_H);ctx.ellipse(0,-CR_H,CR_T,CR_T*OVAL,0,Math.PI,0,true);ctx.lineTo(CR_B,0);ctx.ellipse(0,0,CR_B,CR_B*OVAL,0,0,Math.PI);ctx.closePath()}
 function drawVent(g){
   groundPool(g.x,g.y,62,'rgba(54,230,255,.035)');
