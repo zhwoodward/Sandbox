@@ -2093,7 +2093,7 @@ function drawSnakeBody(patch){
 function drawPointTags(){for(const tag of pointTags){ctx.save();ctx.globalAlpha=Math.min(1,tag.life*2);ctx.font='700 18px Fredoka, system-ui';ctx.textAlign='center';const penalty=tag.label.startsWith('−');ctx.lineWidth=4;ctx.strokeStyle=PAL.void;ctx.strokeText(tag.label,tag.x,tag.y);ctx.fillStyle=penalty?PAL.pink:PAL.yellow;ctx.fillText(tag.label,tag.x,tag.y);ctx.restore()}}
 function drawHole(){
   ctx.save();ctx.translate(hole.x,hole.y);ctx.scale(settings.cupSize,settings.cupSize);ctx.save();ctx.scale(1,OVAL);
-  circle(0,0,34,'rgba(255,79,168,.16)');circle(0,0,26,'rgba(255,79,168,.3)');
+  circle(0,0,46,'rgba(255,79,168,.12)');circle(0,0,34,'rgba(255,79,168,.2)');circle(0,0,26,'rgba(255,79,168,.32)');
   circle(0,0,23,PAL.cream);circle(0,0,19.5,PAL.pink);circle(0,0,17,'#050310');
   for(let i=0;i<7;i++){const a=i*Math.PI*2/7+clock*.35;circle(30*Math.cos(a),30*Math.sin(a),2.2,PAL.pink,6)}
   ctx.restore();
@@ -2176,7 +2176,40 @@ function mapSnapshot(){
     return course._snap={c,x:b.minX-M,y:b.minY-M,w:w/k,h:h/k};
   }catch(e){return course._snap=null}
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();ctx.restore();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();drawOrbs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawFrog();drawNotice();drawOtherFrogs(true);drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();ctx.restore();requestAnimationFrame(render)}requestAnimationFrame(render);
+// --- Finding things: a light beam over the cup, a ring under your frog when zoomed out, and edge pointers ---
+function drawBeacons(){
+  if(mode==='title'&&!exploring)return;
+  const k=Math.max(1,.55/view.s),t=clock;
+  // Cup: a tall soft beam and a pulsing ground ring that stay readable at any zoom.
+  const H=260*k,W=26*k,g=ctx.createLinearGradient(0,hole.y-H,0,hole.y);g.addColorStop(0,'rgba(255,79,168,0)');g.addColorStop(1,'rgba(255,79,168,.32)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(hole.x-W*.35,hole.y-H);ctx.lineTo(hole.x+W*.35,hole.y-H);ctx.lineTo(hole.x+W,hole.y);ctx.lineTo(hole.x-W,hole.y);ctx.closePath();ctx.fill();
+  for(let r=0;r<2;r++){const u=((t*.6+r*.5)%1),R=(30+70*u)*k;ctx.beginPath();ctx.ellipse(hole.x,hole.y,R,R*OVAL,0,0,Math.PI*2);ctx.strokeStyle=`rgba(255,79,168,${.7*(1-u)})`;ctx.lineWidth=3*k;ctx.stroke()}
+  // Frogs: a ring under each one when zoomed out or exploring, in its own colour.
+  if(view.s<.5||exploring){const fr=players.length?players.map((p,i)=>({f:i===turnIdx?frog:p.frog,c:SKINS[p.skin].dot,me:i===turnIdx,done:p.done})):[{f:frog,c:PAL.lime,me:true}];
+    for(const q of fr){if(!q.f||q.done)continue;const R=(q.me?26+6*Math.sin(t*5):18)*k;ctx.beginPath();ctx.ellipse(q.f.x,q.f.y,R,R*OVAL,0,0,Math.PI*2);ctx.strokeStyle=q.c;ctx.lineWidth=(q.me?4:2.5)*k;ctx.stroke();
+      if(q.me){ctx.beginPath();ctx.moveTo(q.f.x,q.f.y-(R*OVAL+46*k));ctx.lineTo(q.f.x-9*k,q.f.y-(R*OVAL+62*k));ctx.lineTo(q.f.x+9*k,q.f.y-(R*OVAL+62*k));ctx.closePath();ctx.fillStyle=q.c;ctx.fill()}}}
+}
+function drawPointers(){
+  if(mode==='title')return;
+  const items=[{x:hole.x,y:hole.y,kind:'cup'}];if(exploring)items.push({x:frog.x,y:frog.y,kind:'frog'});
+  const m=34,top=view.h>600?118:96;
+  for(const it of items){
+    const sx=view.x+it.x*view.s,sy=view.y+it.y*view.s;
+    if(sx>m&&sx<view.w-m&&sy>top&&sy<view.h-m-60)continue;
+    const cx=view.w/2,cy=view.h/2,dx=sx-cx,dy=sy-cy,ang=Math.atan2(dy,dx);
+    const tx=dx===0?1e9:((dx>0?view.w-m:m)-cx)/dx,ty=dy===0?1e9:((dy>0?view.h-m-60:top)-cy)/dy,u=Math.min(tx,ty),px=cx+dx*u,py=cy+dy*u;
+    const col=it.kind==='cup'?PAL.pink:(SKINS[active()?.skin||0]||SKINS[0]).dot;
+    ctx.save();ctx.translate(px,py);
+    ctx.save();ctx.rotate(ang);ctx.beginPath();ctx.moveTo(30,0);ctx.lineTo(18,-9);ctx.lineTo(18,9);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.restore();
+    ctx.beginPath();ctx.arc(0,0,18,0,Math.PI*2);ctx.fillStyle='rgba(8,5,20,.88)';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=col;ctx.stroke();
+    if(it.kind==='cup'){ctx.fillStyle=PAL.cream;ctx.fillRect(-4,-10,2,18);ctx.beginPath();ctx.moveTo(-2,-10);ctx.lineTo(9,-6);ctx.lineTo(-2,-2);ctx.closePath();ctx.fillStyle=PAL.orange;ctx.fill();ctx.beginPath();ctx.ellipse(-3,8,7,2.5,0,0,Math.PI*2);ctx.fillStyle=PAL.pink;ctx.fill()}
+    else{circle(0,1,8,col);circle(-4,-5,3,'#e2ff9a');circle(4,-5,3,'#e2ff9a');circle(-4,-5,1.3,'#120a22');circle(4,-5,1.3,'#120a22')}
+    const d=Math.round(Math.hypot(it.x-frog.x,it.y-frog.y)/10);
+    if(it.kind==='cup'){ctx.font='600 12px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle=PAL.cream;ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText(d+'m',0,py>view.h/2?-26:34);ctx.shadowBlur=0}
+    ctx.restore();
+  }
+}
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();drawOrbs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawFrog();drawNotice();drawOtherFrogs(true);drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
