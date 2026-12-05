@@ -174,20 +174,20 @@ const levels=[
 // Each island is an isle in one big ocean, so the frog's own flight, landing and swimming work on it unchanged.
 // Land in an island's glowing ring to open that world. (All open for now; later each unlocks after the one before.)
 const WORLDS=[
-  {id:'tiki',name:'Tiki Island',blurb:'Blacklight tiki golf under the palms. Four holes.',c:[1180,3060],wt:200000,r:[620,430],top:'#16392b',rim:'#2c6d52',accent:'#3dffb0',
+  {id:'tiki',name:'Tiki Island',blurb:'Blacklight tiki golf under the palms. Four holes.',c:[1180,3060],wt:200000,r:[620,430],top:'#0b1a12',rim:'#2c6d52',accent:'#3dffb0',
    deco:[[-330,-20,'palm',1.1],[-250,110,'palm',.9],[320,-40,'palm',1],[340,90,'torch',1],[-140,-160,'torch',1],[160,-160,'torch',1],[230,170,'palm',.8]]},
-  {id:'desert',name:'Dune Desert',blurb:'Sand traps for days, cactus doglegs and mirages.',c:[500,2330],wt:20000,r:[560,420],top:'#6a4a22',rim:'#a37a3e',accent:'#ffb347',
+  {id:'desert',name:'Dune Desert',blurb:'Sand traps for days, cactus doglegs and mirages.',c:[500,2330],wt:20000,r:[560,420],top:'#2e2010',rim:'#a37a3e',accent:'#ffb347',
    deco:[[-210,-40,'cactus',1.1],[220,-80,'cactus',.9],[-140,130,'cactus',.75],[250,90,'skullrock',.9],[40,170,'dune',1],[-60,-180,'dune',1]]},
-  {id:'blacksand',name:'Black Sand Beach',blurb:'Glowing lava rock and black sand under a pink surf.',c:[2060,2470],wt:-120000,r:[560,430],top:'#17161f',rim:'#3a3748',accent:'#ff6a3a',
+  {id:'blacksand',name:'Black Sand Beach',blurb:'Glowing lava rock and black sand under a pink surf.',c:[2060,2470],wt:-120000,r:[560,430],top:'#0b0a10',rim:'#3a3748',accent:'#ff6a3a',
    deco:[[-230,-50,'lava',1.1],[240,-40,'lava',.9],[-150,120,'lava',.7],[200,130,'palm',.8],[-60,-170,'lava',.6]]},
-  {id:'mushroom',name:'Mushroom Forest',blurb:'Autumn woods with giant caps and crunchy leaves.',c:[1330,1780],wt:260000,r:[600,420],top:'#40250f',rim:'#7a4622',accent:'#ff8a3d',
+  {id:'mushroom',name:'Mushroom Forest',blurb:'Autumn woods with giant caps and crunchy leaves.',c:[1330,1780],wt:260000,r:[600,420],top:'#24140a',rim:'#7a4622',accent:'#ff8a3d',
    deco:[[-290,-30,'tree',1.1],[280,-60,'tree',1],[-200,110,'bigshroom',1],[230,110,'bigshroom',.8],[-110,-170,'bigshroom',.7],[150,-175,'tree',.8],[40,170,'leaves',1]]},
-  {id:'polar',name:'Polar Point',blurb:'Ice shelves, snow drifts and slippery greens.',c:[2090,1130],wt:60000,r:[560,430],top:'#7f9fb4',rim:'#d8f1ff',accent:'#9fe8ff',
+  {id:'polar',name:'Polar Point',blurb:'Ice shelves, snow drifts and slippery greens.',c:[2090,1130],wt:60000,r:[560,430],top:'#283a48',rim:'#d8f1ff',accent:'#9fe8ff',
    deco:[[-230,-40,'igloo',1],[240,-70,'ice',1.1],[-170,120,'ice',.8],[230,110,'ice',.7],[60,-175,'ice',.6]]},
-  {id:'cliffs',name:'Emerald Cliffs',blurb:'Sheer sea cliffs, sheep fields and a stone tower.',c:[470,1180],wt:-40000,r:[560,440],top:'#1f4a2a',rim:'#4f8a55',accent:'#8dff7a',
+  {id:'cliffs',name:'Emerald Cliffs',blurb:'Sheer sea cliffs, sheep fields and a stone tower.',c:[470,1180],wt:-40000,r:[560,440],top:'#0f2416',rim:'#4f8a55',accent:'#8dff7a',
    deco:[[-220,-60,'tower',1],[240,-40,'rock',.9],[-170,110,'rock',.7],[220,120,'tuft',1],[40,-170,'tuft',1],[-40,160,'tuft',.8]]},
-  {id:'pirates',name:'Pirate Cove',blurb:'Buried treasure, a moored ship and a skull rock.',c:[1380,420],wt:-90000,r:[640,400],top:'#5a4222',rim:'#9a7740',accent:'#ffd23f',
-   deco:[[-290,-30,'palm',1],[270,-50,'skullrock',1.2],[-170,110,'chest',1],[200,110,'xmark',1],[-60,-160,'palm',.8]],ship:[2150,250]}];
+  {id:'pirates',name:'Pirate Cove',blurb:'Buried treasure, a moored ship and a skull rock.',c:[1380,420],wt:-90000,r:[640,400],top:'#2a1e0e',rim:'#9a7740',accent:'#ffd23f',
+   deco:[[-290,-30,'palm',1],[270,-50,'skullrock',1.2],[-170,110,'chest',1],[200,110,'xmark',1],[-60,-160,'palm',.8]]}];
 for(const w of WORLDS){w.gate={x:w.c[0],y:w.c[1]-60};w.spawn={x:w.c[0]+(w.c[0]<1250?150:w.c[0]>1250?-150:0),y:w.c[1]+150}}
 // One big island: each world is a region of it; the ground colours blend into each other at the borders.
 const MAP_LEVEL={name:'World Map',map:true,par:0,
@@ -1294,7 +1294,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 4';
+const BUILD='2026-12-05 · 5';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2096,6 +2096,7 @@ function uprights(){
 }
 // Everything upright (plants from every bed, rocks, snakes) sorts together by where it stands on screen.
 function drawPalms(front){
+  if(levels[levelIndex].map){drawMapProps(front);if(front)drawMapSigns()}
   const far=farView(),r=viewRect(120),h=eventFlight?.height||shot?.height||0,high=h>16;
   const fade=it=>{if(!front)return 1;const cx=it.x+it.lean*it.H*.4,cy=it.y-it.H;return Math.hypot(frog.x-cx,frog.y-cy)<it.H*.45?.35:1};
   for(const u of uprights()){
@@ -2296,6 +2297,7 @@ function lightPool(x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,
 function drawCourse(){
   const r=viewRect(),fair=fairway();
   tracePolygon(course);ctx.fillStyle=PAL.rough;ctx.fill();
+  if(levels[levelIndex].map)drawMapZones();
   ctx.save();tracePolygon(course);ctx.clip();
   ctx.lineJoin='round';ctx.lineCap='round';
   // Translucent layers: where the fairway and a green overlap, they add up to a lighter shade.
@@ -2409,6 +2411,7 @@ function drawSand(){
   for(const sand of sands)for(const m of sandShrooms(sand))if(onScreen(r,m.x,m.y,20)){ctx.beginPath();ctx.ellipse(m.x,m.y+6*m.s,14*m.s,4*m.s,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill();mushroom(m.x,m.y+6*m.s,m.s)}
 }
 function drawTargets(){
+  if(levels[levelIndex].map){drawMapGates();return}
   // 30/60 rings and 100/200 gold rings share one look; gold is lime and cream so it reads as the prize.
   const r=viewRect(120);
   for(const t of targets){if(!onScreen(r,t.x,t.y,120))continue;
@@ -2677,7 +2680,7 @@ function drawPointers(){
   }
 }
 function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);if(mode==='map'){drawMapScene();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawTarget();drawAim();drawFrog();drawSwimOverlay();drawSplash();drawMapFront();drawPointTags();ctx.restore();drawPointers();requestAnimationFrame(render);return}const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawGeyserColumn();drawFrog();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawGeyserColumn();drawFrog();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
@@ -2696,7 +2699,8 @@ function showTitle(){
   const live=round&&round.hole<roundHoles.length;$('continue-round').classList.toggle('hidden',!live);
   if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`Hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
   const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best} points</b>`:'';
-  mapZones();const at=Math.max(0,Math.min(WORLDS.length-1,load(MAP_AT_KEY,0)|0));mapIsland=at;MAP_LEVEL.start={...WORLDS[at].spawn};
+  mapZones();if(!MAP_LEVEL.fair){const gs=WORLDS.map(w=>w.gate);MAP_LEVEL.fair={pools:gs.map((g,i)=>[g.x,g.y+30,190+(i*53%70),150+(i*37%50),(i%3-1)*.25]),paths:gs.slice(1).map((g,i)=>{const p=gs[i],mx=(p.x+g.x)/2+(i%2?120:-120),my=(p.y+g.y)/2;return[[p.x,p.y+40,120],[mx,my,90+(i*29%50)],[g.x,g.y+40,120]]})}}
+  const at=Math.max(0,Math.min(WORLDS.length-1,load(MAP_AT_KEY,0)|0));mapIsland=at;MAP_LEVEL.start={...WORLDS[at].spawn};
   players=[{name:'You',cpu:false,skin:0,card:[]}];loadHole(MAP_INDEX);
   $('hole-name').textContent='World map';hint.textContent='Land in a world’s ring to play it.';
   setZoom(Math.min(PLAY_ZOOM,.38));Object.assign(view,cameraTarget());
@@ -2734,39 +2738,16 @@ function mapZones(){
   WORLDS.forEach(w=>{const g=mapWarp({x:w.c[0],y:w.c[1]-60});w.gate=g;w.spawn={x:g.x+(g.x<1250?140:-140),y:g.y+190}});
   return MAP_LEVEL._zones=zones;
 }
-function drawOcean(){
-  const r=viewRect(60);
-  const gr=ctx.createLinearGradient(0,r.t,0,r.b);gr.addColorStop(0,'#041722');gr.addColorStop(1,'#03101a');ctx.fillStyle=gr;ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
-  ctx.strokeStyle='rgba(120,220,255,.09)';ctx.lineWidth=3;ctx.lineCap='round';const S=170;
-  for(let gx=Math.floor(r.l/S)*S;gx<r.r;gx+=S)for(let gy=Math.floor(r.t/S)*S;gy<r.b;gy+=S){const h=hash2(gx,gy);if(h<.35)continue;
-    const x=gx+h*120+Math.sin(clock*.6+h*9)*10,y=gy+hash2(gy,gx)*120;ctx.beginPath();ctx.arc(x,y,12,Math.PI*1.1,Math.PI*1.9);ctx.arc(x+22,y,12,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}
-}
-function drawIslandBody(){
-  const zones=mapZones(),r=viewRect(80);
-  ctx.save();ctx.lineJoin='round';
-  // shallows, then the island's side showing under its south shores
-  tracePolygon(course);ctx.strokeStyle='rgba(110,225,255,.06)';ctx.lineWidth=140;ctx.stroke();
-  tracePolygon(course);ctx.strokeStyle='rgba(110,225,255,.10)';ctx.lineWidth=60;ctx.stroke();
-  ctx.save();ctx.translate(0,26);tracePolygon(course);ctx.fillStyle='#120e1c';ctx.fill();ctx.strokeStyle='rgba(200,245,255,.35)';ctx.lineWidth=3;ctx.stroke();ctx.restore();
-  ctx.save();tracePolygon(course);ctx.clip();
-  zones.forEach((z,i)=>{const w=WORLDS[i],bx=z._box||(z._box=polyBox(z));if(bx.maxX<r.l||bx.minX>r.r||bx.maxY<r.t||bx.minY>r.b)return;
-    tracePolygon(z);ctx.fillStyle=w.top;ctx.fill();
-    // mowing stripes, each zone cut at its own angle (the zoomed-out golf course look)
-    ctx.save();tracePolygon(z);ctx.clip();ctx.translate(w.c[0],w.c[1]);ctx.rotate(-.5+i*.73);ctx.fillStyle='rgba(255,255,255,.035)';
-    for(let x=-1400;x<1400;x+=120)ctx.fillRect(x,-1400,60,2800);ctx.restore();
-    // soft lighter rim just inside the zone's edge
-    ctx.save();tracePolygon(z);ctx.clip();tracePolygon(z);ctx.strokeStyle=w.rim;ctx.globalAlpha=.5;ctx.lineWidth=12;ctx.stroke();ctx.restore()});
-  // hard border lines between zones
-  zones.forEach(z=>{tracePolygon(z);ctx.strokeStyle='rgba(6,4,14,.85)';ctx.lineWidth=5;ctx.stroke()});
-  ctx.restore();
-  ctx.save();tracePolygon(course);ctx.clip();tracePolygon(course);ctx.strokeStyle='rgba(255,236,200,.10)';ctx.lineWidth=26;ctx.stroke();ctx.restore();
-  tracePolygon(course);ctx.strokeStyle='rgba(61,255,176,.35)';ctx.lineWidth=2.5;ctx.stroke();
-  // a cart path linking the worlds in order
-  ctx.save();ctx.setLineDash([2,22]);ctx.lineCap='round';ctx.strokeStyle='rgba(255,241,214,.28)';ctx.lineWidth=9;ctx.beginPath();
-  const gs=WORLDS.map(w=>w.gate);gs.forEach((g,k)=>{if(!k){ctx.moveTo(g.x,g.y);return}const p=gs[k-1],mx=(p.x+g.x)/2+(k%2?160:-160),my=(p.y+g.y)/2;ctx.quadraticCurveTo(mx,my,g.x,g.y)});ctx.stroke();ctx.restore();
+// Each world's ground is a flat zone colour standing in for the rough; the usual fairway tint, grass marks,
+// edge shade, rail and border plants then go on top exactly as on a hole. No lines between zones.
+function drawMapZones(){
+  const zones=mapZones(),r=viewRect(80);ctx.save();tracePolygon(course);ctx.clip();
+  zones.forEach((z,i)=>{const bx=z._box||(z._box=polyBox(z));if(bx.maxX<r.l||bx.minX>r.r||bx.maxY<r.t||bx.minY>r.b)return;tracePolygon(z);ctx.fillStyle=WORLDS[i].top;ctx.fill()});
   ctx.restore();
 }
-function drawMapRocks(r){for(const q of barriers){const n=Math.max(2,Math.round(Math.hypot(q.b.x-q.a.x,q.b.y-q.a.y)/30)+1);for(let k=0;k<n;k++){const t=k/(n-1),x=q.a.x+(q.b.x-q.a.x)*t,y=q.a.y+(q.b.y-q.a.y)*t;if(x<r.l||x>r.r||y<r.t||y>r.b+60)continue;PROPS.rock(x,y+q.r*.5,q.r/24*(k%2?.85:1.05))}}}
+function drawMapGates(){const r=viewRect(120);WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l&&g.x<r.r&&g.y>r.t&&g.y<r.b)drawGate(w,i)})}
+function drawMapSigns(){const r=viewRect(260);WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l&&g.x<r.r&&g.y>r.t&&g.y<r.b+120)drawSign(w,i)})}
+function drawMapProps(front){const r=viewRect(120);for(const p of mapProps())if((p.y>frog.y)===front&&p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b+120)PROPS[p.k](p.x,p.y,p.s)}
 function drawGate(w,i){
   const g=w.gate,near=Math.hypot(frog.x-g.x,frog.y-g.y)<58&&!moving,pulse=1+.05*Math.sin(clock*4);
   ctx.save();ctx.translate(g.x,g.y);
@@ -2824,26 +2805,5 @@ const PROPS={
     ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(-22,-26,44,26);ctx.beginPath();ctx.moveTo(-10,-38);ctx.lineTo(-10,0);ctx.moveTo(10,-38);ctx.lineTo(10,0);ctx.stroke();circle(0,-20,4,'#ffd23f',8);ctx.restore()},
   xmark(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s*OVAL);ctx.strokeStyle='#ff4f4f';ctx.lineWidth=8;ctx.lineCap='round';ctx.shadowColor='#ff4f4f';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(-20,-20);ctx.lineTo(20,20);ctx.moveTo(20,-20);ctx.lineTo(-20,20);ctx.stroke();ctx.restore()},
 };
-function drawShip(x,y){const bob=Math.sin(clock*1.2)*4,tilt=Math.sin(clock*.9)*.03;ctx.save();ctx.translate(x,y+bob);ctx.rotate(tilt);
-  ctx.beginPath();ctx.ellipse(0,8,110,18,0,0,Math.PI*2);ctx.fillStyle='rgba(120,220,255,.12)';ctx.fill();
-  ctx.beginPath();ctx.moveTo(-100,-20);ctx.lineTo(100,-20);ctx.lineTo(80,10);ctx.lineTo(-84,10);ctx.closePath();ctx.fillStyle='#5a3a1e';ctx.fill();ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.stroke();
-  for(let k=-60;k<=60;k+=30)circle(k,-6,4,'#1b1209');
-  ctx.fillStyle='#3e2814';ctx.fillRect(-4,-140,7,120);ctx.fillRect(-54,-110,6,90);
-  ctx.beginPath();ctx.moveTo(-2,-130);ctx.quadraticCurveTo(46,-100,-2,-50);ctx.closePath();ctx.fillStyle='#f1e2c4';ctx.fill();
-  ctx.beginPath();ctx.moveTo(-51,-100);ctx.quadraticCurveTo(-16,-80,-51,-46);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#120a22';ctx.fillRect(0,-158,26,16);circle(13,-150,3.5,'#fff1d6');ctx.restore()}
 function mapProps(){if(MAP_LEVEL._props)return MAP_LEVEL._props;const z=mapZones(),out=[];WORLDS.forEach((w,i)=>{const g=w.gate;for(const [dx,dy,k,s] of w.deco){const p={x:g.x+dx,y:g.y+60+dy,k,s};if(inPolygon(p.x,p.y,z[i])&&inPolygon(p.x,p.y,course)&&Math.hypot(p.x-g.x,p.y-g.y)>90)out.push(p)}});return MAP_LEVEL._props=out}
-function drawMapScene(){
-  const r=viewRect(120);drawOcean();
-  for(const w of WORLDS)if(w.ship&&!(w.ship[0]<r.l-150||w.ship[0]>r.r+150||w.ship[1]<r.t-60||w.ship[1]>r.b+200))drawShip(w.ship[0],w.ship[1]);
-  drawIslandBody();
-  WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l-80&&g.x<r.r+80&&g.y>r.t-80&&g.y<r.b+80)drawGate(w,i)});
-  for(const p of mapProps())if(p.y<=frog.y&&p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b+120)PROPS[p.k](p.x,p.y,p.s);
-  drawMapRocks(r);
-}
-function drawMapFront(){
-  const r=viewRect(120);
-  for(const p of mapProps())if(p.y>frog.y&&p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b+120)PROPS[p.k](p.x,p.y,p.s);
-  WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l-260&&g.x<r.r+260&&g.y>r.t-40&&g.y<r.b+160)drawSign(w,i)});
-}
 showTitle();
