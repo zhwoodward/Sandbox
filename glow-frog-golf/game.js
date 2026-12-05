@@ -136,7 +136,7 @@ const levels=[
   // thorny rough with a snake (NW). Hand-placed encounter clusters with quiet ground between.
   // Three tee/cup layouts reuse the same land.
   {name:'Lily Lagoon',par:7,fill:true,sandbox:true,
-   layouts:[{name:'West to east',start:{x:700,y:3000},hole:{x:2350,y:1250}},{name:'Grove to rough',start:{x:2450,y:3000},hole:{x:650,y:1100}},{name:'North to south',start:{x:1500,y:450},hole:{x:1500,y:2850}}],
+   layouts:[{name:'West to east',start:{x:700,y:3000},hole:{x:2350,y:1250}},{name:'Grove to rough',start:{x:2450,y:3000},hole:{x:650,y:1100}},{name:'South to north',start:{x:1500,y:2850},hole:{x:1500,y:450}}],
    course:[{x:300,y:300},{x:800,y:150},{x:1400,y:250},{x:1900,y:120},{x:2500,y:250},{x:2850,y:600},{x:2900,y:1100},{x:2750,y:1500},{x:2900,y:2000},{x:2850,y:2600},{x:2600,y:3100},{x:2000,y:3300},{x:1500,y:3150},{x:1000,y:3350},{x:500,y:3200},{x:200,y:2800},{x:150,y:2200},{x:300,y:1700},{x:120,y:1200},{x:150,y:700}],
    start:{x:700,y:3000},hole:{x:2350,y:1250},
    fair:{
@@ -1114,10 +1114,6 @@ function shotPreview(){
 }
 function drawPreview(locked,k){
   const pv=shotPreview();if(!pv)return;
-  // Bounces after the target: smaller, fainter hops.
-  ctx.save();ctx.setLineDash([1.5*k,8*k]);ctx.lineCap='round';ctx.lineWidth=3*k;ctx.strokeStyle=locked?PAL.lime:PAL.cream;ctx.globalAlpha=.45;
-  for(let i=1;i<pv.lands.length;i++){const a=pv.lands[i-1],b=pv.lands[i],d=Math.hypot(b.x-a.x,b.y-a.y);if(d<6)continue;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-d*.3,b.x,b.y);ctx.stroke()}
-  ctx.restore();
   // Orbs on the path light up with their value.
   for(const o of pv.orbs){const R=ORB_R[o.v]+8+2*Math.sin(clock*8),y=o.y-24;ctx.beginPath();ctx.arc(o.x,y,R,0,Math.PI*2);ctx.strokeStyle=ORB_COL[o.v];ctx.lineWidth=2.5;ctx.stroke();
     ctx.font='700 13px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle=ORB_COL[o.v];ctx.fillText('+'+ORB_VAL[o.v],o.x,y-R-5)}
