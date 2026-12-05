@@ -491,7 +491,7 @@ function triggerSand(){
 }
 // Shots wait a beat: the camera moves in on the frog first, then it jumps, and the camera rides along.
 let pendingLaunch=null;const LAUNCH_BEAT=1.1;
-function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;if(mode!=='map')cineHold=1}
+function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;if(mode==='map'&&!override){const l=Math.hypot(v.x,v.y)||1;mapAim={ux:v.x/l,uy:v.y/l,r:maxRange()*.6}}pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;if(mode!=='map')cineHold=1}
 function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
 function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
@@ -1308,7 +1308,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 9';
+const BUILD='2026-12-05 · 10';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1493,7 +1493,9 @@ function clampTarget(){if(!tgt)return;let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math
     if(rd(x,y)<0){let best=t,bv=rd(x,y);for(let u=t;u<=Math.min(d,t+80);u+=3){const v=rd(frog.x+ux*u,frog.y+uy*u);if(v<bv){bv=v;best=u}else if(v>bv+2)break}tgt.x=frog.x+ux*best;tgt.y=frog.y+uy*best;tgt.blocked=true;return}}
   if(edgeDistance(course,tgt.x,tgt.y)<2)tgt.blocked=true;
 }
-function initTarget(){const dx=hole.x-frog.x,dy=hole.y-frog.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,maxRange()*.6);tgt={x:frog.x+dx/d*r,y:frog.y+dy/d*r};tgtPhase='aim';meterT=0}
+// On the world map there's no cup to aim at, so the target comes back where your last shot went (same direction and reach).
+let mapAim=null;
+function initTarget(){if(mode==='map'&&mapAim){tgt={x:frog.x+mapAim.ux*mapAim.r,y:frog.y+mapAim.uy*mapAim.r};heading=Math.atan2(mapAim.uy,mapAim.ux)+Math.PI/2;tgtPhase='aim';meterT=0;return}const dx=hole.x-frog.x,dy=hole.y-frog.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,maxRange()*.6);tgt={x:frog.x+dx/d*r,y:frog.y+dy/d*r};tgtPhase='aim';meterT=0}
 function targetReady(){return fireMode==='target'&&mode!=='title'&&!moving&&!won&&!exploring&&!isCpuTurn()&&turnWait<=0&&turnIntro<=0}
 function targetStep(dt){
   const show=targetReady();
@@ -1511,6 +1513,7 @@ function fireTarget(){
   const want=D*m;let lo=0,hi=1;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(firstHop(mid)<want)lo=mid;else hi=mid}
   const p=(lo+hi)/2,dist=Math.max(firstHop(p),1),dur=.25+.45*Math.sqrt(p),mag=Math.min(dist,want||dist)/dur,ux=dx/D,uy=dy/D;
   if(perfect){pointTags.push({x:frog.x,y:frog.y-30,life:1.1,label:'Perfect!'});haptic(true)}
+  if(mode==='map')mapAim={ux,uy,r:D};
   tgt=null;tgtPhase='aim';meterT=0;
   launch({x:ux*mag,y:uy*mag,p,pull:Math.max(.05,Math.pow(p,1/2.2)),ux,uy});
 }
