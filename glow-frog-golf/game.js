@@ -594,6 +594,7 @@ function turnStep(dt){
   if(!moving)updateHud();
 }
 // --- Computer player: tries a fan of shots in a quick physics preview and picks the best, with aim error by level ---
+const CPU_METER={easy:{perfect:.3,spread:.4,ang:.015},normal:{perfect:.5,spread:.22,ang:.007},hard:{perfect:.72,spread:.12,ang:.003}};
 const CPU_LEVELS={easy:{ang:.09,pow:.13,pick:2},normal:{ang:.035,pow:.05,pick:1},hard:{ang:.012,pow:.02,pick:1}};
 function previewShot(p,ang){
   const speed=settings.flightSpeed,mag=shotMag(p),pull=Math.pow(p,1/2.2),maxPhase=pull<=.2?0:pull<.5?1:2,save={...frog};
@@ -644,10 +645,22 @@ function cpuStep(dt){
   if(cpu.i<cpu.cands.length){const until=Math.min(cpu.cands.length,cpu.i+40);for(;cpu.i<until;cpu.i++){const c=cpu.cands[cpu.i],r=previewShot(c.p,c.ang);cpu.best.push({...c,v:rateShot(r,cpu.goal,p),land:r.lands[0]})}
     if(cpu.i>=cpu.cands.length&&!cpu.refined){cpu.best.sort((a,b)=>b.v-a.v);const top=cpu.best[0];cpu.refined=true;for(let a=-4;a<=4;a++)for(let q=-2;q<=2;q++)cpu.cands.push({ang:top.ang+a*.015,p:Math.max(.06,Math.min(1,top.p+q*.035))});return}
     if(cpu.i>=cpu.cands.length){cpu.best.sort((a,b)=>b.v-a.v);const L=CPU_LEVELS[p.level]||CPU_LEVELS.normal,pick=cpu.best[Math.floor(Math.random()*Math.min(L.pick,cpu.best.length))];
-      cpu.shot={ang:pick.ang+(Math.random()*2-1)*L.ang,p:Math.max(.08,Math.min(1,pick.p*(1+(Math.random()*2-1)*L.pow)))};cpuAim={x:pick.land.x,y:pick.land.y}}
+      if(fireMode==='target'){
+        // Same controls as you: aim is near-perfect, the meter tap is where it goes wrong.
+        const M=CPU_METER[p.level]||CPU_METER.normal,perfect=Math.random()<M.perfect,tapAt=perfect?.98:.95-Math.random()*M.spread;
+        cpu.shot={ang:pick.ang+(Math.random()*2-1)*M.ang,p:pick.p,factor:perfect?1:tapAt*MISS_POWER,perfect};cpu.meter={t:-.6,stop:tapAt}
+      }else cpu.shot={ang:pick.ang+(Math.random()*2-1)*L.ang,p:Math.max(.08,Math.min(1,pick.p*(1+(Math.random()*2-1)*L.pow)))};
+      cpuAim={x:pick.land.x,y:pick.land.y}}
     return}
-  if(cpu.t<1.1)return;
-  const c=cpu.shot,mag=shotMag(c.p),ux=Math.cos(c.ang),uy=Math.sin(c.ang);p.expect={land:{...cpuAim},nav:cpu.best[0]?-cpu.best[0].v:0,goal:cpu.goal};cpu=null;cpuAim=null;
+  if(cpu.meter){const m=cpu.meter;m.t+=dt;if(m.t<0)return;const P=METER_PERIOD,u=(m.t%P)/P,val=u<.5?u*2:2-u*2;m.val=val;if(!(u<.5&&val>=m.stop))return}
+  else if(cpu.t<1.1)return;
+  const c=cpu.shot,ux=Math.cos(c.ang),uy=Math.sin(c.ang);p.expect={land:{...cpuAim},nav:cpu.best[0]?-cpu.best[0].v:0,goal:cpu.goal};cpu=null;cpuAim=null;
+  if(c.factor!=null){
+    if(c.perfect)pointTags.push({x:frog.x,y:frog.y-30,life:1.1,label:'Perfect!'});
+    const want=firstHop(c.p)*c.factor;let lo=0,hi=1;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(firstHop(mid)<want)lo=mid;else hi=mid}
+    const q=(lo+hi)/2,dur=.25+.45*Math.sqrt(q),mag=Math.min(firstHop(q),want)/dur;
+    launch({x:ux*mag,y:uy*mag,p:q,pull:Math.max(.05,Math.pow(q,1/2.2)),ux,uy});return}
+  const mag=shotMag(c.p);
   launch({x:ux*mag,y:uy*mag,p:c.p,pull:Math.max(.05,Math.pow(c.p,1/2.2)),ux,uy});
 }
 function drawCpuAim(){
@@ -850,8 +863,9 @@ function targetStep(dt){
   if(show&&!tgt)initTarget();
   if(tgt)clampTarget();
   if(show&&tgtPhase==='meter')meterT+=dt;
-  const m=$('meter'),on=show&&tgtPhase==='meter';m.classList.toggle('hidden',!on);
-  if(on){const v=meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%'}
+  const cm=isCpuTurn()&&cpu&&cpu.meter&&cpu.meter.t>=0?cpu.meter:null;
+  const m=$('meter'),on=show&&tgtPhase==='meter'||!!cm;m.classList.toggle('hidden',!on);
+  if(on){const v=cm?(cm.val||0):meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%'}
 }
 function fireTarget(){
   const v=meterValue(),perfect=v>=FULL_ZONE,m=perfect?1:v*MISS_POWER,dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);
