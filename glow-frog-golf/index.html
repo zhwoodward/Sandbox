@@ -213,7 +213,7 @@ body.on-title .turn-card{display:none}
 @keyframes fall{to{top:110%;translate:0 0;rotate:540deg}}
 .build{margin:.6rem 0 0;text-align:center;font-size:.72rem;opacity:.45;letter-spacing:.02em}
 /* World map start screen: the logo floats over the ocean and fades once you take your first hop. */
-body.on-map .score,body.on-map .meter,body.on-map .turn-card{display:none!important}
+body.on-map .score,body.on-map .turn-card{display:none!important}
 body.on-map .title-screen{inset:auto 0 0 0;top:0;pointer-events:none;background:linear-gradient(180deg,#07060fcc 0%,#07060f00 26%,#07060f00 80%,#07060fbb 100%);transition:background .6s}
 body.on-map .title-screen .logo{transition:opacity .6s,transform .6s}
 body.on-map .title-screen .logo .glow{font-size:clamp(34px,11vw,48px)}body.on-map .title-screen .logo .name{font-size:clamp(38px,12.5vw,54px)}
@@ -298,7 +298,7 @@ body.on-map.map-played .title-screen .best{opacity:0}
 </div></div>
 
 <div class="title-screen" id="title-screen">
-  <div class="logo"><span class="glow">Glow</span><span class="name">Frog Golf</span><p class="tag">Hop to an island and land in its ring</p></div>
+  <div class="logo"><span class="glow">Glow</span><span class="name">Frog Golf</span><p class="tag">Hop into a world’s ring to play it</p></div>
   <div class="actions"><button class="btn primary hidden" id="continue-round">Continue round<span class="sub-label" id="continue-sub"></span></button><p class="best" id="best-round"></p></div>
 </div>
 
