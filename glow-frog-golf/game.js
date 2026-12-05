@@ -1262,7 +1262,7 @@ const SFX=(()=>{
 const LIFT=34,PLAT_SQUASH=.8;let climbCap=99,flightBase=0,liftShown=0;
 function plats(){const L=levels[levelIndex];if(!L.plateaus)return [];if(!L._plats){
   const list=L.plateaus.map(p=>{const xs=p.points.map(q=>q[0]),ys=p.points.map(q=>q[1]),cy=(Math.min(...ys)+Math.max(...ys))/2;
-    const pts=p.points.map(([x,y])=>({x,y:cy+(y-cy)*PLAT_SQUASH}));return{foot:pts,h:p.h,box:polyBox(pts)}});
+    const pts=shapePoints({points:p.points.map(([x,y])=>[x,cy+(y-cy)*PLAT_SQUASH])});return{foot:pts,h:p.h,box:polyBox(pts)}});
   list.sort((a,b)=>a.h-b.h);
   // What each plateau stands on (so a summit's cliff only drops to the terrace under it).
   for(const p of list){const c={x:(p.box.minX+p.box.maxX)/2,y:(p.box.minY+p.box.maxY)/2};p.on=0;for(const q of list)if(q!==p&&q.h<p.h&&inPolygon(c.x,c.y,q.foot))p.on=Math.max(p.on,q.h)}
@@ -1290,19 +1290,14 @@ function silhouettePts(pl){
   return pl._sil=[...north.map(q=>({x:q.x,y:q.y-top})),...south.map(q=>({x:q.x,y:q.y-base}))];
 }
 function plateauSilhouette(pl){const pts=silhouettePts(pl);ctx.moveTo(pts[0].x,pts[0].y);for(const q of pts)ctx.lineTo(q.x,q.y);ctx.closePath()}
+// Drawn like the sketch: one flat violet wall from the ground (or the terrace below) up to the top,
+// then the top in deep green with a soft lighter rim just inside its edge.
 function drawPlateaus(){
   const r=viewRect(140);
-  for(const pl of plats()){const b=pl.box,top=pl.h*LIFT,base=pl.on*LIFT;if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY-top>r.b)continue;
-    const n=pl.foot.length,walls=[];
-    for(let i=0;i<n;i++){const a=pl.foot[i],c=pl.foot[(i+1)%n],ex=c.x-a.x;let face=ex; // outline runs clockwise: an edge going right faces south... detect by testing a point just south
-      const mx=(a.x+c.x)/2,my=(a.y+c.y)/2,south=!inPolygon(mx,my+4,pl.foot);if(south)walls.push([a,c])}
-    // Straight vertical cliff walls, then horizontal strata lines.
-    ctx.fillStyle='#1a1233';for(const [a,c] of walls){ctx.beginPath();ctx.moveTo(a.x,a.y-top);ctx.lineTo(c.x,c.y-top);ctx.lineTo(c.x,c.y-base);ctx.lineTo(a.x,a.y-base);ctx.closePath();ctx.fill();ctx.strokeStyle='#1a1233';ctx.lineWidth=1;ctx.stroke()}
-    for(let k=1;k<=pl.h-pl.on;k++){const y=k*LIFT;ctx.beginPath();for(const [a,c] of walls){ctx.moveTo(a.x,a.y-top+y-LIFT*.5);ctx.lineTo(c.x,c.y-top+y-LIFT*.5)}ctx.strokeStyle=k%2?'#261a48':'#211640';ctx.lineWidth=LIFT*.5;ctx.stroke()}
-    ctx.beginPath();for(const [a,c] of walls){ctx.moveTo(a.x,a.y-base);ctx.lineTo(c.x,c.y-base)}ctx.strokeStyle='#07050f';ctx.lineWidth=3;ctx.stroke();
-    // Top surface.
-    ctx.beginPath();pl.foot.forEach((q,i)=>i?ctx.lineTo(q.x,q.y-top):ctx.moveTo(q.x,q.y-top));ctx.closePath();
-    ctx.fillStyle=pl.h===1?'#163029':pl.h===2?'#1a3831':'#1e4238';ctx.fill();ctx.strokeStyle='rgba(200,255,233,.22)';ctx.lineWidth=1.5;ctx.stroke();
+  for(const pl of plats()){const b=pl.box,top=pl.h*LIFT;if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY-top>r.b)continue;
+    ctx.beginPath();plateauSilhouette(pl);ctx.fillStyle='#261A48';ctx.fill();
+    ctx.save();ctx.beginPath();pl.foot.forEach((q,i)=>i?ctx.lineTo(q.x,q.y-top):ctx.moveTo(q.x,q.y-top));ctx.closePath();
+    ctx.fillStyle='#163029';ctx.fill();ctx.clip();ctx.strokeStyle='#35544B';ctx.lineWidth=4;ctx.stroke();ctx.restore();
   }
 }
 // Hide whatever is drawn in fn() where a plateau stands in front of it (the thing is at ground level behind it).
