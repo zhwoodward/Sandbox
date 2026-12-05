@@ -626,7 +626,7 @@ function update(dt){
   particles=particles.filter(p=>p.life>0);
   for(const tag of pointTags){tag.life-=dt;tag.y-=dt*25}pointTags=pointTags.filter(tag=>tag.life>0);
   // Cinematic framing: when something happens to the frog, the camera moves in; it eases back out a beat after things settle.
-  const cine=!exploring&&mode!=='title'&&!(swim&&swim.ocean)&&!!(pendingLaunch||shot||eventFlight||swim||snakeAttack||whirlTrip);
+  const cine=!exploring&&mode!=='title'&&mode!=='map'&&!!(pendingLaunch||shot||eventFlight||swim||snakeAttack||whirlTrip);
   cineHold=cine?.9:Math.max(0,cineHold-dt);
   if(!exploring){const want=cineHold>0?Math.max(CINE_ZOOM,CINE_ABS/zoom):1,old=view.s;camBoost+=(want-camBoost)*(1-Math.exp(-dt*(want>camBoost?5:1.8)));const next=Math.min(view.w/400,view.h/780)*1.35*zoom*camBoost;if(Math.abs(next-old)>1e-4){const cx=(view.w/2-view.x)/old,cy=(view.h/2-view.y)/old;view.s=next;view.x=view.w/2-cx*next;view.y=view.h/2-cy*next}}
   const target=cameraTarget(),ease=1-Math.exp(-dt*(turnIntro>0?1.7:shot||swim||eventFlight||snakeAttack?4.2:4.6));
@@ -1308,7 +1308,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 8';
+const BUILD='2026-12-05 · 9';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
