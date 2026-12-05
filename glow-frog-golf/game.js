@@ -572,6 +572,7 @@ function update(dt){
     frog.x=winFrom.x+(hole.x-winFrom.x)*easeIn;
     frog.y=winFrom.y+(hole.y-winFrom.y)*easeIn;
   }
+  liftFx();
   for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}
   particles=particles.filter(p=>p.life>0);
   for(const tag of pointTags){tag.life-=dt;tag.y-=dt*25}pointTags=pointTags.filter(tag=>tag.life>0);
@@ -828,8 +829,8 @@ function cpuStep(dt){
 }
 function drawCpuAim(){
   if(!cpuAim||!isCpuTurn()||moving)return;const k=1/zoom,dx=cpuAim.x-frog.x,dy=cpuAim.y-frog.y,D=Math.hypot(dx,dy),col=SKINS[active().skin].dot;
-  ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.moveTo(frog.x,frog.y);ctx.quadraticCurveTo(frog.x+dx/2,frog.y+dy/2-D*.35,cpuAim.x,cpuAim.y);ctx.stroke();ctx.restore();
-  ctx.beginPath();ctx.ellipse(cpuAim.x,cpuAim.y,16*k,16*k*OVAL,0,0,Math.PI*2);ctx.lineWidth=3*k;ctx.strokeStyle=col;ctx.stroke();
+  ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=col;ctx.globalAlpha=.8;const al=liftAt(cpuAim.x,cpuAim.y);ctx.beginPath();ctx.moveTo(frog.x,frog.y-liftShown);ctx.quadraticCurveTo(frog.x+dx/2,(frog.y-liftShown+cpuAim.y-al)/2-D*.35,cpuAim.x,cpuAim.y-al);ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.ellipse(cpuAim.x,cpuAim.y-al,16*k,16*k*OVAL,0,0,Math.PI*2);ctx.lineWidth=3*k;ctx.strokeStyle=col;ctx.stroke();
 }
 function drawOtherFrogs(front){
   if(mode==='title')return;
@@ -1112,7 +1113,7 @@ function makeCoconuts(L,r,b,free){
 function popOrbs(from){
   if(mode==='title')return;
   for(const o of extras().orbs){if(o.taken||segD(o,from,frog)>ORB_R[o.v]+12)continue;o.taken=true;o.popAt=clock;const v=ORB_VAL[o.v];awardPoints(v,`+${v} orb`,o.x,o.y-34);haptic();
-    for(let k=0;k<10;k++){const a=k*Math.PI/5;particles.push({x:o.x,y:o.y-liftAt(o.x,o.y)-24,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.5,color:ORB_COL[o.v]})}}
+    for(let k=0;k<10;k++){const a=k*Math.PI/5;particles.push({_l:1,x:o.x,y:o.y-liftAt(o.x,o.y)-24,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.5,color:ORB_COL[o.v]})}}
 }
 function triggerCoconut(){
   const c=extras().coconuts.find(c=>!c.cracked&&Math.hypot(frog.x-c.x,frog.y-c.y)<34);if(!c)return false;
@@ -1155,7 +1156,7 @@ function drawCoconutTops(){
 // The frog notices something: a '!' pops over its head and the thing it spotted pulses, then it goes for it.
 function drawNotice(){
   const f=eventFlight;if(!f||!f.notice||f.wait<=0)return;
-  const t=1-f.wait/1.0,pop=Math.min(1,t*5),x=frog.x,y=frog.y-46;
+  const t=1-f.wait/1.0,pop=Math.min(1,t*5),x=frog.x,y=frog.y-liftShown-46;
   ctx.save();ctx.translate(x,y);ctx.scale(pop,pop);
   ctx.beginPath();ctx.ellipse(0,0,13,15,0,0,Math.PI*2);ctx.moveTo(-4,12);ctx.lineTo(0,22);ctx.lineTo(5,12);ctx.fillStyle=PAL.cream;ctx.fill();
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
@@ -2069,7 +2070,7 @@ function drawHawkMarks(){
 }
 function drawHawk(){
   if(eventFlight?.kind!=='hawk')return;
-  const b=eventFlight,flap=Math.sin(clock*14);let hx=frog.x,hy=frog.y-(b.height||0)-18;
+  const b=eventFlight,flap=Math.sin(clock*14);let hx=frog.x,hy=frog.y-liftShown-(b.height||0)-18;
   if(b.wait>0){const u=b.wait/.45;hx-=u*170;hy-=u*240}
   ctx.save();ctx.translate(hx,hy);ctx.fillStyle='#2a2140';
   for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(s*22,-14-flap*10,s*48,-4-flap*16);ctx.quadraticCurveTo(s*26,6,0,6);ctx.fill()}
@@ -2436,7 +2437,7 @@ function drawFrogBody(){
 function drawAim(){
   const v=power();if(!v)return;
   const length=105/zoom,near=12/zoom,width=9/zoom*settings.indicatorWidth,tail=5/zoom*settings.indicatorWidth;
-  ctx.save();ctx.translate(frog.x,frog.y);
+  ctx.save();ctx.translate(frog.x,frog.y-liftShown);
   ctx.rotate(Math.atan2(v.uy,v.ux));ctx.scale(settings.indicatorSize,settings.indicatorSize);
   // The tongue points toward the shot, opposite the drag; fill shows power.
   ctx.beginPath();ctx.moveTo(near,-width);ctx.lineTo(near+length,-tail);
@@ -2510,7 +2511,8 @@ function drawPointers(){
     ctx.restore();
   }
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawFrog();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawFrog();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
