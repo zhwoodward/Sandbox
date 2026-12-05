@@ -334,7 +334,7 @@ function simulate(v,duration,trace=false){simulating=true;try{return simulateRun
 function simulateRun(v,duration,trace){let p={...frog},vel={x:v.x,y:v.y},points=[{...p}];const dt=1/90,n=Math.ceil(duration/dt);for(let i=0;i<n;i++){p.x+=vel.x*dt;p.y+=vel.y*dt;collision(p,vel);if(trace&&i%4===0)points.push({...p})}points.push({...p});return{p,vel,points}}
 let combo=0;
 const CHAIN_MAX=5;
-const SOUND_FOR={drum:'drum',leaf:'whoosh',net:'boing',mine:'boom',snake:'hiss',boing:'boing',ouch:'ouch',hawk:'whoosh',whirlpool:'whoosh',croc:'ouch',pad:'boing',orb:'pop',bug:'pop',coconut:'crack',stroke:'paddle'};
+const SOUND_FOR={drum:'drum',leaf:'whoosh',net:'boing',mine:'boom',snake:'hiss',boing:'boing',ouch:'ouch',hawk:'whoosh',whirlpool:'suck',croc:'snap',pad:'boing',orb:'pop',bug:'pop',coconut:'crack',stroke:'paddle'};
 function encounterSound(label){const k=Object.keys(SOUND_FOR).find(k=>(label||'').includes(k));if(!k)return;const n=SOUND_FOR[k];if(n==='boing')SFX.boing(k==='boing');else if(n==='pop')SFX.pop(k==='bug'?0:2);else SFX[n]()}
 function awardPoints(amount,label,x=frog.x,y=frog.y){
   encounterSound(label);
@@ -347,7 +347,7 @@ function awardPoints(amount,label,x=frog.x,y=frog.y){
   const stack=pointTags.filter(t=>t.life>.75&&Math.abs(t.x-x)<60&&Math.abs(t.y-y)<60).length;
   pointTags.push({x,y:y-stack*20,life:1.3,label:shown});
 }
-function scoreLanding(){for(const target of targets){const d=Math.hypot(frog.x-target.x,frog.y-target.y),hi=target.gold?200:60,lo=target.gold?100:30;if(d<19){awardPoints(hi,'+'+hi,target.x,target.y);return}if(d<43){awardPoints(lo,'+'+lo,target.x,target.y);return}}}
+function scoreLanding(){for(const target of targets){const d=Math.hypot(frog.x-target.x,frog.y-target.y),hi=target.gold?200:60,lo=target.gold?100:30;if(d<43)SFX.coin(d<19||target.gold);if(d<19){awardPoints(hi,'+'+hi,target.x,target.y);return}if(d<43){awardPoints(lo,'+'+lo,target.x,target.y);return}}}
 function inCup(){
   if(typeof players!=='undefined'&&players.length&&!cupOpen())return false;
   // Match the black opening, with a little allowance for the frog's visible body.
@@ -1111,9 +1111,20 @@ function drawCoconuts(){
   for(const c of extras().coconuts){if(!onScreen(r,c.x,c.y,60))continue;ctx.save();ctx.translate(c.x,c.y);
     ctx.beginPath();ctx.ellipse(0,0,34,34*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(42,31,69,.9)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=c.cracked?'#4b3d78':PAL.orange;ctx.stroke();
     ctx.setLineDash([4,6]);ctx.beginPath();ctx.ellipse(0,0,26,26*OVAL,0,0,Math.PI*2);ctx.strokeStyle=c.cracked?'#3a3060':'#ffe3a0';ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
-    if(!c.cracked){const b=Math.sin(clock*3+c.x)*2;ctx.beginPath();ctx.ellipse(0,-16+b,13,12,0,0,Math.PI*2);ctx.fillStyle='#6b3f22';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=PAL.orange;ctx.stroke();
-      for(const [x,y] of [[-4,-20],[3,-21],[0,-15]])circle(x,y+b,1.8,'#2a160b');ctx.font='700 12px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe3a0';ctx.fillText('?',0,-30+b)}
-    else{const t=Math.min(1,(clock-c.crackAt)/.4);for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*(6+t*8),-8,9,8,s*.6,0,Math.PI);ctx.fillStyle='#6b3f22';ctx.fill();ctx.beginPath();ctx.ellipse(s*(6+t*8),-8,6,5,s*.6,0,Math.PI);ctx.fillStyle='#fff1d6';ctx.fill()}}
+    if(!c.cracked){ctx.beginPath();ctx.ellipse(0,2,9,9*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.45)';ctx.fill()}
+    ctx.restore()}
+}
+// The coconut floats above its pad like a balloon, drawn over the frog so a landing frog sits beneath it.
+function drawCoconutTops(){
+  const r=viewRect(80);
+  for(const c of extras().coconuts){if(!onScreen(r,c.x,c.y,80))continue;ctx.save();ctx.translate(c.x,c.y);
+    if(!c.cracked){const b=Math.sin(clock*2.2+c.x)*4,y=-46+b;
+      ctx.beginPath();ctx.moveTo(0,y+12);ctx.quadraticCurveTo(4,y+26,0,-4);ctx.strokeStyle='rgba(255,227,160,.5)';ctx.lineWidth=1.2;ctx.stroke();
+      ctx.beginPath();ctx.ellipse(0,y,14,13,0,0,Math.PI*2);ctx.fillStyle='#6b3f22';ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=PAL.orange;ctx.shadowColor=PAL.orange;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
+      for(const [x,yy] of [[-4,-4],[3,-5],[0,1]])circle(x,y+yy,1.9,'#2a160b');
+      ctx.font='700 13px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe3a0';ctx.fillText('?',0,y-17)}
+    else{const t=Math.min(1,(clock-c.crackAt)/.5),y=-46+t*40;ctx.globalAlpha=1-Math.max(0,(clock-c.crackAt-1.2)/.6);
+      for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*(6+t*12),y,10,9,s*(.6+t),0,Math.PI);ctx.fillStyle='#6b3f22';ctx.fill();ctx.beginPath();ctx.ellipse(s*(6+t*12),y,7,6,s*(.6+t),0,Math.PI);ctx.fillStyle='#fff1d6';ctx.fill()}ctx.globalAlpha=1}
     ctx.restore()}
 }
 // The frog notices something: a '!' pops over its head and the thing it spotted pulses, then it goes for it.
@@ -1152,13 +1163,18 @@ const SFX=(()=>{
   }
   const api={
     launch(){noise({f:500,f2:2600,dur:.32,vol:.22,Q:.8,attack:.04});tone({f:180,f2:420,type:'triangle',dur:.22,vol:.18})},
-    land(sand,hop=0){if(sand){noise({type:'lowpass',f:700,dur:.16,vol:.32});tone({f:110,f2:70,type:'sine',dur:.12,vol:.2})}else{const f=hop===0?330:hop===1?420:520;tone({f,f2:f*.55,type:'sine',dur:.14,vol:.32});tone({f:f*2,f2:f,type:'triangle',dur:.06,vol:.08})}},
+    land(sand,hop=0){if(sand){for(let i=0;i<7;i++)noise({type:'bandpass',f:2200+Math.random()*2200,Q:1.2,dur:.025+Math.random()*.03,vol:.18+Math.random()*.12,at:i*.018+Math.random()*.01});noise({type:'highpass',f:1500,dur:.14,vol:.08})}else{const f=hop===0?330:hop===1?420:520;tone({f,f2:f*.55,type:'sine',dur:.14,vol:.32});tone({f:f*2,f2:f,type:'triangle',dur:.06,vol:.08})}},
     pop(v=1){const f=500+v*180;tone({f,f2:f*2.2,type:'sine',dur:.08,vol:.25});noise({f:3500,dur:.05,vol:.1,Q:2})},
     lock(){tone({f:880,type:'square',dur:.05,vol:.07,q:2400});tone({f:1320,type:'square',dur:.06,vol:.06,at:.05,q:2400})},
     meter(perfect){if(perfect){[1047,1319,1568].forEach((f,i)=>tone({f,type:'triangle',dur:.18,vol:.14,at:i*.05}))}else tone({f:660,f2:500,type:'triangle',dur:.12,vol:.14})},
     crack(){noise({f:1800,dur:.07,vol:.35,Q:3});noise({f:900,dur:.12,vol:.25,at:.05,Q:2});tone({f:240,f2:120,type:'triangle',dur:.12,vol:.2,at:.03});[880,1175,1568].forEach((f,i)=>tone({f,type:'sine',dur:.2,vol:.1,at:.18+i*.06}))},
-    splash(){noise({type:'lowpass',f:2400,f2:300,dur:.55,vol:.38,attack:.01});tone({f:300,f2:90,dur:.25,vol:.15})},
-    paddle(){noise({type:'bandpass',f:900,dur:.12,vol:.07,Q:1.5})},
+    splash(){noise({type:'highpass',f:1200,dur:.18,vol:.32,attack:.003});noise({type:'bandpass',f:1800,f2:700,Q:.8,dur:.5,vol:.22,at:.02,attack:.01});for(let i=0;i<6;i++){const f=500+Math.random()*700;tone({f,f2:f*1.9,type:'sine',dur:.06,vol:.09,at:.12+Math.random()*.4})}},
+    paddle(){noise({type:'bandpass',f:500,f2:1400,Q:1.4,dur:.28,vol:.16,attack:.07});const f=600+Math.random()*300;tone({f,f2:f*1.8,type:'sine',dur:.05,vol:.05,at:.18})},
+    coin(big){const v=big?.12:.09;tone({f:988,type:'triangle',dur:.07,vol:v});tone({f:1319,type:'triangle',dur:.28,vol:v,at:.065})},
+    snap(){noise({type:'highpass',f:2500,dur:.035,vol:.55,attack:.001});noise({type:'bandpass',f:900,Q:2,dur:.05,vol:.3,at:.004});tone({f:140,f2:80,dur:.08,vol:.18})},
+    suck(){noise({type:'bandpass',f:2200,f2:180,Q:3,dur:1.1,vol:.22,attack:.15});tone({f:180,f2:60,type:'sine',dur:1,vol:.12,attack:.2});for(let i=0;i<4;i++)tone({f:300-i*40,f2:120,type:'sine',dur:.12,vol:.06,at:.3+i*.18})},
+    ui(){tone({f:720,type:'triangle',dur:.05,vol:.08});tone({f:1080,type:'sine',dur:.06,vol:.05,at:.03})},
+    map(open){const a=open?400:900,b=open?900:400;noise({type:'bandpass',f:a,f2:b,Q:1,dur:.25,vol:.1,attack:.05});tone({f:open?660:880,f2:open?880:660,type:'sine',dur:.12,vol:.06})},
     cup(){noise({type:'lowpass',f:2000,f2:400,dur:.35,vol:.22});[784,988,1175,1568,1976].forEach((f,i)=>tone({f,type:'triangle',dur:.35,vol:.12,at:.12+i*.07}));noise({type:'highpass',f:6000,dur:.6,vol:.05,at:.2})},
     drum(){tone({f:150,f2:70,dur:.25,vol:.4});noise({f:300,dur:.1,vol:.15})},
     boing(high){const f=high?260:180;tone({f,f2:f*2.6,type:'sine',dur:.28,vol:.25});tone({f:f*1.5,f2:f*3.5,type:'triangle',dur:.2,vol:.08})},
@@ -1169,8 +1185,8 @@ const SFX=(()=>{
     turn(){tone({f:660,type:'sine',dur:.14,vol:.1});tone({f:990,type:'sine',dur:.2,vol:.1,at:.1})},
     win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone({f,type:'triangle',dur:.25,vol:.13,at:i*.12}))},
     tick(){tone({f:1400,type:'square',dur:.025,vol:.04,q:3000})},
-    buzzOn(){if(!ac||buzz||!on)return;const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=190;l.frequency.value=23;lg.gain.value=.025;l.connect(lg);lg.connect(g.gain);fl.type='bandpass';fl.frequency.value=1100;fl.Q.value=2.5;g.gain.setValueAtTime(0,t0());g.gain.linearRampToValueAtTime(.04,t0()+.25);o.connect(fl);fl.connect(g);g.connect(sfxBus);o.start();l.start();buzz={o,l,g}},
-    buzzOff(){if(!buzz)return;const b=buzz;buzz=null;b.g.gain.cancelScheduledValues(t0());b.g.gain.setValueAtTime(b.g.gain.value,t0());b.g.gain.linearRampToValueAtTime(0,t0()+.15);b.o.stop(t0()+.2);b.l.stop(t0()+.2)},
+    buzzOn(){if(!ac||buzz||!on)return;const o=ac.createOscillator(),o2=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();o.type='sine';o.frequency.value=392;o2.type='sine';o2.frequency.value=588;l.frequency.value=5;lg.gain.value=6;l.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);g.gain.setValueAtTime(0,t0());g.gain.linearRampToValueAtTime(.05,t0()+.35);o.connect(g);o2.connect(g);g.connect(sfxBus);o.start();o2.start();l.start();buzz={o,o2,l,g}},
+    buzzOff(){if(!buzz)return;const b=buzz;buzz=null;b.g.gain.cancelScheduledValues(t0());b.g.gain.setValueAtTime(b.g.gain.value,t0());b.g.gain.linearRampToValueAtTime(0,t0()+.15);b.o.stop(t0()+.2);b.o2&&b.o2.stop(t0()+.2);b.l.stop(t0()+.2)},
     setSound(v){on=v;try{localStorage.setItem('glow-frog-sound',v?'on':'off')}catch(e){}if(sfxBus)sfxBus.gain.value=v?.7:0;if(!v)api.buzzOff()},
     setMusic(v){musicOn=v;try{localStorage.setItem('glow-frog-music',v?'on':'off')}catch(e){}if(musicBus)musicBus.gain.value=v?.22:0;if(v&&ac&&!music)startMusic()},
     get sound(){return on},get musicOn(){return musicOn}
@@ -1326,6 +1342,7 @@ function setFireMode(m){fireMode=m;try{localStorage.setItem('glow-frog-fire',m)}
   for(const b of document.querySelectorAll('[data-fire]'))b.setAttribute('aria-pressed',String(b.dataset.fire===m));$('target-size-row').classList.toggle('hidden',m!=='target')}
 {const z=$('target-size'),o=$('target-size-value'),show=()=>o.textContent=targetSize.toFixed(2)+'×';z.value=targetSize;show();const mp=$('menu'),pk=on=>mp.classList.toggle('peek',on);for(const ev of ['pointerdown','touchstart'])z.addEventListener(ev,()=>pk(true),{passive:true});for(const ev of ['pointerup','pointercancel','touchend','change'])z.addEventListener(ev,()=>pk(false));z.addEventListener('input',()=>{targetSize=Number(z.value);show();try{localStorage.setItem('glow-frog-target-size',String(targetSize))}catch(e){}})}
 for(const b of document.querySelectorAll('[data-fire]'))b.onclick=()=>setFireMode(b.dataset.fire);
+document.addEventListener('click',e=>{const b=e.target.closest('button,.hole-pick,[data-cpus],[data-level],[data-fire]');if(!b)return;if(b.id==='explore')SFX.map(!exploring);else SFX.ui()},true);
 {const so=$('sound'),mu=$('music');so.checked=SFX.sound;mu.checked=SFX.musicOn;so.addEventListener('change',()=>SFX.setSound(so.checked));mu.addEventListener('change',()=>SFX.setMusic(mu.checked))}
 setFireMode(fireMode);
 function pointerDistance(){const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -2290,15 +2307,21 @@ function drawHole(){
   circle(0,0,23,PAL.cream);circle(0,0,19.5,PAL.pink);circle(0,0,17,'#050310');
   for(let i=0;i<7;i++){const a=i*Math.PI*2/7+clock*.35;circle(30*Math.cos(a),30*Math.sin(a),2.2,PAL.pink,6)}
   ctx.restore();
-  // A black pearl floats over the cup, slowly turning, with an iridescent sheen and sparkles.
-  const bob=Math.sin(clock*2)*5,py=-62+bob,sh=1-.08*Math.sin(clock*2);
-  ctx.beginPath();ctx.ellipse(0,0,12*sh,12*sh*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.35)';ctx.fill();
-  const g=ctx.createRadialGradient(-6,py-7,2,0,py,17);g.addColorStop(0,'#e8d9ff');g.addColorStop(.25,'#8a7bc4');g.addColorStop(.6,'#2b2350');g.addColorStop(1,'#0e0b1f');
-  ctx.save();ctx.shadowColor='#c9a6ff';ctx.shadowBlur=18;circle(0,py,16,'#2b2350');ctx.restore();circle(0,py,16,g);
-  const hue=(clock*40)%360;ctx.beginPath();ctx.arc(0,py,15,Math.PI*.15,Math.PI*.85);ctx.strokeStyle=`hsla(${hue},90%,70%,.45)`;ctx.lineWidth=3;ctx.stroke();
-  ctx.beginPath();ctx.arc(0,py,15,Math.PI*1.1,Math.PI*1.4);ctx.strokeStyle=`hsla(${(hue+120)%360},90%,75%,.35)`;ctx.lineWidth=2;ctx.stroke();
-  circle(-5,py-6,3.2,'rgba(255,255,255,.9)');
-  for(let i=0;i<4;i++){const a=clock*1.3+i*1.57,r=24+4*Math.sin(clock*3+i),x=Math.cos(a)*r,y=py+Math.sin(a)*r*.55,tw=.5+.5*Math.sin(clock*6+i*2);
+  // A Rai stone, Yap's carved stone money, floats upright over the cup and slowly turns.
+  const bob=Math.sin(clock*2)*5,py=-70+bob,turn=Math.cos(clock*.9),wd=Math.max(.12,Math.abs(turn)),R=26,hole2=8;
+  ctx.beginPath();ctx.ellipse(0,0,16,16*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.35)';ctx.fill();
+  ctx.save();ctx.translate(0,py);
+  // stone edge (thickness) shows when it's turned side-on
+  ctx.beginPath();ctx.ellipse(turn>0?-3*(1-wd):3*(1-wd),0,R*wd+3*(1-wd),R,0,0,Math.PI*2);ctx.fillStyle='#8f8676';ctx.fill();
+  ctx.save();ctx.shadowColor='#ffe3a0';ctx.shadowBlur=16;ctx.beginPath();ctx.ellipse(0,0,R*wd,R,0,0,Math.PI*2);ctx.fillStyle='#d9cfb8';ctx.fill();ctx.restore();
+  ctx.beginPath();ctx.ellipse(0,0,R*wd,R,0,0,Math.PI*2);ctx.lineWidth=2;ctx.strokeStyle='#b5a98f';ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,0,(R-6)*wd,R-6,0,0,Math.PI*2);ctx.strokeStyle='rgba(143,134,118,.6)';ctx.lineWidth=1.5;ctx.stroke();
+  // carved specks and the hole through the middle
+  for(const [x,y] of [[-12,-10],[10,-14],[14,8],[-9,14],[2,-20]])circle(x*wd,y,1.3,'rgba(120,110,95,.7)');
+  ctx.beginPath();ctx.ellipse(0,0,hole2*wd,hole2,0,0,Math.PI*2);ctx.fillStyle='#120a22';ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#8f8676';ctx.stroke();
+  ctx.beginPath();ctx.ellipse(-R*.35*wd,-R*.4,R*.22*wd,R*.12,-.5,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fill();
+  ctx.restore();
+  for(let i=0;i<4;i++){const a=clock*1.3+i*1.57,r=34+4*Math.sin(clock*3+i),x=Math.cos(a)*r,y=py+Math.sin(a)*r*.5,tw=.5+.5*Math.sin(clock*6+i*2);
     ctx.save();ctx.translate(x,y);ctx.scale(tw,tw);ctx.beginPath();ctx.moveTo(0,-5);ctx.lineTo(1.2,-1.2);ctx.lineTo(5,0);ctx.lineTo(1.2,1.2);ctx.lineTo(0,5);ctx.lineTo(-1.2,1.2);ctx.lineTo(-5,0);ctx.lineTo(-1.2,-1.2);ctx.closePath();ctx.fillStyle='#fff1d6';ctx.fill();ctx.restore()}
   ctx.restore();
 }
@@ -2414,7 +2437,7 @@ function drawPointers(){
     ctx.restore();
   }
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();drawOrbs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawFrog();drawNotice();drawOtherFrogs(true);drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();drawOrbs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawFrog();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
