@@ -328,10 +328,13 @@ function power(){
 function simulate(v,duration,trace=false){simulating=true;try{return simulateRun(v,duration,trace)}finally{simulating=false}}
 function simulateRun(v,duration,trace){let p={...frog},vel={x:v.x,y:v.y},points=[{...p}];const dt=1/90,n=Math.ceil(duration/dt);for(let i=0;i<n;i++){p.x+=vel.x*dt;p.y+=vel.y*dt;collision(p,vel);if(trace&&i%4===0)points.push({...p})}points.push({...p});return{p,vel,points}}
 let combo=0;
-const CHAIN_MAX=10;
+const CHAIN_MAX=5;
+const SOUND_FOR={drum:'drum',leaf:'whoosh',net:'boing',mine:'boom',snake:'hiss',boing:'boing',ouch:'ouch',hawk:'whoosh',whirlpool:'whoosh',croc:'ouch',pad:'boing',orb:'pop',bug:'pop',coconut:'crack',stroke:'paddle'};
+function encounterSound(label){const k=Object.keys(SOUND_FOR).find(k=>(label||'').includes(k));if(!k)return;const n=SOUND_FOR[k];if(n==='boing')SFX.boing(k==='boing');else if(n==='pop')SFX.pop(k==='bug'?0:2);else SFX[n]()}
 function awardPoints(amount,label,x=frog.x,y=frog.y){
+  encounterSound(label);
   // Chains: every further event in the same launch is worth more (x2, x3...). Swim strokes and penalties don't chain.
-  if(amount>0&&!/stroke|totem|cup/.test(label||'')){const bug=/bug/.test(label||'');if(!bug)combo=Math.min(CHAIN_MAX,combo+1);const m=Math.max(1,combo);if(m>1){const base=amount;amount*=m;label=(label||'+'+base).replace(/^\+\d+/,'+'+amount)+' ×'+m}}
+  if(amount>0&&!/stroke|totem|cup/.test(label||'')){const bug=/bug/.test(label||'');if(!bug)combo=Math.min(CHAIN_MAX,combo+1);const m=1+.5*Math.max(0,combo-1);if(m>1){const base=amount;amount=Math.round(amount*m/5)*5;label=(label||'+'+base).replace(/^\+\d+/,'+'+amount)+' ×'+m}}
   const before=points;points=Math.max(0,points+amount);
   const applied=points-before;
   document.querySelector('#points').textContent=points;
@@ -451,7 +454,7 @@ function triggerSand(){
 let pendingLaunch=null;const LAUNCH_BEAT=1.1;
 function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;cineHold=1}
 function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
-function launchNow(override){const v=override;if(!v||v.pull<=0)return;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
+function launchNow(override){const v=override;if(!v||v.pull<=0)return;SFX.launch();snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
   releaseLaunch(dt);
   clock+=dt;
@@ -481,9 +484,11 @@ function update(dt){
     blast.height=(blast.kind==='hawk'?230:blast.kind==='pad'?34:blast.kind==='whirl'?80:blast.kind==='croc'?90:blast.kind==='mine'?135:blast.kind==='drum'?105:blast.kind==='net'?95:blast.kind==='snack'?30:90)*Math.sin(Math.PI*blast.time/blast.duration);
     if(blast.time>=blast.duration){
       eventFlight=null;
+      if(blast.kind==='snack')SFX.buzzOff();
       if(inCup()){moving=false;win()}
       else{
         const landingWater=waterAt(frog);
+        if(landingWater<0)SFX.land(sandAt(frog)>=0,1);
         if(landingWater>=0)landOnWater(blast.vel,landingWater);
         else if(!triggerSand()&&!triggerThorns()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
       }
@@ -542,6 +547,7 @@ function update(dt){
         if(prog>=1){
           shot.height=0;
           const landingWater=waterAt(frog);
+          if(landingWater<0)SFX.land(sandAt(frog)>=0,hop);
           if(landingWater>=0)landOnWater(shot.vel,landingWater);
           else if(triggerSand()||triggerThorns()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
             // A course event replaces this hop before ordinary bounce resolution.
@@ -572,6 +578,7 @@ function update(dt){
 }
 let camBoost=1,cineHold=0;const CINE_ZOOM=1.4,CINE_ABS=1.0;
 function win(){
+  SFX.cup();
   won=true;winTime=0;winFrom={...frog};haptic(true);
   clearTimeout(winTimer);holedOut();
 }
@@ -684,6 +691,7 @@ function updateHud(){
 // Turn hand-off: a card names whose turn it is while the camera glides over to their frog; nobody can shoot until it clears.
 let turnIntro=0;const TURN_INTRO=2.0;
 function announceTurn(p){
+  SFX.turn();
   turnIntro=TURN_INTRO;const c=$('turn-card');
   c.querySelector('.dot').style.background=SKINS[p.skin].dot;c.querySelector('.who').textContent=p.cpu?`${p.name}'s turn`:'Your turn';
   c.querySelector('.sub').textContent=`${roundTotal(p)+(p.points||0)} points · shot ${(p.strokes||0)+1}`;
@@ -900,15 +908,48 @@ function holeFinished(){
     const ranked=round.players.map(p=>({p,t:roundTotal(p)})).sort((a,b)=>b.t-a.t);
     $('result-round').innerHTML=`<div class="rt-head">Round after ${levelIndex+1} of ${roundHoles.length}</div>`+ranked.map((r,i)=>`<div class="rt-row${r.p.cpu?'':' me'}"><span class="rt-place">${i+1}</span><i class="dot" style="background:${SKINS[r.p.skin].dot}"></i><span class="rt-name">${r.p.name}</span><b class="rt-total">${r.t}</b></div>`).join('');
     $('result-round').classList.remove('hidden');
-    const last=levelIndex>=roundHoles.length-1;next.textContent=last?'See final score':`Next: Hole ${levelIndex+2}`;next.onclick=last?showFinal:()=>playHole(levelIndex+1);
+    const last=levelIndex>=roundHoles.length-1;next.textContent=`Next: Hole ${levelIndex+2}`;next.onclick=()=>playHole(levelIndex+1);next.classList.toggle('hidden',last);$('result-wait').classList.toggle('hidden',!last);
+    if(last){const bar=$('result-wait').querySelector('i');bar.style.transition='none';bar.style.width='0%';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition='width 3.2s linear';bar.style.width='100%'}));clearTimeout(window.__toFinal);window.__toFinal=setTimeout(showCeremony,3400)}
     again.classList.add('hidden');title.classList.add('hidden');
   }else{
-    card.classList.add('hidden');$('result-round').classList.add('hidden');next.textContent='Play again';next.onclick=()=>practiceHole(levelIndex);
+    card.classList.add('hidden');$('result-round').classList.add('hidden');$('result-wait').classList.add('hidden');next.classList.remove('hidden');next.textContent='Play again';next.onclick=()=>practiceHole(levelIndex);
     again.textContent='Choose another hole';again.classList.remove('hidden');again.onclick=showPractice;
     title.classList.remove('hidden');title.onclick=showTitle;
   }
   openScreen('result-screen');
 }
+// ===== Results ceremony: "And the results…", scores count up, a drum roll, then the winner takes the stage =====
+function frogFace(skin,big){const c=SKINS[skin];return `<div class="cf${big?' big':''}" style="--b:${c.body};--l:${c.limbDark};--k:${c.bump}"><i class="e l"></i><i class="e r"></i><i class="m"></i></div>`}
+function showCeremony(){
+  if(!round)return;
+  const me=round.players[0],multi=round.players.length>1,list=round.players.map((p,i)=>({p,i,t:roundTotal(p)}));
+  const ranked=[...list].sort((a,b)=>b.t-a.t),top=ranked[0],tie=multi&&ranked[1].t===top.t;
+  const best=load(BEST_KEY,null);round.badges=[];if(best==null||roundTotal(me)>best){save(BEST_KEY,roundTotal(me));if(best!=null)round.badges.push('New best round')}
+  save(ROUND_KEY,null);
+  const st=$('cer-stage');
+  st.innerHTML=list.map(x=>`<div class="cer-col" data-i="${x.i}">${frogFace(x.p.skin)}<div class="cer-name">${x.p.cpu?x.p.name:'You'}</div><div class="cer-score" data-t="${x.t}">0</div></div>`).join('');
+  $('cer-title').textContent=multi?'And the results are in…':'Round complete';$('cer-win').textContent='';$('cer-win').className='cer-win';
+  $('cer-actions').classList.add('hidden');$('confetti').innerHTML='';openScreen('ceremony-screen');
+  const T=(ms,f)=>setTimeout(()=>{if(!$('ceremony-screen').classList.contains('hidden'))f()},ms);
+  T(700,()=>st.classList.add('show'));
+  // Count every score up together.
+  T(1300,()=>{const els=[...st.querySelectorAll('.cer-score')],t0=performance.now(),D=1900;(function tick(){const u=Math.min(1,(performance.now()-t0)/D),e=1-(1-u)**3;for(const el of els)el.textContent=Math.round(+el.dataset.t*e);if(Math.floor(u*24)!==Math.floor((u-.02)*24))SFX.tick();if(u<1)requestAnimationFrame(tick)})()});
+  T(3500,()=>{$('cer-win').textContent=multi?'The winner is…':'Your score';$('cer-win').classList.add('show');if(multi){let n=0;const roll=setInterval(()=>{SFX.tick();if(++n>14)clearInterval(roll)},70)}});
+  T(4800,()=>{
+    const w=$('cer-win');
+    if(multi&&!tie){const col=st.querySelector(`[data-i="${top.i}"]`);col.classList.add('winner');col.insertAdjacentHTML('afterbegin','<div class="crown"></div>');for(const c of st.querySelectorAll('.cer-col:not(.winner)'))c.classList.add('dim');w.textContent=top.p.cpu?`${top.p.name} wins!`:'You win!'}
+    else if(tie){w.textContent="It's a tie!"}
+    else{w.textContent=`${roundTotal(me)} points`+(round.badges.length?' · new best!':'')}
+    w.classList.add('pop');SFX.win();
+    throwConfetti(multi&&!tie?top.p.skin:null);
+  });
+  T(6200,()=>$('cer-actions').classList.remove('hidden'));
+}
+function throwConfetti(skin){
+  const box=$('confetti'),cols=[PAL.lime,PAL.pink,PAL.orange,'#7fe9ff','#9b7bff',PAL.cream];if(skin!=null)cols.push(SKINS[skin].dot,SKINS[skin].dot);
+  box.innerHTML=Array.from({length:70},()=>{const x=Math.random()*100,d=1.6+Math.random()*1.8,dl=Math.random()*.6,r=Math.random()*360,c=cols[Math.floor(Math.random()*cols.length)];return `<i style="left:${x}%;background:${c};animation-duration:${d}s;animation-delay:${dl}s;transform:rotate(${r}deg)"></i>`}).join('');
+}
+$('cer-card').onclick=showFinal;$('cer-again').onclick=()=>newRound(load(SETUP_KEY,{cpus:1,level:'normal'}));$('cer-title-btn').onclick=showTitle;
 function showFinal(){
   const ranked=round.players.map(p=>({...p,total:roundTotal(p)})).sort((a,b)=>b.total-a.total),me=round.players[0],myTotal=roundTotal(me),multi=round.players.length>1;
   const w=$('final-word');
@@ -916,10 +957,8 @@ function showFinal(){
   else{w.textContent=`${myTotal} points`;w.classList.remove('over')}
   const encTotal=me.card.reduce((a,r)=>a+(r?r.p:0),0),cupTotal=me.card.reduce((a,r)=>a+(r?r.cup||0:0),0);
   $('final-strokes').textContent=encTotal;$('final-par').textContent=cupTotal;$('final-points').textContent=myTotal;
-  const best=load(BEST_KEY,null),badges=[];if(best==null||myTotal>best){save(BEST_KEY,myTotal);if(best!=null)badges.push('New best round')}
-  $('final-badges').innerHTML=badges.map(b=>`<span class="badge">${b}</span>`).join('');
+  $('final-badges').innerHTML=(round.badges||[]).map(b=>`<span class="badge">${b}</span>`).join('');
   $('final-card').innerHTML=scorecardHTML();
-  save(ROUND_KEY,null);
   $('final-again').onclick=()=>newRound(load(SETUP_KEY,{cpus:round.players.length-1,level:'normal'}));
   openScreen('final-screen');
 }
@@ -935,7 +974,7 @@ document.getElementById('menu-button').addEventListener('click',()=>{$('scorecar
 function extrasFor(L){
   if(L._extras)return L._extras;
   if(L.extras){const r=rng(4242+levelIndex),bugs=[];for(const [cx,cy,n] of L.extras.swarms||[])for(let k=0;k<n;k++){const a=r()*Math.PI*2,d=12+r()*46,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*OVAL;if(inside(x,y))bugs.push({x,y,ph:r()*6,eaten:false})}
-    const b=bounds(),free=(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>80;
+    const b=bounds(),free=(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>80;L._extrasPre=[...(L.extras.shrooms||[]).map(([x,y])=>({x,y})),...(L.extras.thorns||[]).map(([x,y])=>({x,y})),...(L.extras.swarms||[]).map(([x,y])=>({x,y}))];
     return L._extras={bugs,shrooms:(L.extras.shrooms||[]).map(([x,y])=>({x,y,hitAt:-9})),thorns:(L.extras.thorns||[]).map(([x,y])=>({x,y,seed:r()*9})),orbs:makeOrbs(L,r,b,free),coconuts:makeCoconuts(L,r,b,free)}}
   const r=rng(9001+levelIndex*77),b=bounds(),md=meadow(),onFair=(x,y)=>md?md.at(x,y)<-10:true;
   const free=(x,y,pad)=>inside(x,y)&&edgeDistance(course,x,y)>pad&&waterAt({x,y})<0&&sandAt({x,y})<0&&Math.hypot(x-L.hole.x,y-L.hole.y)>140&&Math.hypot(x-L.start.x,y-L.start.y)>160&&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+30});
@@ -945,6 +984,7 @@ function extrasFor(L){
   const bugs=[];for(const c of swarmCentres){const n=4+Math.floor(r()*4);for(let k=0;k<n;k++){const a=r()*Math.PI*2,d=12+r()*46,x=c.x+Math.cos(a)*d,y=c.y+Math.sin(a)*d*OVAL;if(inside(x,y))bugs.push({x,y,ph:r()*6,eaten:false})}}
   const shrooms=pick(Math.round(area*1.3),(x,y)=>free(x,y,60)&&(md?md.at(x,y)<20:true),230,swarmCentres).map(p=>({...p,hitAt:-9}));
   const thorns=pick(Math.round(area*1.1),(x,y)=>free(x,y,60)&&(md?!onFair(x,y)&&md.at(x,y)<160:true),240,[...swarmCentres,...shrooms]).map(p=>({...p,seed:r()*9}));
+  L._extrasPre=[...shrooms,...thorns,...swarmCentres];
   const orbs=makeOrbs(L,r,b,(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>70&&Math.hypot(x-L.start.x,y-L.start.y)>150),coconuts=makeCoconuts(L,r,b,(x,y)=>free(x,y,90)&&onFair(x,y));
   return L._extras={bugs,shrooms,thorns,orbs,coconuts};
 }
@@ -952,7 +992,7 @@ const extras=()=>extrasFor(levels[levelIndex]);
 function resetExtras(){const L=levels[levelIndex];if(!L._extras)return;for(const g of L._extras.bugs)g.eaten=false;for(const o of L._extras.orbs)o.taken=false;for(const c of L._extras.coconuts)c.cracked=false}
 function eatBugs(from){
   if(mode==='title')return;
-  for(const g of extras().bugs){if(g.eaten||segD(g,from,frog)>22)continue;g.eaten=true;awardPoints(30,'+30 bug',g.x,g.y-20);
+  for(const g of extras().bugs){if(g.eaten||segD(g,from,frog)>22)continue;g.eaten=true;SFX.buzzOff();awardPoints(30,'+30 bug',g.x,g.y-20);
     for(let k=0;k<6;k++)particles.push({x:g.x,y:g.y-14,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90,life:.45,color:'#eaff7a'})}
 }
 let lastShroom=null;
@@ -983,9 +1023,17 @@ function drawExtrasGround(){
   for(const s of ex.shrooms){if(!onScreen(r,s.x,s.y,60))continue;const t=clock-s.hitAt,squ=t<.35?1-.35*Math.sin(t/.35*Math.PI):1;
     ctx.save();ctx.translate(s.x,s.y);
     ctx.beginPath();ctx.ellipse(0,2,30,30*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.5)';ctx.fill();
-    ctx.fillStyle='#f2e6ff';ctx.fillRect(-6,-10*squ,12,10*squ+2);
-    ctx.beginPath();ctx.ellipse(0,-12*squ,28,17*squ,0,Math.PI,0);ctx.ellipse(0,-12*squ,28,6,0,0,Math.PI);ctx.fillStyle=PAL.pink;ctx.shadowColor=PAL.pink;ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;
-    for(const [x,y,rr] of [[-12,-19,4],[3,-24,3.4],[14,-17,3.6],[-2,-15,2.4]])circle(x,y*squ+12*(1-squ)*0,rr,'#ffe3f2');
+    const H=26*squ,ry=9;                      // cap rim sits H above the ground; rim is an ellipse seen from above
+    ctx.fillStyle='#e9dcff';ctx.beginPath();ctx.moveTo(-7,0);ctx.lineTo(-6,-H+2);ctx.lineTo(6,-H+2);ctx.lineTo(7,0);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.ellipse(0,0,7,7*OVAL*.6,0,0,Math.PI*2);ctx.fill();
+    // underside (gills) peeks out below the rim
+    ctx.beginPath();ctx.ellipse(0,-H,28,ry,0,0,Math.PI*2);ctx.fillStyle='#8a2e66';ctx.fill();
+    ctx.beginPath();ctx.ellipse(0,-H+2,20,ry*.6,0,0,Math.PI*2);ctx.fillStyle='#5e1f47';ctx.fill();
+    // dome: front half of the rim ellipse plus a rounded top
+    ctx.beginPath();ctx.ellipse(0,-H,28,ry,0,Math.PI,0,true);ctx.ellipse(0,-H-1,28,20*squ,0,0,Math.PI,true);ctx.closePath();
+    ctx.fillStyle=PAL.pink;ctx.shadowColor=PAL.pink;ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.ellipse(-8,-H-12*squ,9,4,-.4,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fill();
+    for(const [x,y,rr] of [[-14,-6,3.6],[2,-13,3.2],[14,-5,3.4],[-3,-3,2.2],[9,-15,2]])circle(x,-H+y*squ,rr,'#ffe3f2');
     ctx.restore()}
 }
 function drawBugs(){
@@ -1006,7 +1054,7 @@ function trySnack(){
     for(const h of bugs){const along=(h.x-frog.x)*ux+(h.y-frog.y)*uy;if(along<-5||along>SNACK_RANGE+30)continue;const off=Math.abs((h.x-frog.x)*-uy+(h.y-frog.y)*ux);if(off<16){n++;far=Math.max(far,along)}}
     if(!best||n>best.n||(n===best.n&&d<best.d))best={n,d,ux,uy,far,g}}
   const dx=best.ux,dy=best.uy,dist=best.far+14,duration=.7,cx=frog.x+dx*best.far,cy=frog.y+dy*best.far,d=1;
-  snackHops++;heading=Math.atan2(dy,dx)+Math.PI/2;
+  snackHops++;heading=Math.atan2(dy,dx)+Math.PI/2;SFX.buzzOn();
   eventFlight={kind:'snack',notice:{x:best.g.x,y:best.g.y},wait:1.0,time:0,duration,vel:{x:dx*dist/duration,y:dy*dist/duration},height:0,spin:0};
   shot=null;moving=true;hint.textContent='Snack!';
   return true;
@@ -1027,7 +1075,7 @@ function makeOrbs(L,r,b,free){
 }
 function makeCoconuts(L,r,b,free){
   if(L.extras&&L.extras.coconuts)return L.extras.coconuts.map(([x,y])=>({x,y,cracked:false,crackAt:-9}));
-  const out=[];for(let t=0;t<400&&out.length<3;t++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(free(x,y)&&out.every(o=>Math.hypot(o.x-x,o.y-y)>700))out.push({x,y,cracked:false,crackAt:-9})}
+  const others=L._extrasPre||[],out=[];for(let t=0;t<600&&out.length<3;t++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(free(x,y)&&out.every(o=>Math.hypot(o.x-x,o.y-y)>700)&&others.every(o=>Math.hypot(o.x-x,o.y-y)>90)&&![...targets,...drums,...nets,...mines].some(o=>Math.hypot(o.x-x,o.y-y)>0&&Math.hypot(o.x-x,o.y-y)<90))out.push({x,y,cracked:false,crackAt:-9})}
   return out;
 }
 function popOrbs(from){
@@ -1072,6 +1120,72 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
+// ===== Sound: everything is synthesised with Web Audio (no files) =====
+const SFX=(()=>{
+  let ac=null,master=null,sfxBus=null,musicBus=null,on=true,musicOn=true,buzz=null,music=null,noiseBuf=null;
+  try{on=localStorage.getItem('glow-frog-sound')!=='off';musicOn=localStorage.getItem('glow-frog-music')!=='off'}catch(e){}
+  function init(){
+    if(ac)return ac.state==='suspended'&&ac.resume();
+    try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC();
+    master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
+    sfxBus=ac.createGain();sfxBus.gain.value=on?.7:0;sfxBus.connect(master);
+    musicBus=ac.createGain();musicBus.gain.value=musicOn?.22:0;musicBus.connect(master);
+    noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    if(musicOn)startMusic();
+  }
+  for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,init,{passive:true});
+  const t0=()=>ac.currentTime;
+  function tone({f=440,f2,type='sine',dur=.15,vol=.3,at=0,attack=.005,bus=sfxBus,q}){
+    if(!ac)return;const t=t0()+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
+    let node=o;if(q){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=q;o.connect(fl);node=fl}node.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.05);
+  }
+  function noise({dur=.2,vol=.3,at=0,type='bandpass',f=1200,f2,Q=1,attack=.005,bus=sfxBus}){
+    if(!ac)return;const t=t0()+at,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);fl.Q.value=Q;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(fl);fl.connect(g);g.connect(bus);s.start(t,Math.random()*.5);s.stop(t+dur+.05);
+  }
+  const api={
+    launch(){noise({f:500,f2:2600,dur:.32,vol:.22,Q:.8,attack:.04});tone({f:180,f2:420,type:'triangle',dur:.22,vol:.18})},
+    land(sand,hop=0){if(sand){noise({type:'lowpass',f:700,dur:.16,vol:.32});tone({f:110,f2:70,type:'sine',dur:.12,vol:.2})}else{const f=hop===0?330:hop===1?420:520;tone({f,f2:f*.55,type:'sine',dur:.14,vol:.32});tone({f:f*2,f2:f,type:'triangle',dur:.06,vol:.08})}},
+    pop(v=1){const f=500+v*180;tone({f,f2:f*2.2,type:'sine',dur:.08,vol:.25});noise({f:3500,dur:.05,vol:.1,Q:2})},
+    lock(){tone({f:880,type:'square',dur:.05,vol:.07,q:2400});tone({f:1320,type:'square',dur:.06,vol:.06,at:.05,q:2400})},
+    meter(perfect){if(perfect){[1047,1319,1568].forEach((f,i)=>tone({f,type:'triangle',dur:.18,vol:.14,at:i*.05}))}else tone({f:660,f2:500,type:'triangle',dur:.12,vol:.14})},
+    crack(){noise({f:1800,dur:.07,vol:.35,Q:3});noise({f:900,dur:.12,vol:.25,at:.05,Q:2});tone({f:240,f2:120,type:'triangle',dur:.12,vol:.2,at:.03});[880,1175,1568].forEach((f,i)=>tone({f,type:'sine',dur:.2,vol:.1,at:.18+i*.06}))},
+    splash(){noise({type:'lowpass',f:2400,f2:300,dur:.55,vol:.38,attack:.01});tone({f:300,f2:90,dur:.25,vol:.15})},
+    paddle(){noise({type:'bandpass',f:900,dur:.12,vol:.07,Q:1.5})},
+    cup(){noise({type:'lowpass',f:2000,f2:400,dur:.35,vol:.22});[784,988,1175,1568,1976].forEach((f,i)=>tone({f,type:'triangle',dur:.35,vol:.12,at:.12+i*.07}));noise({type:'highpass',f:6000,dur:.6,vol:.05,at:.2})},
+    drum(){tone({f:150,f2:70,dur:.25,vol:.4});noise({f:300,dur:.1,vol:.15})},
+    boing(high){const f=high?260:180;tone({f,f2:f*2.6,type:'sine',dur:.28,vol:.25});tone({f:f*1.5,f2:f*3.5,type:'triangle',dur:.2,vol:.08})},
+    ouch(){tone({f:520,f2:300,type:'sawtooth',dur:.15,vol:.08,q:1800});noise({f:2500,dur:.08,vol:.12,Q:4})},
+    boom(){noise({type:'lowpass',f:900,f2:120,dur:.6,vol:.5});tone({f:90,f2:40,dur:.5,vol:.35})},
+    hiss(){noise({type:'highpass',f:4000,dur:.5,vol:.12,attack:.08})},
+    whoosh(){noise({f:400,f2:1800,dur:.4,vol:.15,Q:.7,attack:.1})},
+    turn(){tone({f:660,type:'sine',dur:.14,vol:.1});tone({f:990,type:'sine',dur:.2,vol:.1,at:.1})},
+    win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone({f,type:'triangle',dur:.25,vol:.13,at:i*.12}))},
+    tick(){tone({f:1400,type:'square',dur:.025,vol:.04,q:3000})},
+    buzzOn(){if(!ac||buzz||!on)return;const o=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=190;l.frequency.value=23;lg.gain.value=.025;l.connect(lg);lg.connect(g.gain);fl.type='bandpass';fl.frequency.value=1100;fl.Q.value=2.5;g.gain.setValueAtTime(0,t0());g.gain.linearRampToValueAtTime(.04,t0()+.25);o.connect(fl);fl.connect(g);g.connect(sfxBus);o.start();l.start();buzz={o,l,g}},
+    buzzOff(){if(!buzz)return;const b=buzz;buzz=null;b.g.gain.cancelScheduledValues(t0());b.g.gain.setValueAtTime(b.g.gain.value,t0());b.g.gain.linearRampToValueAtTime(0,t0()+.15);b.o.stop(t0()+.2);b.l.stop(t0()+.2)},
+    setSound(v){on=v;try{localStorage.setItem('glow-frog-sound',v?'on':'off')}catch(e){}if(sfxBus)sfxBus.gain.value=v?.7:0;if(!v)api.buzzOff()},
+    setMusic(v){musicOn=v;try{localStorage.setItem('glow-frog-music',v?'on':'off')}catch(e){}if(musicBus)musicBus.gain.value=v?.22:0;if(v&&ac&&!music)startMusic()},
+    get sound(){return on},get musicOn(){return musicOn}
+  };
+  // Background music: a gentle tiki-lounge loop (marimba over a soft bass and shaker), generated on the fly.
+  function startMusic(){
+    if(!ac||music)return;const bpm=96,beat=60/bpm,scale=[0,2,4,7,9,12,14,16],root=220;let step=0,next=t0()+.1;
+    const chords=[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],mel=[0,2,4,2,5,4,2,0, 4,5,7,5,4,2,0,2, 2,4,5,7,9,7,5,4, 4,2,0,2,4,2,0,-1];
+    const note=(semi,at,dur,vol,type)=>tone({f:root*Math.pow(2,semi/12),type,dur,vol,at:at-t0(),attack:.004,bus:musicBus});
+    music=setInterval(()=>{
+      while(next<t0()+.4){const bar=Math.floor(step/8)%4,ch=chords[bar],i=step%8;
+        if(i%4===0)note(ch[0]-24,next,beat*1.8,.5,'sine');
+        if(i===2||i===6)note(ch[1]-12,next,beat*.6,.18,'triangle');
+        const m=mel[step%32];if(m>=0&&(i%2===0||Math.random()<.35))note(scale[m%scale.length],next,beat*.45,.22,'sine'),note(scale[m%scale.length]+12,next,beat*.2,.06,'triangle');
+        noise({type:'highpass',f:7000,dur:.05,vol:i%2?.05:.08,at:next-t0(),bus:musicBus});
+        step++;next+=beat/2}
+    },120);
+  }
+  return api;
+})();
 // ===== Firing style: target + power meter (optional) =====
 // Drag anywhere to slide the target (relative, like an invisible joystick), tap to lock it,
 // then tap again as the meter swings. Top of the meter is full power: you land on the target.
@@ -1105,6 +1219,7 @@ function targetStep(dt){
   if(on){const v=cm?(cm.val||0):meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%'}
 }
 function fireTarget(){
+  SFX.meter(meterValue()>=FULL_ZONE);
   const v=meterValue(),perfect=v>=FULL_ZONE,m=perfect?1:v*MISS_POWER,dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);
   if(D<4){tgtPhase='aim';return}
   const want=D*m;let lo=0,hi=1;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(firstHop(mid)<want)lo=mid;else hi=mid}
@@ -1122,7 +1237,7 @@ function targetMove(e){
 function targetUp(cancel){
   if(!tap)return;const quick=!tap.moved&&performance.now()-tap.t<400;tap=null;
   if(cancel||!quick||!tgt)return;
-  if(tgtPhase==='aim'){tgtPhase='meter';meterT=0;haptic()}
+  if(tgtPhase==='aim'){tgtPhase='meter';meterT=0;haptic();SFX.lock()}
   else fireTarget();
 }
 // Shot preview: where a perfect tap goes after the target (the bounces) and which orbs it pops on the way.
@@ -1165,6 +1280,7 @@ function setFireMode(m){fireMode=m;try{localStorage.setItem('glow-frog-fire',m)}
   for(const b of document.querySelectorAll('[data-fire]'))b.setAttribute('aria-pressed',String(b.dataset.fire===m));$('target-size-row').classList.toggle('hidden',m!=='target')}
 {const z=$('target-size'),o=$('target-size-value'),show=()=>o.textContent=targetSize.toFixed(2)+'×';z.value=targetSize;show();const mp=$('menu'),pk=on=>mp.classList.toggle('peek',on);for(const ev of ['pointerdown','touchstart'])z.addEventListener(ev,()=>pk(true),{passive:true});for(const ev of ['pointerup','pointercancel','touchend','change'])z.addEventListener(ev,()=>pk(false));z.addEventListener('input',()=>{targetSize=Number(z.value);show();try{localStorage.setItem('glow-frog-target-size',String(targetSize))}catch(e){}})}
 for(const b of document.querySelectorAll('[data-fire]'))b.onclick=()=>setFireMode(b.dataset.fire);
+{const so=$('sound'),mu=$('music');so.checked=SFX.sound;mu.checked=SFX.musicOn;so.addEventListener('change',()=>SFX.setSound(so.checked));mu.addEventListener('change',()=>SFX.setMusic(mu.checked))}
 setFireMode(fireMode);
 function pointerDistance(){const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 function pointerCenter(){const [a,b]=[...pointers.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
@@ -1787,6 +1903,7 @@ function tryWhirl(){
   return false;
 }
 function landOnWater(vel,idx){
+  SFX.splash();
   const sp=Math.hypot(vel.x,vel.y)||1,dx0=vel.x/sp,dy0=vel.y/sp;
   if(tryCroc(dx0,dy0))return;
   if(tryWhirl())return;
