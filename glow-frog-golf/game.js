@@ -1218,39 +1218,43 @@ const SFX=(()=>{
     _offline(c,b=0){ac=c;base=b;master=c.createGain();master.gain.value=.9;master.connect(c.destination);sfxBus=c.createGain();sfxBus.gain.value=.7;sfxBus.connect(master);musicBus=c.createGain();musicBus.gain.value=.22;musicBus.connect(master);noiseBuf=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;music=null},
     _base(b){base=b},_music(sec){startMusic(sec);music=null},_stop(){clearInterval(music);music=null}
   };
-  // Background music: "Moonlit Lagoon" — 80 bpm, slow pads, round bass, soft bells, backbeat drum, bongos and shaker,
-  // through a 2.1 kHz low-pass, a long reverb and a soft echo. Settings come from the music sketch.
-  const SONG={bpm:80,master:.40,vol:{pads:1,bass:1,bells:.35,drums:1,bongos:1,shaker:.8},drums:[4,12],bongos:[2,8],shaker:[0,2,4,6,8,10,12,14],reverb:.28,decay:3.4,echo:.45,feedback:.35,brightness:2100,attack:.7};
+  // Background music: "Moonlit Lagoon" — Zach's track, ported note-for-note from moonlit-lagoon.js
+  // (same chords, bass, bell melody, drums, shaker, reverb, echo and settings), played through the game's music bus.
+  const SONG={bpm:80,master:40,volume:{pads:100,bass:100,bells:100,drums:100,bongos:100,shaker:100},
+    patterns:{drums:[0,8],bongos:[],shaker:[0,8]},reverb:28,decay:3.4,echo:45,feedback:35,brightness:2100,attack:700,density:100,bellOctave:0,wave:'sine'};
+  const M_CHORDS=[[57,60,64,67,71],[53,57,60,64,67],[55,59,62,65,69],[52,56,59,62,65]],M_BASS=[45,41,43,40],
+    M_MELODY=[76,null,79,null,null,83,81,null,79,null,null,76,74,null,72,null,72,null,76,null,79,null,81,null,null,79,76,null,74,null,72,null,74,null,77,null,81,null,79,null,77,null,74,null,71,null,69,null,71,null,76,null,77,null,74,null,71,null,null,68,71,null,76,null];
+  // The track was made to play straight to the speakers at master 40; the music bus sits at .22 under a .9 master,
+  // so lift it back to the level it was written at (the Music switch still mutes it).
+  const SONG_LEVEL=1/(.22*.9);
   function startMusic(offlineUntil){
     if(!ac||music)return;
-    // FX chain: everything -> low-pass -> dry + reverb + echo -> music bus
-    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=SONG.brightness;lp.Q.value=.5;
-    const out=ac.createGain();out.gain.value=SONG.master*4;out.connect(musicBus);
-    const dry=ac.createGain();dry.gain.value=1;lp.connect(dry);dry.connect(out);
-    const conv=ac.createConvolver(),len=Math.floor(ac.sampleRate*SONG.decay),ir=ac.createBuffer(2,len,ac.sampleRate);
-    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
-    conv.buffer=ir;const wet=ac.createGain();wet.gain.value=SONG.reverb*1.6;lp.connect(conv);conv.connect(wet);wet.connect(out);
-    const dl=ac.createDelay(2),fb=ac.createGain(),ew=ac.createGain();dl.delayTime.value=60/SONG.bpm*.75;fb.gain.value=SONG.feedback;ew.gain.value=SONG.echo*.6;
-    lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(ew);ew.connect(out);
-    const bus=lp,step16=60/SONG.bpm/4;let step=0,next=t0()+.15;
-    // Dmaj7 · Bm9 · Gmaj7 · A6 — warm, unhurried lagoon changes (semitones from D3)
-    const chords=[[0,4,7,11],[-3,0,4,7,11],[-7,-3,0,4],[-5,-1,2,4]],bassR=[0,-3,-7,-5],D3=146.83;
-    const hz=s=>D3*Math.pow(2,s/12);
-    const play=(f,at,dur,vol,type,attack)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+attack);g.gain.setTargetAtTime(0,at+Math.max(attack,dur*.6),dur*.35);o.connect(g);g.connect(bus);o.start(at);o.stop(at+dur*2+1)};
-    const bell=(f,at,vol)=>{play(f,at,1.6,vol,'sine',.004);play(f*2.76,at,.5,vol*.25,'sine',.002);play(f*5.4,at,.2,vol*.08,'sine',.001)};
-    const hit=(at,f,dur,vol,type='bandpass',Q=1)=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.value=f;fl.Q.value=Q;g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0005,at+dur);s.connect(fl);fl.connect(g);g.connect(bus);s.start(at,Math.random()*.5);s.stop(at+dur+.05)};
-    const thump=(at,f0,f1,dur,vol)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+dur);g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0005,at+dur);o.connect(g);g.connect(bus);o.start(at);o.stop(at+dur+.05)};
-    let bellNote=0;
+    const s=SONG,comp=ac.createDynamicsCompressor(),out=ac.createGain(),mGain=ac.createGain();
+    out.gain.value=SONG_LEVEL;mGain.gain.value=s.master/100;mGain.connect(comp);comp.connect(out);out.connect(musicBus);
+    const wet=ac.createGain(),delay=ac.createDelay(2),feedback=ac.createGain(),filter=ac.createBiquadFilter(),echo=ac.createGain();
+    filter.type='lowpass';filter.frequency.value=s.brightness;delay.delayTime.value=60/s.bpm*.75;feedback.gain.value=s.feedback/100;echo.gain.value=s.echo/100;
+    wet.connect(delay);delay.connect(filter);filter.connect(feedback);feedback.connect(delay);filter.connect(echo);echo.connect(mGain);
+    const reverb=ac.createConvolver(),len=Math.floor(ac.sampleRate*s.decay),imp=ac.createBuffer(2,len,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=imp.getChannelData(c);for(let j=0;j<len;j++)d[j]=(Math.random()*2-1)*(1-j/len)**3}
+    reverb.buffer=imp;const rg=ac.createGain();rg.gain.value=s.reverb/100;wet.connect(reverb);reverb.connect(rg);rg.connect(mGain);
+    const voices={};for(const k of ['pads','bass','bells','drums','bongos','shaker']){const g=ac.createGain(),send=ac.createGain();g.gain.value=send.gain.value=s.volume[k]/100;g.connect(mGain);send.connect(wet);g.send=send;voices[k]=g}
+    const noise=ac.createBuffer(1,Math.ceil(ac.sampleRate*.12),ac.sampleRate);{const d=noise.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=Math.random()*2-1}
+    const tone=(k,n,t,d,v,type='sine',attack=.02,space=.3,detune=0)=>{const o=ac.createOscillator(),g=ac.createGain(),send=ac.createGain();o.type=type;o.frequency.value=440*2**((n-69)/12);o.detune.value=detune;o.connect(g);g.connect(voices[k]);g.connect(send);send.gain.value=space;send.connect(voices[k].send);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(attack,d*.8));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.03);o.onended=()=>{o.disconnect();g.disconnect();send.disconnect()}};
+    const drum=(k,t,f,v,d)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.5,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(voices[k]);o.start(t);o.stop(t+d);o.onended=()=>{o.disconnect();g.disconnect()}};
+    const shake=t=>{const o=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();o.buffer=noise;f.type='bandpass';f.frequency.value=3900;f.Q.value=.7;o.connect(f);f.connect(g);g.connect(voices.shaker);g.gain.setValueAtTime(.0175,t);g.gain.exponentialRampToValueAtTime(.0001,t+.1);o.start(t);o.stop(t+.11);o.onended=()=>{o.disconnect();f.disconnect();g.disconnect()}};
+    let step=0,next=t0()+.08;
     const sched=until=>{
-      while(next<until){const s16=step%16,bar=Math.floor(step/16)%4,ch=chords[bar],V=SONG.vol;
-        if(s16===0){for(const n of ch)play(hz(n+12),next,step16*16,.05*V.pads,'triangle',SONG.attack);play(hz(ch[0]+24),next,step16*16,.02*V.pads,'sine',SONG.attack)}
-        if(s16===0||s16===10)play(hz(bassR[bar]-12),next,step16*(s16===0?8:5),.22*V.bass,'sine',.02);
-        if(SONG.drums.includes(s16)){thump(next,150,60,.22,.35*V.drums);hit(next,1800,.12,.12*V.drums)}
-        if(SONG.bongos.includes(s16)){thump(next,s16===2?420:330,s16===2?300:240,.12,.22*V.bongos)}
-        if(SONG.shaker.includes(s16))hit(next,7500,.06,(s16%4?.05:.08)*V.shaker,'highpass',.7);
-        if(s16%4===2&&Math.random()<.85){bellNote=(bellNote+1+Math.floor(Math.random()*2))%ch.length;bell(hz(ch[bellNote]+24),next,.16*V.bells)}
-        step++;next+=step16}};
-    if(offlineUntil)sched(offlineUntil);else music=setInterval(()=>sched(t0()+.5),120);
+      if(next<t0()-.2)next=t0()+.03;
+      while(next<until){const u=60/s.bpm/4,i=step%64,b=Math.floor(i/16),p=i%16,t=next+(p%2?u*.12:0);
+        if(p===0){M_CHORDS[b].forEach((n,j)=>{tone('pads',n,t+j*.035,u*19,.065,'sine',s.attack/1000,.8,-4);tone('pads',n,t+j*.035,u*19,.065*.38,'triangle',s.attack/1000+.2,.8,5)});tone('pads',M_CHORDS[b][4]+12,t,u*18,.065*.25,'sine',1.1,1)}
+        if(p===0||p===8)tone('bass',M_BASS[b],t,u*5,.15,'sine',.08,.06);
+        let n=M_MELODY[i];if(n!=null&&p%4!==2&&((i*37+11)%100)<s.density){n+=s.bellOctave*12;tone('bells',n,t,1.5,.035,s.wave==='triangle'?'triangle':'sine',.045,.85);tone('bells',n+12,t,.25,.035*.12,'sine',.015,.9);if(s.wave==='soft bell')tone('bells',n+19,t,.4,.009,'sine',.01,.9)}
+        if(p===12)tone('pads',M_CHORDS[b][2]+12,t,u*10,.025,'sine',.6,1);
+        if(s.patterns.drums.includes(p))drum('drums',t,90,.085,.25);
+        if(s.patterns.bongos.includes(p))drum('bongos',t,220,.0275,.11);
+        if(s.patterns.shaker.includes(p))shake(t);
+        step++;next+=u}};
+    if(offlineUntil)sched(offlineUntil);else{sched(t0()+.12);music=setInterval(()=>sched(t0()+.12),25)}
   }
   return api;
 })();
