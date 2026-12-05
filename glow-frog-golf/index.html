@@ -212,6 +212,19 @@ body.on-title .turn-card{display:none}
 .confetti i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{top:110%;translate:0 0;rotate:540deg}}
 .build{margin:.6rem 0 0;text-align:center;font-size:.72rem;opacity:.45;letter-spacing:.02em}
+/* World map start screen: the logo floats over the ocean and fades once you take your first hop. */
+body.on-map .score,body.on-map .meter,body.on-map .turn-card{display:none!important}
+body.on-map .title-screen{inset:auto 0 0 0;top:0;pointer-events:none;background:linear-gradient(180deg,#07060fcc 0%,#07060f00 26%,#07060f00 80%,#07060fbb 100%);transition:background .6s}
+body.on-map .title-screen .logo{transition:opacity .6s,transform .6s}
+body.on-map .title-screen .logo .glow{font-size:clamp(34px,11vw,48px)}body.on-map .title-screen .logo .name{font-size:clamp(38px,12.5vw,54px)}
+body.on-map .title-screen .actions{pointer-events:auto;margin-bottom:60px}
+body.on-map.map-played .title-screen{background:none}
+body.on-map.map-played .title-screen .logo{opacity:0;transform:translateY(-20px)}
+body.on-map.map-played .title-screen .best{opacity:0}
+#world-screen .eyebrow{margin:0;font-size:12px;letter-spacing:.14em;color:var(--mute);font-weight:600}
+#world-screen h2{margin:2px 0 0}
+#world-screen .note{color:var(--orange)!important;margin:6px 0 4px!important}#world-screen .note:empty{display:none}
+#world-screen .btn{margin-top:10px;width:100%}
 </style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
@@ -246,6 +259,8 @@ body.on-title .turn-card{display:none}
   <label class="setting menu-zoom" id="target-size-row"><span>Target size <output id="target-size-value">0.70×</output></span><input id="target-size" type="range" min="0.3" max="1.6" step="0.05" value="0.7"></label>
   <button class="row" id="scorecard-button"><i>▤</i>Scorecard</button>
   <button class="row" id="settings-button"><i>⚙</i>Settings</button>
+  <button class="row hidden" id="menu-practice"><i>⛳</i>Practice a hole</button>
+  <button class="row hidden" id="menu-howto"><i>?</i>How to play</button>
   <button class="row" id="reset"><i>↻</i>Restart hole</button>
   <button class="row" id="quit"><i>⌂</i>Save and quit to title</button>
   <p class="build" id="build"></p>
@@ -283,15 +298,18 @@ body.on-title .turn-card{display:none}
 </div></div>
 
 <div class="title-screen" id="title-screen">
-  <div class="logo"><span class="glow">Glow</span><span class="name">Frog Golf</span><p class="tag">Four holes of blacklight tiki golf</p></div>
-  <div class="actions">
-    <button class="btn primary tall hidden" id="continue-round">Continue round<span class="sub-label" id="continue-sub"></span></button>
-    <button class="btn primary tall" id="new-round">New round<span class="sub-label">4 holes · solo or vs the computer</span></button>
-    <button class="btn ghost" id="practice">Practice a hole</button>
-    <div class="links"><button id="howto-button">How to play</button><button id="title-settings">Settings</button></div>
-    <p class="best" id="best-round"></p>
-  </div>
+  <div class="logo"><span class="glow">Glow</span><span class="name">Frog Golf</span><p class="tag">Hop to an island and land in its ring</p></div>
+  <div class="actions"><button class="btn primary hidden" id="continue-round">Continue round<span class="sub-label" id="continue-sub"></span></button><p class="best" id="best-round"></p></div>
 </div>
+
+<div class="overlay hidden screen" id="world-screen" role="dialog" aria-modal="true" aria-label="World"><div class="sign">
+  <div class="head"><div><p class="eyebrow" id="world-eyebrow">WORLD 1</p><h2 id="world-name">Tiki Island</h2></div><button class="close" data-close aria-label="Back to the map">×</button></div>
+  <p class="sub" id="world-blurb"></p>
+  <p class="note" id="world-note"></p>
+  <button class="btn primary tall hidden" id="world-continue">Continue round<span class="sub-label" id="world-continue-sub"></span></button>
+  <button class="btn primary tall" id="world-play">Play 4 holes<span class="sub-label">Solo or vs the computer</span></button>
+  <button class="btn ghost" id="world-practice">Practice a hole</button>
+</div></div>
 
 <div class="meter hidden" id="meter" aria-hidden="true"><div class="fill" id="meter-fill"></div></div>
 

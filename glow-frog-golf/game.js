@@ -170,6 +170,34 @@ const levels=[
    barriers:[]}
 
 ];
+// ===== World map: the start screen is a small ocean with one island per world =====
+// Each island is an isle in one big ocean, so the frog's own flight, landing and swimming work on it unchanged.
+// Land in an island's glowing ring to open that world. (All open for now; later each unlocks after the one before.)
+const WORLDS=[
+  {id:'tiki',name:'Tiki Island',blurb:'Blacklight tiki golf under the palms. Four holes.',c:[1700,4180],r:[440,270],seed:1,top:'#16392b',side:'#0b231b',rim:'#2c6d52',accent:'#3dffb0',
+   deco:[[-300,-40,'palm',1.1],[-220,90,'palm',.9],[290,-60,'palm',1],[330,70,'torch',1],[-120,-150,'torch',1],[150,-150,'torch',1],[220,150,'palm',.8]]},
+  {id:'desert',name:'Dune Desert',blurb:'Sand traps for days, cactus doglegs and mirages.',c:[760,3430],r:[390,250],seed:2,top:'#6a4a22',side:'#3e2a12',rim:'#a37a3e',accent:'#ffb347',
+   deco:[[-250,-40,'cactus',1.1],[230,-90,'cactus',.9],[-160,120,'cactus',.75],[260,90,'skullrock',.9],[40,170,'dune',1],[-60,-170,'dune',1]]},
+  {id:'blacksand',name:'Black Sand Beach',blurb:'Glowing lava rock and black sand under a pink surf.',c:[2640,3180],r:[380,240],seed:3,top:'#17161f',side:'#08070c',rim:'#3a3748',accent:'#ff6a3a',
+   deco:[[-240,-50,'lava',1.1],[250,-40,'lava',.9],[-150,120,'lava',.7],[200,130,'palm',.8],[-60,-160,'lava',.6]]},
+  {id:'mushroom',name:'Mushroom Forest',blurb:'Autumn woods with giant caps and crunchy leaves.',c:[1520,2560],r:[430,260],seed:4,top:'#40250f',side:'#241306',rim:'#7a4622',accent:'#ff8a3d',
+   deco:[[-300,-30,'tree',1.1],[280,-60,'tree',1],[-200,110,'bigshroom',1],[230,110,'bigshroom',.8],[-90,-160,'bigshroom',.7],[140,-170,'tree',.8],[40,170,'leaves',1]]},
+  {id:'polar',name:'Polar Point',blurb:'Ice shelves, snow drifts and slippery greens.',c:[2620,1820],r:[390,250],seed:5,top:'#7f9fb4',side:'#3f5b70',rim:'#d8f1ff',accent:'#9fe8ff',
+   deco:[[-240,-40,'igloo',1],[250,-70,'ice',1.1],[-170,120,'ice',.8],[230,110,'ice',.7],[60,-170,'ice',.6]]},
+  {id:'cliffs',name:'Emerald Cliffs',blurb:'Sheer sea cliffs, sheep fields and a stone tower.',c:[760,1600],r:[400,260],seed:6,top:'#1f4a2a',side:'#2e2c38',rim:'#4f8a55',accent:'#8dff7a',cliff:true,
+   deco:[[-250,-60,'tower',1],[240,-40,'rock',.9],[-180,110,'rock',.7],[220,120,'tuft',1],[40,-170,'tuft',1],[-40,160,'tuft',.8]]},
+  {id:'pirates',name:'Pirate Cove',blurb:'Buried treasure, a moored ship and a skull rock.',c:[1700,880],r:[420,260],seed:7,top:'#5a4222',side:'#33230f',rim:'#9a7740',accent:'#ffd23f',
+   deco:[[-280,-40,'palm',1],[260,-60,'skullrock',1.2],[-170,120,'chest',1],[200,120,'xmark',1],[-60,-170,'palm',.8]],ship:[2290,1180]}];
+function islandPoints(w){const [cx,cy]=w.c,[rx,ry]=w.r,n=14,out=[];for(let i=0;i<n;i++){const a=i/n*Math.PI*2,k=1+.09*Math.sin(a*3+w.seed*1.7)+.06*Math.sin(a*5+w.seed*.9)+.04*Math.cos(a*2+w.seed);out.push([Math.round(cx+Math.cos(a)*rx*k),Math.round(cy+Math.sin(a)*ry*k)])}return out}
+for(const w of WORLDS){w.gate={x:w.c[0],y:w.c[1]-95};w.spawn={x:w.c[0],y:w.c[1]+150}}
+const MAP_LEVEL={name:'World Map',map:true,par:0,
+  course:[{x:150,y:380},{x:1700,y:300},{x:3300,y:380},{x:3360,y:2500},{x:3300,y:4720},{x:1700,y:4800},{x:150,y:4720},{x:90,y:2500}],
+  start:{...WORLDS[0].spawn},hole:{x:-99999,y:-99999},
+  puddles:[{points:[[-3000,-3000],[7000,-3000],[7000,9000],[-3000,9000]],isles:WORLDS.map(islandPoints),_pads:[],ocean:true}],
+  targets:[],mines:[],drums:[],leaves:[],nets:[],snakes:[],sands:[],hawks:[],whirls:[],crocs:[],rocks:[],barriers:[],beds:[],
+  extras:{purples:[],coconuts:[],swarms:[],shrooms:[],thorns:[],orbs:[],geysers:[]}};
+levels.push(MAP_LEVEL);
+const MAP_INDEX=levels.length-1;
 function roundCorners(pts,R=90){
   const out=[],n=pts.length;
   for(let i=0;i<n;i++){
@@ -181,7 +209,7 @@ function roundCorners(pts,R=90){
 }
 for(const L of levels)L.course=roundCorners(L.course,110);
 for(const L of levels)for(const ch of L.rocks||[])for(let i=0;i<ch.points.length-1;i++)L.barriers.push({a:{x:ch.points[i][0],y:ch.points[i][1]},b:{x:ch.points[i+1][0],y:ch.points[i+1][1]},r:ch.r});
-const roundHoles=levels.filter(L=>!L.sandbox);
+const roundHoles=levels.filter(L=>!L.sandbox&&!L.map);
 let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].hole,barriers=levels[0].barriers,puddles=levels[0].puddles,targets=levels[0].targets,mines=levels[0].mines,drums=levels[0].drums,leaves=levels[0].leaves,nets=levels[0].nets,snakes=levels[0].snakes,sands=levels[0].sands,hawks=levels[0].hawks||[],whirls=levels[0].whirls||[],crocs=levels[0].crocs||[];
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
 const pointers=new Map();let pinch=null,gestureBlocked=false,dragStart=null,winTime=0,winFrom=null,winTimer=null;
@@ -337,6 +365,7 @@ const CHAIN_MAX=5;
 const SOUND_FOR={drum:'drum',leaf:'whoosh',net:'boing',mine:'boom',snake:'hiss',boing:'boing',ouch:'ouch',hawk:'whoosh',whirlpool:'suck',croc:'snap',pad:'boing',orb:'pop',bug:'pop',coconut:'crack',stroke:'paddle'};
 function encounterSound(label){const k=Object.keys(SOUND_FOR).find(k=>(label||'').includes(k));if(!k)return;const n=SOUND_FOR[k];if(n==='boing')SFX.boing(k==='boing');else if(n==='pop')SFX.pop(k==='bug'?0:2);else SFX[n]()}
 function awardPoints(amount,label,x=frog.x,y=frog.y){
+  if(mode==='map')return;
   encounterSound(label);
   // Chains: every further event in the same launch is worth more (x2, x3...). Swim strokes and penalties don't chain.
   if(amount>0&&!/stroke|totem|cup|geyser/.test(label||'')){const bug=/bug/.test(label||'');if(!bug)combo=Math.min(CHAIN_MAX,combo+1);const m=1+.5*Math.max(0,combo-1);if(m>1){const base=amount;amount=Math.round(amount*m/5)*5;label=(label||'+'+base).replace(/^\+\d+/,'+'+amount)+' ×'+m}}
@@ -354,6 +383,7 @@ function inCup(){
   return Math.hypot(frog.x-hole.x,frog.y-hole.y)<=19*settings.cupSize+3*settings.frogSize;
 }
 function startSwimming(velocity,index){
+  if(levels[levelIndex].map){const t=nearestShore(frog);if(t)velocity={x:t.x-frog.x,y:t.y-frog.y}}
   const speed=Math.hypot(velocity.x,velocity.y)||1;
   swim={index,dx:velocity.x/speed,dy:velocity.y/speed,phase:'swim',time:0};
   heading=Math.atan2(swim.dy,swim.dx)+Math.PI/2;
@@ -459,7 +489,7 @@ function triggerSand(){
 let pendingLaunch=null;const LAUNCH_BEAT=1.1;
 function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;cineHold=1}
 function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
-function launchNow(override){const v=override;if(!v||v.pull<=0)return;purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
+function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
   releaseLaunch(dt);
   {const want=plats().length?elevAt(frog)*LIFT:0;liftShown+=(want-liftShown)*(1-Math.exp(-dt*(want>liftShown?14:9)))}
@@ -731,6 +761,7 @@ function nextTurn(){
   holeFinished();
 }
 function shotEnded(){
+  if(mode==='map'){mapShotEnded();return}
   triggerCoconut();
   const p=active();(p.visits||(p.visits=[])).push({x:frog.x,y:frog.y});
   if(p.cpu&&p.expect){const now=navField(p.expect.goal)(frog.x,frog.y),was=navField(p.expect.goal)(p.expect.land.x,p.expect.land.y);if(now>was+450)(p.traps||(p.traps=[])).push(p.expect.land);p.expect=null}
@@ -844,21 +875,11 @@ function drawOtherFrogs(front){
     try{drawFrog()}finally{drawingOther=false;({frog,heading,shot,swim,eventFlight,won,whirlTrip,snakeAttack,aim,pendingLaunch}=me);setSkin(active().skin)}});
 }
 // --- Title, setup and holes ---
-function showTitle(){
-  mode='title';round=load(ROUND_KEY,null);closeScreens();menuPanel.classList.add('hidden');body.classList.add('on-title');$('title-screen').classList.remove('hidden');
-  const live=round&&round.hole<roundHoles.length;
-  $('continue-round').classList.toggle('hidden',!live);
-  if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`Hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
-  $('new-round').classList.toggle('ghost',live);$('new-round').classList.toggle('primary',!live);$('new-round').classList.toggle('tall',!live);
-  const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best} points</b>`:'';
-  players=[];loadHole(live?round.hole:0);
-  exploring=true;setZoom(.27);attract={t:0};
-}
 function attractStep(dt){
   if(!attract)return;attract.t+=dt;const b=bounds(),cx=(b.minX+b.maxX)/2,u=.5-.5*Math.cos(attract.t*.08),y=b.maxY-150-(b.maxY-b.minY-300)*u;
   view.x=view.w/2-cx*view.s;view.y=view.h*.55-y*view.s;
 }
-function leaveTitle(){attract=null;$('title-screen').classList.add('hidden');body.classList.remove('on-title');exploring=false;setZoom(PLAY_ZOOM)}
+function leaveTitle(){attract=null;$('title-screen').classList.add('hidden');body.classList.remove('on-title','on-map','map-played');exploring=false;setZoom(PLAY_ZOOM)}
 function loadHole(index){
   levelIndex=index;const level=levels[index];
   if(level.layouts&&mode!=='title'){const k=(load('glow-frog-layout',-1)+1)%level.layouts.length;save('glow-frog-layout',k);const lay=level.layouts[k];level.start=lay.start;level.hole=lay.hole;level.layoutName=lay.name}
@@ -888,7 +909,7 @@ function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup()
 function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:0,card:[]}];playHole(i)}
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
-  $('hole-picks').innerHTML=levels.map((L,i)=>{const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${L.sandbox?"S":i+1}</span><span class="t">${L.name}<small>${L.sandbox?"Sandbox · new tee and cup each play":"Cup 1000 for 8 shots"}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
+  $('hole-picks').innerHTML=levels.map((L,i)=>{if(L.map)return '';const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${L.sandbox?"S":i+1}</span><span class="t">${L.name}<small>${L.sandbox?"Sandbox · new tee and cup each play":"Cup 1000 for 8 shots"}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
   for(const b of document.querySelectorAll('.hole-pick'))b.onclick=()=>practiceHole(+b.dataset.hole);
   openScreen('practice-screen');
 }
@@ -973,13 +994,13 @@ function showFinal(){
   $('final-again').onclick=()=>newRound(load(SETUP_KEY,{cpus:round.players.length-1,level:'normal'}));
   openScreen('final-screen');
 }
-$('new-round').onclick=showSetup;$('continue-round').onclick=continueRound;$('practice').onclick=showPractice;
-$('howto-button').onclick=()=>openScreen('howto-screen');$('title-settings').onclick=()=>settingsPanel.classList.remove('hidden');
+$('continue-round').onclick=continueRound;
+$('menu-practice').onclick=()=>{menuPanel.classList.add('hidden');showPractice()};$('menu-howto').onclick=()=>{menuPanel.classList.add('hidden');openScreen('howto-screen')};
 $('final-title').onclick=showTitle;
 $('resume').onclick=()=>menuPanel.classList.add('hidden');
 $('quit').onclick=()=>{if(mode==='round'&&round){round.hole=levelIndex;save(ROUND_KEY,round)}if(exploring)exploreButton.click();showTitle()};
 $('scorecard-button').onclick=()=>{menuPanel.classList.add('hidden');$('scorecard-card').innerHTML=scorecardHTML();openScreen('scorecard-screen')};
-document.getElementById('menu-button').addEventListener('click',()=>{$('scorecard-button').classList.toggle('hidden',mode!=='round');$('reset').classList.toggle('hidden',mode==='round');$('quit').lastChild.textContent=mode==='round'?'Save and quit to title':'Quit to title'});
+document.getElementById('menu-button').addEventListener('click',()=>{const onMap=mode==='map';$('menu-practice').classList.toggle('hidden',!onMap);$('menu-howto').classList.toggle('hidden',!onMap);$('quit').classList.toggle('hidden',onMap);$('scorecard-button').classList.toggle('hidden',mode!=='round');$('reset').classList.toggle('hidden',mode==='round'||onMap);$('quit').lastChild.textContent=mode==='round'?'Save and quit to the map':'Back to the map'});
 // ===== Little things to hit every hop: glow bugs (+1 each), bounce mushrooms (+3, springs you on), thorns (−3, stops you) =====
 // Bugs are shared: whoever eats them first gets them. Placed from a seed per hole, mostly on the meadow.
 // Purple mushrooms come in rings of 3-7. Land on any one and the frog bounces around the ring, one cap at a time;
@@ -1272,7 +1293,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 1';
+const BUILD='2026-12-05 · 2';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2636,7 +2657,7 @@ function drawRaiIcon(x,y,R){
 function drawPointers(){
   if(mode==='title')return;
   if(camBoost>1.02&&!exploring){const k=Math.min(1,(camBoost-1)/.8);if(!vignette||vignette.w!==view.w||vignette.h!==view.h){const c=document.createElement('canvas');c.width=Math.ceil(view.w/2);c.height=Math.ceil(view.h/2);const g=c.getContext('2d'),gr=g.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*.28,c.width/2,c.height/2,Math.max(c.width,c.height)*.62);gr.addColorStop(0,'rgba(4,2,12,0)');gr.addColorStop(1,'rgba(4,2,12,.55)');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);vignette={c,w:view.w,h:view.h}}ctx.globalAlpha=k;ctx.drawImage(vignette.c,0,0,view.w,view.h);ctx.globalAlpha=1}
-  const items=[{x:hole.x,y:hole.y,kind:'cup'}];if(exploring)items.push({x:frog.x,y:frog.y,kind:'frog'});
+  const items=mode==='map'?[]:[{x:hole.x,y:hole.y,kind:'cup'}];if(exploring)items.push({x:frog.x,y:frog.y,kind:'frog'});
   const m=34,top=view.h>600?118:96;
   for(const it of items){
     const sx=view.x+it.x*view.s,sy=view.y+it.y*view.s;
@@ -2655,10 +2676,160 @@ function drawPointers(){
   }
 }
 function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawGeyserColumn();drawFrog();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);if(mode==='map'){drawMapScene();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawTarget();drawAim();drawFrog();drawSwimOverlay();drawSplash();drawMapFront();drawPointTags();ctx.restore();drawPointers();requestAnimationFrame(render);return}const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawGeyserColumn();drawFrog();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
 if(z){const show=()=>out.textContent=PLAY_ZOOM.toFixed(2)+'×';z.value=PLAY_ZOOM;show();
 const m=document.getElementById('menu'),peek=on=>m.classList.toggle('peek',on);for(const ev of ['pointerdown','touchstart'])z.addEventListener(ev,()=>peek(true),{passive:true});for(const ev of ['pointerup','pointercancel','touchend','change'])z.addEventListener(ev,()=>peek(false));z.addEventListener('input',()=>{PLAY_ZOOM=Number(z.value);show();try{localStorage.setItem('glow-frog-zoom',String(PLAY_ZOOM))}catch(e){}updateSettingsCode();if(!exploring){setZoom(PLAY_ZOOM);Object.assign(view,cameraTarget())}})}}
+// ===== World map: play, gates and drawing =====
+const MAP_AT_KEY='glow-frog-map-at';
+let mapIsland=-1,gateOpenAt=0;
+const islandShapes=()=>isleShapes(MAP_LEVEL.puddles[0]);
+function islandAt(p){return islandShapes().findIndex(s=>inPolygon(p.x,p.y,s))}
+function inGate(w,p){return Math.hypot(p.x-w.gate.x,p.y-w.gate.y)<58}
+// The start screen: drop the frog on the last island visited, beside its ring.
+function showTitle(){
+  mode='map';round=load(ROUND_KEY,null);closeScreens();menuPanel.classList.add('hidden');
+  attract=null;exploring=false;body.classList.remove('on-title','map-played');body.classList.add('on-map');$('title-screen').classList.remove('hidden');
+  const live=round&&round.hole<roundHoles.length;$('continue-round').classList.toggle('hidden',!live);
+  if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`Hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
+  const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best} points</b>`:'';
+  const at=Math.max(0,Math.min(WORLDS.length-1,load(MAP_AT_KEY,0)|0));mapIsland=at;MAP_LEVEL.start={...WORLDS[at].spawn};
+  players=[{name:'You',cpu:false,skin:0,card:[]}];loadHole(MAP_INDEX);
+  $('hole-name').textContent='World map';hint.textContent='Land in an island’s ring to play it.';
+  setZoom(Math.min(PLAY_ZOOM,.36));Object.assign(view,cameraTarget());
+}
+function mapShotEnded(){
+  strokes=0;
+  const i=islandAt(frog);
+  if(i>=0&&i!==mapIsland){mapIsland=i;save(MAP_AT_KEY,i)}
+  const w=WORLDS.find(w=>inGate(w,frog));
+  if(w){gateOpenAt=clock;SFX.turn();haptic(true);setTimeout(()=>{if(mode==='map'&&!moving)openWorld(w)},650)}
+}
+function openWorld(w){
+  const n=WORLDS.indexOf(w),live=round&&round.hole<roundHoles.length;
+  $('world-eyebrow').textContent=`WORLD ${n+1}`;$('world-name').textContent=w.name;$('world-name').style.color=w.accent;$('world-blurb').textContent=w.blurb;
+  $('world-note').textContent=w.id==='tiki'?'':'Placeholder world: for now it plays the Tiki Island holes.';
+  $('world-continue').classList.toggle('hidden',!live);if(live)$('world-continue-sub').textContent=$('continue-sub').textContent;
+  $('world-play').onclick=showSetup;$('world-continue').onclick=continueRound;$('world-practice').onclick=showPractice;
+  openScreen('world-screen');
+}
+// Swimming on the map always heads for the nearest island, so the frog never paddles off into open sea.
+function nearestShore(p){let best=null,bd=1e9;for(const s of islandShapes())for(let k=0;k<s.length;k++){const a=s[k],b=s[(k+1)%s.length],c=closest(p.x,p.y,a,b),d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;best=c}}return best}
+
+// --- Drawing ---
+const hash2=(x,y)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
+function drawOcean(){
+  drawBackground();
+  const r=viewRect(60);
+  ctx.save();tracePolygon(course);ctx.clip();
+  const g=ctx.createLinearGradient(0,r.t,0,r.b);g.addColorStop(0,'#041722');g.addColorStop(1,'#03101a');ctx.fillStyle=g;ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
+  // little wave marks drifting on the swell
+  ctx.strokeStyle='rgba(120,220,255,.09)';ctx.lineWidth=3;ctx.lineCap='round';const S=170;
+  for(let gx=Math.floor(r.l/S)*S;gx<r.r;gx+=S)for(let gy=Math.floor(r.t/S)*S;gy<r.b;gy+=S){const h=hash2(gx,gy);if(h<.35)continue;
+    const x=gx+h*120+Math.sin(clock*.6+h*9)*10,y=gy+hash2(gy,gx)*120;ctx.beginPath();ctx.arc(x,y,12,Math.PI*1.1,Math.PI*1.9);ctx.arc(x+22,y,12,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}
+  ctx.restore();
+  ctx.save();ctx.lineJoin='round';tracePolygon(course);ctx.strokeStyle='rgba(61,255,176,.18)';ctx.lineWidth=18;ctx.stroke();tracePolygon(course);ctx.strokeStyle=PAL.mint;ctx.lineWidth=4;ctx.shadowColor=PAL.mint;ctx.shadowBlur=12;ctx.stroke();ctx.restore();
+}
+function islandVisible(w,r){const b=w._box||(w._box=polyBox(islandShapes()[WORLDS.indexOf(w)]));return!(b.maxX<r.l-80||b.minX>r.r+80||b.maxY+60<r.t||b.minY-120>r.b)}
+function drawIsland(w,i,r){
+  const s=islandShapes()[i],drop=w.cliff?46:18;
+  ctx.save();ctx.lineJoin='round';
+  // shallows glowing round the shore
+  tracePolygon(s);ctx.strokeStyle='rgba(110,225,255,.06)';ctx.lineWidth=90;ctx.stroke();
+  tracePolygon(s);ctx.strokeStyle='rgba(110,225,255,.10)';ctx.lineWidth=40;ctx.stroke();
+  // the island's side, seen below its south shore
+  ctx.save();ctx.translate(0,drop);tracePolygon(s);ctx.fillStyle=w.side;ctx.fill();ctx.strokeStyle='rgba(200,245,255,.35)';ctx.lineWidth=3;ctx.stroke();ctx.restore();
+  ctx.beginPath();for(const [k,q] of s.entries()){k?ctx.lineTo(q.x,q.y+drop*.5):ctx.moveTo(q.x,q.y+drop*.5)}ctx.closePath();ctx.fillStyle=w.side;ctx.fill();
+  if(w.cliff){ctx.save();ctx.translate(0,drop);tracePolygon(s);ctx.restore();ctx.save();ctx.clip();ctx.strokeStyle='rgba(255,255,255,.07)';ctx.lineWidth=2;
+    for(let x=w.c[0]-w.r[0]-40;x<w.c[0]+w.r[0]+40;x+=16){ctx.beginPath();ctx.moveTo(x,w.c[1]);ctx.lineTo(x+3,w.c[1]+w.r[1]+drop+40);ctx.stroke()}
+    for(let y=8;y<drop;y+=12){ctx.beginPath();ctx.moveTo(w.c[0]-w.r[0]-60,w.c[1]+y);ctx.lineTo(w.c[0]+w.r[0]+60,w.c[1]+y);ctx.stroke()}ctx.restore()}
+  // top, with a soft lighter rim inside the edge (like the plateaus)
+  tracePolygon(s);ctx.fillStyle=w.top;ctx.fill();
+  ctx.save();tracePolygon(s);ctx.clip();tracePolygon(s);ctx.strokeStyle=w.rim;ctx.lineWidth=10;ctx.globalAlpha=.55;ctx.stroke();ctx.globalAlpha=1;
+  // ground texture
+  for(let k=0;k<26;k++){const a=hash2(i,k)*Math.PI*2,d=Math.sqrt(hash2(k,i+9)),x=w.c[0]+Math.cos(a)*w.r[0]*.85*d,y=w.c[1]+Math.sin(a)*w.r[1]*.85*d;
+    ctx.beginPath();ctx.ellipse(x,y,10+hash2(k,i)*14,4,0,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.035)';ctx.fill()}
+  ctx.restore();
+  ctx.restore();
+}
+function drawGate(w,i){
+  const g=w.gate,near=Math.hypot(frog.x-g.x,frog.y-g.y)<58&&!moving,pulse=1+.05*Math.sin(clock*4);
+  ctx.save();ctx.translate(g.x,g.y);
+  ctx.save();ctx.scale(1,OVAL);
+  ctx.beginPath();ctx.arc(0,0,70*pulse,0,Math.PI*2);ctx.fillStyle=w.accent+'14';ctx.fill();
+  ctx.save();ctx.setLineDash([12,9]);ctx.lineDashOffset=-clock*14;ctx.beginPath();ctx.arc(0,0,58,0,Math.PI*2);ctx.strokeStyle=w.accent;ctx.lineWidth=4.5;ctx.shadowColor=w.accent;ctx.shadowBlur=14;ctx.stroke();ctx.restore();
+  ctx.beginPath();ctx.arc(0,0,30,0,Math.PI*2);ctx.fillStyle=near?w.accent+'55':'rgba(5,4,14,.55)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=w.accent;ctx.stroke();
+  ctx.restore();
+  ctx.beginPath();ctx.moveTo(-7,-10*OVAL*1.6);ctx.lineTo(11,0);ctx.lineTo(-7,10*OVAL*1.6);ctx.closePath();ctx.fillStyle=w.accent;ctx.fill();
+  ctx.restore();
+}
+function drawSign(w,i){
+  const g=w.gate,y=g.y-78;
+  ctx.save();ctx.textAlign='center';
+  ctx.font='700 15px Fredoka, system-ui';ctx.lineWidth=5;ctx.strokeStyle='rgba(4,3,10,.85)';ctx.strokeText('WORLD '+(i+1),g.x,y-30);ctx.fillStyle=PAL.cream;ctx.fillText('WORLD '+(i+1),g.x,y-30);
+  ctx.font='800 30px Fredoka, system-ui';ctx.lineWidth=7;ctx.strokeText(w.name,g.x,y);ctx.fillStyle=w.accent;ctx.shadowColor=w.accent;ctx.shadowBlur=12;ctx.fillText(w.name,g.x,y);ctx.shadowBlur=0;
+  ctx.restore();
+}
+// Placeholder props, drawn upright on the islands (simple shapes in each world's colours).
+function shadowAt(x,y,r){ctx.beginPath();ctx.ellipse(x,y,r,r*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill()}
+const PROPS={
+  palm(x,y,s){shadowAt(x+10*s,y,26*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);const sway=Math.sin(clock*1.3+x)*3;
+    ctx.beginPath();ctx.moveTo(-5,0);ctx.quadraticCurveTo(-2,-50,8+sway,-96);ctx.lineTo(15+sway,-94);ctx.quadraticCurveTo(6,-48,6,0);ctx.closePath();ctx.fillStyle='#6b4a2b';ctx.fill();
+    for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(0,-90-k*1);ctx.lineTo(0,0);}
+    ctx.translate(11+sway,-96);for(const a of [-2.7,-2.1,-1.5,-.9,-.35,.3]){ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(22,-12,46,6);ctx.quadraticCurveTo(22,0,0,4);ctx.closePath();ctx.fillStyle='#1f8a4a';ctx.fill();ctx.strokeStyle=PAL.mint;ctx.lineWidth=1.6;ctx.stroke();ctx.restore()}
+    circle(-3,4,5,'#5a3a1e');circle(4,6,5,'#5a3a1e');ctx.restore()},
+  torch(x,y,s){shadowAt(x,y,10*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#5a3a1e';ctx.fillRect(-3,-56,6,56);ctx.fillStyle='#8a5a2e';ctx.fillRect(-6,-62,12,9);
+    const f=1+.15*Math.sin(clock*13+x);ctx.beginPath();ctx.moveTo(-6,-62);ctx.quadraticCurveTo(-8,-74*f,0,-86*f);ctx.quadraticCurveTo(8,-74*f,6,-62);ctx.closePath();ctx.fillStyle=PAL.orange;ctx.shadowColor=PAL.orange;ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.moveTo(-3,-62);ctx.quadraticCurveTo(-3,-70*f,0,-76*f);ctx.quadraticCurveTo(3,-70*f,3,-62);ctx.fillStyle='#ffe3a0';ctx.fill();ctx.restore()},
+  cactus(x,y,s){shadowAt(x+6*s,y,18*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#2f7a3e';ctx.strokeStyle='#8dff7a';ctx.lineWidth=1.6;
+    const arm=(ax,ay,w,h,dir)=>{ctx.beginPath();ctx.roundRect(ax,ay,w,h,w/2);ctx.fill();ctx.stroke()};
+    arm(-9,-80,18,80,0);arm(-30,-55,10,30,0);arm(-30,-34,24,10,0);arm(20,-66,10,34,0);arm(6,-42,24,10,0);
+    ctx.strokeStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.moveTo(0,-74);ctx.lineTo(0,-4);ctx.stroke();ctx.restore()},
+  dune(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle='rgba(255,210,140,.18)';ctx.lineWidth=3;for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(0,k*12,70-k*12,10,0,Math.PI,0);ctx.stroke()}ctx.restore()},
+  skullrock(x,y,s){shadowAt(x,y,34*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(-34,0);ctx.quadraticCurveTo(-40,-50,0,-56);ctx.quadraticCurveTo(40,-50,34,0);ctx.closePath();ctx.fillStyle='#4a4458';ctx.fill();ctx.strokeStyle='#8a82a0';ctx.lineWidth=2;ctx.stroke();
+    circle(-12,-30,8,'#0b0912');circle(12,-30,8,'#0b0912');circle(-12,-30,2.5,PAL.pink,6);circle(12,-30,2.5,PAL.pink,6);ctx.beginPath();ctx.moveTo(-3,-18);ctx.lineTo(0,-12);ctx.lineTo(3,-18);ctx.fillStyle='#0b0912';ctx.fill();ctx.restore()},
+  lava(x,y,s){shadowAt(x,y,30*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(-32,0);ctx.lineTo(-26,-24);ctx.lineTo(-6,-34);ctx.lineTo(18,-28);ctx.lineTo(32,-8);ctx.lineTo(26,0);ctx.closePath();ctx.fillStyle='#24212e';ctx.fill();ctx.strokeStyle='#3e3a4e';ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle='#ff6a3a';ctx.shadowColor='#ff6a3a';ctx.shadowBlur=10;ctx.lineWidth=2;ctx.globalAlpha=.7+.3*Math.sin(clock*2+x);ctx.beginPath();ctx.moveTo(-18,-20);ctx.lineTo(-6,-12);ctx.lineTo(4,-22);ctx.lineTo(16,-12);ctx.moveTo(-6,-12);ctx.lineTo(-8,-2);ctx.stroke();ctx.restore()},
+  tree(x,y,s){shadowAt(x+8*s,y,34*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#4a2c17';ctx.fillRect(-5,-50,10,50);
+    for(const [cx,cy,r,c] of [[-20,-62,24,'#b4471d'],[18,-66,26,'#d9631f'],[0,-88,28,'#ff8a3d'],[-8,-70,20,'#e9762a']]){circle(cx,cy,r,c)}
+    for(const [cx,cy] of [[-10,-92],[14,-80],[-22,-66]])circle(cx,cy,3,'#ffd08a');ctx.restore()},
+  bigshroom(x,y,s){shadowAt(x,y,28*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#f1e2c4';ctx.beginPath();ctx.roundRect(-8,-44,16,44,6);ctx.fill();
+    ctx.beginPath();ctx.ellipse(0,-46,36,24,0,Math.PI,0);ctx.quadraticCurveTo(0,-38,-36,-46);ctx.fillStyle='#d33d2a';ctx.shadowColor='#ff6a3a';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;
+    for(const [cx,cy,r] of [[-16,-56,5],[6,-62,6],[20,-50,4],[-4,-50,3.5]])circle(cx,cy,r,'#fff1d6');ctx.restore()},
+  leaves(x,y,s){for(let k=0;k<14;k++){const a=hash2(k,x)*Math.PI*2,d=hash2(x,k)*80*s;ctx.save();ctx.translate(x+Math.cos(a)*d,y+Math.sin(a)*d*.5);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,0,6,3,0,0,Math.PI*2);ctx.fillStyle=['#ff8a3d','#d9631f','#ffd08a'][k%3];ctx.fill();ctx.restore()}},
+  igloo(x,y,s){shadowAt(x,y,40*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.ellipse(0,0,40,40,0,Math.PI,0);ctx.closePath();ctx.fillStyle='#e9f6fb';ctx.fill();ctx.strokeStyle='#9fd6ee';ctx.lineWidth=1.6;
+    for(const yy of [-12,-24,-33]){ctx.beginPath();ctx.moveTo(-Math.sqrt(1600-yy*yy),yy);ctx.lineTo(Math.sqrt(1600-yy*yy),yy);ctx.stroke()}
+    ctx.beginPath();ctx.ellipse(14,0,11,15,0,Math.PI,0);ctx.fillStyle='#1b2a3a';ctx.fill();ctx.restore()},
+  ice(x,y,s){shadowAt(x,y,24*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);for(const [dx,h,w] of [[-12,50,14],[6,70,16],[20,40,12]]){ctx.beginPath();ctx.moveTo(dx-w/2,0);ctx.lineTo(dx,-h);ctx.lineTo(dx+w/2,0);ctx.closePath();ctx.fillStyle='#bfeaff';ctx.fill();ctx.strokeStyle='#ffffff';ctx.lineWidth=1.4;ctx.stroke();ctx.beginPath();ctx.moveTo(dx,-h);ctx.lineTo(dx+w/2,0);ctx.lineTo(dx,0);ctx.closePath();ctx.fillStyle='rgba(60,120,160,.35)';ctx.fill()}ctx.restore()},
+  tower(x,y,s){shadowAt(x+8*s,y,24*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#8f8aa0';ctx.fillRect(-14,-76,28,76);ctx.fillStyle='#6d6880';ctx.fillRect(4,-76,10,76);
+    for(let k=-14;k<14;k+=8)ctx.fillRect(k,-84,5,8);ctx.fillStyle='#1b1828';ctx.fillRect(-4,-56,8,12);ctx.beginPath();ctx.ellipse(0,0,14,5,0,0,Math.PI);ctx.fillStyle='#6d6880';ctx.fill();ctx.restore()},
+  rock(x,y,s){shadowAt(x,y,26*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(-26,0);ctx.quadraticCurveTo(-26,-30,0,-32);ctx.quadraticCurveTo(26,-30,26,0);ctx.closePath();ctx.fillStyle='#55526a';ctx.fill();ctx.strokeStyle='#8a86a3';ctx.lineWidth=2;ctx.stroke();ctx.restore()},
+  tuft(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle='#8dff7a';ctx.lineWidth=2.4;ctx.lineCap='round';for(const a of [-.5,-.2,.1,.4]){ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(a*20,-14,a*34,-24);ctx.stroke()}ctx.restore()},
+  chest(x,y,s){shadowAt(x,y,24*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#6b3f1c';ctx.fillRect(-22,-26,44,26);ctx.beginPath();ctx.ellipse(0,-26,22,12,0,Math.PI,0);ctx.fillStyle='#7d4a22';ctx.fill();
+    ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(-22,-26,44,26);ctx.beginPath();ctx.moveTo(-10,-38);ctx.lineTo(-10,0);ctx.moveTo(10,-38);ctx.lineTo(10,0);ctx.stroke();circle(0,-20,4,'#ffd23f',8);ctx.restore()},
+  xmark(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s*OVAL);ctx.strokeStyle='#ff4f4f';ctx.lineWidth=8;ctx.lineCap='round';ctx.shadowColor='#ff4f4f';ctx.shadowBlur=10;ctx.beginPath();ctx.moveTo(-20,-20);ctx.lineTo(20,20);ctx.moveTo(20,-20);ctx.lineTo(-20,20);ctx.stroke();ctx.restore()},
+};
+function drawShip(x,y){const bob=Math.sin(clock*1.2)*4,tilt=Math.sin(clock*.9)*.03;ctx.save();ctx.translate(x,y+bob);ctx.rotate(tilt);
+  ctx.beginPath();ctx.ellipse(0,8,110,18,0,0,Math.PI*2);ctx.fillStyle='rgba(120,220,255,.12)';ctx.fill();
+  ctx.beginPath();ctx.moveTo(-100,-20);ctx.lineTo(100,-20);ctx.lineTo(80,10);ctx.lineTo(-84,10);ctx.closePath();ctx.fillStyle='#5a3a1e';ctx.fill();ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.stroke();
+  for(let k=-60;k<=60;k+=30)circle(k,-6,4,'#1b1209');
+  ctx.fillStyle='#3e2814';ctx.fillRect(-4,-140,7,120);ctx.fillRect(-54,-110,6,90);
+  ctx.beginPath();ctx.moveTo(-2,-130);ctx.quadraticCurveTo(46,-100,-2,-50);ctx.closePath();ctx.fillStyle='#f1e2c4';ctx.fill();
+  ctx.beginPath();ctx.moveTo(-51,-100);ctx.quadraticCurveTo(-16,-80,-51,-46);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#120a22';ctx.fillRect(0,-158,26,16);circle(13,-150,3.5,'#fff1d6');ctx.restore()}
+function mapProps(){if(MAP_LEVEL._props)return MAP_LEVEL._props;const out=[];WORLDS.forEach(w=>{for(const [dx,dy,k,s] of w.deco)out.push({x:w.c[0]+dx,y:w.c[1]+dy,k,s})});return MAP_LEVEL._props=out}
+function drawMapScene(){
+  const r=viewRect(120);drawOcean();
+  for(const w of WORLDS)if(w.ship&&!(w.ship[0]<r.l-150||w.ship[0]>r.r+150||w.ship[1]<r.t-60||w.ship[1]>r.b+200))drawShip(w.ship[0],w.ship[1]);
+  WORLDS.forEach((w,i)=>{if(islandVisible(w,r))drawIsland(w,i,r)});
+  WORLDS.forEach((w,i)=>{if(islandVisible(w,r))drawGate(w,i)});
+  for(const p of mapProps())if(p.y<=frog.y&&p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b+120)PROPS[p.k](p.x,p.y,p.s);
+}
+function drawMapFront(){
+  const r=viewRect(120);
+  for(const p of mapProps())if(p.y>frog.y&&p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b+120)PROPS[p.k](p.x,p.y,p.s);
+  WORLDS.forEach((w,i)=>{if(islandVisible(w,r))drawSign(w,i)});
+}
 showTitle();
