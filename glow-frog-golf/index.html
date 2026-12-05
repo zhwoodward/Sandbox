@@ -217,7 +217,13 @@ body.on-map .score,body.on-map .turn-card{display:none!important}
 body.on-map .title-screen{inset:auto 0 0 0;top:0;pointer-events:none;background:linear-gradient(180deg,#07060f99 0%,#07060f00 22%);transition:background .6s}
 body.on-map .title-screen .logo{transition:opacity .6s,transform .6s}
 body.on-map .title-screen .logo .glow{font-size:clamp(34px,11vw,48px)}body.on-map .title-screen .logo .name{font-size:clamp(38px,12.5vw,54px)}
-body.on-map .title-screen .actions{pointer-events:auto;margin-bottom:60px}
+body.on-map .title-screen .actions{pointer-events:auto;position:fixed;margin:0;width:auto;display:flex;flex-direction:column-reverse;
+  left:calc(14px + env(safe-area-inset-left));right:calc(14px + 46px + 10px + env(safe-area-inset-right));bottom:calc(13px + env(safe-area-inset-bottom))}
+/* Continue sits on the same row as the map button and fills the space to its left. */
+body.on-map .title-screen .actions .btn{margin:0;min-height:52px;padding:6px 14px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:16px;line-height:1.15}
+body.on-map .title-screen .actions .btn.hidden{display:none}
+body.on-map .title-screen .actions .sub-label{font-size:12px}
+body.on-map .title-screen .best{margin:0 0 8px}
 body.on-map.map-played .title-screen{background:none}
 body.on-map.map-played .title-screen .logo{opacity:0;transform:translateY(-20px)}
 body.on-map.map-played .title-screen .best{opacity:0}
