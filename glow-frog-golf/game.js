@@ -1090,38 +1090,69 @@ function drawExtrasGround(){
   for(const s of ex.shrooms){if(!onScreen(r,s.x,s.y,60))continue;drawShroom(s,1,PAL.pink,'#8a2e66','#5e1f47','#ffe3f2')}
   for(const g of ex.purples)for(const m of g.members){if(!onScreen(r,m.x,m.y,50))continue;drawShroom(m,.72,'#9b7bff','#4b2f9a','#33206e','#e6dcff')}
 }
-// A geyser vent: a ring of dark stone round a pool of glowing water that burbles now and then.
+// A geyser is a small lava-rock crater (like a Hawaiian spout): a squat cone with a rim, glowing water in the mouth,
+// and loose rocks round its foot. CR_* are its sizes; the column comes out of the mouth at y=-CR_H.
+const CR_B=28,CR_T=14,CR_H=21;
+function craterBody(){ctx.beginPath();ctx.moveTo(-CR_B,0);ctx.lineTo(-CR_T,-CR_H);ctx.ellipse(0,-CR_H,CR_T,CR_T*OVAL,0,Math.PI,0,true);ctx.lineTo(CR_B,0);ctx.ellipse(0,0,CR_B,CR_B*OVAL,0,0,Math.PI);ctx.closePath()}
 function drawVent(g){
   groundPool(g.x,g.y,62,'rgba(54,230,255,.035)');
+  const active=eventFlight&&eventFlight.kind==='geyser'&&eventFlight.g===g;
   ctx.save();ctx.translate(g.x,g.y);
-  ctx.beginPath();ctx.ellipse(1,3,24,24*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.45)';ctx.fill();
-  ctx.beginPath();ctx.ellipse(0,0,22,22*OVAL,0,0,Math.PI*2);ctx.fillStyle='#2a2342';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#4d4478';ctx.stroke();
-  for(let k=0;k<7;k++){const a=k/7*Math.PI*2+g.ph;circle(Math.cos(a)*18,Math.sin(a)*18*OVAL,3.2,k%2?'#3a3260':'#463d70')}
-  ctx.beginPath();ctx.ellipse(0,0,13,13*OVAL,0,0,Math.PI*2);ctx.fillStyle='#0d5566';ctx.fill();
-  ctx.beginPath();ctx.ellipse(0,0,13,13*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(54,230,255,.75)';ctx.lineWidth=1.5;ctx.shadowColor=PAL.cyan;ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
-  // Burble: a little dome of water rises and falls every few seconds.
-  const c=(clock*.45+g.ph)%1,bur=c<.18?Math.sin(c/.18*Math.PI):0;
-  if(bur>0){ctx.beginPath();ctx.ellipse(0,-bur*7,7+bur*2,(4+bur*5),0,Math.PI,0);ctx.fillStyle='rgba(150,240,255,.55)';ctx.fill();
-    for(const [dx,dy] of [[-6,-10],[5,-13],[0,-16]])circle(dx,dy*bur-2,1.4,'rgba(200,250,255,.8)')}
-  ctx.beginPath();ctx.ellipse(-4,-1,4,1.6,0,0,Math.PI*2);ctx.fillStyle='rgba(200,250,255,.35)';ctx.fill();
+  ctx.beginPath();ctx.ellipse(2,2,CR_B+4,(CR_B+4)*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.5)';ctx.fill();
+  // Loose rocks behind the cone.
+  for(const [x,y,r] of [[-24,-5,6],[-8,-8,5],[19,-6,6]]){ctx.beginPath();ctx.ellipse(x,y,r,r*.75,0,0,Math.PI*2);ctx.fillStyle='#2b2445';ctx.fill()}
+  // Cone: dark lava rock, the shaded right side a little darker, with ridges running down it.
+  craterBody();ctx.fillStyle='#2f2850';ctx.fill();
+  ctx.save();craterBody();ctx.clip();
+  ctx.beginPath();ctx.moveTo(4,-CR_H-6);ctx.lineTo(CR_B+2,-2);ctx.lineTo(CR_B+2,CR_B);ctx.lineTo(10,CR_B);ctx.closePath();ctx.fillStyle='#221c3c';ctx.fill();
+  ctx.strokeStyle='rgba(20,14,38,.55)';ctx.lineWidth=1.6;ctx.lineCap='round';
+  for(const [x0,x1,l] of [[-10,-17,.7],[-3,-5,.5],[6,9,.65],[11,18,.45]]){ctx.beginPath();ctx.moveTo(x0,-CR_H+6);ctx.lineTo(x0+(x1-x0)*l,-CR_H+6+(CR_H-4)*l);ctx.stroke()}
+  // lighter lip just under the rim
+  ctx.beginPath();ctx.ellipse(0,-CR_H+2,CR_T+1,(CR_T+1)*OVAL,0,0,Math.PI);ctx.strokeStyle='#3d3466';ctx.lineWidth=3;ctx.stroke();
+  ctx.restore();
+  // Rim and mouth.
+  ctx.beginPath();ctx.ellipse(0,-CR_H,CR_T,CR_T*OVAL,0,0,Math.PI*2);ctx.fillStyle='#4a4078';ctx.fill();
+  ctx.beginPath();ctx.ellipse(0,-CR_H+1,CR_T-4,(CR_T-4)*OVAL,0,0,Math.PI*2);ctx.fillStyle=active?'#5fe0f5':'#0f6f86';ctx.fill();
+  ctx.lineWidth=1.5;ctx.strokeStyle='rgba(120,240,255,.9)';ctx.shadowColor=PAL.cyan;ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+  // A drip of water down the front, and the idle burble from the mouth.
+  ctx.beginPath();ctx.moveTo(-3,-CR_H+4);ctx.quadraticCurveTo(-4,-CR_H+9,-2.5,-CR_H+11);ctx.strokeStyle='rgba(95,224,245,.55)';ctx.lineWidth=2.4;ctx.stroke();
+  if(!active){const c=(clock*.35+g.ph)%1;
+    if(c<.22){const u=Math.sin(c/.22*Math.PI);ctx.beginPath();ctx.moveTo(-4,-CR_H);ctx.quadraticCurveTo(-3,-CR_H-14*u,0,-CR_H-16*u);ctx.quadraticCurveTo(3,-CR_H-14*u,4,-CR_H);ctx.closePath();ctx.fillStyle='#7fe3f7';ctx.fill();
+      for(const [x,y,r] of [[0,-18,5],[-5,-15,3.6],[5,-15,3.6]])circle(x*u,-CR_H+y*u,r*u,'#c9f4ff')}}
+  // Rocks in front of the cone.
+  for(const [x,y,r,c] of [[-19,3,5.5,'#3a3262'],[-6,6,4.5,'#2b2445'],[10,5,5,'#3a3262'],[23,1,4,'#2b2445']]){ctx.beginPath();ctx.ellipse(x,y,r,r*.72,0,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.beginPath();ctx.ellipse(x-r*.25,y-r*.25,r*.45,r*.25,0,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.08)';ctx.fill()}
   ctx.restore();
 }
-// The water column holding the frog up (drawn just before the frog, so the frog sits on top of it).
+// The spout holding the frog up: a flat-coloured water column with streaks rushing upward, a puffy foam crown
+// the frog sits in, and drops arcing off it. Back part before the frog, a front lip of foam after it.
+function geyserNow(){const b=eventFlight;if(!b||b.kind!=='geyser'||b.wait>0)return null;const h=b.height*settings.frogSize-6;return h>2?{g:b.g,h,top:-CR_H-h+CR_H}:null}
+function crownBlobs(top,sc,front){const w=clock*7;return(front?[[-12,4,9],[12,4,9],[0,7,10]]:[[0,-7,14],[-13,-1,11],[13,-1,11],[-22,5,7.5],[22,5,7.5],[-7,-13,9],[8,-14,9]]).map(([x,y,r],k)=>[x*sc,top+y*sc,(r+1.2*Math.sin(w+k*1.7))*sc])}
 function drawGeyserColumn(){
-  const b=eventFlight;if(!b||b.kind!=='geyser'||b.wait>0)return;const g=b.g,h=b.height*settings.frogSize-8;if(h<2)return;
+  const q=geyserNow();if(!q)return;const {g,h}=q;
   onGround(g.x,g.y,()=>{ctx.save();ctx.translate(g.x,g.y);
-    const top=-h-2,wb=13,wt=9;
-    ctx.beginPath();ctx.moveTo(-wb,0);ctx.bezierCurveTo(-wb+2,top*.4,-wt-2,top*.8,-wt,top);ctx.lineTo(wt,top);ctx.bezierCurveTo(wt+2,top*.8,wb-2,top*.4,wb,0);ctx.closePath();
-    const gr=ctx.createLinearGradient(-wb,0,wb,0);gr.addColorStop(0,'rgba(54,230,255,.35)');gr.addColorStop(.45,'rgba(190,250,255,.75)');gr.addColorStop(1,'rgba(54,230,255,.3)');
-    ctx.fillStyle=gr;ctx.shadowColor=PAL.cyan;ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;
-    // Rushing streaks.
-    ctx.save();ctx.clip();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.6;ctx.setLineDash([10,14]);ctx.lineDashOffset=clock*260;
-    for(const x of [-6,-1,4,8]){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x*.75,top);ctx.stroke()}ctx.restore();
-    // Splash ring at the base and a foamy crown under the frog.
-    ctx.beginPath();ctx.ellipse(0,0,24+3*Math.sin(clock*14),(24+3*Math.sin(clock*14))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(190,250,255,.6)';ctx.lineWidth=2;ctx.stroke();
-    for(let k=0;k<7;k++){const a=k/7*Math.PI*2+clock*3,r=10+2*Math.sin(clock*11+k);circle(Math.cos(a)*r,top+Math.sin(a)*r*.35,4+1.5*Math.sin(clock*9+k*2),'rgba(225,252,255,.85)')}
-    for(let k=0;k<5;k++){const u=(clock*1.6+k/5)%1,a=k*1.3+g.ph;circle(Math.cos(a)*(14+u*22),top+u*u*60-u*18,2.2*(1-u)+.6,'rgba(190,250,255,'+(.8*(1-u))+')')}
+    const base=-CR_H,top=-h,sc=Math.min(1,h/45),wb=9,wt=11;
+    // Column.
+    const body=()=>{ctx.beginPath();ctx.moveTo(-wb,base);ctx.quadraticCurveTo(-wb-1,(base+top)/2,-wt,top);ctx.lineTo(wt,top);ctx.quadraticCurveTo(wb+1,(base+top)/2,wb,base);ctx.closePath()};
+    body();ctx.fillStyle='#3cc4e8';ctx.shadowColor=PAL.cyan;ctx.shadowBlur=12;ctx.fill();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.moveTo(-wb+3.5,base);ctx.lineTo(-wt+4,top);ctx.lineTo(wt-4,top);ctx.lineTo(wb-3.5,base);ctx.closePath();ctx.fillStyle='#86e6f8';ctx.fill();
+    ctx.save();body();ctx.clip();ctx.lineCap='round';ctx.setLineDash([9,11]);ctx.lineDashOffset=clock*220;
+    for(const [x,c,w] of [[-5,'#2fa9d4',2.6],[0,'#5fd3f0',2.6],[5,'#2fa9d4',2.6],[-2,'#e8fbff',1.4]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,base);ctx.lineTo(x*1.15,top);ctx.stroke()}
+    ctx.restore();
+    // Water spilling over the rim.
+    for(const [x,l] of [[-9,7],[-3,10],[5,8],[10,5]]){const d=l*(.7+.3*Math.sin(clock*6+x));ctx.beginPath();ctx.moveTo(x,base+3);ctx.lineTo(x*1.1,base+3+d);ctx.strokeStyle='rgba(134,230,248,.75)';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.stroke()}
+    // Crown: darker underside, then the light foam.
+    for(const [x,y,r] of crownBlobs(top,sc,false))circle(x,y+3*sc,r,'#7fd6ef');
+    for(const [x,y,r] of crownBlobs(top,sc,false))circle(x,y,r,'#cdf5ff');
+    circle(-6*sc,top-11*sc,3.2*sc,'rgba(255,255,255,.9)');
+    // Drops arcing off the crown.
+    for(let k=0;k<8;k++){const u=(clock*1.1+k/8)%1,s=k%2?1:-1,x=s*(18+u*30+(k%3)*4),y=top-4+u*u*70-u*22;ctx.beginPath();ctx.ellipse(x*sc,y,3.4*(1-u*.4)*sc,4.4*(1-u*.4)*sc,s*.4,0,Math.PI*2);ctx.fillStyle='#8fe2f6';ctx.fill()}
+    // Front half of the crater rim covers the foot of the column.
+    ctx.save();ctx.beginPath();ctx.ellipse(0,-CR_H,CR_T,CR_T*OVAL,0,0,Math.PI);ctx.ellipse(0,-CR_H+1,CR_T-4,(CR_T-4)*OVAL,0,Math.PI,0,true);ctx.closePath();ctx.fillStyle='#4a4078';ctx.fill();ctx.restore();
     ctx.restore()});
+}
+function drawGeyserFront(){
+  const q=geyserNow();if(!q)return;const {g,h}=q,sc=Math.min(1,h/45);
+  onGround(g.x,g.y,()=>{for(const [x,y,r] of crownBlobs(-h,sc,true))circle(g.x+x,g.y+y,r,'#cdf5ff')});
 }
 function drawBugs(){
   const r=viewRect(40);
@@ -2591,7 +2622,7 @@ function drawPointers(){
   }
 }
 function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawGeyserColumn();drawFrog();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawGeyserColumn();drawFrog();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');
