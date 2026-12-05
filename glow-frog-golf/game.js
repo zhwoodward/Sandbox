@@ -745,11 +745,14 @@ function previewShot(p,ang){
 // Walking distance to a goal around rocks, trunks and the rail (water costs extra), so the CPU doesn't hop into walls.
 function navField(goal){
   const L=levels[levelIndex],cache=L._nav||(L._nav={}),key=Math.round(goal.x)+','+Math.round(goal.y);if(cache[key])return cache[key];
-  const C=40,b=bounds(),x0=b.minX,y0=b.minY,W=Math.ceil((b.maxX-b.minX)/C)+1,H=Math.ceil((b.maxY-b.minY)/C)+1,N=W*H,cost=new Float32Array(N),dist=new Float32Array(N).fill(1e9),trunks=palmTrunks();
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const x=x0+i*C,y=y0+j*C;let c=1;
-    if(!inCourse(x,y)||railDist(x,y)<10)c=0;
-    else if(barriers.some(q=>{const p=closest(x,y,q.a,q.b);return Math.hypot(x-p.x,y-p.y)<q.r+30})||trunks.some(t=>Math.hypot(x-t.x,y-t.y)<t.r+26))c=0;
-    else if(waterAt({x,y})>=0)c=3;cost[j*W+i]=c}
+  const C=40,b=bounds(),x0=b.minX,y0=b.minY,W=Math.ceil((b.maxX-b.minX)/C)+1,H=Math.ceil((b.maxY-b.minY)/C)+1,N=W*H,cost=new Float32Array(N),dist=new Float64Array(N).fill(1e9),trunks=palmTrunks();
+  // Mark rocks and trunks by stamping around each one (fast), then fill the rest cell by cell.
+  const blockedCell=new Uint8Array(N),stamp=(cx,cy,r)=>{const i0=Math.max(0,Math.floor((cx-r-x0)/C)),i1=Math.min(W-1,Math.ceil((cx+r-x0)/C)),j0=Math.max(0,Math.floor((cy-r-y0)/C)),j1=Math.min(H-1,Math.ceil((cy+r-y0)/C));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(Math.hypot(x0+i*C-cx,y0+j*C-cy)<r)blockedCell[j*W+i]=1};
+  for(const t of trunks)stamp(t.x,t.y,t.r+26);
+  for(const q of barriers){const L2=Math.hypot(q.b.x-q.a.x,q.b.y-q.a.y),n=Math.max(1,Math.ceil(L2/(C/2)));for(let k=0;k<=n;k++)stamp(q.a.x+(q.b.x-q.a.x)*k/n,q.a.y+(q.b.y-q.a.y)*k/n,q.r+30)}
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,x=x0+i*C,y=y0+j*C;let c=1;
+    if(blockedCell[k]||!inCourse(x,y)||railDist(x,y)<10)c=0;
+    else if(waterAt({x,y})>=0)c=3;cost[k]=c}
   const heap=[],push=(d,k)=>{heap.push([d,k]);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}},pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
   const gi=Math.max(0,Math.min(W-1,Math.round((goal.x-x0)/C))),gj=Math.max(0,Math.min(H-1,Math.round((goal.y-y0)/C)));dist[gj*W+gi]=0;push(0,gj*W+gi);
   const nb=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
@@ -788,7 +791,7 @@ function cpuStep(dt){
     for(let k=0;k<16;k++)for(const pw of [.3,.7,1])cands.push({ang:k*Math.PI/8,p:pw});
     cpu={goal,cands,i:0,best:[],t:0};return}
   cpu.t+=dt;
-  if(cpu.i<cpu.cands.length){const t0=performance.now();for(;cpu.i<cpu.cands.length&&performance.now()-t0<5;cpu.i++){const c=cpu.cands[cpu.i],r=previewShot(c.p,c.ang);cpu.best.push({...c,v:rateShot(r,cpu.goal,p),land:r.lands[0]})}
+  if(cpu.i<cpu.cands.length){const t0=performance.now();for(;cpu.i<cpu.cands.length&&performance.now()-t0<3;cpu.i++){const c=cpu.cands[cpu.i],r=previewShot(c.p,c.ang);cpu.best.push({...c,v:rateShot(r,cpu.goal,p),land:r.lands[0]})}
     if(cpu.i>=cpu.cands.length&&!cpu.refined){cpu.best.sort((a,b)=>b.v-a.v);const top=cpu.best[0];cpu.refined=true;for(let a=-4;a<=4;a++)for(let q=-2;q<=2;q++)cpu.cands.push({ang:top.ang+a*.015,p:Math.max(.06,Math.min(1,top.p+q*.035))});return}
     if(cpu.i>=cpu.cands.length){cpu.best.sort((a,b)=>b.v-a.v);const L=CPU_LEVELS[p.level]||CPU_LEVELS.normal,pick=cpu.best[Math.floor(Math.random()*Math.min(L.pick,cpu.best.length))];
       if(fireMode==='target'){
@@ -1118,8 +1121,8 @@ function targetUp(cancel){
 let previewCache=null;
 function shotPreview(){
   if(!tgt)return null;const key=[Math.round(tgt.x),Math.round(tgt.y),Math.round(frog.x),Math.round(frog.y)].join();
-  if(previewCache&&previewCache.key===key)return previewCache;
-  const dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);if(D<4)return previewCache={key,lands:[],trace:[],orbs:[]};
+  if(previewCache&&(previewCache.key===key||performance.now()-previewCache.at<90))return previewCache;
+  const dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);if(D<4)return previewCache={key,at:performance.now(),lands:[],trace:[],orbs:[]};
   let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(firstHop(m)<D)lo=m;else hi=m}
   const r=previewShot((lo+hi)/2,Math.atan2(dy,dx));
   // A hop that lands in (or rests by) the cup ends there, so don't draw bounces past it.
@@ -1127,7 +1130,7 @@ function shotPreview(){
   if(hit>=0){r.lands=r.lands.slice(0,hit+1);const cut=r.trace.findIndex(q=>Math.hypot(q.x-hole.x,q.y-hole.y)<cupR);if(cut>=0)r.trace=r.trace.slice(0,cut+1)}
   else if(Math.hypot(r.end.x-hole.x,r.end.y-hole.y)<LIP)r.lands=r.lands.slice();
   const orbs=extras().orbs.filter(o=>!o.taken&&r.trace.some((q,k)=>k&&segD(o,r.trace[k-1],q)<ORB_R[o.v]+10));
-  return previewCache={key,lands:r.lands,trace:r.trace,orbs};
+  return previewCache={key,at:performance.now(),lands:r.lands,trace:r.trace,orbs};
 }
 function drawPreview(locked,k){
   const pv=shotPreview();if(!pv)return;
@@ -2209,9 +2212,10 @@ function drawBeacons(){
     for(const q of fr){if(!q.f||q.done)continue;const R=(q.me?26+6*Math.sin(t*5):18)*k;ctx.beginPath();ctx.ellipse(q.f.x,q.f.y,R,R*OVAL,0,0,Math.PI*2);ctx.strokeStyle=q.c;ctx.lineWidth=(q.me?4:2.5)*k;ctx.stroke();
       if(q.me){ctx.beginPath();ctx.moveTo(q.f.x,q.f.y-(R*OVAL+46*k));ctx.lineTo(q.f.x-9*k,q.f.y-(R*OVAL+62*k));ctx.lineTo(q.f.x+9*k,q.f.y-(R*OVAL+62*k));ctx.closePath();ctx.fillStyle=q.c;ctx.fill()}}}
 }
+let vignette=null;
 function drawPointers(){
   if(mode==='title')return;
-  if(camBoost>1.02&&!exploring){const k=Math.min(1,(camBoost-1)/.8),g=ctx.createRadialGradient(view.w/2,view.h/2,Math.min(view.w,view.h)*.28,view.w/2,view.h/2,Math.max(view.w,view.h)*.62);g.addColorStop(0,'rgba(4,2,12,0)');g.addColorStop(1,`rgba(4,2,12,${.55*k})`);ctx.fillStyle=g;ctx.fillRect(0,0,view.w,view.h)}
+  if(camBoost>1.02&&!exploring){const k=Math.min(1,(camBoost-1)/.8);if(!vignette||vignette.w!==view.w||vignette.h!==view.h){const c=document.createElement('canvas');c.width=Math.ceil(view.w/2);c.height=Math.ceil(view.h/2);const g=c.getContext('2d'),gr=g.createRadialGradient(c.width/2,c.height/2,Math.min(c.width,c.height)*.28,c.width/2,c.height/2,Math.max(c.width,c.height)*.62);gr.addColorStop(0,'rgba(4,2,12,0)');gr.addColorStop(1,'rgba(4,2,12,.55)');g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);vignette={c,w:view.w,h:view.h}}ctx.globalAlpha=k;ctx.drawImage(vignette.c,0,0,view.w,view.h);ctx.globalAlpha=1}
   const items=[{x:hole.x,y:hole.y,kind:'cup'}];if(exploring)items.push({x:frog.x,y:frog.y,kind:'frog'});
   const m=34,top=view.h>600?118:96;
   for(const it of items){
