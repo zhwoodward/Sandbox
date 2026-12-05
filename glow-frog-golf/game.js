@@ -27,12 +27,12 @@ const levels=[
    mines:[{x:660,y:2190},{x:780,y:2330},{x:600,y:2400},{x:1850,y:2760}],
    drums:[{x:420,y:3420,angle:-1.2},{x:900,y:3850,angle:-.55},{x:1181,y:3677,angle:-1.0}],
    leaves:[{x:1550,y:1900,angle:-1.66}],
-   hawks:[{x:600,y:3600,drops:[[620,2720],[880,2930],[640,2990],[1650,3000],[330,2760]]},{x:1220,y:2160,drops:[[1450,1000],[1050,1140],[700,1450],[1780,2070],[1500,1330]]}],
+   hawks:[{x:600,y:3600,drops:[[470,2430],[1300,2650],[640,2990],[1650,3000],[330,2760]]},{x:1220,y:2160,drops:[[1450,1000],[1050,1140],[700,1450],[1780,2070],[1500,1330]]}],
    whirls:[{a:{x:810,y:3555},b:{x:1255,y:1795}}],
    crocs:[{x:880,y:2720,angle:.4}],
    nets:[{x:540,y:3112,r:34},{x:1520,y:1572,r:34},{x:660,y:1780,r:34}],
    snakes:[{x:2030,y:3120,rx:70,ry:48},{x:800,y:880,rx:66,ry:46}],
-   sands:[{points:[[700,1150],[1050,1050],[1350,1080],[1410,1180],[1100,1240],[800,1270]]},{points:[[1380,880],[1520,868],[1485,955],[1410,958]]},{points:[[1700,2000],[1850,1990],[1900,2100],[1760,2150]]}],
+   sands:[{points:[[700,1150],[1050,1050],[1350,1080],[1410,1180],[1100,1240],[800,1270]]},{points:[[1380,880],[1520,868],[1485,955],[1410,958]]},{points:[[1690,2010],[1820,2000],[1850,2100],[1730,2150]]}],
    beds:[
      {points:[[140,3700],[300,3650],[350,3450],[230,3330],[150,3450]]},
      {points:[[1080,3350],[1200,3250],[1260,3050],[1200,2850],[1100,2750],[1060,2950],[1060,3150]],palms:[[1150,2930],[1185,3030],[1140,3120]]},
@@ -130,6 +130,40 @@ const levels=[
    sands:[{points:[[380,2750],[560,2700],[600,2850],[420,2900]]},{points:[[480,620],[575,585],[575,680],[500,712]]},{points:[[1700,1200],[1850,1150],[1900,1280],[1750,1330]]}],
    beds:[{points:[[800,2950],[1000,3050],[1300,2950],[1550,2600],[1600,2100],[1450,1650],[1150,1500],[900,1650],[750,2100],[720,2600]],palms:[[1000,2700],[1150,2400],[1300,2150],[1050,2000],[900,2350]]}],
    barriers:[]}
+,
+  // Sandbox · Lily Lagoon: one broad landscape, world-first. Regions: the lagoon (islands, pads, croc,
+  // a net), a firefly meadow by the west inlet, tiki ruins with a drum chain (NE), a mushroom grove (SE),
+  // thorny rough with a snake (NW). Hand-placed encounter clusters with quiet ground between.
+  // Three tee/cup layouts reuse the same land.
+  {name:'Lily Lagoon',par:7,fill:true,sandbox:true,
+   layouts:[{name:'West to east',start:{x:700,y:3000},hole:{x:2350,y:1250}},{name:'Grove to rough',start:{x:2450,y:3000},hole:{x:650,y:1100}},{name:'North to south',start:{x:1500,y:450},hole:{x:1500,y:2850}}],
+   course:[{x:300,y:300},{x:800,y:150},{x:1400,y:250},{x:1900,y:120},{x:2500,y:250},{x:2850,y:600},{x:2900,y:1100},{x:2750,y:1500},{x:2900,y:2000},{x:2850,y:2600},{x:2600,y:3100},{x:2000,y:3300},{x:1500,y:3150},{x:1000,y:3350},{x:500,y:3200},{x:200,y:2800},{x:150,y:2200},{x:300,y:1700},{x:120,y:1200},{x:150,y:700}],
+   start:{x:700,y:3000},hole:{x:2350,y:1250},
+   fair:{
+     pools:[[700,3000,220,140,0],[2450,3000,220,140,0],[1500,450,220,140,0],[2350,1250,200,150,0],[650,1100,200,150,0],[1500,2850,220,160,0],[550,1850,260,260,0],[2300,2550,280,220,0],[2350,800,200,180,0]],
+     paths:[
+       [[700,3000,160],[1100,2700,140],[1500,2600,170],[1900,2650,140],[2300,2550,150],[2450,2950,150]],
+       [[700,2950,140],[500,2400,120],[550,1850,150],[600,1350,120],[650,1100,150],[900,700,120],[1500,450,160]],
+       [[1500,450,160],[2000,600,120],[2350,800,150],[2450,1080,120],[2350,1250,140],[2420,1800,120],[2300,2550,150]],
+       [[1500,2850,160],[1500,2600,140],[1500,2400,110]]]},
+   rocks:[{r:18,points:[[2150,600],[2300,520]]},{r:18,points:[[2560,800],[2610,950]]},{r:16,points:[[2230,1060],[2380,1110]]}],
+   puddles:[{points:[[1050,1400],[1300,1250],[1650,1300],[1950,1250],[2150,1450],[2100,1750],[2200,2000],[1950,2200],[1600,2150],[1350,2250],[1100,2100],[1000,1900],[820,1820],[800,1700],[950,1640],[1150,1600]],
+     isles:[[[1350,1690],[1400,1610],[1500,1600],[1570,1680],[1530,1770],[1420,1790]],[[1800,1530],[1850,1490],[1910,1520],[1900,1590],[1840,1600]],[[1680,1930],[1740,1880],[1820,1900],[1830,1970],[1760,2010]]]}],
+   targets:[{x:1460,y:1700},{x:1855,y:1545,gold:true},{x:2320,y:965},{x:2450,y:450,gold:true},{x:550,y:1600},{x:2350,y:2700},{x:1100,y:2650},{x:350,y:2650,gold:true}],
+   mines:[{x:2660,y:650},{x:720,y:560}],
+   drums:[{x:2200,y:800,angle:-.3},{x:2515,y:700,angle:2.2}],
+   leaves:[{x:1500,y:2380,angle:-1.57}],
+   hawks:[{x:1400,y:750,drops:[[600,2500],[2400,2300],[1500,2800],[700,1300]]}],
+   whirls:[],
+   crocs:[{x:1250,y:1950,angle:.3}],
+   nets:[{x:1755,y:1945,r:30}],
+   snakes:[{x:550,y:720,rx:70,ry:48}],
+   sands:[{points:[[1150,2850],[1300,2820],[1340,2920],[1200,2960]]},{points:[[2180,1150],[2280,1120],[2270,1200],[2190,1210]]},{points:[[740,1000],[840,980],[860,1060],[760,1080]]},{points:[[1650,2800],[1750,2780],[1760,2880],[1660,2890]]}],
+   extras:{swarms:[[500,1500,6],[650,1850,7],[450,2150,5],[880,2000,6],[2420,1850,6],[2300,2550,6],[1500,2450,5]],
+     shrooms:[[2150,2400],[2350,2330],[2520,2560],[2230,2680],[2450,2800]],
+     thorns:[[400,600],[620,450],[780,820],[360,900],[480,820]]},
+   beds:[{points:[[950,2350],[1100,2300],[1200,2450],[1050,2520],[930,2460]],palms:[[1060,2410]]},{points:[[1900,2850],[2050,2800],[2120,2950],[1980,3020]],palms:[[2000,2900]]}],
+   barriers:[]}
 
 ];
 function roundCorners(pts,R=90){
@@ -143,6 +177,7 @@ function roundCorners(pts,R=90){
 }
 for(const L of levels)L.course=roundCorners(L.course,110);
 for(const L of levels)for(const ch of L.rocks||[])for(let i=0;i<ch.points.length-1;i++)L.barriers.push({a:{x:ch.points[i][0],y:ch.points[i][1]},b:{x:ch.points[i+1][0],y:ch.points[i+1][1]},r:ch.r});
+const roundHoles=levels.filter(L=>!L.sandbox);
 let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].hole,barriers=levels[0].barriers,puddles=levels[0].puddles,targets=levels[0].targets,mines=levels[0].mines,drums=levels[0].drums,leaves=levels[0].leaves,nets=levels[0].nets,snakes=levels[0].snakes,sands=levels[0].sands,hawks=levels[0].hawks||[],whirls=levels[0].whirls||[],crocs=levels[0].crocs||[];
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
 const pointers=new Map();let pinch=null,gestureBlocked=false,dragStart=null,winTime=0,winFrom=null,winTimer=null;
@@ -410,7 +445,7 @@ function triggerSand(){
   for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*55,vy:(Math.random()-.5)*45,life:.5,color:'#e4c58e'});
   return true;
 }
-function launch(override){const v=override||power();if(!v||v.pull<=0)return;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
+function launch(override){const v=override||power();if(!v||v.pull<=0)return;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
   clock+=dt;
   if(snakeRetreat){snakeRetreat.time+=dt;if(snakeRetreat.time>=.48)snakeRetreat=null}
@@ -436,14 +471,14 @@ function update(dt){
       if(blast.kind!=='hawk')collision(frog,blast.vel);
     }
     blast.time=Math.min(blast.duration,blast.time+dt);
-    blast.height=(blast.kind==='hawk'?230:blast.kind==='pad'?34:blast.kind==='whirl'?80:blast.kind==='croc'?90:blast.kind==='mine'?135:blast.kind==='drum'?105:blast.kind==='net'?95:90)*Math.sin(Math.PI*blast.time/blast.duration);
+    blast.height=(blast.kind==='hawk'?230:blast.kind==='pad'?34:blast.kind==='whirl'?80:blast.kind==='croc'?90:blast.kind==='mine'?135:blast.kind==='drum'?105:blast.kind==='net'?95:blast.kind==='snack'?30:90)*Math.sin(Math.PI*blast.time/blast.duration);
     if(blast.time>=blast.duration){
       eventFlight=null;
       if(inCup()){moving=false;win()}
       else{
         const landingWater=waterAt(frog);
         if(landingWater>=0)landOnWater(blast.vel,landingWater);
-        else if(!triggerSand()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();moving=false;hint.textContent='Drag back anywhere, then release to jump.'}
+        else if(!triggerSand()&&!triggerThorns()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
       }
     }
     }
@@ -506,7 +541,7 @@ function update(dt){
           }else{
           for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:hop===0?'#b6ff3b':'#ff4fa8'});
           if(hop<shot.maxPhase){shot.landed=true;shot.pause=.14}
-          else{scoreLanding();shot=null;moving=false;hint.textContent='Drag back anywhere, then release to jump.';if(cupOpen()&&Math.hypot(frog.x-hole.x,frog.y-hole.y)<LIP)win()}
+          else{scoreLanding();shot=null;if(cupOpen()&&Math.hypot(frog.x-hole.x,frog.y-hole.y)<LIP){moving=false;win()}else if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
           }
         }
       }
@@ -747,9 +782,9 @@ function drawOtherFrogs(front){
 // --- Title, setup and holes ---
 function showTitle(){
   mode='title';round=load(ROUND_KEY,null);closeScreens();menuPanel.classList.add('hidden');body.classList.add('on-title');$('title-screen').classList.remove('hidden');
-  const live=round&&round.hole<levels.length;
+  const live=round&&round.hole<roundHoles.length;
   $('continue-round').classList.toggle('hidden',!live);
-  if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`Hole ${round.hole+1} of ${levels.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
+  if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`Hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
   $('new-round').classList.toggle('ghost',live);$('new-round').classList.toggle('primary',!live);$('new-round').classList.toggle('tall',!live);
   const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best} points</b>`:'';
   players=[];loadHole(live?round.hole:0);
@@ -762,9 +797,10 @@ function attractStep(dt){
 function leaveTitle(){attract=null;$('title-screen').classList.add('hidden');body.classList.remove('on-title');exploring=false;setZoom(PLAY_ZOOM)}
 function loadHole(index){
   levelIndex=index;const level=levels[index];
+  if(level.layouts&&mode!=='title'){const k=(load('glow-frog-layout',-1)+1)%level.layouts.length;save('glow-frog-layout',k);const lay=level.layouts[k];level.start=lay.start;level.hole=lay.hole;level.layoutName=lay.name}
   course=level.course;start=level.start;hole=level.hole;barriers=level.barriers;puddles=level.puddles;targets=level.targets;mines=level.mines;drums=level.drums;leaves=level.leaves;nets=level.nets;snakes=level.snakes;sands=level.sands;hawks=level.hawks||[];whirls=level.whirls||[];crocs=level.crocs||[];
   $('par').textContent=`par ${level.par}`;
-  $('hole-name').textContent=mode==='practice'?`Practice · ${level.name}`:`Hole ${index+1} of ${levels.length} · ${level.name}`;
+  $('hole-name').textContent=mode==='practice'?`Practice · ${level.name}`:`Hole ${index+1} of ${roundHoles.length} · ${level.name}`;
   reset();totemSpots(level);extrasFor(level);resetExtras();
   if(players.length)setupPlayers();
 }
@@ -772,7 +808,7 @@ function playHole(index){
   if(exploring&&mode!=='title')exploreButton.click();
   leaveTitle();closeScreens();loadHole(index);Object.assign(view,cameraTarget());
   clearTimeout(bannerTimer);const L=levels[index];
-  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${levels.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=`Par ${L.par}`;
+  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=L.layoutName?`Sandbox · ${L.layoutName}`:`Par ${L.par}`;
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
 }
 function showSetup(){
@@ -788,7 +824,7 @@ function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup()
 function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:0,card:[]}];playHole(i)}
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
-  $('hole-picks').innerHTML=levels.map((L,i)=>{const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${i+1}</span><span class="t">${L.name}<small>Par ${L.par}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
+  $('hole-picks').innerHTML=levels.map((L,i)=>{const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${L.sandbox?"S":i+1}</span><span class="t">${L.name}<small>${L.sandbox?"Sandbox · new tee and cup each play":"Par "+L.par}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
   for(const b of document.querySelectorAll('.hole-pick'))b.onclick=()=>practiceHole(+b.dataset.hole);
   openScreen('practice-screen');
 }
@@ -797,9 +833,9 @@ function standingsHTML(rows,cols){
   return `<thead><tr><th>Player</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`+rows.map(r=>`<tr class="${r.me?'now':''}"><td class="name"><i class="dot" style="background:${r.dot}"></i>${r.name}</td>${r.cells.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')+'</tbody>';
 }
 function scorecardHTML(){
-  const cols=[...levels.map((_,i)=>'H'+(i+1)),'Total'];
+  const cols=[...roundHoles.map((_,i)=>'H'+(i+1)),'Total'];
   const src=round?round.players:players;
-  return standingsHTML(src.map((p,i)=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[...levels.map((L,h)=>p.card[h]?holeScore(p.card[h],L.par):'<span class="dash">–</span>'),`<b class="pt">${roundTotal(p)}</b>`]})),cols);
+  return standingsHTML(src.map((p,i)=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[...roundHoles.map((L,h)=>p.card[h]?holeScore(p.card[h],L.par):'<span class="dash">–</span>'),`<b class="pt">${roundTotal(p)}</b>`]})),cols);
 }
 function holeFinished(){
   stashPlayer(active());
@@ -814,7 +850,7 @@ function holeFinished(){
     players.forEach((p,i)=>{round.players[i].card[levelIndex]={s:p.strokes,p:p.points}});round.hole=levelIndex+1;save(ROUND_KEY,round);
     const multi=players.length>1;card.classList.toggle('hidden',!multi&&false);
     card.innerHTML=multi?standingsHTML(round.players.map(p=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[p.card[levelIndex].s,p.card[levelIndex].p,`<b>${holeScore(p.card[levelIndex],L.par)}</b>`,`<b class="pt">${roundTotal(p)}</b>`]})).sort((a,b)=>parseInt(b.cells[3].replace(/<[^>]+>/g,''))-parseInt(a.cells[3].replace(/<[^>]+>/g,''))),['Strokes','Pts','Hole','Total']):scorecardHTML();
-    const last=levelIndex>=levels.length-1;next.textContent=last?'See final score':`Next: Hole ${levelIndex+2}`;next.onclick=last?showFinal:()=>playHole(levelIndex+1);
+    const last=levelIndex>=roundHoles.length-1;next.textContent=last?'See final score':`Next: Hole ${levelIndex+2}`;next.onclick=last?showFinal:()=>playHole(levelIndex+1);
     again.classList.add('hidden');title.classList.add('hidden');
   }else{
     card.classList.add('hidden');next.textContent='Play again';next.onclick=()=>practiceHole(levelIndex);
@@ -828,7 +864,7 @@ function showFinal(){
   const w=$('final-word');
   if(multi){const top=ranked[0],tie=ranked[1]&&ranked[1].total===top.total;w.textContent=tie?'Tie!':top.cpu?`${top.name} wins`:'You win!';w.classList.toggle('over',!tie&&top.cpu)}
   else{w.textContent=`${myTotal} points`;w.classList.remove('over')}
-  const strokesTotal=me.card.reduce((a,r)=>a+(r?r.s:0),0),parTotal=levels.reduce((a,L)=>a+L.par,0);
+  const strokesTotal=me.card.reduce((a,r)=>a+(r?r.s:0),0),parTotal=roundHoles.reduce((a,L)=>a+L.par,0);
   $('final-strokes').textContent=strokesTotal;$('final-par').textContent=toPar(strokesTotal-parTotal);$('final-points').textContent=myTotal;
   const best=load(BEST_KEY,null),badges=[];if(best==null||myTotal>best){save(BEST_KEY,myTotal);if(best!=null)badges.push('New best round')}
   $('final-badges').innerHTML=badges.map(b=>`<span class="badge">${b}</span>`).join('');
@@ -848,6 +884,8 @@ document.getElementById('menu-button').addEventListener('click',()=>{$('scorecar
 // Bugs are shared: whoever eats them first gets them. Placed from a seed per hole, mostly on the meadow.
 function extrasFor(L){
   if(L._extras)return L._extras;
+  if(L.extras){const r=rng(4242+levelIndex),bugs=[];for(const [cx,cy,n] of L.extras.swarms||[])for(let k=0;k<n;k++){const a=r()*Math.PI*2,d=12+r()*46,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*OVAL;if(inside(x,y))bugs.push({x,y,ph:r()*6,eaten:false})}
+    return L._extras={bugs,shrooms:(L.extras.shrooms||[]).map(([x,y])=>({x,y,hitAt:-9})),thorns:(L.extras.thorns||[]).map(([x,y])=>({x,y,seed:r()*9}))}}
   const r=rng(9001+levelIndex*77),b=bounds(),md=meadow(),onFair=(x,y)=>md?md.at(x,y)<-10:true;
   const free=(x,y,pad)=>inside(x,y)&&edgeDistance(course,x,y)>pad&&waterAt({x,y})<0&&sandAt({x,y})<0&&Math.hypot(x-L.hole.x,y-L.hole.y)>140&&Math.hypot(x-L.start.x,y-L.start.y)>160&&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+30});
   const pick=(n,test,minGap,list)=>{const out=[];for(let k=0;k<n*80&&out.length<n;k++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(!test(x,y)||[...list,...out].some(o=>Math.hypot(o.x-x,o.y-y)<minGap))continue;out.push({x,y})}return out};
@@ -903,6 +941,20 @@ function drawBugs(){
   for(const g of extras().bugs){if(g.eaten||!onScreen(r,g.x,g.y,40))continue;const y=g.y-16-4*Math.sin(clock*3+g.ph),x=g.x+3*Math.cos(clock*2.1+g.ph);
     ctx.beginPath();ctx.ellipse(g.x,g.y,4,4*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.4)';ctx.fill();
     circle(x,y,7,'rgba(234,255,122,.18)');circle(x,y,2.8,'#eaff7a',8)}
+}
+// The frog has a mind of its own: if glow bugs are close when it settles, it hops over to eat them.
+let snackHops=0;const SNACK_RANGE=170,SNACK_MAX=2;
+function trySnack(){
+  if(mode==='title'||snackHops>=SNACK_MAX||won)return false;
+  const bugs=extras().bugs.filter(g=>!g.eaten);let near=null,nd=SNACK_RANGE;
+  for(const g of bugs){const d=Math.hypot(g.x-frog.x,g.y-frog.y);if(d<nd){nd=d;near=g}}
+  if(!near)return false;
+  const swarm=bugs.filter(g=>Math.hypot(g.x-near.x,g.y-near.y)<70),cx=swarm.reduce((a,g)=>a+g.x,0)/swarm.length,cy=swarm.reduce((a,g)=>a+g.y,0)/swarm.length;
+  const dx=cx-frog.x,dy=cy-frog.y,d=Math.max(30,Math.hypot(dx,dy)),dist=Math.min(SNACK_RANGE+40,d+20),duration=.5;
+  snackHops++;heading=Math.atan2(dy,dx)+Math.PI/2;
+  eventFlight={kind:'snack',wait:.35,time:0,duration,vel:{x:dx/d*dist/duration,y:dy/d*dist/duration},height:0,spin:0};
+  shot=null;moving=true;hint.textContent='Snack!';pointTags.push({x:frog.x,y:frog.y-26,life:.9,label:'Snack!'});
+  return true;
 }
 // ===== Firing style: target + power meter (optional) =====
 // Drag anywhere to slide the target (relative, like an invisible joystick), tap to lock it,
