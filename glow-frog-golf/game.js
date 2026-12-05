@@ -596,6 +596,7 @@ function update(dt){
         if(landingProgress>.93&&inCup()){
           shot.height=0;shot=null;moving=false;win();break;
         }
+        if(mode==='map'&&landingProgress>.93){const w=mapCupNear(19*settings.cupSize+3*settings.frogSize);if(w){shot.height=0;shot=null;mapCupIn(w);break}}
       }
       if(shot){
         shot.height=(hop===0?105*settings.hopHeight:hop===1?32:12)*Math.sqrt(shot.strength)*Math.sin(Math.PI*prog);
@@ -609,7 +610,7 @@ function update(dt){
           }else{
           for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:hop===0?'#b6ff3b':'#ff4fa8'});
           if(hop<shot.maxPhase){shot.landed=true;shot.pause=.14}
-          else{scoreLanding();shot=null;if(cupOpen()&&Math.hypot(frog.x-hole.x,frog.y-hole.y)<LIP){moving=false;win()}else if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
+          else{scoreLanding();shot=null;const mc=mode==='map'&&mapCupNear(LIP);if(mc)mapCupIn(mc);else if(cupOpen()&&Math.hypot(frog.x-hole.x,frog.y-hole.y)<LIP){moving=false;win()}else if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
           }
         }
       }
@@ -1340,7 +1341,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 13';
+const BUILD='2026-12-05 · 14';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1530,6 +1531,7 @@ let mapAim=null;
 function initTarget(){if(mode==='map'&&mapAim){tgt={x:frog.x+mapAim.ux*mapAim.r,y:frog.y+mapAim.uy*mapAim.r};heading=Math.atan2(mapAim.uy,mapAim.ux)+Math.PI/2;tgtPhase='aim';meterT=0;return}const dx=hole.x-frog.x,dy=hole.y-frog.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,maxRange()*.6);tgt={x:frog.x+dx/d*r,y:frog.y+dy/d*r};tgtPhase='aim';meterT=0}
 function targetReady(){return fireMode==='target'&&mode!=='title'&&!(mode==='map'&&gatePending)&&!uiOpen()&&!moving&&!won&&!exploring&&!isCpuTurn()&&turnWait<=0&&turnIntro<=0}
 function targetStep(dt){
+  if(mode==='map'&&won&&mapCupWorld&&!gatePending&&!uiOpen())mapCupOut();
   const show=targetReady();
   if(show&&!tgt)initTarget();
   if(tgt)clampTarget();
@@ -2760,16 +2762,24 @@ function showTitle(){
   mapZones();if(!MAP_LEVEL.fair){const gs=WORLDS.map(w=>w.gate);MAP_LEVEL.fair={pools:gs.map((g,i)=>[g.x,g.y+30,190+(i*53%70),150+(i*37%50),(i%3-1)*.25]),paths:gs.slice(1).map((g,i)=>{const p=gs[i],mx=(p.x+g.x)/2+(i%2?120:-120),my=(p.y+g.y)/2;return[[p.x,p.y+40,120],[mx,my,90+(i*29%50)],[g.x,g.y+40,120]]})}}
   const at=Math.max(0,Math.min(WORLDS.length-1,load(MAP_AT_KEY,0)|0));mapIsland=at;MAP_LEVEL.start={...WORLDS[at].spawn};
   players=[{name:'You',cpu:false,skin:mySkin(),card:[]}];loadHole(MAP_INDEX);MAP_LEVEL.puddles[0]._isles=[mapFoot()];liftShown=LIFT;
-  $('hole-name').textContent='World map';hint.textContent='Land in a world’s ring to play it.';
+  $('hole-name').textContent='World map';hint.textContent='Hop into a world’s cup to play it.';
   setZoom(Math.min(PLAY_ZOOM,.38));Object.assign(view,cameraTarget());
 }
 function mapShotEnded(){
-  strokes=0;
+  strokes=0;if(won)return;
   const i=islandAt(frog);if(i!==mapIsland){mapIsland=i;save(MAP_AT_KEY,i)}
   const w=WORLDS.find(w=>inGate(w,frog));
-  // Landed in a ring: no aim until the world card has been and gone.
-  if(w){gateOpenAt=clock;gatePending=true;tgt=null;SFX.turn();haptic(true);setTimeout(()=>{gatePending=false;if(mode==='map'&&!moving)openWorld(w)},650)}
 }
+function mapCupNear(r){return WORLDS.find(w=>Math.hypot(frog.x-w.gate.x,frog.y-w.gate.y)<r)}
+// Each world's cup works like a hole's: the frog drops in (no bounce), then the world card opens.
+let mapCupWorld=null;
+function mapCupIn(w){
+  hole={...w.gate};mapCupWorld=w;moving=false;SFX.cup();haptic(true);won=true;winTime=0;winFrom={...frog};gatePending=true;tgt=null;
+  const i=islandAt(w.gate);if(i!==mapIsland){mapIsland=i;save(MAP_AT_KEY,i)}
+  setTimeout(()=>{gatePending=false;if(mode==='map')openWorld(w)},900);
+}
+function mapCupOut(){const w=mapCupWorld;won=false;winTime=0;winFrom=null;mapCupWorld=null;hole={x:-99999,y:-99999};
+  frog={x:w.gate.x,y:w.gate.y+75};heading=Math.PI;SFX.launch();for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:'#b6ff3b'})}
 function openWorld(w){
   const n=WORLDS.indexOf(w),live=round&&round.hole<roundHoles.length;
   $('world-eyebrow').textContent=`WORLD ${n+1}`;$('world-name').textContent=w.name;$('world-name').style.color=w.accent;$('world-blurb').textContent=w.blurb;
@@ -2843,7 +2853,7 @@ function drawMapZones(){
   zones.forEach((z,i)=>{const bx=z._box||(z._box=polyBox(z));if(bx.maxX<r.l||bx.minX>r.r||bx.maxY<r.t||bx.minY>r.b)return;tracePolygon(z);ctx.fillStyle=WORLDS[i].top;ctx.fill()});
   ctx.restore();
 }
-function drawMapGates(){const r=viewRect(120);WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l&&g.x<r.r&&g.y>r.t-LIFT&&g.y<r.b+LIFT)onGround(g.x,g.y,()=>drawGate(w,i))})}
+function drawMapGates(){const r=viewRect(160),keep=hole;WORLDS.forEach((w,i)=>{const g=w.gate;if(w===mapCupWorld||!(g.x>r.l&&g.x<r.r&&g.y>r.t-LIFT&&g.y<r.b+LIFT))return;hole=g;drawHole()});hole=keep}
 function drawMapSigns(){const r=viewRect(260);ctx.save();ctx.translate(0,-LIFT);WORLDS.forEach((w,i)=>{const g=w.gate;if(g.x>r.l&&g.x<r.r&&g.y>r.t&&g.y<r.b+120)drawSign(w,i)});ctx.restore()}
 function drawMapProps(front){const r=viewRect(120);ctx.save();ctx.translate(0,-LIFT);for(const p of mapProps())if((p.y>frog.y)===front&&p.x>r.l&&p.x<r.r&&p.y>r.t&&p.y<r.b+160)PROPS[p.k](p.x,p.y,p.s);ctx.restore()}
 function drawGate(w,i){
@@ -2858,7 +2868,7 @@ function drawGate(w,i){
   ctx.restore();
 }
 function drawSign(w,i){
-  const g=w.gate,y=g.y-78;
+  const g=w.gate,y=g.y-128;
   ctx.save();ctx.textAlign='center';
   ctx.font='700 15px Fredoka, system-ui';ctx.lineWidth=5;ctx.strokeStyle='rgba(4,3,10,.85)';ctx.strokeText('WORLD '+(i+1),g.x,y-30);ctx.fillStyle=PAL.cream;ctx.fillText('WORLD '+(i+1),g.x,y-30);
   ctx.font='800 30px Fredoka, system-ui';ctx.lineWidth=7;ctx.strokeText(w.name,g.x,y);ctx.fillStyle=w.accent;ctx.shadowColor=w.accent;ctx.shadowBlur=12;ctx.fillText(w.name,g.x,y);ctx.shadowBlur=0;
