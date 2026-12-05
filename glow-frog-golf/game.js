@@ -339,7 +339,7 @@ function encounterSound(label){const k=Object.keys(SOUND_FOR).find(k=>(label||''
 function awardPoints(amount,label,x=frog.x,y=frog.y){
   encounterSound(label);
   // Chains: every further event in the same launch is worth more (x2, x3...). Swim strokes and penalties don't chain.
-  if(amount>0&&!/stroke|totem|cup/.test(label||'')){const bug=/bug/.test(label||'');if(!bug)combo=Math.min(CHAIN_MAX,combo+1);const m=1+.5*Math.max(0,combo-1);if(m>1){const base=amount;amount=Math.round(amount*m/5)*5;label=(label||'+'+base).replace(/^\+\d+/,'+'+amount)+' ×'+m}}
+  if(amount>0&&!/stroke|totem|cup|geyser/.test(label||'')){const bug=/bug/.test(label||'');if(!bug)combo=Math.min(CHAIN_MAX,combo+1);const m=1+.5*Math.max(0,combo-1);if(m>1){const base=amount;amount=Math.round(amount*m/5)*5;label=(label||'+'+base).replace(/^\+\d+/,'+'+amount)+' ×'+m}}
   const before=points;points=Math.max(0,points+amount);
   const applied=points-before;
   document.querySelector('#points').textContent=points;
@@ -459,7 +459,7 @@ function triggerSand(){
 let pendingLaunch=null;const LAUNCH_BEAT=1.1;
 function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;cineHold=1}
 function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
-function launchNow(override){const v=override;if(!v||v.pull<=0)return;purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
+function launchNow(override){const v=override;if(!v||v.pull<=0)return;purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
   releaseLaunch(dt);
   {const want=plats().length?elevAt(frog)*LIFT:0;liftShown+=(want-liftShown)*(1-Math.exp(-dt*(want>liftShown?14:9)))}
@@ -487,6 +487,10 @@ function update(dt){
       climbCap=99;if(blast.kind!=='hawk')collision(frog,blast.vel);
     }
     blast.time=Math.min(blast.duration,blast.time+dt);
+    if(blast.kind==='geyser'){blast.height=geyserHeight(blast);
+      // +10 for every full second up on the water.
+      while(blast.secs<Math.floor(Math.min(blast.time,blast.hold+.35))){blast.secs++;awardPoints(10,'+10 geyser',frog.x,frog.y-liftShown-blast.height*settings.frogSize-30);const tg=pointTags[pointTags.length-1];if(tg)tg._l=1;SFX.coin(false)}
+    }else
     blast.height=(blast.kind==='hawk'?300:blast.kind==='pad'?45:blast.kind==='whirl'?120:blast.kind==='croc'?140:blast.kind==='mine'?230:blast.kind==='drum'?180:blast.kind==='net'?170:blast.kind==='snack'?50:blast.kind==='purple'?55:150)*Math.sin(Math.PI*blast.time/blast.duration);
     if(blast.time>=blast.duration){
       eventFlight=null;
@@ -496,7 +500,7 @@ function update(dt){
         const landingWater=waterAt(frog);
         if(landingWater<0)SFX.land(sandAt(frog)>=0,1);
         if(landingWater>=0)landOnWater(blast.vel,landingWater);
-        else if(!triggerSand()&&!triggerThorns()&&!triggerPurple()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
+        else if(!triggerSand()&&!triggerThorns()&&!triggerGeyser()&&!triggerPurple()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
       }
     }
     }
@@ -555,7 +559,7 @@ function update(dt){
           const landingWater=waterAt(frog);
           if(landingWater<0)SFX.land(sandAt(frog)>=0,hop);
           if(landingWater>=0)landOnWater(shot.vel,landingWater);
-          else if(triggerSand()||triggerThorns()||triggerPurple()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
+          else if(triggerSand()||triggerThorns()||triggerGeyser()||triggerPurple()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
             // A course event replaces this hop before ordinary bounce resolution.
           }else{
           for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:hop===0?'#b6ff3b':'#ff4fa8'});
@@ -594,7 +598,7 @@ function reset(){
   if(typeof tgt!=='undefined'){tgt=null;tgtPhase='aim';tap=null}
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
   combo=0;frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
-  shot=null;swim=null;eventFlight=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];
+  shot=null;swim=null;eventFlight=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];
   Object.assign(view,cameraTarget());
   hint.textContent=exploring?'Drag to explore · pinch to zoom.':'Drag back anywhere, then release to jump.';
 }
@@ -711,7 +715,7 @@ function stashPlayer(p){p.frog={...frog};p.heading=heading;p.strokes=strokes;p.p
 function loadPlayer(i){
   turnIdx=i;const p=players[i];
   frog={...p.frog};heading=p.heading||0;strokes=p.strokes;points=p.points;combo=0;
-  shot=null;swim=null;eventFlight=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
+  shot=null;swim=null;eventFlight=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
   tgt=null;tgtPhase='aim';tap=null;cpu=null;cpuAim=null;wasMoving=false;lastSeen=null;pendingLaunch=null;
   strokesEl.textContent=strokes;$('points').textContent=points;setSkin(p.skin);updateHud();
 }
@@ -1004,7 +1008,7 @@ function extrasFor(L){
   if(L._extras)return L._extras;
   if(L.extras){const r=rng(4242+levelIndex),bugs=[];for(const [cx,cy,n] of L.extras.swarms||[])for(let k=0;k<n;k++){const a=r()*Math.PI*2,d=12+r()*46,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*OVAL;if(inside(x,y))bugs.push({x,y,ph:r()*6,eaten:false})}
     const b=bounds(),free=(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>80;L._extrasPre=[...(L.extras.shrooms||[]).map(([x,y])=>({x,y})),...(L.extras.thorns||[]).map(([x,y])=>({x,y})),...(L.extras.swarms||[]).map(([x,y])=>({x,y}))];
-    return L._extras={purples:(L.extras.purples||[]).map(([cx,cy,n])=>purpleRing(cx,cy,n)),bugs,shrooms:(L.extras.shrooms||[]).map(([x,y])=>({x,y,hitAt:-9})),thorns:(L.extras.thorns||[]).map(([x,y])=>({x,y,seed:r()*9})),orbs:makeOrbs(L,r,b,free),coconuts:makeCoconuts(L,r,b,free)}}
+    return L._extras={purples:(L.extras.purples||[]).map(([cx,cy,n])=>purpleRing(cx,cy,n)),bugs,shrooms:(L.extras.shrooms||[]).map(([x,y])=>({x,y,hitAt:-9})),thorns:(L.extras.thorns||[]).map(([x,y])=>({x,y,seed:r()*9})),orbs:makeOrbs(L,r,b,free),coconuts:makeCoconuts(L,r,b,free),geysers:makeGeysers(L,r,b)}}
   const r=rng(9001+levelIndex*77),b=bounds(),md=meadow(),onFair=(x,y)=>md?md.at(x,y)<-10:true;
   const free=(x,y,pad)=>inside(x,y)&&edgeDistance(course,x,y)>pad&&waterAt({x,y})<0&&sandAt({x,y})<0&&Math.hypot(x-L.hole.x,y-L.hole.y)>140&&Math.hypot(x-L.start.x,y-L.start.y)>160&&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+30});
   const pick=(n,test,minGap,list)=>{const out=[];for(let k=0;k<n*80&&out.length<n;k++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(!test(x,y)||[...list,...out].some(o=>Math.hypot(o.x-x,o.y-y)<minGap))continue;out.push({x,y})}return out};
@@ -1016,7 +1020,8 @@ function extrasFor(L){
   L._extrasPre=[...shrooms,...thorns,...swarmCentres];
   const orbs=makeOrbs(L,r,b,(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>70&&Math.hypot(x-L.start.x,y-L.start.y)>150),coconuts=makeCoconuts(L,r,b,(x,y)=>free(x,y,90)&&onFair(x,y));
   const purples=pick(2,(x,y)=>free(x,y,150)&&onFair(x,y),500,[...swarmCentres,...shrooms]).map(c=>purpleRing(c.x,c.y,3+Math.floor(r()*5)));
-  return L._extras={bugs,shrooms,thorns,orbs,coconuts,purples};
+  const geysers=makeGeysers(L,r,b);
+  return L._extras={bugs,shrooms,thorns,orbs,coconuts,purples,geysers};
 }
 const extras=()=>extrasFor(levels[levelIndex]);
 function resetExtras(){const L=levels[levelIndex];if(!L._extras)return;for(const g of L._extras.bugs)g.eaten=false;for(const o of L._extras.orbs)o.taken=false;for(const c of L._extras.coconuts)c.cracked=false}
@@ -1025,6 +1030,22 @@ function eatBugs(from){
   for(const g of extras().bugs){if(g.eaten||segD(g,from,frog)>22)continue;g.eaten=true;SFX.buzzOff();awardPoints(30,'+30 bug',g.x,g.y-20);
     for(let k=0;k<6;k++)particles.push({x:g.x,y:g.y-14,vx:(Math.random()-.5)*90,vy:(Math.random()-.5)*90,life:.45,color:'#eaff7a'})}
 }
+let lastGeyser=null;
+function triggerGeyser(){
+  const g=(extras().geysers||[]).find(m=>m!==lastGeyser&&Math.hypot(frog.x-m.x,frog.y-m.y)<26+6*settings.frogSize);if(!g)return false;
+  lastGeyser=g;g.hitAt=clock;haptic();SFX.splash();SFX.whoosh();
+  const hold=2+Math.random()*5;g.until=clock+.15+hold+.8;
+  frog.x=g.x;frog.y=g.y;
+  eventFlight={kind:'geyser',wait:.15,time:0,duration:hold+.8,hold,vel:{x:0,y:0},height:0,spin:0,g,secs:0};
+  shot=null;moving=true;hint.textContent='Geyser!';
+  for(let i=0;i<14;i++){const a=i*Math.PI/7;particles.push({x:g.x,y:g.y,vx:Math.cos(a)*110,vy:Math.sin(a)*70-30,life:.6,color:i%2?'#bff6ff':PAL.cyan})}
+  return true;
+}
+// Height of the frog on a geyser: blasted up fast, bobbing on top of the water, then dropped back down.
+function geyserHeight(b){const t=b.time,up=.35,down=.45,H=150;
+  if(t<up){const u=t/up;return H*(1-(1-u)**3)}
+  if(t>b.duration-down){const u=(b.duration-t)/down;return H*u*u}
+  return H+6*Math.sin((t-up)*5)}
 let lastShroom=null;
 function triggerShroom(){
   const s=extras().shrooms.find(m=>m!==lastShroom&&Math.hypot(frog.x-m.x,frog.y-(m.y))<30+6*settings.frogSize);if(!s)return false;
@@ -1065,8 +1086,42 @@ function drawExtrasGround(){
       ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(x+Math.cos(a)*l*.6,y+Math.sin(a)*l*OVAL*.6-l*.7);ctx.lineTo(x+3,y);ctx.closePath();ctx.fillStyle='#3a2160';ctx.fill();
       circle(x+Math.cos(a)*l*.6,y+Math.sin(a)*l*OVAL*.6-l*.7,1.8,PAL.pink,4)}
     ctx.restore()}
+  for(const g of ex.geysers||[]){if(!onScreen(r,g.x,g.y,60))continue;onGround(g.x,g.y,()=>drawVent(g))}
   for(const s of ex.shrooms){if(!onScreen(r,s.x,s.y,60))continue;drawShroom(s,1,PAL.pink,'#8a2e66','#5e1f47','#ffe3f2')}
   for(const g of ex.purples)for(const m of g.members){if(!onScreen(r,m.x,m.y,50))continue;drawShroom(m,.72,'#9b7bff','#4b2f9a','#33206e','#e6dcff')}
+}
+// A geyser vent: a ring of dark stone round a pool of glowing water that burbles now and then.
+function drawVent(g){
+  groundPool(g.x,g.y,62,'rgba(54,230,255,.035)');
+  ctx.save();ctx.translate(g.x,g.y);
+  ctx.beginPath();ctx.ellipse(1,3,24,24*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.45)';ctx.fill();
+  ctx.beginPath();ctx.ellipse(0,0,22,22*OVAL,0,0,Math.PI*2);ctx.fillStyle='#2a2342';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#4d4478';ctx.stroke();
+  for(let k=0;k<7;k++){const a=k/7*Math.PI*2+g.ph;circle(Math.cos(a)*18,Math.sin(a)*18*OVAL,3.2,k%2?'#3a3260':'#463d70')}
+  ctx.beginPath();ctx.ellipse(0,0,13,13*OVAL,0,0,Math.PI*2);ctx.fillStyle='#0d5566';ctx.fill();
+  ctx.beginPath();ctx.ellipse(0,0,13,13*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(54,230,255,.75)';ctx.lineWidth=1.5;ctx.shadowColor=PAL.cyan;ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+  // Burble: a little dome of water rises and falls every few seconds.
+  const c=(clock*.45+g.ph)%1,bur=c<.18?Math.sin(c/.18*Math.PI):0;
+  if(bur>0){ctx.beginPath();ctx.ellipse(0,-bur*7,7+bur*2,(4+bur*5),0,Math.PI,0);ctx.fillStyle='rgba(150,240,255,.55)';ctx.fill();
+    for(const [dx,dy] of [[-6,-10],[5,-13],[0,-16]])circle(dx,dy*bur-2,1.4,'rgba(200,250,255,.8)')}
+  ctx.beginPath();ctx.ellipse(-4,-1,4,1.6,0,0,Math.PI*2);ctx.fillStyle='rgba(200,250,255,.35)';ctx.fill();
+  ctx.restore();
+}
+// The water column holding the frog up (drawn just before the frog, so the frog sits on top of it).
+function drawGeyserColumn(){
+  const b=eventFlight;if(!b||b.kind!=='geyser'||b.wait>0)return;const g=b.g,h=b.height*settings.frogSize-8;if(h<2)return;
+  onGround(g.x,g.y,()=>{ctx.save();ctx.translate(g.x,g.y);
+    const top=-h-2,wb=13,wt=9;
+    ctx.beginPath();ctx.moveTo(-wb,0);ctx.bezierCurveTo(-wb+2,top*.4,-wt-2,top*.8,-wt,top);ctx.lineTo(wt,top);ctx.bezierCurveTo(wt+2,top*.8,wb-2,top*.4,wb,0);ctx.closePath();
+    const gr=ctx.createLinearGradient(-wb,0,wb,0);gr.addColorStop(0,'rgba(54,230,255,.35)');gr.addColorStop(.45,'rgba(190,250,255,.75)');gr.addColorStop(1,'rgba(54,230,255,.3)');
+    ctx.fillStyle=gr;ctx.shadowColor=PAL.cyan;ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;
+    // Rushing streaks.
+    ctx.save();ctx.clip();ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=1.6;ctx.setLineDash([10,14]);ctx.lineDashOffset=clock*260;
+    for(const x of [-6,-1,4,8]){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x*.75,top);ctx.stroke()}ctx.restore();
+    // Splash ring at the base and a foamy crown under the frog.
+    ctx.beginPath();ctx.ellipse(0,0,24+3*Math.sin(clock*14),(24+3*Math.sin(clock*14))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(190,250,255,.6)';ctx.lineWidth=2;ctx.stroke();
+    for(let k=0;k<7;k++){const a=k/7*Math.PI*2+clock*3,r=10+2*Math.sin(clock*11+k);circle(Math.cos(a)*r,top+Math.sin(a)*r*.35,4+1.5*Math.sin(clock*9+k*2),'rgba(225,252,255,.85)')}
+    for(let k=0;k<5;k++){const u=(clock*1.6+k/5)%1,a=k*1.3+g.ph;circle(Math.cos(a)*(14+u*22),top+u*u*60-u*18,2.2*(1-u)+.6,'rgba(190,250,255,'+(.8*(1-u))+')')}
+    ctx.restore()});
 }
 function drawBugs(){
   const r=viewRect(40);
@@ -1103,6 +1158,20 @@ function makeOrbs(L,r,b,free){
     const a=r()*Math.PI*2,len=2+Math.floor(r()*3),gap=70+r()*40;
     for(let j=0;j<len;j++){const px=x+Math.cos(a)*gap*j,py=y+Math.sin(a)*gap*j*OVAL;if(!inside(px,py)||edgeDistance(course,px,py)<50)continue;const roll=r();out.push({x:px,y:py,v:roll<.3?0:roll<.65?1:roll<.85?2:roll<.95?3:4,ph:r()*6,taken:false})}
     k++}
+  return out;
+}
+// Water geysers come in clusters of 1-3 on open ground. Land on one and it blasts the frog up on a column of water
+// and holds it there for 2-7 seconds: +10 for every second up.
+function makeGeysers(L,r,b){
+  if(L.extras&&L.extras.geysers)return L.extras.geysers.map(([x,y])=>({x,y,hitAt:-9,ph:r()*6}));
+  const area=(b.maxX-b.minX)*(b.maxY-b.minY)/1e6,want=Math.max(2,Math.min(4,Math.round(area*.5))),others=[...(L._extrasPre||[]),...targets,...drums,...nets,...mines,...leaves];
+  const ok=(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>90&&waterAt({x,y})<0&&sandAt({x,y})<0&&Math.hypot(x-L.hole.x,y-L.hole.y)>220&&Math.hypot(x-L.start.x,y-L.start.y)>220
+    &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+40})&&others.every(o=>Math.hypot(o.x-x,o.y-y)>95);
+  const out=[],centres=[];
+  for(let t=0;t<900&&centres.length<want;t++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(!ok(x,y)||centres.some(c=>Math.hypot(c.x-x,c.y-y)<600))continue;
+    const n=1+Math.floor(r()*3),a0=r()*Math.PI*2,spots=n===1?[[0,0]]:[...Array(n)].map((_,k)=>{const a=a0+k*Math.PI*2/n,d=n===2?44:52;return[Math.cos(a)*d,Math.sin(a)*d*OVAL]});
+    const ms=spots.map(([dx,dy])=>({x:x+dx,y:y+dy}));if(!ms.every(m=>ok(m.x,m.y)))continue;
+    centres.push({x,y});for(const m of ms)out.push({...m,hitAt:-9,ph:r()*6})}
   return out;
 }
 function makeCoconuts(L,r,b,free){
@@ -2441,7 +2510,7 @@ function drawFrogBody(){
     if(u<.25){}else if(u<.85){const a=(u-.25)/.6,e=1-(1-a)**3;sx=1+.22*e;sy=1-.32*e;ctx.translate(Math.sin(clock*40)*.6*e,0)}else{const a=(u-.85)/.15;sx=1.22-.36*a;sy=.68+.5*a}
     ctx.translate(0,8);ctx.scale(sx,sy);ctx.translate(0,-8)}
   const v=aim&&power(),angle=v?Math.atan2(v.y,v.x)+Math.PI/2:heading;
-  ctx.rotate(angle+(eventFlight?eventFlight.spin*eventFlight.time:0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
+  ctx.rotate(angle+(eventFlight?eventFlight.spin*eventFlight.time:0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0||(eventFlight.kind==='geyser'&&eventFlight.time>.3&&eventFlight.time<eventFlight.duration-.4)?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
   ctx.restore();ctx.restore();
 }
 function drawAim(){
@@ -2522,7 +2591,7 @@ function drawPointers(){
   }
 }
 function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawFrog();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawGeyserColumn();drawFrog();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
 {const z=document.getElementById('play-zoom'),out=document.getElementById('play-zoom-value');

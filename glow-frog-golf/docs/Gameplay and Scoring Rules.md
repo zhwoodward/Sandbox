@@ -70,6 +70,8 @@ Reference values reported in the previous discussion (not independently verified
 
 Use these as scale references, not a requirement to reproduce every creature. Rebalance existing Glow Frog Golf mechanics: ponds/swimming, bonus rings, land mines, tiki drums, palm leaves, fishing nets, snakes and sand. Exact new values are undecided. Preserve the existing physical behavior unless separately changed. Reward meaningful interactions, not just proximity or idle time. Negative encounters may have useful physical outcomes, such as launching the frog toward another reward.
 
+**Added in play-testing — water geysers.** Geysers sit on open ground in clusters of 1, 2 or 3. Landing on one blasts the frog up on a column of water and holds it there for a random 2–7 seconds, scoring +10 for every second up. The frog then drops back onto the vent and the shot ends there (or carries on to snacks). Geyser seconds don't raise or ride the chain multiplier, and the same vent can't be retriggered until the next launch.
+
 ## 5. Multipliers and chains
 
 Ribbit King reportedly increases scoring multipliers through successful interactions. Exact increment/reset rules remain unverified. Prototype a per-shot chain multiplier, reset at the next player-initiated shot. Decide which encounters increase it, whether repeated contacts count, and how penalties behave. Prevent infinite farming through cooldowns, consumed rewards, or bounded chain length. Do not multiply cup rewards unless deliberately approved.
