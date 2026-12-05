@@ -1176,7 +1176,7 @@ const SFX=(()=>{
     if(musicOn)startMusic();
   }
   for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,init,{passive:true});
-  const t0=()=>ac.currentTime;
+  let base=0;const t0=()=>ac.currentTime+base;
   function tone({f=440,f2,type='sine',dur=.15,vol=.3,at=0,attack=.005,bus=sfxBus,q}){
     if(!ac)return;const t=t0()+at,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+dur);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.0005,t+dur);
@@ -1214,21 +1214,43 @@ const SFX=(()=>{
     buzzOff(){if(!buzz)return;const b=buzz;buzz=null;b.g.gain.cancelScheduledValues(t0());b.g.gain.setValueAtTime(b.g.gain.value,t0());b.g.gain.linearRampToValueAtTime(0,t0()+.15);b.o.stop(t0()+.2);b.o2&&b.o2.stop(t0()+.2);b.l.stop(t0()+.2)},
     setSound(v){on=v;try{localStorage.setItem('glow-frog-sound',v?'on':'off')}catch(e){}if(sfxBus)sfxBus.gain.value=v?.7:0;if(!v)api.buzzOff()},
     setMusic(v){musicOn=v;try{localStorage.setItem('glow-frog-music',v?'on':'off')}catch(e){}if(musicBus)musicBus.gain.value=v?.22:0;if(v&&ac&&!music)startMusic()},
-    get sound(){return on},get musicOn(){return musicOn}
+    get sound(){return on},get musicOn(){return musicOn},
+    _offline(c,b=0){ac=c;base=b;master=c.createGain();master.gain.value=.9;master.connect(c.destination);sfxBus=c.createGain();sfxBus.gain.value=.7;sfxBus.connect(master);musicBus=c.createGain();musicBus.gain.value=.22;musicBus.connect(master);noiseBuf=c.createBuffer(1,c.sampleRate,c.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;music=null},
+    _base(b){base=b},_music(sec){startMusic(sec);music=null},_stop(){clearInterval(music);music=null}
   };
-  // Background music: a gentle tiki-lounge loop (marimba over a soft bass and shaker), generated on the fly.
-  function startMusic(){
-    if(!ac||music)return;const bpm=96,beat=60/bpm,scale=[0,2,4,7,9,12,14,16],root=220;let step=0,next=t0()+.1;
-    const chords=[[0,4,7],[5,9,12],[7,11,14],[0,4,7]],mel=[0,2,4,2,5,4,2,0, 4,5,7,5,4,2,0,2, 2,4,5,7,9,7,5,4, 4,2,0,2,4,2,0,-1];
-    const note=(semi,at,dur,vol,type)=>tone({f:root*Math.pow(2,semi/12),type,dur,vol,at:at-t0(),attack:.004,bus:musicBus});
-    music=setInterval(()=>{
-      while(next<t0()+.4){const bar=Math.floor(step/8)%4,ch=chords[bar],i=step%8;
-        if(i%4===0)note(ch[0]-24,next,beat*1.8,.5,'sine');
-        if(i===2||i===6)note(ch[1]-12,next,beat*.6,.18,'triangle');
-        const m=mel[step%32];if(m>=0&&(i%2===0||Math.random()<.35))note(scale[m%scale.length],next,beat*.45,.22,'sine'),note(scale[m%scale.length]+12,next,beat*.2,.06,'triangle');
-        noise({type:'highpass',f:7000,dur:.05,vol:i%2?.05:.08,at:next-t0(),bus:musicBus});
-        step++;next+=beat/2}
-    },120);
+  // Background music: "Moonlit Lagoon" — 80 bpm, slow pads, round bass, soft bells, backbeat drum, bongos and shaker,
+  // through a 2.1 kHz low-pass, a long reverb and a soft echo. Settings come from the music sketch.
+  const SONG={bpm:80,master:.40,vol:{pads:1,bass:1,bells:.35,drums:1,bongos:1,shaker:.8},drums:[4,12],bongos:[2,8],shaker:[0,2,4,6,8,10,12,14],reverb:.28,decay:3.4,echo:.45,feedback:.35,brightness:2100,attack:.7};
+  function startMusic(offlineUntil){
+    if(!ac||music)return;
+    // FX chain: everything -> low-pass -> dry + reverb + echo -> music bus
+    const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=SONG.brightness;lp.Q.value=.5;
+    const out=ac.createGain();out.gain.value=SONG.master*4;out.connect(musicBus);
+    const dry=ac.createGain();dry.gain.value=1;lp.connect(dry);dry.connect(out);
+    const conv=ac.createConvolver(),len=Math.floor(ac.sampleRate*SONG.decay),ir=ac.createBuffer(2,len,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+    conv.buffer=ir;const wet=ac.createGain();wet.gain.value=SONG.reverb*1.6;lp.connect(conv);conv.connect(wet);wet.connect(out);
+    const dl=ac.createDelay(2),fb=ac.createGain(),ew=ac.createGain();dl.delayTime.value=60/SONG.bpm*.75;fb.gain.value=SONG.feedback;ew.gain.value=SONG.echo*.6;
+    lp.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(ew);ew.connect(out);
+    const bus=lp,step16=60/SONG.bpm/4;let step=0,next=t0()+.15;
+    // Dmaj7 · Bm9 · Gmaj7 · A6 — warm, unhurried lagoon changes (semitones from D3)
+    const chords=[[0,4,7,11],[-3,0,4,7,11],[-7,-3,0,4],[-5,-1,2,4]],bassR=[0,-3,-7,-5],D3=146.83;
+    const hz=s=>D3*Math.pow(2,s/12);
+    const play=(f,at,dur,vol,type,attack)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+attack);g.gain.setTargetAtTime(0,at+Math.max(attack,dur*.6),dur*.35);o.connect(g);g.connect(bus);o.start(at);o.stop(at+dur*2+1)};
+    const bell=(f,at,vol)=>{play(f,at,1.6,vol,'sine',.004);play(f*2.76,at,.5,vol*.25,'sine',.002);play(f*5.4,at,.2,vol*.08,'sine',.001)};
+    const hit=(at,f,dur,vol,type='bandpass',Q=1)=>{const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;fl.type=type;fl.frequency.value=f;fl.Q.value=Q;g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0005,at+dur);s.connect(fl);fl.connect(g);g.connect(bus);s.start(at,Math.random()*.5);s.stop(at+dur+.05)};
+    const thump=(at,f0,f1,dur,vol)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f0,at);o.frequency.exponentialRampToValueAtTime(f1,at+dur);g.gain.setValueAtTime(vol,at);g.gain.exponentialRampToValueAtTime(.0005,at+dur);o.connect(g);g.connect(bus);o.start(at);o.stop(at+dur+.05)};
+    let bellNote=0;
+    const sched=until=>{
+      while(next<until){const s16=step%16,bar=Math.floor(step/16)%4,ch=chords[bar],V=SONG.vol;
+        if(s16===0){for(const n of ch)play(hz(n+12),next,step16*16,.05*V.pads,'triangle',SONG.attack);play(hz(ch[0]+24),next,step16*16,.02*V.pads,'sine',SONG.attack)}
+        if(s16===0||s16===10)play(hz(bassR[bar]-12),next,step16*(s16===0?8:5),.22*V.bass,'sine',.02);
+        if(SONG.drums.includes(s16)){thump(next,150,60,.22,.35*V.drums);hit(next,1800,.12,.12*V.drums)}
+        if(SONG.bongos.includes(s16)){thump(next,s16===2?420:330,s16===2?300:240,.12,.22*V.bongos)}
+        if(SONG.shaker.includes(s16))hit(next,7500,.06,(s16%4?.05:.08)*V.shaker,'highpass',.7);
+        if(s16%4===2&&Math.random()<.85){bellNote=(bellNote+1+Math.floor(Math.random()*2))%ch.length;bell(hz(ch[bellNote]+24),next,.16*V.bells)}
+        step++;next+=step16}};
+    if(offlineUntil)sched(offlineUntil);else music=setInterval(()=>sched(t0()+.5),120);
   }
   return api;
 })();
