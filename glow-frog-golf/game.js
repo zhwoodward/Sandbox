@@ -487,7 +487,7 @@ function update(dt){
       climbCap=99;if(blast.kind!=='hawk')collision(frog,blast.vel);
     }
     blast.time=Math.min(blast.duration,blast.time+dt);
-    if(blast.kind==='geyser'){blast.height=geyserHeight(blast);
+    if(blast.kind==='geyser'){blast.height=geyserHeight(blast);if(!blast.tossT&&blast.time>=blast.duration-GEYSER_FALL)geyserToss(blast);
       // +10 for every full second up on the water.
       while(blast.secs<Math.floor(Math.min(blast.time,blast.hold+.35))){blast.secs++;awardPoints(10,'+10 geyser',frog.x,frog.y-liftShown-blast.height*settings.frogSize-30);const tg=pointTags[pointTags.length-1];if(tg)tg._l=1;SFX.coin(false)}
     }else
@@ -1041,8 +1041,18 @@ function triggerGeyser(){
   for(let i=0;i<14;i++){const a=i*Math.PI/7;particles.push({x:g.x,y:g.y,vx:Math.cos(a)*110,vy:Math.sin(a)*70-30,life:.6,color:i%2?'#bff6ff':PAL.cyan})}
   return true;
 }
+// When the ride ends the frog tumbles off the spout to one side, onto open ground clear of the mound.
+const GEYSER_FALL=.6,GEYSER_TOSS=95;
+function geyserToss(b){
+  const g=b.g,a0=Math.random()*Math.PI*2,ok=[];
+  for(let k=0;k<12;k++){const a=a0+k*Math.PI/6,x=g.x+Math.cos(a)*GEYSER_TOSS,y=g.y+Math.sin(a)*GEYSER_TOSS*OVAL;
+    const good=inside(x,y)&&waterAt({x,y})<0&&elevAt({x,y})===elevAt(g)&&!(extras().geysers||[]).some(o=>Math.hypot(o.x-x,o.y-y)<45)&&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+14});
+    if(good)ok.push(a)}
+  const a=ok.length?ok[Math.floor(Math.random()*Math.min(3,ok.length))]:a0,dx=Math.cos(a)*GEYSER_TOSS,dy=Math.sin(a)*GEYSER_TOSS*OVAL;
+  b.vel={x:dx/GEYSER_FALL,y:dy/GEYSER_FALL};heading=Math.atan2(dy,dx)+Math.PI/2;b.spin=(Math.random()<.5?-1:1)*5;b.tossT=b.time;
+}
 // Height of the frog on a geyser: blasted up fast, bobbing on top of the water, then dropped back down.
-function geyserHeight(b){const t=b.time,up=.35,down=.45,H=150;
+function geyserHeight(b){const t=b.time,up=.35,down=GEYSER_FALL,H=150;
   if(t<up){const u=t/up;return H*(1-(1-u)**3)}
   if(t>b.duration-down){const u=(b.duration-t)/down;return H*u*u}
   return H+6*Math.sin((t-up)*5)}
@@ -2541,7 +2551,7 @@ function drawFrogBody(){
     if(u<.25){}else if(u<.85){const a=(u-.25)/.6,e=1-(1-a)**3;sx=1+.22*e;sy=1-.32*e;ctx.translate(Math.sin(clock*40)*.6*e,0)}else{const a=(u-.85)/.15;sx=1.22-.36*a;sy=.68+.5*a}
     ctx.translate(0,8);ctx.scale(sx,sy);ctx.translate(0,-8)}
   const v=aim&&power(),angle=v?Math.atan2(v.y,v.x)+Math.PI/2:heading;
-  ctx.rotate(angle+(eventFlight?eventFlight.spin*eventFlight.time:0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0||(eventFlight.kind==='geyser'&&eventFlight.time>.3&&eventFlight.time<eventFlight.duration-.4)?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
+  ctx.rotate(angle+(eventFlight?eventFlight.spin*(eventFlight.time-(eventFlight.tossT||0)):0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0||(eventFlight.kind==='geyser'&&eventFlight.time>.3&&eventFlight.time<eventFlight.duration-.4)?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
   ctx.restore();ctx.restore();
 }
 function drawAim(){
