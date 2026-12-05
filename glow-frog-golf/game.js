@@ -771,9 +771,10 @@ function rateShot(r,goal,p){
   for(const w of whirls)for(const [a,b] of [[w.a,w.b],[w.b,w.a]]){const near=Math.min(...r.trace.map(q=>Math.hypot(q.x-a.x,q.y-a.y)));if(near<30){v+=nd(r.end.x,r.end.y)-nd(b.x,b.y);break}if(near<90){v-=200;break}}
   if(p.visits)for(const q of p.visits)if(Math.hypot(r.end.x-q.x,r.end.y-q.y)<90)v-=350;
   if(p.traps)for(const q of r.lands.slice(0,1))for(const t of p.traps)if(Math.hypot(q.x-t.x,q.y-t.y)<90)v-=1500;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of r.trace){if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y}const near=o=>o.x>x0-40&&o.x<x1+40&&o.y>y0-40&&o.y<y1+40;
   const ex=extras();for(const q of r.lands){if(sandAt(q)>=0)v-=160;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=260;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)bonus+=t.gold?380:140;for(const s of ex.shrooms)if(Math.hypot(q.x-s.x,q.y-s.y)<32)bonus+=220;for(const t of ex.thorns)if(Math.hypot(q.x-t.x,q.y-t.y)<36)v-=300}
-  for(const g of ex.bugs)if(!g.eaten&&r.trace.some((q,k)=>k&&segD(g,r.trace[k-1],q)<20))bonus+=75;
-  for(const o of ex.orbs)if(!o.taken&&r.trace.some((q,k)=>k&&segD(o,r.trace[k-1],q)<ORB_R[o.v]+10))bonus+=ORB_VAL[o.v]*2.2;
+  for(const g of ex.bugs)if(!g.eaten&&near(g)&&r.trace.some((q,k)=>k&&segD(g,r.trace[k-1],q)<20))bonus+=75;
+  for(const o of ex.orbs)if(!o.taken&&near(o)&&r.trace.some((q,k)=>k&&segD(o,r.trace[k-1],q)<ORB_R[o.v]+10))bonus+=ORB_VAL[o.v]*2.2;
   for(const c of ex.coconuts)if(!c.cracked&&Math.hypot(r.end.x-c.x,r.end.y-c.y)<30)bonus+=380;
   for(const n of nets)if(r.lands.some(q=>Math.hypot(q.x-n.x,q.y-n.y)<n.r))bonus+=n.r<30?160:90;
   return v+bonus*greed;
@@ -787,7 +788,7 @@ function cpuStep(dt){
     for(let k=0;k<16;k++)for(const pw of [.3,.7,1])cands.push({ang:k*Math.PI/8,p:pw});
     cpu={goal,cands,i:0,best:[],t:0};return}
   cpu.t+=dt;
-  if(cpu.i<cpu.cands.length){const until=Math.min(cpu.cands.length,cpu.i+40);for(;cpu.i<until;cpu.i++){const c=cpu.cands[cpu.i],r=previewShot(c.p,c.ang);cpu.best.push({...c,v:rateShot(r,cpu.goal,p),land:r.lands[0]})}
+  if(cpu.i<cpu.cands.length){const t0=performance.now();for(;cpu.i<cpu.cands.length&&performance.now()-t0<5;cpu.i++){const c=cpu.cands[cpu.i],r=previewShot(c.p,c.ang);cpu.best.push({...c,v:rateShot(r,cpu.goal,p),land:r.lands[0]})}
     if(cpu.i>=cpu.cands.length&&!cpu.refined){cpu.best.sort((a,b)=>b.v-a.v);const top=cpu.best[0];cpu.refined=true;for(let a=-4;a<=4;a++)for(let q=-2;q<=2;q++)cpu.cands.push({ang:top.ang+a*.015,p:Math.max(.06,Math.min(1,top.p+q*.035))});return}
     if(cpu.i>=cpu.cands.length){cpu.best.sort((a,b)=>b.v-a.v);const L=CPU_LEVELS[p.level]||CPU_LEVELS.normal,pick=cpu.best[Math.floor(Math.random()*Math.min(L.pick,cpu.best.length))];
       if(fireMode==='target'){
