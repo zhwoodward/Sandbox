@@ -167,6 +167,12 @@ body.on-title .meter,body.on-title .fire-tip{display:none!important}
 body.on-title .turn-toast{display:none}
 .cupv{display:block;font-size:13px;font-weight:500;color:var(--mute);margin-top:1px}.cupv b{color:var(--lime);font-weight:600}
 .stat b{font-size:22px}
+.turn-card{position:fixed;left:50%;top:26%;transform:translate(-50%,10px) scale(.96);display:flex;align-items:center;gap:14px;padding:16px 24px 16px 18px;border-radius:22px;background:rgba(8,5,20,.88);border:1.5px solid #3dffb066;box-shadow:0 10px 40px #000a;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:3}
+.turn-card.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.turn-card .dot{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:0 0 14px currentColor}
+.turn-card .who{white-space:nowrap;font-family:var(--display);font-size:30px;line-height:1.05;color:var(--cream)}
+.turn-card .sub{font-size:14px;color:var(--mute);margin-top:2px}
+body.on-title .turn-card{display:none}
 </style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
@@ -248,6 +254,7 @@ body.on-title .turn-toast{display:none}
 <div class="meter hidden" id="meter" aria-hidden="true"><div class="fill" id="meter-fill"></div></div>
 
 <div class="turn-toast plaque" id="turn-toast" aria-live="polite"></div>
+<div class="turn-card" id="turn-card" aria-live="polite"><i class="dot"></i><div><div class="who">Your turn</div><div class="sub"></div></div></div>
 <div class="banner" id="banner" aria-live="polite"><div class="k" id="banner-k">HOLE 1 OF 4</div><div class="n" id="banner-n">Tiki Shores</div><div class="p" id="banner-p">Par 6</div></div>
 
 <div class="overlay hidden screen" id="setup-screen" role="dialog" aria-modal="true" aria-label="New round"><div class="sign">

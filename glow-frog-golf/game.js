@@ -567,7 +567,7 @@ function update(dt){
   const cine=!exploring&&mode!=='title'&&!!(pendingLaunch||shot||eventFlight||swim||snakeAttack||whirlTrip);
   cineHold=cine?.9:Math.max(0,cineHold-dt);
   if(!exploring){const want=cineHold>0?Math.max(CINE_ZOOM,CINE_ABS/zoom):1,old=view.s;camBoost+=(want-camBoost)*(1-Math.exp(-dt*(want>camBoost?5:1.8)));const next=Math.min(view.w/400,view.h/780)*1.35*zoom*camBoost;if(Math.abs(next-old)>1e-4){const cx=(view.w/2-view.x)/old,cy=(view.h/2-view.y)/old;view.s=next;view.x=view.w/2-cx*next;view.y=view.h/2-cy*next}}
-  const target=cameraTarget(),ease=1-Math.exp(-dt*(shot||swim||eventFlight||snakeAttack?4.2:4.6));
+  const target=cameraTarget(),ease=1-Math.exp(-dt*(turnIntro>0?1.7:shot||swim||eventFlight||snakeAttack?4.2:4.6));
   if(!exploring){view.x+=(target.x-view.x)*ease;view.y+=(target.y-view.y)*ease;}
 }
 let camBoost=1,cineHold=0;const CINE_ZOOM=1.4,CINE_ABS=1.0;
@@ -681,6 +681,14 @@ function updateHud(){
   board.classList.toggle('hidden',!multi);
   if(multi)board.innerHTML=players.map((q,i)=>{const live=i===turnIdx?{s:strokes,p:points}:{s:q.strokes,p:q.points},tot=roundTotal(q)+live.p+(q.done?q.cup||0:0);return `<div class="${i===turnIdx?'now':''}${q.done?' done':''}"><i style="background:${SKINS[q.skin].dot}"></i>${q.name}<b>${tot}</b></div>`}).join('');
 }
+// Turn hand-off: a card names whose turn it is while the camera glides over to their frog; nobody can shoot until it clears.
+let turnIntro=0;const TURN_INTRO=2.0;
+function announceTurn(p){
+  turnIntro=TURN_INTRO;const c=$('turn-card');
+  c.querySelector('.dot').style.background=SKINS[p.skin].dot;c.querySelector('.who').textContent=p.cpu?`${p.name}'s turn`:'Your turn';
+  c.querySelector('.sub').textContent=`${roundTotal(p)+(p.points||0)} points · shot ${(p.strokes||0)+1}`;
+  c.classList.add('show');setTimeout(()=>c.classList.remove('show'),(TURN_INTRO-.3)*1000);
+}
 function toast(text){const t=$('turn-toast');t.textContent=text;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1400)}
 function roundTotal(p){return (p.card||[]).reduce((a,r)=>a+(r?holeScore(r):0),0)}
 // --- Turns ---
@@ -696,11 +704,11 @@ function setupPlayers(){
   firstFinish=null;
   const n=players.length;
   players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.cup=0;p.done=false;p.traps=[];p.expect=null;p.visits=[{x:p.frog.x,y:p.frog.y}];p.picked=false});
-  loadPlayer(0);
+  loadPlayer(0);turnIntro=0;
 }
 function nextTurn(){
   stashPlayer(active());
-  for(let k=1;k<=players.length;k++){const i=(turnIdx+k)%players.length;if(!players[i].done){const changed=i!==turnIdx;loadPlayer(i);if(changed&&players.length>1)toast(players[i].cpu?`${players[i].name}'s turn`:'Your turn');return}}
+  for(let k=1;k<=players.length;k++){const i=(turnIdx+k)%players.length;if(!players[i].done){const changed=i!==turnIdx;loadPlayer(i);if(changed&&players.length>1)announceTurn(players[i]);return}}
   holeFinished();
 }
 function shotEnded(){
@@ -709,7 +717,7 @@ function shotEnded(){
   if(p.cpu&&p.expect){const now=navField(p.expect.goal)(frog.x,frog.y),was=navField(p.expect.goal)(p.expect.land.x,p.expect.land.y);if(now>was+450)(p.traps||(p.traps=[])).push(p.expect.land);p.expect=null}
   if(!p.done&&cupValue(strokes+1)<=0){p.done=true;p.picked=true;p.cup=0;pointTags.push({x:frog.x,y:frog.y-30,life:1.6,label:'Cup is empty'})}
   else if(!p.done&&strokes===cupStart()&&!p.cpu)setTimeout(()=>toast('Cup now drops 100 a shot'),400);
-  turnWait=1.2;
+  turnWait=1.4;
 }
 function holedOut(){const p=active();p.done=true;p.cup=cupValue(strokes);
   pointTags.push({x:hole.x,y:hole.y-50,life:1.8,label:(strokes===1?'Hole in one! +':'Frog-in! +')+p.cup});
@@ -721,6 +729,7 @@ function turnStep(dt){
   if(wasMoving&&!moving&&!won)shotEnded();
   wasMoving=moving;
   if(turnWait>0){turnWait-=dt;if(turnWait<=0){turnWait=0;nextTurn()}return}
+  if(turnIntro>0){turnIntro-=dt;return}
   if(isCpuTurn()&&!moving&&!won&&!uiOpen())cpuStep(dt);
   if(!moving)updateHud();
 }
@@ -1073,7 +1082,7 @@ function clampTarget(){if(!tgt)return;let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math
   if(edgeDistance(course,tgt.x,tgt.y)<2)tgt.blocked=true;
 }
 function initTarget(){const dx=hole.x-frog.x,dy=hole.y-frog.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,maxRange()*.6);tgt={x:frog.x+dx/d*r,y:frog.y+dy/d*r};tgtPhase='aim';meterT=0}
-function targetReady(){return fireMode==='target'&&mode!=='title'&&!moving&&!won&&!exploring&&!isCpuTurn()&&turnWait<=0}
+function targetReady(){return fireMode==='target'&&mode!=='title'&&!moving&&!won&&!exploring&&!isCpuTurn()&&turnWait<=0&&turnIntro<=0}
 function targetStep(dt){
   const show=targetReady();
   if(show&&!tgt)initTarget();
@@ -1167,7 +1176,7 @@ canvas.addEventListener('pointerdown',e=>{
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);
   if(exploring){if(pointers.size>=2){const center=pointerCenter();pinch={distance:pointerDistance(),zoom,anchor:{x:(center.x-view.x)/view.s,y:(center.y-view.y)/view.s}}}return}
   if(pointers.size>=2){aim=null;aimTarget=null;aimAngle=null;dragStart=null;tap=null;gestureBlocked=true;return}
-  if(moving||won||uiOpen()||gestureBlocked||isCpuTurn())return;
+  if(moving||won||uiOpen()||gestureBlocked||isCpuTurn()||turnIntro>0)return;
   if(fireMode==='target'){targetDown(e);return}
   dragStart={x:e.clientX,y:e.clientY};aimTarget={...frog};aimAngle=null;aim={...frog};
 });
