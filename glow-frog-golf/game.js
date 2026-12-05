@@ -46,22 +46,91 @@ const levels=[
      {points:[[1200,4100],[1350,3950],[1300,3800],[1150,3900]]},
      {points:[[520,3150],[560,3030],[600,2960],[690,2960],[700,3060],[610,3150]],palms:[[640,3040]]}],
    barriers:[]},
-  {name:'Moonlit Marsh',par:9,course:[{x:280,y:360},{x:1000,y:360},{x:1050,y:520},{x:980,y:950},{x:1050,y:1320},{x:930,y:2100},{x:270,y:2100},{x:170,y:1930},{x:240,y:1450},{x:170,y:1080},{x:240,y:650}],start:{x:700,y:1900},hole:{x:600,y:500},barriers:[{a:{x:270,y:1250},b:{x:500,y:1250},r:14},{a:{x:760,y:740},b:{x:940,y:740},r:14}],puddles:[{x:630,y:1600,rx:255,ry:145},{x:610,y:960,rx:240,ry:155}],targets:[{x:790,y:1880},{x:360,y:1320},{x:840,y:1210},{x:430,y:570}],mines:[{x:430,y:1830},{x:780,y:1080}],drums:[],leaves:[],nets:[],snakes:[],sands:[{x:360,y:760,rx:150,ry:104}]},
-  {name:'Drum Run',par:7,course:[{x:310,y:260},{x:930,y:260},{x:1030,y:440},{x:1010,y:1050},{x:960,y:1510},{x:1020,y:1960},{x:880,y:2110},{x:280,y:2110},{x:170,y:1900},{x:210,y:1310},{x:170,y:820},{x:230,y:420}],start:{x:520,y:1880},hole:{x:820,y:610},barriers:[{a:{x:290,y:1380},b:{x:430,y:1380},r:14},{a:{x:770,y:1070},b:{x:930,y:1070},r:14}],puddles:[],targets:[{x:370,y:1680},{x:560,y:910},{x:790,y:760}],mines:[{x:350,y:1110}],drums:[{x:520,y:1510,angle:-1.07},{x:680,y:1220,angle:-1.94}],leaves:[{x:760,y:1740,angle:-2.38}],nets:[{x:700,y:870,r:36}],snakes:[{x:380,y:1000,rx:72,ry:50}],sands:[{x:470,y:720,rx:180,ry:110}]},
-  {name:'The Long Hook',par:16,course:[{x:360,y:350},{x:2260,y:350},{x:2390,y:620},{x:2370,y:1790},{x:2270,y:2440},{x:1970,y:2810},{x:1560,y:3000},{x:1190,y:3230},{x:950,y:3530},{x:910,y:4300},{x:1050,y:4920},{x:1450,y:5260},{x:1980,y:5450},{x:2330,y:5840},{x:2380,y:6960},{x:2300,y:7580},{x:2060,y:7940},{x:450,y:7940},{x:200,y:7720},{x:140,y:6850},{x:220,y:6000},{x:410,y:5430},{x:480,y:4830},{x:390,y:4000},{x:400,y:3310},{x:580,y:2890},{x:930,y:2590},{x:1500,y:2380},{x:1770,y:2090},{x:1850,y:1340},{x:1660,y:1040},{x:540,y:1020},{x:280,y:820}],start:{x:710,y:7510},hole:{x:670,y:660},barriers:[{a:{x:1000,y:7060},b:{x:1470,y:6970},r:16},{a:{x:690,y:4840},b:{x:830,y:4700},r:14},{a:{x:1740,y:5650},b:{x:1990,y:5790},r:15},{a:{x:1240,y:2600},b:{x:1430,y:2520},r:14},{a:{x:1860,y:1630},b:{x:2110,y:1600},r:15}],puddles:[
-    {points:[[1150,7790],[1390,7770],[1580,7700],[1630,7550],[1580,7430],[1440,7380],[1350,7260],[1140,7300],[1050,7430],[1110,7570]]},
-    {points:[[490,6450],[650,6370],[790,6410],[880,6550],[840,6740],[750,6890],[530,6940],[390,6820],[400,6610]]},
-    {points:[[1140,4340],[1310,4230],[1540,4190],[1710,4290],[1840,4480],[1780,4660],[1580,4730],[1480,4850],[1260,4750],[1160,4570]]},
-    {points:[[1410,3090],[1590,3000],[1810,3010],[1930,3120],[1840,3300],[1650,3370],[1480,3290]]},
-    {points:[[1060,1390],[1250,1340],[1450,1430],[1500,1600],[1390,1740],[1170,1700],[1010,1560]]}
-  ],targets:[{x:770,y:7150},{x:1950,y:7150},{x:1680,y:5900},{x:640,y:5480},{x:610,y:3870},{x:1140,y:2780},{x:2100,y:2050},{x:2020,y:930},{x:780,y:860}],mines:[{x:1550,y:7480},{x:520,y:6090},{x:790,y:5100},{x:650,y:3540},{x:2120,y:2340},{x:1790,y:800}],drums:[{x:750,y:6870,angle:-1.18},{x:780,y:5340,angle:-1.44},{x:780,y:3510,angle:-.66},{x:2000,y:2290,angle:-1.35}],leaves:[{x:1730,y:6670,angle:-.78},{x:650,y:4480,angle:-1.55},{x:1600,y:2760,angle:-.38},{x:2020,y:1270,angle:-2.62}],nets:[{x:1800,y:6030,r:39},{x:690,y:4010,r:37},{x:2070,y:1900,r:38}],snakes:[{x:1880,y:7320,rx:84,ry:61},{x:600,y:5700,rx:75,ry:57},{x:790,y:3200,rx:72,ry:54},{x:1800,y:1130,rx:72,ry:54}],sands:[
-    {points:[[1900,7760],[2080,7720],[2220,7580],[2190,7390],[2040,7460],[1910,7550]]},
-    {points:[[1110,6150],[1280,6050],[1460,6100],[1530,6300],[1390,6410],[1190,6350]]},
-    {points:[[460,5060],[620,5010],[810,5090],[860,5260],[670,5350],[480,5260]]},
-    {points:[[1110,3530],[1250,3430],[1420,3470],[1520,3650],[1350,3790],[1130,3740]]},
-    {points:[[1990,3750],[2150,3700],[2300,3810],[2220,3990],[2060,3970]]},
-    {points:[[590,1780],[790,1720],[940,1800],[990,1950],[830,2020],[650,1950]]}
-  ]}
+  // Hole 2 · Moonlit Marsh (heroic): a huge lake fills the middle. Go the long way round the left
+  // shore past a snake and thorns, or carry onto the lake island (a full, perfect hop) and on to the
+  // north shore. A gold ring sits on a tiny east island for the brave. Whirlpool west of the island
+  // spits you out near the green's left side.
+  {name:'Moonlit Marsh',par:7,fill:true,
+   course:[{x:450,y:4200},{x:250,y:3900},{x:150,y:3400},{x:130,y:2800},{x:160,y:2200},{x:200,y:1700},{x:260,y:1300},{x:380,y:900},{x:600,y:520},{x:900,y:300},{x:1250,y:250},{x:1600,y:330},{x:1880,y:560},{x:2020,y:900},{x:2050,y:1300},{x:2120,y:1800},{x:2200,y:2300},{x:2220,y:2800},{x:2150,y:3300},{x:1950,y:3750},{x:1650,y:4050},{x:1250,y:4250},{x:800,y:4280}],
+   start:{x:800,y:3980},hole:{x:1150,y:650},
+   fair:{
+     pools:[[800,3960,230,140,0],[1100,3280,280,140,.05],[1150,2440,120,85,0],[1150,1600,290,160,0],[1150,660,260,180,0],[330,2700,140,200,0],[330,2000,140,180,0]],
+     paths:[
+       [[800,3900,180],[950,3600,140],[1100,3300,170]],
+       [[700,3900,150],[460,3600,120],[330,3200,110],[330,2700,140],[320,2300,95],[330,1950,140],[450,1550,110],[700,1200,140],[950,900,140],[1150,700,180]],
+       [[1150,1600,180],[1150,1250,130],[1150,880,170]]]},
+   rocks:[{r:16,points:[[1450,430],[1600,480],[1720,600]]}],
+   puddles:[
+     {points:[[560,3000],[800,3120],[1100,3080],[1400,3120],[1700,3080],[1950,2950],[2080,2700],[2080,2300],[1980,1950],[1750,1780],[1450,1820],[1150,1760],[850,1820],[620,1760],[520,1950],[500,2300],[520,2700]],
+      isles:[[[1000,2420],[1060,2320],[1180,2290],[1300,2340],[1320,2470],[1240,2570],[1100,2580]],[[1680,2380],[1730,2330],[1810,2350],[1820,2430],[1760,2470],[1690,2450]]]},
+     {points:[[370,1270],[430,1230],[500,1260],[500,1330],[440,1360],[370,1330]]}],
+   targets:[{x:900,y:3420},{x:1150,y:2440},{x:1752,y:2400,gold:true},{x:330,y:2420},{x:1150,y:1530},{x:720,y:1050}],
+   mines:[{x:360,y:2620}],
+   drums:[{x:520,y:3520,angle:-1.75}],
+   leaves:[{x:1150,y:1700,angle:-1.57}],
+   hawks:[{x:300,y:3250,drops:[[330,1900],[1100,1450],[620,1250],[1700,1450]]}],
+   whirls:[{a:{x:720,y:2480},b:{x:435,y:1295}}],
+   crocs:[{x:950,y:2720,angle:.3},{x:1500,y:2150,angle:-.5}],
+   nets:[],
+   snakes:[{x:330,y:2150,rx:70,ry:48}],
+   sands:[{points:[[850,800],[980,760],[1000,880],[880,920]]},{points:[[1320,600],[1450,620],[1440,730],[1330,720]]},{points:[[1350,1500],[1550,1480],[1600,1580],[1420,1620]]}],
+   beds:[{points:[[1650,800],[1850,900],[1900,1150],[1750,1250],[1620,1050]],palms:[[1740,980],[1780,1100]]}],
+   barriers:[]},
+  // Hole 3 · Tiki Bowl (risk/reward): the cup sits mid-course, three hops from the tee. Behind it, past
+  // a rock rim with a gap, is the bowl: gold rings, a drum chain and swarms, guarded by mines, a snake
+  // and a hawk that can carry you back to the tee. A whirlpool at the top drops you beside the cup.
+  {name:'Tiki Bowl',par:5,fill:true,
+   course:[{x:600,y:4150},{x:300,y:3900},{x:220,y:3400},{x:330,y:2900},{x:450,y:2550},{x:420,y:2200},{x:250,y:1900},{x:150,y:1400},{x:220,y:850},{x:450,y:450},{x:800,y:250},{x:1200,y:250},{x:1550,y:450},{x:1780,y:850},{x:1850,y:1400},{x:1750,y:1900},{x:1580,y:2200},{x:1550,y:2550},{x:1670,y:2900},{x:1780,y:3400},{x:1700,y:3900},{x:1400,y:4150},{x:1000,y:4220}],
+   start:{x:1000,y:3950},hole:{x:1000,y:2060},
+   fair:{
+     pools:[[1000,3950,240,140,0],[1000,2070,230,170,0],[700,1300,170,140,0],[1300,1300,170,140,0],[1000,960,200,150,0],[450,900,140,120,0],[1550,950,140,120,0],[1000,520,220,120,0]],
+     paths:[
+       [[950,3850,150],[650,3500,140],[600,3050,150],[750,2600,130],[900,2250,120]],
+       [[1050,3850,150],[1350,3500,140],[1400,3050,150],[1250,2600,130],[1100,2250,120]],
+       [[1000,1900,120],[1000,1600,100],[1000,1150,140]],
+       [[700,1300,110],[450,900,100]],[[1300,1300,110],[1550,950,100]],
+       [[450,900,100],[700,620,100],[1000,520,120],[1300,620,100],[1550,950,100]]]},
+   rocks:[{r:16,points:[[900,3020],[1000,2920],[1100,3020]]},{r:17,points:[[300,1760],[480,1720],[640,1760]]},{r:17,points:[[1360,1760],[1520,1720],[1700,1760]]}],
+   puddles:[{points:[[880,560],[960,520],[1080,530],[1120,600],[1040,650],[920,640]]},{points:[[580,2230],[640,2190],[720,2210],[720,2290],[650,2320],[585,2290]]}],
+   targets:[{x:700,y:3200},{x:1300,y:2900},{x:450,y:900,gold:true},{x:1550,y:950,gold:true},{x:1000,y:430,gold:true},{x:700,y:1400},{x:1383,y:1483}],
+   mines:[{x:620,y:700},{x:1380,y:700},{x:1000,y:1180}],
+   drums:[{x:850,y:1250,angle:-1.09},{x:1000,y:960,angle:1.09},{x:1150,y:1250,angle:.79}],
+   leaves:[{x:520,y:1880,angle:-1.75},{x:1480,y:1880,angle:-1.39}],
+   hawks:[{x:380,y:1300,drops:[[1000,3500],[600,3300],[1400,3300]]}],
+   whirls:[{a:{x:1000,y:585},b:{x:650,y:2255}}],
+   crocs:[],
+   nets:[{x:1450,y:3300,r:34}],
+   snakes:[{x:1600,y:1350,rx:70,ry:48}],
+   sands:[{points:[[720,1950],[820,1900],[860,2000],[780,2100],[700,2060]]},{points:[[1180,1950],[1280,1900],[1300,2030],[1220,2110],[1150,2040]]},{points:[[900,1810],[1100,1810],[1120,1865],[900,1875]]}],
+   beds:[{points:[[880,3380],[1000,3270],[1120,3380],[1000,3500]],palms:[[1000,3390]]}],
+   barriers:[]},
+  // Hole 4 · The Long Hook (strategic): a rock-walled mesa fills the middle. The left lane is short and
+  // narrow (sand, a croc pond, thorns, a snake); the right lane is long and generous (drum → drum → ring,
+  // a lily pond whose whirlpool pops out by the green, a hawk). The green hides behind a rock arm, so the
+  // right lane must hook round its tip.
+  {name:'The Long Hook',par:8,fill:true,
+   course:[{x:1500,y:4300},{x:1050,y:4250},{x:700,y:4000},{x:450,y:3600},{x:250,y:3100},{x:150,y:2500},{x:180,y:1900},{x:250,y:1300},{x:350,y:800},{x:550,y:450},{x:850,y:250},{x:1250,y:220},{x:1650,y:330},{x:1950,y:600},{x:2150,y:1000},{x:2250,y:1600},{x:2250,y:2300},{x:2200,y:3000},{x:2150,y:3600},{x:1950,y:4050}],
+   start:{x:1750,y:4050},hole:{x:650,y:720},
+   fair:{
+     pools:[[1700,4000,240,140,0],[2000,3000,180,240,0],[1950,1500,200,220,0],[1450,850,220,150,0],[650,730,220,170,0],[400,2950,140,180,0],[400,1700,140,200,0],[1150,1300,180,120,0]],
+     paths:[
+       [[1650,3950,160],[1250,3600,140],[900,3350,130],[550,3150,120],[420,2900,110],[380,2400,90],[400,1900,110],[480,1300,120],[600,900,150]],
+       [[1800,3950,160],[1980,3500,150],[2000,3000,180],[2000,2500,130],[1950,1800,160],[1800,1250,140],[1450,900,150],[1100,1050,110],[800,900,120],[650,750,150]]]},
+   rocks:[{r:20,points:[[800,2900],[1000,3000],[1250,2950]]},{r:20,points:[[1550,2550],[1600,2100],[1450,1700]]},{r:18,points:[[1000,240],[985,600],[935,950]]}],
+   puddles:[{points:[[1800,2000],[1950,1900],[2120,1980],[2150,2200],[2000,2330],[1830,2250]]},{points:[[300,2300],[420,2250],[520,2350],[480,2500],[350,2520],[280,2420]]},{points:[[1080,780],[1150,740],[1230,770],[1230,840],[1150,870],[1090,840]]}],
+   targets:[{x:2000,y:3500},{x:1925,y:2945},{x:1800,y:1500},{x:1200,y:1300,gold:true},{x:450,y:3300},{x:800,y:1100}],
+   mines:[{x:350,y:1500},{x:560,y:2000}],
+   drums:[{x:1900,y:3600,angle:-1.45},{x:1940,y:3270,angle:-1.62}],
+   leaves:[{x:450,y:1850,angle:-1.4}],
+   hawks:[{x:2050,y:1700,drops:[[700,1200],[1800,3500],[500,2700],[1500,900]]}],
+   whirls:[{a:{x:1980,y:2120},b:{x:1155,y:805}}],
+   crocs:[{x:400,y:2385,angle:.2}],
+   nets:[{x:1500,y:1100,r:36}],
+   snakes:[{x:440,y:3220,rx:66,ry:46}],
+   sands:[{points:[[380,2750],[560,2700],[600,2850],[420,2900]]},{points:[[480,620],[575,585],[575,680],[500,712]]},{points:[[1700,1200],[1850,1150],[1900,1280],[1750,1330]]}],
+   beds:[{points:[[800,2950],[1000,3050],[1300,2950],[1550,2600],[1600,2100],[1450,1650],[1150,1500],[900,1650],[750,2100],[720,2600]],palms:[[1000,2700],[1150,2400],[1300,2150],[1050,2000],[900,2350]]}],
+   barriers:[]}
+
 ];
 function roundCorners(pts,R=90){
   const out=[],n=pts.length;
@@ -72,7 +141,7 @@ function roundCorners(pts,R=90){
   }
   return out;
 }
-for(const L of levels)L.course=roundCorners(L.course,L.name==='The Long Hook'?170:110);
+for(const L of levels)L.course=roundCorners(L.course,110);
 for(const L of levels)for(const ch of L.rocks||[])for(let i=0;i<ch.points.length-1;i++)L.barriers.push({a:{x:ch.points[i][0],y:ch.points[i][1]},b:{x:ch.points[i+1][0],y:ch.points[i+1][1]},r:ch.r});
 let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].hole,barriers=levels[0].barriers,puddles=levels[0].puddles,targets=levels[0].targets,mines=levels[0].mines,drums=levels[0].drums,leaves=levels[0].leaves,nets=levels[0].nets,snakes=levels[0].snakes,sands=levels[0].sands,hawks=levels[0].hawks||[],whirls=levels[0].whirls||[],crocs=levels[0].crocs||[];
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
@@ -233,7 +302,7 @@ function awardPoints(amount,label,x=frog.x,y=frog.y){
   const shown=amount<0?(applied===0?'0 points':(label||`−${-applied}`).replace(/^−\d+/,`−${-applied}`)):(label||`+${amount}`);
   pointTags.push({x,y,life:1.1,label:shown});
 }
-function scoreLanding(){for(const target of targets){const d=Math.hypot(frog.x-target.x,frog.y-target.y);if(d<19){awardPoints(2,'+2',target.x,target.y);return}if(d<43){awardPoints(1,'+1',target.x,target.y);return}}}
+function scoreLanding(){for(const target of targets){const d=Math.hypot(frog.x-target.x,frog.y-target.y),hi=target.gold?6:2,lo=target.gold?3:1;if(d<19){awardPoints(hi,'+'+hi,target.x,target.y);return}if(d<43){awardPoints(lo,'+'+lo,target.x,target.y);return}}}
 function inCup(){
   if(typeof players!=='undefined'&&players.length&&!cupOpen())return false;
   // Match the black opening, with a little allowance for the frog's visible body.
@@ -629,7 +698,7 @@ function rateShot(r,goal,p){
   for(const w of whirls)for(const [a,b] of [[w.a,w.b],[w.b,w.a]]){const near=Math.min(...r.trace.map(q=>Math.hypot(q.x-a.x,q.y-a.y)));if(near<30){v+=nd(r.end.x,r.end.y)-nd(b.x,b.y);break}if(near<90){v-=200;break}}
   if(p.visits)for(const q of p.visits)if(Math.hypot(r.end.x-q.x,r.end.y-q.y)<90)v-=350;
   if(p.traps)for(const q of r.lands.slice(0,1))for(const t of p.traps)if(Math.hypot(q.x-t.x,q.y-t.y)<90)v-=1500;
-  const ex=extras();for(const q of r.lands){if(sandAt(q)>=0)v-=160;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=260;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)v+=140;for(const s of ex.shrooms)if(Math.hypot(q.x-s.x,q.y-s.y)<32)v+=220;for(const t of ex.thorns)if(Math.hypot(q.x-t.x,q.y-t.y)<36)v-=300}
+  const ex=extras();for(const q of r.lands){if(sandAt(q)>=0)v-=160;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=260;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)v+=t.gold?380:140;for(const s of ex.shrooms)if(Math.hypot(q.x-s.x,q.y-s.y)<32)v+=220;for(const t of ex.thorns)if(Math.hypot(q.x-t.x,q.y-t.y)<36)v-=300}
   for(const g of ex.bugs)if(!g.eaten&&r.trace.some((q,k)=>k&&segD(g,r.trace[k-1],q)<20))v+=75;
   return v;
 }
@@ -1753,14 +1822,17 @@ function drawSand(){
   for(const sand of sands)for(const m of sandShrooms(sand))if(onScreen(r,m.x,m.y,20)){ctx.beginPath();ctx.ellipse(m.x,m.y+6*m.s,14*m.s,4*m.s,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill();mushroom(m.x,m.y+6*m.s,m.s)}
 }
 function drawTargets(){
+  // Gold rings (worth 3 / 6) glow lime so they read as the prize from across the hole.
   for(const t of targets){
+    const g=!!t.gold,outer=g?PAL.lime:PAL.yellow,inner=g?'#ffe3a0':PAL.pink;
     ctx.save();ctx.translate(t.x,t.y);ctx.scale(1,OVAL);
-    ctx.save();ctx.setLineDash([9,7]);ctx.lineDashOffset=-clock*8;ctx.beginPath();ctx.arc(0,0,43,0,Math.PI*2);ctx.strokeStyle=PAL.yellow;ctx.lineWidth=3.5;ctx.stroke();ctx.restore();
-    circle(0,0,20,'rgba(255,79,168,.15)');
-    ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.strokeStyle=PAL.pink;ctx.lineWidth=3;ctx.stroke();
+    if(g){circle(0,0,50,'rgba(182,255,59,.10)');ctx.shadowColor=PAL.lime;ctx.shadowBlur=14}
+    ctx.save();ctx.setLineDash([9,7]);ctx.lineDashOffset=-clock*8;ctx.beginPath();ctx.arc(0,0,43,0,Math.PI*2);ctx.strokeStyle=outer;ctx.lineWidth=g?4.5:3.5;ctx.stroke();ctx.restore();ctx.shadowBlur=0;
+    circle(0,0,20,g?'rgba(255,227,160,.22)':'rgba(255,79,168,.15)');
+    ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.strokeStyle=inner;ctx.lineWidth=3;ctx.stroke();
     ctx.restore();
-    ctx.textAlign='center';ctx.font='700 13px Fredoka, system-ui';ctx.fillStyle=PAL.yellow;ctx.fillText('1',t.x,t.y-43*OVAL+16);
-    ctx.font='700 17px Fredoka, system-ui';ctx.fillStyle=PAL.cream;ctx.fillText('2',t.x,t.y+6);
+    ctx.textAlign='center';ctx.font='700 13px Fredoka, system-ui';ctx.fillStyle=outer;ctx.fillText(g?'3':'1',t.x,t.y-43*OVAL+16);
+    ctx.font='700 17px Fredoka, system-ui';ctx.fillStyle=g?'#ffe3a0':PAL.cream;ctx.fillText(g?'6':'2',t.x,t.y+6);
   }
 }
 function drawMines(){
