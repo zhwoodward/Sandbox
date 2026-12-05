@@ -1341,7 +1341,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 16';
+const BUILD='2026-12-05 · 17';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2743,6 +2743,11 @@ function drawPointers(){
 }
 function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
 function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawGeyserColumn();drawFrog();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+// Testing: wipe progress (frogs, unlocks, saved round, best scores, map spot) but keep settings. Tap twice to confirm.
+{const b=document.getElementById('reset-progress');let armed=0;if(b)b.addEventListener('click',()=>{
+  if(Date.now()-armed>3000){armed=Date.now();b.textContent='Tap again to reset everything';return}
+  for(const k of ['glow-frog-round2','glow-frog-best-score','glow-frog-hole-best2','glow-frog-frogs','glow-frog-me','glow-frog-map-at','glow-frog-unlock-all'])try{localStorage.removeItem(k)}catch(e){}
+  location.reload()})}
 {const t=document.getElementById('unlock-all');if(t){t.checked=!!load('glow-frog-unlock-all',false);t.addEventListener('change',()=>save('glow-frog-unlock-all',t.checked))}}
 {const t=document.getElementById('haptics');if(t){t.checked=hapticsOn;t.addEventListener('change',()=>{hapticsOn=t.checked;try{localStorage.setItem('glow-frog-haptics',hapticsOn?'on':'off')}catch(e){}})}}
 
@@ -2757,7 +2762,7 @@ function islandAt(p){const z=mapZones();for(let i=0;i<z.length;i++)if(inPolygon(
 function inGate(w,p){return Math.hypot(p.x-w.gate.x,p.y-w.gate.y)<58}
 // The start screen: drop the frog in the region last visited, just below its ring.
 function showTitle(){
-  mode='map';round=load(ROUND_KEY,null);closeScreens();menuPanel.classList.add('hidden');
+  mode='map';mapCupWorld=null;gatePending=false;won=false;winFrom=null;round=load(ROUND_KEY,null);closeScreens();menuPanel.classList.add('hidden');
   attract=null;exploring=false;body.classList.remove('on-title','map-played');body.classList.add('on-map');$('title-screen').classList.remove('hidden');
   const live=round&&round.hole<roundHoles.length;$('continue-round').classList.toggle('hidden',!live);
   if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`Hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
