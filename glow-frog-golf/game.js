@@ -591,12 +591,15 @@ function closeScreens(){for(const el of document.querySelectorAll('.screen'))el.
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('.screen').classList.add('hidden');
 const toPar=n=>n===0?'E':(n>0?'+':'')+n,sign=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 function resultWord(s,par){if(s===1)return 'Frog in one!';const d=s-par;return d<=-3?'Albatross!':d===-2?'Eagle!':d===-1?'Birdie!':d===0?'Par':d===1?'Bogey':d===2?'Double bogey':'+'+d}
-const LIP=30,MAX_SHOTS=8,CUP=1000,HOLE_IN_ONE=1500,CUP_DECAY=100,SOLO_DEADLINE=3;
+const LIP=30,FREE_SHOTS=8,CUP=1000,HOLE_IN_ONE=1500,CUP_DECAY=100;
 // Hole score = encounter points + cup reward. No par. The cup is worth 1000 until someone finishes,
 // then drops 100 a round. Solo plays against a simulated rival who finishes on shot 3.
 let firstFinish=null;
 const holeScore=r=>r.p+(r.cup||0);
-function cupValue(n){if(n===1&&firstFinish===null)return HOLE_IN_ONE;const ref=players.length>1?firstFinish:SOLO_DEADLINE;return ref===null?CUP:Math.max(0,CUP-CUP_DECAY*Math.max(0,n-ref))}
+// The cup holds 1000 for the first 8 shots (or until someone frogs in, if sooner); then it drops 100 a shot.
+// When it would be worth nothing, the hole is over for that player.
+function cupStart(){return firstFinish===null?FREE_SHOTS:Math.min(FREE_SHOTS,firstFinish)}
+function cupValue(n){if(n===1&&firstFinish===null)return HOLE_IN_ONE;return Math.max(0,CUP-CUP_DECAY*Math.max(0,n-cupStart()))}
 // --- Players ---
 const SKINS=[
   {body:'#b6ff3b',limb:'#8fe02a',limbDark:'#74c41c',bump:'#e2ff9a',eye:'#120a22',dot:'#b6ff3b'},
@@ -667,7 +670,7 @@ function updateHud(){
   const multi=players.length>1;
   $('who').classList.toggle('hidden',!multi);if(multi){$('who').textContent=p.cpu?`${p.name}'s turn`:'Your turn';$('who').style.color=SKINS[p.skin].dot}
   $('pips').classList.toggle('hidden',!TOTEMS_ON);$('pips').innerHTML=p.lit.map(l=>`<i class="${l?'on':''}"></i>`).join('');
-  $('cupv').textContent=p.done?(p.cup||0):cupValue(strokes+1);$('par').textContent=`/ ${MAX_SHOTS}`;
+  $('cupv').textContent=p.done?(p.cup||0):cupValue(strokes+1);$('par').textContent=strokes<FREE_SHOTS?`/ ${FREE_SHOTS}`:'shots';
   const L=levels[levelIndex],board=$('board');
   board.classList.toggle('hidden',!multi);
   if(multi)board.innerHTML=players.map((q,i)=>{const live=i===turnIdx?{s:strokes,p:points}:{s:q.strokes,p:q.points},tot=roundTotal(q)+live.p+(q.done?q.cup||0:0);return `<div class="${i===turnIdx?'now':''}${q.done?' done':''}"><i style="background:${SKINS[q.skin].dot}"></i>${q.name}<b>${tot}</b></div>`}).join('');
@@ -697,7 +700,8 @@ function nextTurn(){
 function shotEnded(){
   const p=active();(p.visits||(p.visits=[])).push({x:frog.x,y:frog.y});
   if(p.cpu&&p.expect){const now=navField(p.expect.goal)(frog.x,frog.y),was=navField(p.expect.goal)(p.expect.land.x,p.expect.land.y);if(now>was+450)(p.traps||(p.traps=[])).push(p.expect.land);p.expect=null}
-  if(strokes>=MAX_SHOTS&&!p.done){p.done=true;p.picked=true;p.cup=0;pointTags.push({x:frog.x,y:frog.y-30,life:1.6,label:'Out of shots'})}
+  if(!p.done&&cupValue(strokes+1)<=0){p.done=true;p.picked=true;p.cup=0;pointTags.push({x:frog.x,y:frog.y-30,life:1.6,label:'Cup is empty'})}
+  else if(!p.done&&strokes===cupStart()&&!p.cpu)setTimeout(()=>toast('Cup now drops 100 a shot'),400);
   turnWait=1.2;
 }
 function holedOut(){const p=active();p.done=true;p.cup=cupValue(strokes);
@@ -740,7 +744,7 @@ function navField(goal){
 }
 function rateShot(r,goal,p){
   // When to head for the cup: greedy early while the cup is full, home-bound when shots run out or the cup is draining.
-  const left=MAX_SHOTS-strokes,greed=left<=2?.15:firstFinish!==null?.6:1.5,pull=left<=2?1.6:greed>1?.6:1;
+  const left=cupStart()-strokes,greed=left<=1?.15:firstFinish!==null?.6:1.5,pull=left<=1?1.6:greed>1?.6:1;
   const lit=p.lit,ts=totems(),nd=navField(goal);let v=-nd(r.end.x,r.end.y)*pull,gain=0,bonus=0;
   ts.forEach((t,i)=>{if(!lit[i]&&r.trace.some((q,k)=>k&&segD(t,r.trace[k-1],q)<28)){v+=500;gain++}});
   const open=!TOTEMS_ON||lit.filter(Boolean).length+gain>=3,cupR=19*settings.cupSize;
@@ -820,7 +824,7 @@ function loadHole(index){
   levelIndex=index;const level=levels[index];
   if(level.layouts&&mode!=='title'){const k=(load('glow-frog-layout',-1)+1)%level.layouts.length;save('glow-frog-layout',k);const lay=level.layouts[k];level.start=lay.start;level.hole=lay.hole;level.layoutName=lay.name}
   course=level.course;start=level.start;hole=level.hole;barriers=level.barriers;puddles=level.puddles;targets=level.targets;mines=level.mines;drums=level.drums;leaves=level.leaves;nets=level.nets;snakes=level.snakes;sands=level.sands;hawks=level.hawks||[];whirls=level.whirls||[];crocs=level.crocs||[];
-  $('par').textContent=`/ ${MAX_SHOTS}`;
+  $('par').textContent=`/ ${FREE_SHOTS}`;
   $('hole-name').textContent=mode==='practice'?`Practice · ${level.name}`:`Hole ${index+1} of ${roundHoles.length} · ${level.name}`;
   reset();totemSpots(level);extrasFor(level);resetExtras();
   if(players.length)setupPlayers();
@@ -829,7 +833,7 @@ function playHole(index){
   if(exploring&&mode!=='title')exploreButton.click();
   leaveTitle();closeScreens();loadHole(index);Object.assign(view,cameraTarget());
   clearTimeout(bannerTimer);const L=levels[index];
-  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`Cup ${CUP} · ${MAX_SHOTS} shots`;
+  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`Cup ${CUP} for ${FREE_SHOTS} shots, then −100 a shot`;
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
 }
 function showSetup(){
@@ -845,7 +849,7 @@ function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup()
 function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:0,card:[]}];playHole(i)}
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
-  $('hole-picks').innerHTML=levels.map((L,i)=>{const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${L.sandbox?"S":i+1}</span><span class="t">${L.name}<small>${L.sandbox?"Sandbox · new tee and cup each play":"Cup 1000 · 8 shots"}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
+  $('hole-picks').innerHTML=levels.map((L,i)=>{const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${L.sandbox?"S":i+1}</span><span class="t">${L.name}<small>${L.sandbox?"Sandbox · new tee and cup each play":"Cup 1000 for 8 shots"}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
   for(const b of document.querySelectorAll('.hole-pick'))b.onclick=()=>practiceHole(+b.dataset.hole);
   openScreen('practice-screen');
 }
@@ -863,9 +867,9 @@ function holeFinished(){
   const L=levels[levelIndex],me=players[0],res={s:me.strokes,p:me.points,cup:me.cup||0},sc=holeScore(res);
   const best=load(HOLE_BEST_KEY,{});if(best[levelIndex]==null||sc>best[levelIndex]){best[levelIndex]=sc;save(HOLE_BEST_KEY,best)}
   $('result-eyebrow').textContent=(mode==='practice'?'PRACTICE · ':`HOLE ${levelIndex+1} · `)+L.name.toUpperCase();
-  const w=$('result-word');w.textContent=me.picked?'Out of shots':res.s===1?'Hole in one!':'Frog-in!';w.classList.toggle('over',!!me.picked);
+  const w=$('result-word');w.textContent=me.picked?'Cup is empty':res.s===1?'Hole in one!':'Frog-in!';w.classList.toggle('over',!!me.picked);
   $('result-strokes').textContent=res.p;$('result-points').textContent=res.cup;$('result-score').textContent=sc;
-  $('result-breakdown').textContent=`${res.s} shot${res.s===1?'':'s'} · ${res.p} encounter points + ${res.cup} cup`+(me.picked?' (no cup: out of shots)':'');
+  $('result-breakdown').textContent=`${res.s} shot${res.s===1?'':'s'} · ${res.p} encounter points + ${res.cup} cup`+(me.picked?' (the cup ran dry)':'');
   const card=$('result-card'),next=$('result-next'),again=$('result-again'),title=$('result-title');
   if(mode==='round'){
     players.forEach((p,i)=>{round.players[i].card[levelIndex]={s:p.strokes,p:p.points,cup:p.cup||0}});round.hole=levelIndex+1;save(ROUND_KEY,round);
