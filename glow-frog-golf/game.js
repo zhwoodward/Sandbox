@@ -437,7 +437,7 @@ function update(dt){
           }else{
           for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:hop===0?'#b6ff3b':'#ff4fa8'});
           if(hop<shot.maxPhase){shot.landed=true;shot.pause=.14}
-          else{scoreLanding();shot=null;moving=false;hint.textContent='Drag back anywhere, then release to jump.'}
+          else{scoreLanding();shot=null;moving=false;hint.textContent='Drag back anywhere, then release to jump.';if(cupOpen()&&Math.hypot(frog.x-hole.x,frog.y-hole.y)<LIP)win()}
           }
         }
       }
@@ -480,7 +480,7 @@ function closeScreens(){for(const el of document.querySelectorAll('.screen'))el.
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('.screen').classList.add('hidden');
 const toPar=n=>n===0?'E':(n>0?'+':'')+n,sign=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 function resultWord(s,par){if(s===1)return 'Frog in one!';const d=s-par;return d<=-3?'Albatross!':d===-2?'Eagle!':d===-1?'Birdie!':d===0?'Par':d===1?'Bogey':d===2?'Double bogey':'+'+d}
-const PAR_BONUS=5,STROKE_CAP=5;
+const PAR_BONUS=5,STROKE_CAP=5,LIP=30;
 const OVER_PENALTY=5,holeScore=(r,par)=>r.p+(r.s<=par?PAR_BONUS*(par-r.s):-OVER_PENALTY*(r.s-par));
 // --- Players ---
 const SKINS=[
@@ -497,7 +497,9 @@ const isCpuTurn=()=>mode!=='title'&&!!active()?.cpu;
 function setSkin(i){Object.assign(FROG,SKINS[i]||SKINS[0])}
 function makePlayers(cfg){return [{name:'You',cpu:false,skin:0,card:[]},...Array.from({length:cfg.cpus},(_,i)=>({name:CPU_NAMES[i],cpu:true,skin:i+1,level:cfg.level,card:[]}))]}
 // --- Totems ---
+const TOTEMS_ON=false;
 function totemSpots(L){
+  if(!TOTEMS_ON)return [];
   if(L._totems)return L._totems;
   if(L.totems)return L._totems=L.totems.map(([x,y])=>({x,y}));
   // Auto: three spots spread along the hole, alternating sides of the straight line, away from hazards.
@@ -509,7 +511,7 @@ function totemSpots(L){
   return L._totems=out;
 }
 const totems=()=>totemSpots(levels[levelIndex]);
-function cupOpen(p=active()){return !p||p.lit.every(Boolean)}
+function cupOpen(p=active()){return !TOTEMS_ON||!p||p.lit.every(Boolean)}
 function checkTotems(){
   const p=active();if(!p||won||mode==='title')return;
   const from=lastSeen||frog;lastSeen={...frog};
@@ -549,7 +551,7 @@ function updateHud(){
   const p=active();if(!p)return;
   const multi=players.length>1;
   $('who').classList.toggle('hidden',!multi);if(multi){$('who').textContent=p.cpu?`${p.name}'s turn`:'Your turn';$('who').style.color=SKINS[p.skin].dot}
-  $('pips').innerHTML=p.lit.map(l=>`<i class="${l?'on':''}"></i>`).join('');
+  $('pips').classList.toggle('hidden',!TOTEMS_ON);$('pips').innerHTML=p.lit.map(l=>`<i class="${l?'on':''}"></i>`).join('');
   const L=levels[levelIndex],board=$('board');
   board.classList.toggle('hidden',!multi);
   if(multi)board.innerHTML=players.map((q,i)=>{const live=i===turnIdx?{s:strokes,p:points}:{s:q.strokes,p:q.points},tot=roundTotal(q)+(q.done?holeScore(live,L.par):live.p);return `<div class="${i===turnIdx?'now':''}${q.done?' done':''}"><i style="background:${SKINS[q.skin].dot}"></i>${q.name}<b>${tot}</b></div>`}).join('');
@@ -567,7 +569,7 @@ function loadPlayer(i){
 }
 function setupPlayers(){
   const n=players.length;
-  players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.done=false;p.picked=false});
+  players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.done=false;p.traps=[];p.expect=null;p.picked=false});
   loadPlayer(0);
 }
 function nextTurn(){
@@ -577,6 +579,7 @@ function nextTurn(){
 }
 function shotEnded(){
   const p=active();
+  if(p.cpu&&p.expect){const now=navField(p.expect.goal)(frog.x,frog.y),was=navField(p.expect.goal)(p.expect.land.x,p.expect.land.y);if(now>was+450)(p.traps||(p.traps=[])).push(p.expect.land);p.expect=null}
   if(strokes>=levels[levelIndex].par+STROKE_CAP){p.done=true;p.picked=true;pointTags.push({x:frog.x,y:frog.y-30,life:1.4,label:'Picked up'})}
   turnWait=.75;
 }
@@ -617,12 +620,13 @@ function navField(goal){
 function rateShot(r,goal,p){
   const lit=p.lit,ts=totems(),nd=navField(goal);let v=-nd(r.end.x,r.end.y),gain=0;
   ts.forEach((t,i)=>{if(!lit[i]&&r.trace.some((q,k)=>k&&segD(t,r.trace[k-1],q)<28)){v+=500;gain++}});
-  const open=lit.filter(Boolean).length+gain>=3,cupR=19*settings.cupSize;
-  if(open&&r.lands.some(q=>Math.hypot(q.x-hole.x,q.y-hole.y)<cupR))v+=3000;
+  const open=!TOTEMS_ON||lit.filter(Boolean).length+gain>=3,cupR=19*settings.cupSize;
+  if(open&&(r.lands.some(q=>Math.hypot(q.x-hole.x,q.y-hole.y)<cupR)||Math.hypot(r.end.x-hole.x,r.end.y-hole.y)<LIP-4))v+=3000;
   if(open&&!lit.every(Boolean))v+=0;
   for(const q of r.lands)if(waterAt(q)>=0){v-=260;break}
   // Whirlpools carry you to the other end: judge the shot from where you'd pop out.
-  for(const w of whirls)for(const [a,b] of [[w.a,w.b],[w.b,w.a]])if(r.trace.some(q=>Math.hypot(q.x-a.x,q.y-a.y)<50)||r.lands.some(q=>Math.hypot(q.x-a.x,q.y-a.y)<80)){v+=nd(r.end.x,r.end.y)-nd(b.x,b.y);break}
+  for(const w of whirls)for(const [a,b] of [[w.a,w.b],[w.b,w.a]]){const near=Math.min(...r.trace.map(q=>Math.hypot(q.x-a.x,q.y-a.y)));if(near<30){v+=nd(r.end.x,r.end.y)-nd(b.x,b.y);break}if(near<90){v-=200;break}}
+  if(p.traps)for(const q of r.lands.slice(0,1))for(const t of p.traps)if(Math.hypot(q.x-t.x,q.y-t.y)<90)v-=1500;
   const ex=extras();for(const q of r.lands){if(sandAt(q)>=0)v-=160;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=260;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)v+=140;for(const s of ex.shrooms)if(Math.hypot(q.x-s.x,q.y-s.y)<32)v+=220;for(const t of ex.thorns)if(Math.hypot(q.x-t.x,q.y-t.y)<36)v-=300}
   for(const g of ex.bugs)if(!g.eaten&&r.trace.some((q,k)=>k&&segD(g,r.trace[k-1],q)<20))v+=75;
   return v;
@@ -632,6 +636,7 @@ function cpuStep(dt){
   const p=active();
   if(!cpu){const goal=cpuGoal(p),nd=navField(goal);let a0=Math.atan2(goal.y-frog.y,goal.x-frog.x),bv=1e9;for(let k=0;k<32;k++){const a=k*Math.PI/16,v=nd(frog.x+Math.cos(a)*200,frog.y+Math.sin(a)*200);if(v<bv){bv=v;a0=a}}const cands=[];
     for(let k=-12;k<=12;k++)for(const pw of [.12,.22,.34,.46,.58,.7,.82,.92,1])cands.push({ang:a0+k*.1,p:pw});
+    if(Math.hypot(hole.x-frog.x,hole.y-frog.y)<260)for(let k=0;k<36;k++)for(const pw of [0,.02,.04,.07,.1,.15,.2])cands.push({ang:k*Math.PI/18,p:pw});
     for(let k=0;k<16;k++)for(const pw of [.3,.7,1])cands.push({ang:k*Math.PI/8,p:pw});
     cpu={goal,cands,i:0,best:[],t:0};return}
   cpu.t+=dt;
@@ -641,7 +646,7 @@ function cpuStep(dt){
       cpu.shot={ang:pick.ang+(Math.random()*2-1)*L.ang,p:Math.max(.08,Math.min(1,pick.p*(1+(Math.random()*2-1)*L.pow)))};cpuAim={x:pick.land.x,y:pick.land.y}}
     return}
   if(cpu.t<1.1)return;
-  const c=cpu.shot,mag=shotMag(c.p),ux=Math.cos(c.ang),uy=Math.sin(c.ang);cpu=null;cpuAim=null;
+  const c=cpu.shot,mag=shotMag(c.p),ux=Math.cos(c.ang),uy=Math.sin(c.ang);p.expect={land:{...cpuAim},nav:cpu.best[0]?-cpu.best[0].v:0,goal:cpu.goal};cpu=null;cpuAim=null;
   launch({x:ux*mag,y:uy*mag,p:c.p,pull:Math.max(.05,Math.pow(c.p,1/2.2)),ux,uy});
 }
 function drawCpuAim(){
@@ -684,7 +689,7 @@ function playHole(index){
   if(exploring&&mode!=='title')exploreButton.click();
   leaveTitle();closeScreens();loadHole(index);Object.assign(view,cameraTarget());
   clearTimeout(bannerTimer);const L=levels[index];
-  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${levels.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=`Par ${L.par} · light 3 totems to open the cup`;
+  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${levels.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=`Par ${L.par}`;
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
 }
 function showSetup(){
