@@ -495,7 +495,7 @@ const active=()=>players[turnIdx];
 const segD=(t,a,b)=>{if(Math.hypot(b.x-a.x,b.y-a.y)<.01)return Math.hypot(t.x-a.x,t.y-a.y);const c=closest(t.x,t.y,a,b);return Math.hypot(c.x-t.x,c.y-t.y)};
 const isCpuTurn=()=>mode!=='title'&&!!active()?.cpu;
 function setSkin(i){Object.assign(FROG,SKINS[i]||SKINS[0])}
-function makePlayers(cfg){return [{name:'You',cpu:false,skin:0,card:[]},...Array.from({length:cfg.cpus},(_,i)=>({name:CPU_NAMES[i],cpu:true,skin:i+1,level:cfg.level,card:[]}))]}
+function makePlayers(cfg){return [{name:'You',cpu:false,skin:0,card:[]},...Array.from({length:Math.min(1,cfg.cpus|0)},(_,i)=>({name:CPU_NAMES[i],cpu:true,skin:i+1,level:cfg.level,card:[]}))]}
 // --- Totems ---
 const TOTEMS_ON=false;
 function totemSpots(L){
@@ -569,7 +569,7 @@ function loadPlayer(i){
 }
 function setupPlayers(){
   const n=players.length;
-  players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.done=false;p.traps=[];p.expect=null;p.picked=false});
+  players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.done=false;p.traps=[];p.expect=null;p.visits=[{x:p.frog.x,y:p.frog.y}];p.picked=false});
   loadPlayer(0);
 }
 function nextTurn(){
@@ -578,7 +578,7 @@ function nextTurn(){
   holeFinished();
 }
 function shotEnded(){
-  const p=active();
+  const p=active();(p.visits||(p.visits=[])).push({x:frog.x,y:frog.y});
   if(p.cpu&&p.expect){const now=navField(p.expect.goal)(frog.x,frog.y),was=navField(p.expect.goal)(p.expect.land.x,p.expect.land.y);if(now>was+450)(p.traps||(p.traps=[])).push(p.expect.land);p.expect=null}
   if(strokes>=levels[levelIndex].par+STROKE_CAP){p.done=true;p.picked=true;pointTags.push({x:frog.x,y:frog.y-30,life:1.4,label:'Picked up'})}
   turnWait=.75;
@@ -626,6 +626,7 @@ function rateShot(r,goal,p){
   for(const q of r.lands)if(waterAt(q)>=0){v-=260;break}
   // Whirlpools carry you to the other end: judge the shot from where you'd pop out.
   for(const w of whirls)for(const [a,b] of [[w.a,w.b],[w.b,w.a]]){const near=Math.min(...r.trace.map(q=>Math.hypot(q.x-a.x,q.y-a.y)));if(near<30){v+=nd(r.end.x,r.end.y)-nd(b.x,b.y);break}if(near<90){v-=200;break}}
+  if(p.visits)for(const q of p.visits)if(Math.hypot(r.end.x-q.x,r.end.y-q.y)<90)v-=350;
   if(p.traps)for(const q of r.lands.slice(0,1))for(const t of p.traps)if(Math.hypot(q.x-t.x,q.y-t.y)<90)v-=1500;
   const ex=extras();for(const q of r.lands){if(sandAt(q)>=0)v-=160;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=260;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)v+=140;for(const s of ex.shrooms)if(Math.hypot(q.x-s.x,q.y-s.y)<32)v+=220;for(const t of ex.thorns)if(Math.hypot(q.x-t.x,q.y-t.y)<36)v-=300}
   for(const g of ex.bugs)if(!g.eaten&&r.trace.some((q,k)=>k&&segD(g,r.trace[k-1],q)<20))v+=75;
@@ -693,7 +694,7 @@ function playHole(index){
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
 }
 function showSetup(){
-  const cfg=load(SETUP_KEY,{cpus:1,level:'normal'});
+  const cfg=load(SETUP_KEY,{cpus:1,level:'normal'});cfg.cpus=Math.min(1,cfg.cpus|0);
   const sync=()=>{for(const b of document.querySelectorAll('[data-cpus]'))b.setAttribute('aria-pressed',String(+b.dataset.cpus===cfg.cpus));for(const b of document.querySelectorAll('[data-level]'))b.setAttribute('aria-pressed',String(b.dataset.level===cfg.level));$('level-row').classList.toggle('hidden',!cfg.cpus)};
   for(const b of document.querySelectorAll('[data-cpus]'))b.onclick=()=>{cfg.cpus=+b.dataset.cpus;sync()};
   for(const b of document.querySelectorAll('[data-level]'))b.onclick=()=>{cfg.level=b.dataset.level;sync()};
