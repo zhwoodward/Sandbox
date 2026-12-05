@@ -447,8 +447,13 @@ function triggerSand(){
   for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*55,vy:(Math.random()-.5)*45,life:.5,color:'#e4c58e'});
   return true;
 }
-function launch(override){const v=override||power();if(!v||v.pull<=0)return;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
+// Shots wait a beat: the camera moves in on the frog first, then it jumps, and the camera rides along.
+let pendingLaunch=null;const LAUNCH_BEAT=.5;
+function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;pendingLaunch={v,t:LAUNCH_BEAT};moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;cineHold=1}
+function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;launchNow(v)}
+function launchNow(override){const v=override;if(!v||v.pull<=0)return;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
 function update(dt){
+  releaseLaunch(dt);
   clock+=dt;
   if(snakeRetreat){snakeRetreat.time+=dt;if(snakeRetreat.time>=.48)snakeRetreat=null}
   if(whirlTrip){stepWhirl(dt)}
@@ -559,18 +564,19 @@ function update(dt){
   particles=particles.filter(p=>p.life>0);
   for(const tag of pointTags){tag.life-=dt;tag.y-=dt*25}pointTags=pointTags.filter(tag=>tag.life>0);
   // Cinematic framing: when something happens to the frog, the camera moves in; it eases back out a beat after things settle.
-  const cine=!exploring&&mode!=='title'&&!!(eventFlight||swim||snakeAttack||whirlTrip||(shot&&shot.phase>0));
+  const cine=!exploring&&mode!=='title'&&!!(pendingLaunch||shot||eventFlight||swim||snakeAttack||whirlTrip);
   cineHold=cine?.9:Math.max(0,cineHold-dt);
-  if(!exploring){const want=cineHold>0?CINE_ZOOM:1,old=view.s;camBoost+=(want-camBoost)*(1-Math.exp(-dt*2.4));const next=Math.min(view.w/400,view.h/780)*1.35*zoom*camBoost;if(Math.abs(next-old)>1e-4){const cx=(view.w/2-view.x)/old,cy=(view.h/2-view.y)/old;view.s=next;view.x=view.w/2-cx*next;view.y=view.h/2-cy*next}}
+  if(!exploring){const want=cineHold>0?CINE_ZOOM:1,old=view.s;camBoost+=(want-camBoost)*(1-Math.exp(-dt*(want>camBoost?5:1.8)));const next=Math.min(view.w/400,view.h/780)*1.35*zoom*camBoost;if(Math.abs(next-old)>1e-4){const cx=(view.w/2-view.x)/old,cy=(view.h/2-view.y)/old;view.s=next;view.x=view.w/2-cx*next;view.y=view.h/2-cy*next}}
   const target=cameraTarget(),ease=1-Math.exp(-dt*(shot||swim||eventFlight||snakeAttack?4.2:4.6));
   if(!exploring){view.x+=(target.x-view.x)*ease;view.y+=(target.y-view.y)*ease;}
 }
-let camBoost=1,cineHold=0;const CINE_ZOOM=1.5;
+let camBoost=1,cineHold=0;const CINE_ZOOM=1.4;
 function win(){
   won=true;winTime=0;winFrom={...frog};haptic(true);
   clearTimeout(winTimer);holedOut();
 }
 function reset(){
+  pendingLaunch=null;
   if(typeof tgt!=='undefined'){tgt=null;tgtPhase='aim';tap=null}
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
   combo=0;frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
@@ -683,7 +689,7 @@ function loadPlayer(i){
   turnIdx=i;const p=players[i];
   frog={...p.frog};heading=p.heading||0;strokes=p.strokes;points=p.points;combo=0;
   shot=null;swim=null;eventFlight=null;lastShroom=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
-  tgt=null;tgtPhase='aim';tap=null;cpu=null;cpuAim=null;wasMoving=false;lastSeen=null;
+  tgt=null;tgtPhase='aim';tap=null;cpu=null;cpuAim=null;wasMoving=false;lastSeen=null;pendingLaunch=null;
   strokesEl.textContent=strokes;$('points').textContent=points;setSkin(p.skin);updateHud();
 }
 function setupPlayers(){
