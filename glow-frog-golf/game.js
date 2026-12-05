@@ -1105,6 +1105,10 @@ function shotPreview(){
   const dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);if(D<4)return previewCache={key,lands:[],trace:[],orbs:[]};
   let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(firstHop(m)<D)lo=m;else hi=m}
   const r=previewShot((lo+hi)/2,Math.atan2(dy,dx));
+  // A hop that lands in (or rests by) the cup ends there, so don't draw bounces past it.
+  const cupR=19*settings.cupSize+3*settings.frogSize,hit=r.lands.findIndex(q=>Math.hypot(q.x-hole.x,q.y-hole.y)<cupR);
+  if(hit>=0){r.lands=r.lands.slice(0,hit+1);const cut=r.trace.findIndex(q=>Math.hypot(q.x-hole.x,q.y-hole.y)<cupR);if(cut>=0)r.trace=r.trace.slice(0,cut+1)}
+  else if(Math.hypot(r.end.x-hole.x,r.end.y-hole.y)<LIP)r.lands=r.lands.slice();
   const orbs=extras().orbs.filter(o=>!o.taken&&r.trace.some((q,k)=>k&&segD(o,r.trace[k-1],q)<ORB_R[o.v]+10));
   return previewCache={key,lands:r.lands,trace:r.trace,orbs};
 }
