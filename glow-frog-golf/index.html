@@ -211,6 +211,7 @@ body.on-title .turn-card{display:none}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .confetti i{position:absolute;top:-20px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{top:110%;translate:0 0;rotate:540deg}}
+.build{margin:.6rem 0 0;text-align:center;font-size:.72rem;opacity:.45;letter-spacing:.02em}
 </style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
@@ -247,6 +248,7 @@ body.on-title .turn-card{display:none}
   <button class="row" id="settings-button"><i>⚙</i>Settings</button>
   <button class="row" id="reset"><i>↻</i>Restart hole</button>
   <button class="row" id="quit"><i>⌂</i>Save and quit to title</button>
+  <p class="build" id="build"></p>
 </div></div>
 
 <div class="settings hidden" id="settings" role="dialog" aria-modal="true" aria-label="Game settings"><div class="sign">

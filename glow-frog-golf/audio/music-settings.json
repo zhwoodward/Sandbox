@@ -1,0 +1,47 @@
+{
+  "bpm": 80,
+  "master": 40,
+  "volume": {
+    "pads": 100,
+    "bass": 100,
+    "bells": 29,
+    "drums": 100,
+    "bongos": 100,
+    "shaker": 100
+  },
+  "mute": {},
+  "solo": {
+    "drums": false,
+    "bongos": false,
+    "shaker": false
+  },
+  "patterns": {
+    "drums": [
+      4,
+      12
+    ],
+    "bongos": [
+      2,
+      12
+    ],
+    "shaker": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14
+    ]
+  },
+  "reverb": 28,
+  "decay": 3.4,
+  "echo": 45,
+  "feedback": 35,
+  "brightness": 2100,
+  "attack": 700,
+  "density": 100,
+  "bellOctave": 0,
+  "wave": "soft bell"
+}

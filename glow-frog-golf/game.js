@@ -1272,7 +1272,9 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-// ===== Sound: everything is synthesised with Web Audio (no files) =====
+const BUILD='2026-12-05 · 1';
+{const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
+// ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
   let ac=null,master=null,sfxBus=null,musicBus=null,on=true,musicOn=true,buzz=null,music=null,noiseBuf=null;
   try{on=localStorage.getItem('glow-frog-sound')!=='off';musicOn=localStorage.getItem('glow-frog-music')!=='off'}catch(e){}
@@ -1285,6 +1287,7 @@ const SFX=(()=>{
     musicBus=ac.createGain();musicBus.gain.value=musicOn?.22:0;musicBus.connect(master);
     noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     if(musicOn)startMusic();
+    loadLab();
   }
   for(const ev of ['pointerdown','touchend','keydown'])addEventListener(ev,init,{passive:true});
   let base=0;const t0=()=>ac.currentTime+base;
@@ -1367,6 +1370,15 @@ const SFX=(()=>{
         step++;next+=u}};
     if(offlineUntil)sched(offlineUntil);else{sched(t0()+.12);music=setInterval(()=>sched(t0()+.12),25)}
   }
+  // Effects Zach re-made in his SFX Lab (audio/sfx/*.js, exported from the lab as-is) replace the built-in synth
+  // for those sounds once they've loaded; until then (or if one fails) the built-in version plays.
+  // The lab plays straight to the speakers, so undo the effects bus (.7) and master (.9) to match its level.
+  const LAB={launch:'01-launch',landing:'02-landing-boink',sand:'03-sand-crunch',bug:'05-glow-bug-pop',tap:'07-meter-tap',snap:'22-croc-snap'},labBuf={};let labLoading=false;
+  function loadLab(){if(labLoading||!ac)return;labLoading=true;for(const [k,f] of Object.entries(LAB))import('./audio/sfx/'+f+'.js').then(m=>m.prepare(ac)).then(b=>{labBuf[k]=b}).catch(()=>{})}
+  function playLab(k){const b=labBuf[k];if(!b||!ac||base)return false;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;g.gain.value=1/(.7*.9);s.connect(g);g.connect(sfxBus);s.start(t0());return true}
+  const useLab=(name,pick)=>{const orig=api[name];api[name]=(...a)=>{const k=pick(...a);if(k&&playLab(k))return;return orig(...a)}};
+  api._lab=()=>Object.keys(labBuf);
+  useLab('launch',()=>'launch');useLab('land',sand=>sand?'sand':'landing');useLab('pop',v=>v===0?'bug':null);useLab('meter',p=>p?null:'tap');useLab('snap',()=>'snap');
   return api;
 })();
 // ===== Plateaus: raised ground in up to three levels =====
