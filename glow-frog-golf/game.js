@@ -1093,12 +1093,34 @@ function targetUp(cancel){
   if(tgtPhase==='aim'){tgtPhase='meter';meterT=0;haptic()}
   else fireTarget();
 }
+// Shot preview: where a perfect tap goes after the target (the bounces) and which orbs it pops on the way.
+let previewCache=null;
+function shotPreview(){
+  if(!tgt)return null;const key=[Math.round(tgt.x),Math.round(tgt.y),Math.round(frog.x),Math.round(frog.y)].join();
+  if(previewCache&&previewCache.key===key)return previewCache;
+  const dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);if(D<4)return previewCache={key,lands:[],trace:[],orbs:[]};
+  let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(firstHop(m)<D)lo=m;else hi=m}
+  const r=previewShot((lo+hi)/2,Math.atan2(dy,dx));
+  const orbs=extras().orbs.filter(o=>!o.taken&&r.trace.some((q,k)=>k&&segD(o,r.trace[k-1],q)<ORB_R[o.v]+10));
+  return previewCache={key,lands:r.lands,trace:r.trace,orbs};
+}
+function drawPreview(locked,k){
+  const pv=shotPreview();if(!pv)return;
+  // Bounces after the target: smaller, fainter hops.
+  ctx.save();ctx.setLineDash([1.5*k,8*k]);ctx.lineCap='round';ctx.lineWidth=3*k;ctx.strokeStyle=locked?PAL.lime:PAL.cream;ctx.globalAlpha=.45;
+  for(let i=1;i<pv.lands.length;i++){const a=pv.lands[i-1],b=pv.lands[i],d=Math.hypot(b.x-a.x,b.y-a.y);if(d<6)continue;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-d*.3,b.x,b.y);ctx.stroke()}
+  ctx.restore();
+  // Orbs on the path light up with their value.
+  for(const o of pv.orbs){const R=ORB_R[o.v]+8+2*Math.sin(clock*8),y=o.y-24;ctx.beginPath();ctx.arc(o.x,y,R,0,Math.PI*2);ctx.strokeStyle=ORB_COL[o.v];ctx.lineWidth=2.5;ctx.stroke();
+    ctx.font='700 13px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle=ORB_COL[o.v];ctx.fillText('+'+ORB_VAL[o.v],o.x,y-R-5)}
+}
 function drawTarget(){
   if(!targetReady()||!tgt)return;
   const dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy),locked=tgtPhase==='meter',k=1/zoom,pulse=1+.06*Math.sin(clock*5);
   // Dotted arc from the frog to the landing spot.
   ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=locked?PAL.lime:PAL.cream;ctx.globalAlpha=.85;
   ctx.beginPath();ctx.moveTo(frog.x,frog.y);ctx.quadraticCurveTo(frog.x+dx/2,frog.y+dy/2-D*.35,tgt.x,tgt.y);ctx.stroke();ctx.restore();
+  drawPreview(locked,k);
   ctx.save();ctx.translate(tgt.x,tgt.y);
   const persp=1-.5*Math.min(1,D/maxRange()),r=26*k*pulse*targetSize*persp,col=tgt.blocked?PAL.orange:locked?PAL.lime:PAL.pink;
   ctx.beginPath();ctx.ellipse(0,0,r,r*OVAL,0,0,Math.PI*2);ctx.fillStyle=tgt.blocked?'rgba(255,122,26,.18)':locked?'rgba(182,255,59,.16)':'rgba(255,79,168,.14)';ctx.fill();
