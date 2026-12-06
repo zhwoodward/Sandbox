@@ -1382,8 +1382,15 @@ function makeOrbs(L,r,b,free){
   if(L.extras&&L.extras.orbs){for(const [x,y,v] of L.extras.orbs)out.push({x,y,v:v??1,ph:r()*6,taken:false});return out}
   const area=(b.maxX-b.minX)*(b.maxY-b.minY)/1e6,n=Math.round(area*2.2);
   for(let k=0,tries=0;k<n&&tries<n*60;tries++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(!free(x,y))continue;
-    const a=r()*Math.PI*2,len=2+Math.floor(r()*3),gap=70+r()*40;
-    for(let j=0;j<len;j++){const px=x+Math.cos(a)*gap*j,py=y+Math.sin(a)*gap*j*OVAL;if(!inside(px,py)||edgeDistance(course,px,py)<50)continue;const roll=r();out.push({x:px,y:py,v:roll<.3?0:roll<.65?1:roll<.85?2:roll<.95?3:4,ph:r()*6,taken:false})}
+    const val=()=>{const roll=r();return roll<.3?0:roll<.65?1:roll<.85?2:roll<.95?3:4},ok=(px,py)=>inside(px,py)&&edgeDistance(course,px,py)>=50;
+    if(r()<.35){// a line of 2-4, the classic string to hop along
+      const a=r()*Math.PI*2,len=2+Math.floor(r()*3),gap=70+r()*40;
+      for(let j=0;j<len;j++){const px=x+Math.cos(a)*gap*j,py=y+Math.sin(a)*gap*j*OVAL;if(ok(px,py))out.push({x:px,y:py,v:val(),ph:r()*6,taken:false})}}
+    else{// a loose cluster of 4-7: smaller bubbles round the edge, the best one near the middle
+      const n2=4+Math.floor(r()*4),R=60+n2*9,pts=[];
+      for(let t=0;t<n2*25&&pts.length<n2;t++){const a=r()*Math.PI*2,d=pts.length?R*Math.sqrt(r()):0,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*OVAL;
+        if(!ok(px,py)||pts.some(q=>Math.hypot(q.x-px,(q.y-py)/OVAL)<48))continue;pts.push({x:px,y:py})}
+      pts.forEach((q,j)=>{const v=j===0?Math.max(2,val()):Math.min(2,val());out.push({x:q.x,y:q.y,v,ph:r()*6,taken:false})})}
     k++}
   return out;
 }
@@ -1478,7 +1485,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-06 · 31';
+const BUILD='2026-12-06 · 32';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
