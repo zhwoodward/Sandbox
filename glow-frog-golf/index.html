@@ -249,6 +249,25 @@ body.on-map .title-screen .actions{left:calc(14px + 46px + 10px + env(safe-area-
 .cer-unlock{display:flex;align-items:center;gap:14px;margin:14px auto 0;padding:16px 16px 10px;border-radius:16px;background:#ffffff12;border:1px solid var(--mint);width:max-content;max-width:90%;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
 .cer-unlock b{display:block;color:var(--mint);font-size:16px}.cer-unlock span{font-size:14px;color:var(--cream)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+/* Power-ups: bolt button bottom-left during play, tray of what you hold, shop tab on the frog screen. */
+#pu-button{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));z-index:3;color:var(--yellow);transition:opacity .2s}
+#pu-button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+#pu-button.dim{opacity:.4}#pu-button.armed{border-color:var(--pu,var(--yellow));box-shadow:0 0 16px var(--pu,var(--yellow))}
+body.on-map #pu-button,body.on-title #pu-button{display:none}
+.pu-count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--pink);color:#fff;font-size:12px;font-weight:600;line-height:19px}.pu-count:empty{display:none}
+.pu-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;text-align:left}
+.pu-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#ffffff0a;border:1px solid #ffffff14}
+.pu-card.on{border-color:var(--yellow);box-shadow:0 0 0 1px var(--yellow),0 0 18px #ffd23f33}
+.pu-ic{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#07060f;border:1px solid #ffffff1a}
+.pu-ic svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pu-tx{flex:1;min-width:0}.pu-tx b{display:block;font-size:15px;color:var(--cream)}.pu-tx b span{color:var(--mute);font-weight:500;font-size:13px}.pu-tx>span{display:block;font-size:13px;line-height:1.35;color:var(--mute);margin-top:2px}
+.pu-go{flex:none;min-width:64px;min-height:40px;padding:0 12px;border-radius:12px;background:var(--mint);color:#04140d;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:5px}
+.pu-card.on .pu-go{background:transparent;border:1.5px solid var(--line);color:var(--cream)}
+.pu-go.buy{background:var(--yellow);color:#2a1a00}.pu-go:disabled{opacity:.35}
+.pu-empty,.pu-note{color:var(--mute)!important;font-size:14px!important;text-align:center;margin:8px 0!important}.pu-note{color:var(--yellow)!important}
+.coin{display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#ffd23f 45%,#c98a00);box-shadow:0 0 6px #ffd23f88;vertical-align:-1px;margin-right:5px}
+.pu-go .coin{margin:0}
+#frogs-screen .seg{margin:12px 0 0}
 /* Boss accessories (placeholders) */
 .cf.acc-lei:before{content:'';position:absolute;left:6px;right:6px;bottom:-4px;height:9px;border-radius:9px;background:radial-gradient(circle at 10% 50%,#ff4fa8 3px,transparent 4px) 0 0/12px 9px,#ffb347}
 .cf.acc-hat:before{content:'';position:absolute;left:-6px;right:-6px;top:-14px;height:6px;border-radius:6px;background:#7a4a1e;z-index:2}
@@ -277,6 +296,7 @@ body.on-map .title-screen .actions{left:calc(14px + 46px + 10px + env(safe-area-
 </div>
 
 <button id="frogs-button" class="round plaque" aria-label="Your frogs" title="Your frogs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5c0 2.6-3.6 4-8 4s-8-1.4-8-4z"/><circle cx="8" cy="8" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M9 15.5c1.8 1.2 4.2 1.2 6 0"/></svg></button>
+<button id="pu-button" class="round plaque hidden" aria-label="Power-ups" title="Power-ups"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z"/></svg><span class="pu-count" id="pu-count"></span></button>
 <div class="explore-zoom plaque hidden" id="explore-zoom">Zoom <span id="zoom">0.70×</span></div>
 <div class="bottom">
   <div class="hint" id="hint">Drag back anywhere, then release to jump.</div>
@@ -313,6 +333,7 @@ body.on-map .title-screen .actions{left:calc(14px + 46px + 10px + env(safe-area-
   <p class="note">For testing: opens every world on the map.</p>
   <button class="btn ghost" id="final-boss" style="width:100%;margin-top:10px">Play final boss hole</button>
   <p class="note">For testing: starts the last hole against the boss of the world you're standing in, with the earlier holes scored even.</p>
+  <button class="btn ghost" id="add-coins" style="width:100%;margin-top:10px">+100 coins (testing)</button>
   <button class="btn ghost" id="reset-progress" style="width:100%;margin-top:10px">Reset game progress</button>
   <p class="note">For testing: clears frogs, unlocks, the saved round and best scores. Settings stay.</p>
   <details class="group" open><summary>Shot &amp; flight</summary>
@@ -345,9 +366,18 @@ body.on-map .title-screen .actions{left:calc(14px + 46px + 10px + env(safe-area-
 </div>
 
 <div class="overlay hidden screen" id="frogs-screen" role="dialog" aria-modal="true" aria-label="Your frogs"><div class="sign">
-  <div class="head"><div><h2>Your frogs</h2><p class="fcount" id="frog-count"></p></div><button class="close" data-close aria-label="Back">×</button></div>
-  <p class="sub">Beat each world's boss to win their frog. Tap a frog to play as it.</p>
+  <div class="head"><div><h2 id="frogs-title">Your frogs</h2><p class="fcount" id="frog-count"></p><p class="fcount hidden" id="shop-coins"></p></div><button class="close" data-close aria-label="Back">×</button></div>
+  <div class="seg" role="group" aria-label="Frogs or shop"><button data-ftab="frogs" aria-pressed="true">Frogs</button><button data-ftab="shop" aria-pressed="false">Shop</button></div>
+  <p class="sub" id="frog-sub" style="margin-top:10px">Beat each world's boss to win their frog. Tap a frog to play as it.</p>
   <div class="frog-grid" id="frog-grid"></div>
+  <p class="sub hidden" id="shop-sub" style="margin-top:10px">Spend coins from item spots on power-ups. Use them during play from the bolt button.</p>
+  <div class="pu-list hidden" id="shop"></div>
+</div></div>
+
+<div class="overlay hidden screen" id="pu-screen" role="dialog" aria-modal="true" aria-label="Power-ups"><div class="sign">
+  <div class="head"><div><h2>Power-ups</h2><p class="fcount" id="pu-coins"></p></div><button class="close" data-close aria-label="Back to the hole">×</button></div>
+  <p class="sub" style="margin-top:6px">Pick one for your next shot. It rides on your frog’s back until you fire.</p>
+  <div class="pu-list" id="pu-list"></div>
 </div></div>
 
 <div class="overlay hidden screen" id="world-screen" role="dialog" aria-modal="true" aria-label="World"><div class="sign">

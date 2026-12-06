@@ -136,3 +136,18 @@ Each world after Tiki Island has a boss frog with one signature power that bends
 | Black Sand Beach | Ember | Lava burns players (penalty) and bounces them out; the boss swims through it like water | Planned |
 
 Rounds now play the holes of the world you picked. Dune Desert's round is currently one hole, Dusty Gulch.
+
+## Power-ups
+
+Arm a power-up from the bolt button (bottom-left during play). Its icon rides on the frog's back, and your next shot uses it up. You can arm one at a time; tap Cancel to put it back.
+
+| Power-up | Price | Effect |
+|---|---|---|
+| Rocket | 30 coins | Next shot reaches 35% farther, with matching power. Sparks trail the frog. |
+| Slow-mo clock | 20 coins | The shot meter swings at half speed for that shot. |
+| Crazy shot | 40 coins | Next shot goes 25% farther and the perfect zone grows (top 18% instead of 5%). After landing you're dizzy (circling stars, wobble): the following shot is half power. |
+
+- **Reduced power is shown on the target, not the meter.** When you only have part of your power (sand: ¼, dizzy: ½), a dashed ring marks the shorter reach, labelled "¼ power" or "½ power", and the target can't go past it.
+- **Item spots** (coconuts on Tiki, money bags in the desert): about 25% chance of a power-up (rocket 40%, clock 40%, crazy 20%), 45% coins (5–25), otherwise points as before. The computer only takes points.
+- **Shop:** the Shop tab on the frog screen, reached from the world map. You can't buy during play.
+- Dizzy and an armed power-up clear at the start of each hole.

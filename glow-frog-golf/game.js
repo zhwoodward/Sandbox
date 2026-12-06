@@ -422,7 +422,7 @@ function power(){
   const dx=frog.x-aim.x,dy=frog.y-aim.y,len=Math.hypot(dx,dy);
   if(len<2/view.s)return null;
   const limit=MAX_PULL/view.s,pull=Math.min(1,len/limit);
-  const p=pull**2.2,mag=(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*(sandHits(frog)?.25:1);
+  const p=pull**2.2,mag=(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*boostMul()*powerCap();
   return{x:dx/len*mag,y:dy/len*mag,p,pull,ux:dx/len,uy:dy/len};
 }
 function simulate(v,duration,trace=false){simulating=true;try{return simulateRun(v,duration,trace)}finally{simulating=false}}
@@ -556,7 +556,7 @@ function triggerSand(){
 let pendingLaunch=null;const LAUNCH_BEAT=1.1;
 function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;if(mode==='map'&&!override){const l=Math.hypot(v.x,v.y)||1;mapAim={ux:v.x/l,uy:v.y/l,r:maxRange()*.6}}pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;if(mode!=='map')cineHold=1}
 function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
-function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed};hint.textContent='Hop, hop, hop…';}
+function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed,boost:useBoost()};hint.textContent='Hop, hop, hop…';}
 function update(dt){
   releaseLaunch(dt);
   {const want=plats().length?elevAt(frog)*LIFT:0;liftShown+=(want-liftShown)*(1-Math.exp(-dt*(want>liftShown?14:9)))}
@@ -850,7 +850,7 @@ function loadPlayer(i){
 function setupPlayers(){
   firstFinish=null;
   const n=players.length;
-  players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.cup=0;p.done=false;p.traps=[];p.expect=null;p.visits=[{x:p.frog.x,y:p.frog.y}];p.picked=false});
+  players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.cup=0;p.done=false;p.traps=[];p.expect=null;p.visits=[{x:p.frog.x,y:p.frog.y}];p.picked=false;p.boost=null;p.dizzy=false;p.dizzyNext=false});
   loadPlayer(0);turnIntro=0;
 }
 function nextTurn(){
@@ -860,7 +860,7 @@ function nextTurn(){
 }
 function shotEnded(){
   if(mode==='map'){mapShotEnded();return}
-  triggerCoconut();
+  triggerCoconut();boostLanded();
   const p=active();(p.visits||(p.visits=[])).push({x:frog.x,y:frog.y});
   if(p.cpu&&p.expect){const now=navField(p.expect.goal)(frog.x,frog.y),was=navField(p.expect.goal)(p.expect.land.x,p.expect.land.y);if(now>was+450)(p.traps||(p.traps=[])).push(p.expect.land);p.expect=null}
   if(!p.done&&cupValue(strokes+1)<=0){p.done=true;p.picked=true;p.cup=0;pointTags.push({x:frog.x,y:frog.y-30,life:1.6,label:'Cup is empty'})}
@@ -1107,16 +1107,18 @@ function showFinal(){
   openScreen('final-screen');
 }
 $('continue-round').onclick=continueRound;
-function showFrogs(){
+function showFrogs(tab){
   const own=ownedFrogs(),me=myFrog().id;
   $('frog-grid').innerHTML=FROGS.map(f=>{const got=own.includes(f.id),w=f.world&&WORLDS.find(x=>x.id===f.world);
     return `<button class="frog-card${got?'':' locked'}${f.id===me?' me':''}" data-frog="${f.id}" ${got?'':'disabled'}>${got?frogFace(f.skin,true):'<div class="cf big shadow"><i class="e l"></i><i class="e r"></i><b>?</b></div>'}
       <span class="fn">${got?f.name:'???'}</span><span class="fs">${f.id===me?'Playing':got?'Tap to play as':'Beat '+(w?w.name:'')}</span></button>`}).join('');
   for(const b of document.querySelectorAll('[data-frog]'))b.onclick=()=>{save(ME_KEY,b.dataset.frog);setSkin(mySkin());if(players[0]&&!players[0].cpu)players[0].skin=mySkin();SFX.ui();showFrogs()};
   $('frog-count').textContent=`${own.length} of ${FROGS.length} collected`;
-  openScreen('frogs-screen');
+  setFrogTab(tab==='shop'?'shop':'frogs');openScreen('frogs-screen');
 }
-$('frogs-button').onclick=showFrogs;
+$('frogs-button').onclick=()=>showFrogs();for(const b of document.querySelectorAll('[data-ftab]'))b.onclick=()=>setFrogTab(b.dataset.ftab);
+$('pu-button').onclick=showPowerups;
+{const b=document.getElementById('add-coins');if(b)b.onclick=()=>{addCoins(100);b.textContent=`+100 coins (you have ${coins()})`}}
 $('menu-practice').onclick=()=>{menuPanel.classList.add('hidden');showPractice()};$('menu-howto').onclick=()=>{menuPanel.classList.add('hidden');openScreen('howto-screen')};
 $('final-title').onclick=showTitle;
 $('resume').onclick=()=>menuPanel.classList.add('hidden');
@@ -1408,8 +1410,8 @@ function popOrbs(from){
 }
 function triggerCoconut(){
   const c=extras().coconuts.find(c=>!c.cracked&&Math.hypot(frog.x-c.x,frog.y-c.y)<34);if(!c)return false;
-  c.cracked=true;c.crackAt=clock;const prizes=[50,100,100,150,200,300],v=prizes[Math.floor(Math.random()*prizes.length)];
-  awardPoints(v,`+${v} coconut!`,c.x,c.y-50);haptic(true);
+  c.cracked=true;c.crackAt=clock;haptic(true);
+  if(!itemSpotPrize(c)){const prizes=[50,100,100,150,200,300],v=prizes[Math.floor(Math.random()*prizes.length)];awardPoints(v,`+${v} item spot!`,c.x,c.y-50)}
   for(let k=0;k<16;k++){const a=k*Math.PI/8;particles.push({x:c.x,y:c.y-26,vx:Math.cos(a)*110,vy:Math.sin(a)*90-40,life:.7,color:k%2?'#ffe3a0':PAL.orange})}
   return false; // the frog stays put; the turn carries on normally
 }
@@ -1473,7 +1475,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 28';
+const BUILD='2026-12-06 · 29';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1636,6 +1638,85 @@ function behindPlateaus(x,y,e,fn){
   if(!cover.length)return fn();
   ctx.save();const r=viewRect(200);for(const pl of cover){ctx.beginPath();ctx.rect(r.l,r.t,r.r-r.l,r.b-r.t);plateauSilhouette(pl);ctx.clip('evenodd')}fn();ctx.restore();
 }
+// ===== Power-ups =====
+// Found in item spots (or bought with coins in the shop, on the frog screen of the world map). Arm one from the
+// bottom-left button: its icon rides on the frog's back and the next shot uses it up.
+var ITEMS_KEY='glow-frog-items',COINS_KEY='glow-frog-coins';
+const POWERUPS=[
+  {id:'rocket',name:'Rocket',price:30,odds:.4,desc:'Your next shot reaches 35% farther, with the power to match.'},
+  {id:'clock',name:'Slow-mo clock',price:20,odds:.4,desc:'The shot meter swings at half speed, so you can lock in a perfect tap.'},
+  {id:'crazy',name:'Crazy shot',price:40,odds:.2,desc:'Your next shot goes 25% farther with a bigger perfect zone. Then you’re dizzy: the shot after it is half power.'}];
+const PU_PATH={
+  rocket:['M12 2c3 2.4 4.4 5.8 4.4 9.6V16H7.6v-4.4C7.6 7.8 9 4.4 12 2z','M7.6 11.5 4.5 15.5V18h3.1zM16.4 11.5l3.1 4V18h-3.1z','M9.6 17h4.8L12 22.5z'],
+  clock:['M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z','M12 9v4.2l3 1.8','M5 5.5 8 3M19 5.5 16 3'],
+  crazy:['M12 12.2a1 1 0 1 1 1-1.2 2.6 2.6 0 1 1-4 2.4 4.4 4.4 0 1 1 7.6-3.6 6.2 6.2 0 1 1-10.6 5.4']};
+const PU_COL={rocket:'#ff4fa8',clock:'#3dffb0',crazy:'#ffd23f'};
+const PU_SVG={};for(const id in PU_PATH)PU_SVG[id]=`<svg viewBox="0 0 24 24" aria-hidden="true" style="color:${PU_COL[id]}">`+PU_PATH[id].map((d,i)=>`<path d="${d}"${id==='rocket'&&i===2?' fill="#ff7a1a" stroke="none"':id==='rocket'&&i===0?' fill="currentColor" fill-opacity=".25"':''}/>`).join('')+(id==='rocket'?'<circle cx="12" cy="9" r="1.7"/>':'')+'</svg>';
+const puOf=id=>POWERUPS.find(p=>p.id===id);
+function bag(){const b=load(ITEMS_KEY,{});return b&&typeof b==='object'?b:{}}
+function bagAdd(id,n=1){const b=bag();b[id]=Math.max(0,(b[id]||0)+n);save(ITEMS_KEY,b);updatePuButton()}
+function coins(){return Math.max(0,load(COINS_KEY,0)|0)}
+function addCoins(n){save(COINS_KEY,Math.max(0,coins()+n));updatePuButton()}
+function human(){const p=typeof active==='function'&&players.length?active():null;return p&&!p.cpu&&mode!=='map'&&mode!=='title'?p:null}
+const boostOn=id=>{const p=human();return !!(p&&p.boost===id)};
+const dizzyNow=()=>{const p=human();return !!(p&&p.dizzy)};
+function boostMul(){return boostOn('rocket')?1.35:boostOn('crazy')?1.25:1}
+// Share of full power you have right now: sand is a quarter, dizzy is half. The target's reach shrinks to match.
+function powerCap(){return(sandHits(frog)?.25:1)*(dizzyNow()?.5:1)}
+function meterPeriod(){return boostOn('clock')?METER_PERIOD*2:METER_PERIOD}
+function fullZone(){return boostOn('crazy')?.82:FULL_ZONE}
+function canArm(){return !!human()&&!moving&&!won&&!pendingLaunch&&!exploring}
+// Fired: the armed power-up is spent; a crazy shot leaves you dizzy once you land.
+function useBoost(){const p=human();if(!p)return null;const id=p.boost||null;p.dizzy=false;if(id){p.boost=null;bagAdd(id,-1);if(id==='crazy')p.dizzyNext=true}updatePuButton();return id}
+function boostLanded(){const p=human();if(p&&p.dizzyNext){p.dizzyNext=false;p.dizzy=true;setTimeout(()=>toast('Dizzy! Next shot is half power'),300)}}
+// Item spots: a chance at a power-up, coins most of the time, points otherwise. The computer only takes points.
+function itemSpotPrize(c){
+  const p=active(),r=Math.random();
+  if(p&&!p.cpu&&r<.25){let k=Math.random(),it=POWERUPS[0];for(const q of POWERUPS){if(k<q.odds){it=q;break}k-=q.odds}
+    bagAdd(it.id);pointTags.push({x:c.x,y:c.y-50,life:1.8,label:`${it.name}!`});setTimeout(()=>toast(`${it.name} found · tap the bolt to use it`),350);return true}
+  if(p&&!p.cpu&&r<.7){const n=[5,10,10,15,25][Math.floor(Math.random()*5)];addCoins(n);pointTags.push({x:c.x,y:c.y-50,life:1.6,label:`+${n} coins`});return true}
+  return false;
+}
+let puShown=null,puDim=null;
+function updatePuButton(){const b=document.getElementById('pu-button');if(!b)return;const n=POWERUPS.reduce((a,it)=>a+(bag()[it.id]||0),0),p=human();
+  $('pu-count').textContent=n?String(n):'';b.classList.toggle('armed',!!(p&&p.boost));b.style.setProperty('--pu',p&&p.boost?PU_COL[p.boost]:'')}
+function puStep(){const show=mode==='round'||mode==='practice';if(show!==puShown){puShown=show;$('pu-button').classList.toggle('hidden',!show);updatePuButton()}
+  const dim=show&&!canArm();if(dim!==puDim){puDim=dim;$('pu-button').classList.toggle('dim',dim)}}
+function showPowerups(){
+  if(!canArm()){toast(isCpuTurn()?'Power-ups wait for your turn':'Wait for your frog to land');return}
+  const b=bag(),p=human(),own=POWERUPS.filter(it=>(b[it.id]||0)>0);
+  $('pu-coins').innerHTML=`<i class="coin"></i>${coins()} coins`;
+  $('pu-list').innerHTML=(own.length?own.map(it=>{const on=p.boost===it.id;return `<div class="pu-card${on?' on':''}"><div class="pu-ic">${PU_SVG[it.id]}</div><div class="pu-tx"><b>${it.name} <span>×${b[it.id]}</span></b><span>${it.desc}</span></div><button class="pu-go" data-use="${it.id}">${on?'Cancel':'Use'}</button></div>`}).join('')
+    :'<p class="pu-empty">No power-ups yet. Land on item spots for a chance at one, or save up coins and buy them in the shop: tap the frog button on the world map.</p>')
+    +(p.dizzy?'<p class="pu-note">You’re dizzy: this shot is half power.</p>':'');
+  for(const el of document.querySelectorAll('[data-use]'))el.onclick=()=>{const id=el.dataset.use;p.boost=p.boost===id?null:id;updatePuButton();if(p.boost){closeScreens();toast(`${puOf(id).name} ready · it goes with your next shot`)}else showPowerups()};
+  openScreen('pu-screen');
+}
+function showShop(){
+  const b=bag(),c=coins();$('shop-coins').innerHTML=`<i class="coin"></i>${c} coins`;
+  $('shop').innerHTML=POWERUPS.map(it=>`<div class="pu-card"><div class="pu-ic">${PU_SVG[it.id]}</div><div class="pu-tx"><b>${it.name} <span>×${b[it.id]||0}</span></b><span>${it.desc}</span></div><button class="pu-go buy" data-buy="${it.id}"${c<it.price?' disabled':''}><i class="coin"></i>${it.price}</button></div>`).join('');
+  for(const el of document.querySelectorAll('[data-buy]'))el.onclick=()=>{const it=puOf(el.dataset.buy);if(mode==='round'||mode==='practice'){toast('The shop is closed during play');return}if(coins()<it.price)return;addCoins(-it.price);bagAdd(it.id);haptic();showShop()};
+}
+function setFrogTab(t){for(const b of document.querySelectorAll('[data-ftab]'))b.setAttribute('aria-pressed',String(b.dataset.ftab===t));
+  for(const id of ['frog-grid','frog-sub','frog-count'])$(id).classList.toggle('hidden',t!=='frogs');for(const id of ['shop','shop-coins','shop-sub'])$(id).classList.toggle('hidden',t!=='shop');
+  $('frogs-title').textContent=t==='shop'?'Shop':'Your frogs';if(t==='shop')showShop()}
+// Short on power (sand, dizzy): a dashed ring marks how far the target can reach, labelled with the share left.
+function drawReach(k){const cap=powerCap();if(cap>=1)return;const R=maxRange(),fl=liftShown;
+  ctx.save();ctx.setLineDash([6*k,8*k]);ctx.lineWidth=2.5*k;ctx.strokeStyle=cap<.5?'#e4c58e':'#ffd23f';ctx.globalAlpha=.55+.15*Math.sin(clock*3);
+  ctx.beginPath();ctx.ellipse(frog.x,frog.y-fl,R,R*OVAL,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  ctx.font=`700 ${13*k}px Fredoka, system-ui`;ctx.textAlign='center';ctx.fillStyle=ctx.strokeStyle;ctx.shadowColor='#000';ctx.shadowBlur=4;
+  ctx.fillText(cap<.5?'¼ power':'½ power',frog.x,frog.y-fl-R*OVAL-6*k);ctx.restore()}
+// The armed power-up rides on the frog's back (and a rocket trails sparks while it flies); dizzy frogs get circling stars.
+function drawBackItem(angle,h){
+  if(!frogIsActive())return;const p=human(),id=moving&&shot?shot.boost:p&&p.boost;
+  if(id){const a=angle,x=frog.x-Math.sin(a)*8,y=frog.y-h+2+Math.cos(a)*7,bob=moving?0:Math.sin(clock*4)*1.2;
+    if(id==='rocket'&&moving&&shot&&!shot.landed&&Math.random()<.7)particles.push({x:x+Math.sin(a)*8+(Math.random()-.5)*4,y:y-liftShown-Math.cos(a)*6,vx:Math.sin(a)*60+(Math.random()-.5)*30,vy:-Math.cos(a)*60+(Math.random()-.5)*30,life:.35,color:Math.random()<.5?PAL.orange:'#ffd23f'});
+    ctx.save();ctx.translate(x,y-4+bob);ctx.beginPath();ctx.arc(0,0,6.8,0,Math.PI*2);ctx.fillStyle='rgba(7,6,15,.85)';ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle=PU_COL[id];ctx.shadowColor=PU_COL[id];ctx.shadowBlur=8;ctx.stroke();ctx.shadowBlur=0;
+    ctx.scale(.44,.44);ctx.translate(-12,-12.5);ctx.strokeStyle=PU_COL[id];ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';
+    PU_PATH[id].forEach((d,i)=>{const P=new Path2D(d);if(id==='rocket'&&i===2){ctx.fillStyle=PAL.orange;ctx.fill(P)}else{if(id==='rocket'&&i===0){ctx.fillStyle=PU_COL[id]+'55';ctx.fill(P)}ctx.stroke(P)}});
+    if(id==='rocket'){ctx.beginPath();ctx.arc(12,9,1.7,0,Math.PI*2);ctx.stroke()}ctx.restore()}
+  if(dizzyNow()&&!moving){for(let k=0;k<3;k++){const t=clock*3+k*Math.PI*2/3,sx=frog.x+Math.cos(t)*11,sy=frog.y-h-19+Math.sin(t)*4;ctx.save();ctx.translate(sx,sy);ctx.rotate(clock*4+k);ctx.beginPath();for(let j=0;j<10;j++){const r=j%2?1.6:4,u=j*Math.PI/5;ctx.lineTo(Math.cos(u)*r,Math.sin(u)*r)}ctx.closePath();ctx.fillStyle='#ffd23f';ctx.globalAlpha=Math.sin(t)>0?1:.55;ctx.shadowColor='#ffd23f';ctx.shadowBlur=6;ctx.fill();ctx.restore()}}
+}
 // ===== Firing style: target + power meter (optional) =====
 // Drag anywhere to slide the target (relative, like an invisible joystick), tap to lock it,
 // then tap again as the meter swings. Top of the meter is full power: you land on the target.
@@ -1643,10 +1724,10 @@ var fireMode='sling';try{if(localStorage.getItem('glow-frog-fire')==='target')fi
 var tgt=null,tgtPhase='aim',meterT=0,tap=null;
 const METER_PERIOD=1.5,FULL_ZONE=.95,MISS_POWER=.82;
 var targetSize=.7;try{const v=parseFloat(localStorage.getItem('glow-frog-target-size'));if(v>=.3&&v<=1.6)targetSize=v}catch(e){}
-function shotMag(p){return(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*(sandHits(frog)?.25:1)}
+function shotMag(p){return(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*boostMul()*powerCap()}
 function firstHop(p){return shotMag(p)*(.25+.45*Math.sqrt(p))}
 function maxRange(){return firstHop(1)}
-function meterValue(){const u=(meterT%METER_PERIOD)/METER_PERIOD;return u<.5?u*2:2-u*2}
+function meterValue(){const P=meterPeriod(),u=(meterT%P)/P;return u<.5?u*2:2-u*2}
 function clampTarget(){if(!tgt)return;let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math.hypot(dx,dy);const MR=maxRange();if(d>MR){tgt.x=frog.x+dx/d*MR;tgt.y=frog.y+dy/d*MR;d=MR}
   // Anything the frog can't hop over stops the target ON it (rocks, palm trunks, the rail), so the bounce is clear.
   tgt.blocked=false;if(d<1)return;const ux=dx/d,uy=dy/d,trunks=palmTrunks();
@@ -1672,11 +1753,12 @@ function targetStep(dt){
   if(show&&tgtPhase==='meter')meterT+=dt;
   const cm=isCpuTurn()&&cpu&&cpu.meter&&cpu.meter.t>=0?cpu.meter:null;
   const m=$('meter'),on=show&&tgtPhase==='meter'||!!cm;m.classList.toggle('hidden',!on);
-  if(on){const v=cm?(cm.val||0):meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%'}
+  if(on){const v=cm?(cm.val||0):meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%';$('meter').classList.toggle('slow',!cm&&boostOn('clock'))}
+  puStep();
 }
 function fireTarget(){
-  SFX.meter(meterValue()>=FULL_ZONE);
-  const v=meterValue(),perfect=v>=FULL_ZONE,m=perfect?1:v*MISS_POWER,dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);
+  SFX.meter(meterValue()>=fullZone());
+  const v=meterValue(),perfect=v>=fullZone(),m=perfect?1:v*MISS_POWER,dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);
   if(D<4){tgtPhase='aim';return}
   const want=D*m;let lo=0,hi=1;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(firstHop(mid)<want)lo=mid;else hi=mid}
   const p=(lo+hi)/2,dist=Math.max(firstHop(p),1),dur=.25+.45*Math.sqrt(p),mag=Math.min(dist,want||dist)/dur,ux=dx/D,uy=dy/D;
@@ -1721,6 +1803,7 @@ function drawPreview(locked,k){
 function drawTarget(){
   if(!targetReady()||!tgt)return;
   const dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy),locked=tgtPhase==='meter',k=1/zoom,pulse=1+.06*Math.sin(clock*5);
+  drawReach(k);
   // Dotted arc from the frog to the landing spot.
   ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=locked?PAL.lime:PAL.cream;ctx.globalAlpha=.85;
   const fl0=liftShown,tl0=liftAt(tgt.x,tgt.y);ctx.beginPath();ctx.moveTo(frog.x,frog.y-fl0);ctx.quadraticCurveTo(frog.x+dx/2,(frog.y-fl0+tgt.y-tl0)/2-D*.35,tgt.x,tgt.y-tl0);ctx.stroke();ctx.restore();
@@ -2921,8 +3004,8 @@ function drawFrogBody(){
     if(u<.25){}else if(u<.85){const a=(u-.25)/.6,e=1-(1-a)**3;sx=1+.22*e;sy=1-.32*e;ctx.translate(Math.sin(clock*40)*.6*e,0)}else{const a=(u-.85)/.15;sx=1.22-.36*a;sy=.68+.5*a}
     ctx.translate(0,8);ctx.scale(sx,sy);ctx.translate(0,-8)}
   const v=aim&&power(),angle=v?Math.atan2(v.y,v.x)+Math.PI/2:heading;
-  ctx.rotate(angle+(eventFlight?eventFlight.spin*(eventFlight.time-(eventFlight.tossT||0)):0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0||(eventFlight.kind==='geyser'&&eventFlight.time>.3&&eventFlight.time<eventFlight.duration-.4)?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
-  ctx.restore();ctx.restore();
+  const dz=dizzyNow()&&!moving&&frogIsActive()?Math.sin(clock*3)*.14:0;ctx.rotate(angle+dz+(eventFlight?eventFlight.spin*(eventFlight.time-(eventFlight.tossT||0)):0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0||(eventFlight.kind==='geyser'&&eventFlight.time>.3&&eventFlight.time<eventFlight.duration-.4)?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
+  ctx.restore();drawBackItem(angle,h);ctx.restore();
 }
 function drawAim(){
   const v=power();if(!v)return;
@@ -3018,7 +3101,7 @@ function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt
 // Testing: wipe progress (frogs, unlocks, saved round, best scores, map spot) but keep settings. Tap twice to confirm.
 {const b=document.getElementById('reset-progress');let armed=0;if(b)b.addEventListener('click',()=>{
   if(Date.now()-armed>3000){armed=Date.now();b.textContent='Tap again to reset everything';return}
-  for(const k of ['glow-frog-round2','glow-frog-best-score','glow-frog-hole-best2','glow-frog-frogs','glow-frog-me','glow-frog-map-at','glow-frog-unlock-all'])try{localStorage.removeItem(k)}catch(e){}
+  for(const k of ['glow-frog-round2','glow-frog-best-score','glow-frog-hole-best2','glow-frog-frogs','glow-frog-me','glow-frog-map-at','glow-frog-unlock-all','glow-frog-items','glow-frog-coins'])try{localStorage.removeItem(k)}catch(e){}
   location.reload()})}
 {const b=document.getElementById('final-boss');if(b)b.onclick=playFinalBoss}
 {const t=document.getElementById('unlock-all');if(t){t.checked=!!load('glow-frog-unlock-all',false);t.addEventListener('change',()=>save('glow-frog-unlock-all',t.checked))}}
