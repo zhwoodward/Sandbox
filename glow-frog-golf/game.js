@@ -182,7 +182,8 @@ const levels=[
    targets:[{x:700,y:3050},{x:1420,y:2380},{x:610,y:2280,gold:true},{x:820,y:1620},{x:1570,y:1430}],
    sands:[{points:[[940,2900],[1150,2850],[1260,2950],[1110,3060],[950,3020]]},{points:[[1180,1950],[1390,1900],[1500,2000],[1350,2090],[1200,2060]]},
           {points:[[780,800],[940,750],[980,850],[850,910]]},{points:[[1240,820],[1380,780],[1410,880],[1280,930]]},{points:[[1550,3150],[1680,3080],[1700,3220],[1580,3260]]}],
-   rocks:[{r:18,points:[[460,3330],[520,3170],[560,3010]]},{r:17,points:[[1650,2720],[1700,2560]]},{r:16,points:[[1240,1260],[1370,1190]]}],
+   rocks:[{r:18,points:[[460,3330],[520,3170],[560,3010]]},{r:17,points:[[1650,2720],[1700,2560]]},{r:16,points:[[1240,1260],[1370,1190]]},
+          {r:17,points:[[880,3380]],n:3},{r:15,points:[[1550,2050]],n:2},{r:18,points:[[640,1880]],n:1},{r:15,points:[[1250,1500]],n:3},{r:14,points:[[1700,3500]],n:2}],
    drums:[{x:1320,y:3320,angle:-1.9}],nets:[{x:1240,y:2700,r:34}],snakes:[{x:520,y:1250,rx:70,ry:48}],
    puddles:[],mines:[],leaves:[],hawks:[],whirls:[],crocs:[],beds:[],barriers:[]},
 ];
@@ -229,7 +230,36 @@ function roundCorners(pts,R=90){
   return out;
 }
 for(const L of levels)L.course=roundCorners(L.course,110);
-for(const L of levels)for(const ch of L.rocks||[])for(let i=0;i<ch.points.length-1;i++)L.barriers.push({a:{x:ch.points[i][0],y:ch.points[i][1]},b:{x:ch.points[i+1][0],y:ch.points[i+1][1]},r:ch.r});
+// Rocks. A chain of 2+ points is a natural rock line: it bends smoothly through its points and wanders off
+// the straight path, and the rocks along it vary in size, spacing and offset. A single point is a small group
+// of 1-3 rocks (n). Collision follows the rocks: a short capsule per rock (or per wandering line segment).
+function buildRocks(L){
+  const spots=[];
+  for(const ch of L.rocks||[]){
+    const r=rng(Math.round(ch.points[0][0]*13+ch.points[0][1]*7)),R=ch.r;
+    if(ch.points.length===1){
+      const [cx,cy]=ch.points[0],n=ch.n||1;
+      for(let i=0;i<n;i++){const a=r()*Math.PI*2,d=i?R*(1.1+r()*.5):0,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d*.62,sz=R*(i?.65+r()*.3:1);
+        spots.push({x,y,s:sz/15,seed:r()});L.barriers.push({a:{x:x-sz*.3,y},b:{x:x+sz*.3,y},r:sz*.9})}
+      continue}
+    // dense path through the points (Catmull-Rom), then a gentle wander sideways
+    const P=ch.points.map(([x,y])=>({x,y})),path=[];
+    for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)],seg=Math.hypot(p2.x-p1.x,p2.y-p1.y),n=Math.max(2,Math.ceil(seg/10));
+      for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t,f=q=>.5*(2*p1[q]+(-p0[q]+p2[q])*t+(2*p0[q]-5*p1[q]+4*p2[q]-p3[q])*t2+(-p0[q]+3*p1[q]-3*p2[q]+p3[q])*t3);path.push({x:f('x'),y:f('y')})}}
+    path.push({...P[P.length-1]});
+    let dist=0;const ph=r()*9,wob=R*(.9+r()*.6);
+    const wpath=path.map((p,i)=>{if(i)dist+=Math.hypot(p.x-path[i-1].x,p.y-path[i-1].y);const q=path[Math.min(path.length-1,i+1)],o=path[Math.max(0,i-1)],dx=q.x-o.x,dy=q.y-o.y,l=Math.hypot(dx,dy)||1,w=Math.sin(dist*.012+ph)*wob+Math.sin(dist*.031+ph*2)*wob*.45;return{x:p.x-dy/l*w,y:p.y+dx/l*w,d:dist}});
+    // rocks along it: uneven spacing and size, nudged off the line; now and then a second rock tucked beside
+    let next=0;for(const p of wpath){if(p.d<next)continue;const sz=R*(.7+r()*.55),side=(r()-.5)*R*.7;
+      const i=wpath.indexOf(p),q=wpath[Math.min(wpath.length-1,i+1)],o=wpath[Math.max(0,i-1)],dx=q.x-o.x,dy=q.y-o.y,l=Math.hypot(dx,dy)||1;
+      spots.push({x:p.x-dy/l*side,y:p.y+dx/l*side,s:sz/15,seed:r()});
+      if(r()<.22){const s2=sz*(.5+r()*.2),sd=(r()<.5?-1:1)*sz*1.1;spots.push({x:p.x-dy/l*sd,y:p.y+dx/l*sd,s:s2/15,seed:r()})}
+      next=p.d+R*(1.05+r()*.7)}
+    for(let i=0;i<wpath.length-1;i+=4){const a=wpath[i],b=wpath[Math.min(wpath.length-1,i+4)];L.barriers.push({a:{x:a.x,y:a.y},b:{x:b.x,y:b.y},r:R})}
+  }
+  L._rockSpots=spots;
+}
+for(const L of levels)buildRocks(L);;
 const roundHoles=levels.filter(L=>!L.sandbox&&!L.map&&!L.world);
 let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].hole,barriers=levels[0].barriers,puddles=levels[0].puddles,targets=levels[0].targets,mines=levels[0].mines,drums=levels[0].drums,leaves=levels[0].leaves,nets=levels[0].nets,snakes=levels[0].snakes,sands=levels[0].sands,hawks=levels[0].hawks||[],whirls=levels[0].whirls||[],crocs=levels[0].crocs||[];
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
@@ -1116,7 +1146,8 @@ function extrasFor(L){
   const orbs=makeOrbs(L,r,b,(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>70&&Math.hypot(x-L.start.x,y-L.start.y)>150),coconuts=makeCoconuts(L,r,b,(x,y)=>free(x,y,90)&&onFair(x,y));
   const purples=pick(2,(x,y)=>free(x,y,150)&&onFair(x,y),500,[...swarmCentres,...shrooms]).map(c=>purpleRing(c.x,c.y,3+Math.floor(r()*5)));
   const geysers=makeGeysers(L,r,b);
-  return L._extras={bugs,shrooms,thorns,orbs,coconuts,purples,geysers};
+  const out={bugs,shrooms,thorns,orbs,coconuts,purples,geysers},T=THEMES[L.theme];if(T&&T.noExtras)for(const k of T.noExtras)out[k]=[];
+  return L._extras=out;
 }
 const extras=()=>extrasFor(levels[levelIndex]);
 function resetExtras(){const L=levels[levelIndex];if(!L._extras)return;for(const g of L._extras.bugs)g.eaten=false;for(const o of L._extras.orbs)o.taken=false;for(const c of L._extras.coconuts)c.cracked=false}
@@ -1185,7 +1216,9 @@ function drawShroom(s,sc,cap,under,gill,spot){const t=clock-(s.hitAt??-9),squ=t<
     ctx.restore()}
 function drawExtrasGround(){
   const ex=extras(),r=viewRect(60);
+  const TN=(theme()||{}).thorn;
   for(const t of ex.thorns){if(!onScreen(r,t.x,t.y,60))continue;ctx.save();ctx.translate(t.x,t.y);
+    if(TN){drawCholla(t,TN);ctx.restore();continue}
     ctx.beginPath();ctx.ellipse(0,0,30,30*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(255,79,168,.08)';ctx.fill();
     for(let k=0;k<9;k++){const a=k/9*Math.PI*2+t.seed,l=18+((k*7+t.seed*3)%9),x=Math.cos(a)*10,y=Math.sin(a)*10*OVAL;
       ctx.beginPath();ctx.moveTo(x-3,y);ctx.lineTo(x+Math.cos(a)*l*.6,y+Math.sin(a)*l*OVAL*.6-l*.7);ctx.lineTo(x+3,y);ctx.closePath();ctx.fillStyle='#3a2160';ctx.fill();
@@ -1286,6 +1319,7 @@ function trySnack(){
 // Orbs float in loose arcs over meadow and water so even an ordinary hop can pop a few.
 // A coconut sits on a carved stone pad: land in the ring and it cracks open for a surprise (points for now; items later).
 const ORB_VAL=[10,50,100,200,250],ORB_R=[10,12,14,17,19],ORB_COL=['#7fe9ff','#3dffb0','#9b7bff','#ff8ad0','#ffb347'];
+const orbCol=()=>(theme()&&theme().orbs)||ORB_COL;
 function makeOrbs(L,r,b,free){
   const out=[];
   if(L.extras&&L.extras.orbs){for(const [x,y,v] of L.extras.orbs)out.push({x,y,v:v??1,ph:r()*6,taken:false});return out}
@@ -1318,7 +1352,7 @@ function makeCoconuts(L,r,b,free){
 function popOrbs(from){
   if(mode==='title')return;
   for(const o of extras().orbs){if(o.taken||segD(o,from,frog)>ORB_R[o.v]+12)continue;o.taken=true;o.popAt=clock;const v=ORB_VAL[o.v];awardPoints(v,`+${v} orb`,o.x,o.y-34);haptic();
-    for(let k=0;k<10;k++){const a=k*Math.PI/5;particles.push({_l:1,x:o.x,y:o.y-liftAt(o.x,o.y)-24,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.5,color:ORB_COL[o.v]})}}
+    for(let k=0;k<10;k++){const a=k*Math.PI/5;particles.push({_l:1,x:o.x,y:o.y-liftAt(o.x,o.y)-24,vx:Math.cos(a)*90,vy:Math.sin(a)*90,life:.5,color:orbCol()[o.v]})}}
 }
 function triggerCoconut(){
   const c=extras().coconuts.find(c=>!c.cracked&&Math.hypot(frog.x-c.x,frog.y-c.y)<34);if(!c)return false;
@@ -1330,30 +1364,50 @@ function triggerCoconut(){
 function drawOrbs(){
   const r=viewRect(40);
   for(const o of extras().orbs){
-    if(o.taken){const t=clock-(o.popAt||-9);if(t<.35){ctx.beginPath();ctx.arc(o.x,o.y-liftAt(o.x,o.y)-24,ORB_R[o.v]*(1+t*3),0,Math.PI*2);ctx.strokeStyle=ORB_COL[o.v];ctx.globalAlpha=1-t/.35;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}continue}
+    if(o.taken){const t=clock-(o.popAt||-9);if(t<.35){ctx.beginPath();ctx.arc(o.x,o.y-liftAt(o.x,o.y)-24,ORB_R[o.v]*(1+t*3),0,Math.PI*2);ctx.strokeStyle=orbCol()[o.v];ctx.globalAlpha=1-t/.35;ctx.lineWidth=2;ctx.stroke();ctx.globalAlpha=1}continue}
     if(!onScreen(r,o.x,o.y,40))continue;const R=ORB_R[o.v],ol=liftAt(o.x,o.y),y=o.y-ol-24-4*Math.sin(clock*2+o.ph);
     ctx.beginPath();ctx.ellipse(o.x,o.y-ol,R*.8,R*.8*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.35)';ctx.fill();
-    ctx.beginPath();ctx.arc(o.x,y,R,0,Math.PI*2);ctx.fillStyle=ORB_COL[o.v]+'40';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ORB_COL[o.v];ctx.shadowColor=ORB_COL[o.v];ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
+    ctx.beginPath();ctx.arc(o.x,y,R,0,Math.PI*2);ctx.fillStyle=orbCol()[o.v]+(theme()&&theme().orbs?'b0':'40');ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=orbCol()[o.v];ctx.shadowColor=orbCol()[o.v];ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
     circle(o.x-R*.35,y-R*.35,R*.22,'rgba(255,255,255,.8)');
     ctx.font=`700 ${R>15?11:10}px Fredoka, system-ui`;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(String(ORB_VAL[o.v]),o.x,y+4);
   }
 }
+// Desert ouch: a squat cholla cactus bristling with pale spines (same hit area as the thorn patch).
+function drawCholla(t,TN){
+  ctx.beginPath();ctx.ellipse(0,0,30,30*OVAL,0,0,Math.PI*2);ctx.fillStyle=TN.pool;ctx.fill();
+  ctx.beginPath();ctx.ellipse(2,3,24,24*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(60,30,6,.3)';ctx.fill();
+  for(const [x,y,r] of [[-10,-6,9],[9,-8,10],[0,-18,11],[-4,-30,8],[11,-24,7]]){circle(x,y,r,TN.base);
+    for(let k=0;k<8;k++){const a=k/8*Math.PI*2+t.seed;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*r*.8,y+Math.sin(a)*r*.8);ctx.lineTo(x+Math.cos(a)*(r+6),y+Math.sin(a)*(r+6));ctx.strokeStyle=TN.spine;ctx.lineWidth=1.3;ctx.stroke()}}
+  for(const [x,y] of [[0,-30],[-4,-40],[12,-31]])circle(x,y,2.2,TN.tip,5);
+}
+// Desert mystery item: a sack of loot with a $ on it, sat over a dug-out pad.
+function drawMoneyBag(y,TN){
+  ctx.beginPath();ctx.moveTo(-13,y+10);ctx.quadraticCurveTo(-17,y-4,-7,y-11);ctx.lineTo(7,y-11);ctx.quadraticCurveTo(17,y-4,13,y+10);ctx.quadraticCurveTo(0,y+15,-13,y+10);ctx.closePath();
+  ctx.fillStyle='#a8723a';ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle='#5a3410';ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,y-12,7,3,0,0,Math.PI*2);ctx.fillStyle='#7a4a1c';ctx.fill();
+  for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(0,y-14);ctx.quadraticCurveTo(s*8,y-22,s*4,y-24);ctx.strokeStyle='#7a4a1c';ctx.lineWidth=2.4;ctx.stroke()}
+  ctx.font='800 13px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#1f7a14';ctx.fillText('$',0,y+5);
+}
 function drawCoconuts(){
   const r=viewRect(60);
-  for(const c of extras().coconuts){if(!onScreen(r,c.x,c.y,60))continue;onGround(c.x,c.y,()=>groundPool(c.x,c.y,80,c.cracked?'rgba(123,92,255,.02)':'rgba(255,150,60,.03)'));ctx.save();ctx.translate(c.x,c.y-liftAt(c.x,c.y));
-    ctx.beginPath();ctx.ellipse(0,0,34,34*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(42,31,69,.9)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=c.cracked?'#4b3d78':PAL.orange;ctx.stroke();
-    ctx.setLineDash([4,6]);ctx.beginPath();ctx.ellipse(0,0,26,26*OVAL,0,0,Math.PI*2);ctx.strokeStyle=c.cracked?'#3a3060':'#ffe3a0';ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
-    if(!c.cracked){ctx.beginPath();ctx.ellipse(0,2,9,9*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(4,2,12,.45)';ctx.fill()}
+  const PD=(theme()||{}).pad;
+  for(const c of extras().coconuts){if(!onScreen(r,c.x,c.y,60))continue;onGround(c.x,c.y,()=>groundPool(c.x,c.y,80,PD?PD.pool:c.cracked?'rgba(123,92,255,.02)':'rgba(255,150,60,.03)'));ctx.save();ctx.translate(c.x,c.y-liftAt(c.x,c.y));
+    ctx.beginPath();ctx.ellipse(0,0,34,34*OVAL,0,0,Math.PI*2);ctx.fillStyle=PD?PD.fill:'rgba(42,31,69,.9)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle=PD?(c.cracked?'rgba(122,58,6,.4)':PD.ring):c.cracked?'#4b3d78':PAL.orange;ctx.stroke();
+    ctx.setLineDash([4,6]);ctx.beginPath();ctx.ellipse(0,0,26,26*OVAL,0,0,Math.PI*2);ctx.strokeStyle=PD?PD.dash:c.cracked?'#3a3060':'#ffe3a0';ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([]);
+    if(!c.cracked){ctx.beginPath();ctx.ellipse(0,2,9,9*OVAL,0,0,Math.PI*2);ctx.fillStyle=PD?PD.hole:'rgba(4,2,12,.45)';ctx.fill()}
     ctx.restore()}
 }
 // The coconut floats above its pad like a balloon, drawn over the frog so a landing frog sits beneath it.
 function drawCoconutTops(){
   const r=viewRect(80);
   for(const c of extras().coconuts){if(!onScreen(r,c.x,c.y,80))continue;ctx.save();ctx.translate(c.x,c.y-liftAt(c.x,c.y));
-    if(!c.cracked){const b=Math.sin(clock*2.2+c.x)*3,y=-30+b;
+    const BAG=(theme()||{}).mystery==='bag';
+    if(!c.cracked&&BAG){const y=-30+Math.sin(clock*2.2+c.x)*3;drawMoneyBag(y);ctx.font='700 13px Fredoka, system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#3a1a06';ctx.strokeText('?',0,y-28);ctx.fillStyle='#fff6dc';ctx.fillText('?',0,y-28)}
+    else if(!c.cracked){const b=Math.sin(clock*2.2+c.x)*3,y=-30+b;
       ctx.beginPath();ctx.ellipse(0,y,14,13,0,0,Math.PI*2);ctx.fillStyle='#6b3f22';ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=PAL.orange;ctx.shadowColor=PAL.orange;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
       for(const [x,yy] of [[-4,-4],[3,-5],[0,1]])circle(x,y+yy,1.9,'#2a160b');
       ctx.font='700 13px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe3a0';ctx.fillText('?',0,y-17)}
+    else if(BAG){const t=Math.min(1,(clock-c.crackAt)/.5);ctx.globalAlpha=1-Math.max(0,(clock-c.crackAt-1.2)/.6);for(let k=0;k<6;k++){const a=-Math.PI/2+(k-2.5)*.5;circle(Math.cos(a)*t*26,-30+Math.sin(a)*t*22+t*t*20,4,'#ffd23f');circle(Math.cos(a)*t*26,-30+Math.sin(a)*t*22+t*t*20,2.2,'#c4900c')}ctx.globalAlpha=1}
     else{const t=Math.min(1,(clock-c.crackAt)/.5),y=-30+t*26;ctx.globalAlpha=1-Math.max(0,(clock-c.crackAt-1.2)/.6);
       for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*(6+t*12),y,10,9,s*(.6+t),0,Math.PI);ctx.fillStyle='#6b3f22';ctx.fill();ctx.beginPath();ctx.ellipse(s*(6+t*12),y,7,6,s*(.6+t),0,Math.PI);ctx.fillStyle='#fff1d6';ctx.fill()}ctx.globalAlpha=1}
     ctx.restore()}
@@ -1367,7 +1421,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 21';
+const BUILD='2026-12-05 · 22';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1608,8 +1662,8 @@ function shotPreview(){
 function drawPreview(locked,k){
   const pv=shotPreview();if(!pv)return;
   // Orbs on the path light up with their value.
-  for(const o of pv.orbs){const R=ORB_R[o.v]+8+2*Math.sin(clock*8),y=o.y-liftAt(o.x,o.y)-24-4*Math.sin(clock*2+o.ph);ctx.beginPath();ctx.arc(o.x,y,R,0,Math.PI*2);ctx.strokeStyle=ORB_COL[o.v];ctx.lineWidth=2.5;ctx.stroke();
-    ctx.font='700 13px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle=ORB_COL[o.v];ctx.fillText('+'+ORB_VAL[o.v],o.x,y-R-5)}
+  for(const o of pv.orbs){const R=ORB_R[o.v]+8+2*Math.sin(clock*8),y=o.y-liftAt(o.x,o.y)-24-4*Math.sin(clock*2+o.ph);ctx.beginPath();ctx.arc(o.x,y,R,0,Math.PI*2);ctx.strokeStyle=orbCol()[o.v];ctx.lineWidth=2.5;ctx.stroke();
+    ctx.font='700 13px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle=orbCol()[o.v];ctx.fillText('+'+ORB_VAL[o.v],o.x,y-R-5)}
 }
 function drawTarget(){
   if(!targetReady()||!tgt)return;
@@ -1734,8 +1788,13 @@ const THEMES={
     carpet:{base:'#3a2010',motifs:'western',dim:'rgba(40,20,6,.55)'},dimTo:[70,40,14],
     sand:{lip:'#9a6424',fill:'#efc56c',marks:'rgba(120,70,20,.22)',ripples:'rgba(150,95,30,.32)'},
     plateau:{wall:'#8a3420',top:'#c0602e',rim:'#ffb070'},bed:{top:'#946226',side:'#6a4018'},rockPool:'rgba(255,190,90,.14)',
-    rock:{dark:'#7a2e1a',light:'#ffad66',mid:'#b0482a'},
-    tips:['#8cff3a','#ff7a1a','#ffb347','#b07bff','#ff4fa8']},
+    rock:{dark:'#7a2e1a',light:'#ffad66',mid:'#b0482a'},rockRim:['#ffe08a','#ff7a1a','#8cff3a'],
+    tips:['#8cff3a','#ff7a1a','#ffb347','#b07bff','#ff4fa8'],
+    // Items: deep, saturated colours with dark outlines so they read on bright sand.
+    ring:{outer:'#0b6f7a',inner:'#c8176a',goldOuter:'#1f7a14',goldInner:'#7a3a06',center:'#3a1a06',fill:'rgba(255,255,255,.28)',pool:'rgba(11,111,122,.06)',outline:'rgba(60,30,6,.55)'},
+    orbs:['#0b7f8f','#1f8a2a','#5a2ad0','#c8176a','#c4420c'],orbText:'#fff',
+    noExtras:['shrooms','purples','geysers'],mystery:'bag',thorn:{base:'#2f7a2a',spine:'#ffe9a8',tip:'#ff7a1a',pool:'rgba(47,122,42,.10)'},
+    pad:{fill:'rgba(120,64,18,.55)',ring:'#7a3a06',dash:'#3a1a06',hole:'rgba(60,30,6,.4)',pool:'rgba(122,58,6,.06)'}},
 };
 const theme=()=>THEMES[(levels[levelIndex]||{}).theme]||null;
 // Desert carpet: black felt printed with UV horseshoes, stars, geckos and wavy violet dashes.
@@ -2136,7 +2195,8 @@ function palmTrunks(){if(!course._trunks)islands();return course._trunks}
 // Tall rocks along every rock formation; they stand taller than any hop.
 function rockList(){
   if(course._rocks)return course._rocks;
-  const out=[];
+  const out=[],L=levels[levelIndex];
+  if(L._rockSpots&&L._rockSpots.length){const r=rng(levelIndex*31+7);const RT=(theme()||{}).rockRim;for(const k of L._rockSpots)out.push({...k,c:RT?RT[Math.floor(r()*RT.length)]:r()<.6?PAL.mint:PAL.violet});out.sort((p,q)=>p.y-q.y);return course._rocks=out}
   for(const q of barriers){
     const len=Math.hypot(q.b.x-q.a.x,q.b.y-q.a.y),n=Math.max(1,Math.round(len/(q.r*1.3))),r=rng(Math.round(q.a.x*7+q.a.y*3));
     for(let i=0;i<=n;i++){const t=i/n;out.push({x:q.a.x+(q.b.x-q.a.x)*t+(r()-.5)*5,y:q.a.y+(q.b.y-q.a.y)*t+(r()-.5)*5,s:q.r/15*(.85+r()*.4),seed:r(),c:r()<.6?PAL.mint:PAL.violet})}
@@ -2592,16 +2652,17 @@ function drawTargets(){
   // 30/60 rings and 100/200 gold rings share one look; gold is lime and cream so it reads as the prize.
   const r=viewRect(120);
   for(const t of targets){if(!onScreen(r,t.x,t.y,120))continue;
-    const g=!!t.gold,outer=g?PAL.lime:PAL.yellow,inner=g?'#ffe3a0':PAL.pink;
+    const RG=(theme()||{}).ring,g=!!t.gold,outer=RG?(g?RG.goldOuter:RG.outer):g?PAL.lime:PAL.yellow,inner=RG?(g?RG.goldInner:RG.inner):g?'#ffe3a0':PAL.pink;
     onGround(t.x,t.y,()=>{
-      groundPool(t.x,t.y,95,g?'rgba(182,255,59,.035)':'rgba(123,92,255,.03)');
+      groundPool(t.x,t.y,95,RG?RG.pool:g?'rgba(182,255,59,.035)':'rgba(123,92,255,.03)');
       ctx.save();ctx.translate(t.x,t.y);ctx.scale(1,OVAL);
+      if(RG){ctx.beginPath();ctx.arc(0,0,43,0,Math.PI*2);ctx.strokeStyle=RG.outline;ctx.lineWidth=6.5;ctx.stroke()}
       ctx.save();ctx.setLineDash([9,7]);ctx.lineDashOffset=-clock*8;ctx.beginPath();ctx.arc(0,0,43,0,Math.PI*2);ctx.strokeStyle=outer;ctx.lineWidth=3.5;ctx.stroke();ctx.restore();
-      circle(0,0,20,g?'rgba(255,227,160,.15)':'rgba(255,79,168,.15)');
+      circle(0,0,20,RG?RG.fill:g?'rgba(255,227,160,.15)':'rgba(255,79,168,.15)');
       ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.strokeStyle=inner;ctx.lineWidth=3;ctx.stroke();
       ctx.restore();
-      ctx.textAlign='center';ctx.font='700 12px Fredoka, system-ui';ctx.fillStyle=outer;ctx.fillText(g?'100':'30',t.x,t.y-43*OVAL-4);
-      ctx.font='700 15px Fredoka, system-ui';ctx.fillStyle=PAL.cream;ctx.fillText(g?'200':'60',t.x,t.y+5);
+      ctx.textAlign='center';ctx.font='700 12px Fredoka, system-ui';if(RG){ctx.lineWidth=3;ctx.strokeStyle='#fff6dc';ctx.strokeText(g?'100':'30',t.x,t.y-43*OVAL-4)}ctx.fillStyle=outer;ctx.fillText(g?'100':'30',t.x,t.y-43*OVAL-4);
+      ctx.font='700 15px Fredoka, system-ui';ctx.fillStyle=RG?(g?RG.goldInner:RG.center):PAL.cream;ctx.fillText(g?'200':'60',t.x,t.y+5);
     });
   }
 }
