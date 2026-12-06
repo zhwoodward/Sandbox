@@ -1367,7 +1367,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 20';
+const BUILD='2026-12-05 · 21';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1699,7 +1699,7 @@ const PAL=(()=>{const mint='#3dffb0',mintHi='#c8ffe9',lime='#b6ff3b',violet='#7b
   cyan:mint,lily:mint,lilyDark:'#0b5a40',uvBlue:violet,blue:violet,fern:violet,fernDark:greenDark,yellow:orange,mushroom:pink,stem:cream,leafGreen:green,leafDark:greenDark,leafLime:lime,sandHi:'#c9a564'}})();
 // Plants fade toward the room's darkness the farther they sit from the course.
 let DIM=0,OUTLINE=false;const _shade={};
-function C(c){if(!DIM||typeof c!=='string'||c[0]!=='#'||c.length!==7)return c;const k=c+DIM;if(_shade[k])return _shade[k];const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return _shade[k]=`rgb(${Math.round(r+(24-r)*DIM)},${Math.round(g+(20-g)*DIM)},${Math.round(b+(56-b)*DIM)})`}
+function C(c){if(!DIM||typeof c!=='string'||c[0]!=='#'||c.length!==7)return c;const T=(theme()||{}).dimTo||[24,20,56],k=c+DIM+T;if(_shade[k])return _shade[k];const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return _shade[k]=`rgb(${Math.round(r+(T[0]-r)*DIM)},${Math.round(g+(T[1]-g)*DIM)},${Math.round(b+(T[2]-b)*DIM)})`}
 function line(points,color,width,glow=0){color=C(color);ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';ctx.shadowBlur=DIM?0:glow;ctx.shadowColor=color;ctx.stroke();ctx.shadowBlur=0}
 function circle(x,y,r,color,glow=0){color=C(color);if(propsGray)glow=0;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.shadowBlur=DIM?0:glow;ctx.shadowColor=typeof color==='string'?color:'#000';ctx.fill();ctx.shadowBlur=0;if(OUTLINE){ctx.strokeStyle=PAL.ink;ctx.lineWidth=2;ctx.stroke()}}
 function rng(seed){let s=(seed>>>0)||1;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
@@ -1727,12 +1727,14 @@ function confetti(g,k,c){
 }
 // ===== World themes: each world fills the palette slots from the Visual Rules; drawing stays the same =====
 const THEMES={
-  desert:{rough:'#160c26',tint:'rgba(190,140,255,.07)',cupPool:'rgba(255,122,26,.05)',shore:'rgba(255,170,90,.16)',
-    rail:{halo:'rgba(140,255,60,.13)',deep:'#2c6a10',main:'#8cff3a',hi:'#eaffb8'},spill:'140,255,60',
-    carpet:{base:'#0d0719',motifs:'western'},
-    sand:{lip:'#2e1a52',fill:'#5b3d97',marks:'rgba(215,185,255,.22)',ripples:true},
-    plateau:{wall:'#2a1442',top:'#33170f',rim:'#7a3a1e'},bed:{top:'#1d0f2f',side:'#0b0616'},rockPool:'rgba(255,122,26,.10)',
-    rock:{dark:'#3a1c45',light:'#d06a34',mid:'#6e2f58'},
+  // Desert: daylight Wild West. Golden sand ground, red-rock mesas, sun-bleached dunes; the glow stays on
+  // the rail, the cup, the props' UV rims and anything you can land on.
+  desert:{rough:'#b07a2c',tint:'rgba(255,236,170,.16)',cupPool:'rgba(255,79,168,.06)',shore:'rgba(255,170,90,.16)',
+    rail:{halo:'rgba(140,255,60,.16)',deep:'#2c6a10',main:'#8cff3a',hi:'#eaffb8'},spill:'255,214,120',
+    carpet:{base:'#3a2010',motifs:'western',dim:'rgba(40,20,6,.55)'},dimTo:[70,40,14],
+    sand:{lip:'#9a6424',fill:'#efc56c',marks:'rgba(120,70,20,.22)',ripples:'rgba(150,95,30,.32)'},
+    plateau:{wall:'#8a3420',top:'#c0602e',rim:'#ffb070'},bed:{top:'#946226',side:'#6a4018'},rockPool:'rgba(255,190,90,.14)',
+    rock:{dark:'#7a2e1a',light:'#ffad66',mid:'#b0482a'},
     tips:['#8cff3a','#ff7a1a','#ffb347','#b07bff','#ff4fa8']},
 };
 const theme=()=>THEMES[(levels[levelIndex]||{}).theme]||null;
@@ -1767,7 +1769,7 @@ function drawBackground(){
   if(!carpetPattern||carpetFor!==theme())makeCarpet();
   const r=viewRect(20);
   ctx.fillStyle=carpetPattern;ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
-  ctx.fillStyle='rgba(5,4,14,.8)';ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
+  ctx.fillStyle=(theme()&&theme().carpet.dim)||'rgba(5,4,14,.8)';ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
   // Light spill: the carpet brightens toward the glowing rails.
   if(farView())return;
   ctx.save();ctx.lineJoin='round';
@@ -2149,7 +2151,7 @@ function drawTallRock(k){
   ctx.beginPath();ctx.moveTo(-W,-h*.15);ctx.lineTo(-W*.92,-h*.6);ctx.lineTo(-W*.45,-h*.95);ctx.lineTo(W*.1,-h);ctx.lineTo(W*.62,-h*.8);ctx.lineTo(W*.95,-h*.4);ctx.lineTo(W,-h*.15);
   ctx.quadraticCurveTo(W*.95,h*.1,0,h*.1);ctx.quadraticCurveTo(-W*.95,h*.1,-W,-h*.15);ctx.closePath();ctx.fillStyle=RK?RK.dark:'#262238';ctx.fill();
   ctx.beginPath();ctx.moveTo(-W*.92,-h*.6);ctx.lineTo(-W*.45,-h*.95);ctx.lineTo(W*.1,-h);ctx.lineTo(-W*.05,-h*.5);ctx.lineTo(-W*.6,-h*.32);ctx.closePath();ctx.fillStyle=RK?RK.light:'#4a4370';ctx.fill();
-  ctx.beginPath();ctx.moveTo(W*.1,-h);ctx.lineTo(W*.62,-h*.8);ctx.lineTo(W*.95,-h*.4);ctx.lineTo(W,-h*.15);ctx.quadraticCurveTo(W*.95,h*.1,W*.2,h*.09);ctx.lineTo(-W*.05,-h*.5);ctx.closePath();ctx.fillStyle='#15121f';ctx.fill();
+  ctx.beginPath();ctx.moveTo(W*.1,-h);ctx.lineTo(W*.62,-h*.8);ctx.lineTo(W*.95,-h*.4);ctx.lineTo(W,-h*.15);ctx.quadraticCurveTo(W*.95,h*.1,W*.2,h*.09);ctx.lineTo(-W*.05,-h*.5);ctx.closePath();ctx.fillStyle=RK?RK.mid:'#15121f';ctx.fill();
   uvRim(()=>{ctx.beginPath();ctx.moveTo(-W*.5,-h*.25);ctx.lineTo(-W*.25,-h*.5);ctx.lineTo(-W*.35,-h*.7);ctx.lineTo(-W*.1,-h*.85)},k.c,1.6);
   ctx.restore();
 }
@@ -2579,7 +2581,7 @@ function drawSand(){
     ctx.save();tracePolygon(pts);ctx.clip();ctx.translate(0,7);tracePolygon(pts);ctx.fillStyle=SD?SD.fill:PAL.sand;ctx.fill();ctx.restore();
     drawShapeMarks(sand,SD?SD.marks:'rgba(0,0,0,.17)');
     // Desert dunes: wind ripples so they read as sand, not water.
-    if(SD&&SD.ripples){ctx.save();tracePolygon(pts);ctx.clip();ctx.strokeStyle='rgba(215,185,255,.2)';ctx.lineWidth=2.2;ctx.lineCap='round';
+    if(SD&&SD.ripples){ctx.save();tracePolygon(pts);ctx.clip();ctx.strokeStyle=SD.ripples===true?'rgba(215,185,255,.2)':SD.ripples;ctx.lineWidth=2.2;ctx.lineCap='round';
       for(let y=b.minY+14;y<b.maxY;y+=20){ctx.beginPath();for(let x=b.minX-10;x<=b.maxX+10;x+=10){const yy=y+Math.sin(x*.045+y*.13)*4;x===b.minX-10?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.stroke()}ctx.restore()}
   }
   ctx.restore();
