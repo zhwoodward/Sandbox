@@ -1457,7 +1457,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 26';
+const BUILD='2026-12-05 · 27';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1829,7 +1829,6 @@ const THEMES={
     tips:['#8cff3a','#ff7a1a','#ffb347','#b07bff','#ff4fa8'],
     // Items: deep, saturated colours with dark outlines so they read on bright sand.
     ring:{outer:'#0b6f7a',inner:'#c8176a',goldOuter:'#1f7a14',goldInner:'#7a3a06',center:'#3a1a06',fill:'rgba(255,255,255,.28)',pool:'rgba(11,111,122,.06)',outline:'rgba(60,30,6,.55)'},
-    orbs:['#0b7f8f','#1f8a2a','#5a2ad0','#c8176a','#c4420c'],orbText:'#fff',
     noExtras:['shrooms','purples','geysers'],mystery:'bag',thorn:{base:'#2f7a2a',spine:'#ffe9a8',tip:'#ff7a1a',pool:'rgba(47,122,42,.10)'},
     pad:{fill:'rgba(120,64,18,.55)',ring:'#7a3a06',dash:'#3a1a06',hole:'rgba(60,30,6,.4)',pool:'rgba(122,58,6,.06)'},
     net:{bed:'#3a2410',rope:'#f0cf8e',pool:'rgba(122,58,6,.06)'},launchers:'western',noWater:true},

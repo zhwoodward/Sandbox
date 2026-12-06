@@ -182,7 +182,7 @@ Rules:
 ### Desert (Dune Desert): Wild West in daylight
 
 - **Palette:** golden sand rough, a pale sunlit fairway tint, sun-bleached dunes with brown wind ripples, and red-rock mesas and boulders. Outside the course is warm brown felt printed with UV horseshoes, stars and geckos. The rail is lime.
-- **Items:** use deep, saturated colours with dark outlines so they read on bright sand. Bubbles stay see-through.
+- **Items:** point rings, pads and hazards use deep, saturated colours with dark outlines so they read on bright sand. Bubbles keep the same colours as every other world, so players learn one set of values.
 - **No water patches.** The only exception is a hole marked as an oasis (`oasis:true`).
 - **Swaps:**
 
