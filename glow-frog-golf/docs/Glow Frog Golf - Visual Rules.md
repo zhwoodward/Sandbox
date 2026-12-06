@@ -176,3 +176,24 @@ Rules:
 5. **Readability pass:** at play zoom on a phone, check that the frog, cup, rings and hazards are the brightest and clearest things, and that terrain edges read.
 6. **Locked look:** check the world's area on the map in its grey, lights-off state.
 7. **Performance pass:** pan the full hole on a phone and watch for drops over water and plateaus.
+
+## 17. World sheets
+
+### Desert (Dune Desert): Wild West in daylight
+
+- **Palette:** golden sand rough, a pale sunlit fairway tint, sun-bleached dunes with brown wind ripples, and red-rock mesas and boulders. Outside the course is warm brown felt printed with UV horseshoes, stars and geckos. The rail is lime.
+- **Items:** use deep, saturated colours with dark outlines so they read on bright sand. Bubbles stay see-through.
+- **No water patches.** The only exception is a hole marked as an oasis (`oasis:true`).
+- **Swaps:**
+
+  | Tiki item | Desert version |
+  | --- | --- |
+  | Land mines | TNT |
+  | Drums | Barrel drums |
+  | Leaf launchers | Springboards |
+  | Bounce nets | Rope nets |
+  | Thorns | Cholla cactus |
+  | Coconuts | Money bags |
+  | Planting beds | Sparse scrub |
+- **Not in the desert:** bounce mushrooms, purple mushroom rings or geysers.
+- **Desert-only:** dust devils, which drift around a spot, lift the frog and fling it in a random direction.
