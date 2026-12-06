@@ -194,8 +194,8 @@ const levels=[
 const WORLDS=[
   {id:'tiki',name:'Tiki Island',blurb:'Blacklight tiki golf under the palms. Four holes.',c:[1180,3060],wt:200000,r:[620,430],top:'#0b1a12',rim:'#2c6d52',accent:'#3dffb0',
    deco:[[-330,-20,'palm',1.1],[-250,110,'palm',.9],[320,-40,'palm',1],[340,90,'torch',1],[-140,-160,'torch',1],[160,-160,'torch',1],[230,170,'palm',.8]]},
-  {id:'desert',name:'Dune Desert',blurb:'Sand traps for days, cactus doglegs and mirages.',c:[500,2330],wt:20000,r:[560,420],top:'#4a3418',rim:'#a37a3e',accent:'#ffb347',
-   deco:[[-210,-40,'cactus',1.1],[220,-80,'cactus',.9],[-140,130,'cactus',.75],[250,90,'skullrock',.9],[40,170,'dune',1],[-60,-180,'dune',1]]},
+  {id:'desert',name:'Dune Desert',blurb:'Sand traps for days, cactus doglegs and mirages.',c:[500,2330],wt:20000,r:[560,420],top:'#b07a2c',rim:'#a37a3e',accent:'#ffb347',ground:'desert',
+   deco:[[-230,-40,'saguaro',.75],[210,-110,'saguaro',.6],[-150,120,'pear',1],[-300,60,'agave',.9],[120,150,'agave',.8],[260,40,'dboulder',.9],[300,-10,'dboulder',.6],[-60,-190,'skull',.9],[60,-170,'dgrass',1],[-250,-140,'dgrass',.9],[180,-30,'lantern',.9],[-110,-80,'wheel',.8],[330,130,'barrel',.8],[-20,160,'smallcactus',.9]]},
   {id:'blacksand',name:'Black Sand Beach',blurb:'Glowing lava rock and black sand under a pink surf.',c:[2060,2470],wt:-120000,r:[560,430],top:'#131219',rim:'#3a3748',accent:'#ff6a3a',
    deco:[[-230,-50,'lava',1.1],[240,-40,'lava',.9],[-150,120,'lava',.7],[200,130,'palm',.8],[-60,-170,'lava',.6]]},
   {id:'mushroom',name:'Mushroom Forest',blurb:'Autumn woods with giant caps and crunchy leaves.',c:[1330,1780],wt:260000,r:[600,420],top:'#341d0c',rim:'#7a4622',accent:'#ff8a3d',
@@ -1478,7 +1478,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-06 · 30';
+const BUILD='2026-12-06 · 31';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -3223,8 +3223,26 @@ function drawMapIsland(){
 }
 function drawMapZones(){
   const zones=mapZones(),r=viewRect(80);ctx.save();
-  zones.forEach((z,i)=>{const bx=z._box||(z._box=polyBox(z));if(bx.maxX<r.l||bx.minX>r.r||bx.maxY<r.t||bx.minY>r.b)return;tracePolygon(z);ctx.fillStyle=worldOpen(i)?WORLDS[i].top:LOCK_GROUND;ctx.fill()});
+  zones.forEach((z,i)=>{const bx=z._box||(z._box=polyBox(z));if(bx.maxX<r.l||bx.minX>r.r||bx.maxY<r.t||bx.minY>r.b)return;tracePolygon(z);ctx.fillStyle=worldOpen(i)?WORLDS[i].top:LOCK_GROUND;ctx.fill();
+    if(WORLDS[i].ground==='desert'){ctx.save();tracePolygon(z);ctx.clip();drawDesertGround(WORLDS[i],worldOpen(i));ctx.restore()}});
   ctx.restore();
+}
+// The desert zone is laid out like Dusty Gulch in miniature: golden sand, a paler fairway, sand traps with
+// ripples, and a red-rock mesa (same palette slots as the desert course theme).
+function drawDesertGround(w,open){
+  const T=THEMES.desert,g=w.gate,O=(dx,dy)=>({x:g.x+dx,y:g.y+60+dy}),G=c=>open?c:'#5a5a60';
+  // fairway: a translucent lighter wash, the way the course paints it
+  ctx.fillStyle=T.tint;for(const [dx,dy,rx,ry,a] of [[-20,10,300,150,-.15],[150,-90,170,90,.3],[-170,70,150,80,.2]]){const q=O(dx,dy);ctx.beginPath();ctx.ellipse(q.x,q.y,rx,ry,a,0,Math.PI*2);ctx.fill()}
+  // sand traps: dark lip, bright fill, wind ripples
+  for(const [dx,dy,rx,ry,a] of [[-210,-10,78,40,-.3],[90,120,64,32,.2],[110,-210,58,28,.1]]){const q=O(dx,dy);
+    ctx.beginPath();ctx.ellipse(q.x,q.y,rx+7,ry+6,a,0,Math.PI*2);ctx.fillStyle=G(T.sand.lip);ctx.fill();
+    ctx.beginPath();ctx.ellipse(q.x,q.y,rx,ry,a,0,Math.PI*2);ctx.fillStyle=G(T.sand.fill);ctx.fill();
+    ctx.save();ctx.clip();ctx.strokeStyle=T.sand.ripples;ctx.lineWidth=2;for(let k=-3;k<=3;k++){ctx.beginPath();ctx.ellipse(q.x+k*6,q.y+k*ry*.28,rx*.8,ry*.5,a,Math.PI*1.1,Math.PI*1.9);ctx.stroke()}ctx.restore()}
+  // red-rock mesa: wall band then top, with a glowing rim
+  {const q=O(250,-120),rx=74,ry=40;ctx.beginPath();ctx.ellipse(q.x,q.y+18,rx,ry,0,0,Math.PI*2);ctx.fillStyle=G(T.plateau.wall);ctx.fill();ctx.fillRect(q.x-rx,q.y,rx*2,18);
+    ctx.beginPath();ctx.ellipse(q.x,q.y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=G(T.plateau.top);ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=G(T.plateau.rim);ctx.stroke()}
+  // the course's tufts of shade on the sand
+  const r=rng(77);ctx.fillStyle='rgba(90,50,10,.22)';for(let k=0;k<90;k++){const q=O((r()-.5)*900,(r()-.5)*640);ctx.fillRect(q.x-7,q.y-.8,14,1.8)}
 }
 // Worlds unlock in order: beat a world's boss (win their frog) to open the next. A testing switch opens them all.
 var UNLOCK_ALL_KEY='glow-frog-unlock-all';
@@ -3274,8 +3292,12 @@ function drawSign(w,i){
   ctx.restore();
 }
 // Placeholder props, drawn upright on the islands (simple shapes in each world's colours).
+// Desert props on the map are the course's own Wild West kit (drawDesertPlant), stood on the same ground line.
+function desertProp(kind,x,y,s){if(kind!=='saguaro')shadowAt(x+4*s,y,20*s);ctx.save();ctx.translate(x,y-26*s);ctx.scale(s,s);if(kind==='saguaro')ctx.translate(0,-26);drawDesertPlant({kind,seed:(x*.013+y*.007)%1});ctx.restore()}
 function shadowAt(x,y,r){ctx.beginPath();ctx.ellipse(x,y,r,r*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill()}
 const PROPS={
+  ...Object.fromEntries(['saguaro','smallcactus','pear','agave','skull','wheel','lantern','barrel'].map(k=>[k,(x,y,s)=>desertProp(k,x,y,s)])),
+  dgrass:(x,y,s)=>desertProp('grass',x,y,s),dboulder:(x,y,s)=>desertProp('boulder',x,y,s),
   palm(x,y,s){shadowAt(x+10*s,y,26*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);const sway=Math.sin(clock*1.3+x)*3;
     ctx.beginPath();ctx.moveTo(-5,0);ctx.quadraticCurveTo(-2,-50,8+sway,-96);ctx.lineTo(15+sway,-94);ctx.quadraticCurveTo(6,-48,6,0);ctx.closePath();ctx.fillStyle='#6b4a2b';ctx.fill();
     for(let k=0;k<5;k++){ctx.beginPath();ctx.moveTo(0,-90-k*1);ctx.lineTo(0,0);}
