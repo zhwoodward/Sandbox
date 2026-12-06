@@ -1381,8 +1381,8 @@ function makeOrbs(L,r,b,free){
   const out=[];
   if(L.extras&&L.extras.orbs){for(const [x,y,v] of L.extras.orbs)out.push({x,y,v:v??1,ph:r()*6,taken:false});return out}
   const area=(b.maxX-b.minX)*(b.maxY-b.minY)/1e6,n=Math.round(area*1.2);
-  // Keep bubbles off things you land on, and from crowding each other.
-  const items=[...targets,...nets,...drums,...mines,...leaves],clear=(x,y)=>items.every(o=>Math.hypot(o.x-x,(o.y-y)/OVAL)>75),spaced=(x,y)=>out.every(o=>Math.hypot(o.x-x,(o.y-y)/OVAL)>70);
+  // Keep bubbles off things you land on, clear of tall saguaros/palms and rocks (so they never seem to float in front of one), and from crowding each other.
+  const items=[...targets,...nets,...drums,...mines,...leaves],trunks=palmTrunks()||[],tall=rockList(),clear=(x,y)=>items.every(o=>Math.hypot(o.x-x,(o.y-y)/OVAL)>75)&&trunks.every(t=>Math.hypot(t.x-x,(t.y-y)/OVAL)>t.r+110)&&tall.every(k=>Math.hypot(k.x-x,(k.y-y)/OVAL)>40+40*k.s),spaced=(x,y)=>out.every(o=>Math.hypot(o.x-x,(o.y-y)/OVAL)>70);
   // Bait: richer bubbles hang around TNT, thorns and over sand traps, so grabbing them is a gamble.
   const hazards=[...mines.map(m=>({x:m.x,y:m.y,ring:true})),...(L._thornsPre||[]).map(t=>({x:t.x,y:t.y,ring:true})),
     ...sands.map(sd=>{const P=sd._polygon||(sd._polygon=shapePoints(sd));return{x:P.reduce((a,q)=>a+q.x,0)/P.length,y:P.reduce((a,q)=>a+q.y,0)/P.length,ring:false}})];
@@ -1396,7 +1396,7 @@ function makeOrbs(L,r,b,free){
     if(got)centres.push({x:(bx.minX+bx.maxX)/2,y:(bx.minY+bx.maxY)/2})}
   for(const h of hazards){if(r()>.6||!apart(h.x,h.y,300))continue;centres.push(h);const m=3+Math.floor(r()*3),a0=r()*Math.PI*2;
     for(let j=0;j<m;j++){const a=a0+j*Math.PI*2/m+(r()-.5)*.5,d=h.ring?70+r()*35:r()*70,px=h.x+Math.cos(a)*d,py=h.y+Math.sin(a)*d*OVAL;
-      if(!inside(px,py)||edgeDistance(course,px,py)<50||!spaced(px,py)||(h.ring?false:!items.every(o=>Math.hypot(o.x-px,(o.y-py)/OVAL)>75)))continue;
+      if(!inside(px,py)||edgeDistance(course,px,py)<50||!spaced(px,py)||!trunks.every(t=>Math.hypot(t.x-px,(t.y-py)/OVAL)>t.r+110)||!tall.every(k=>Math.hypot(k.x-px,(k.y-py)/OVAL)>40+40*k.s)||(h.ring?false:!items.every(o=>Math.hypot(o.x-px,(o.y-py)/OVAL)>75)))continue;
       const roll=r();out.push({x:px,y:py,v:roll<.45?2:roll<.8?3:4,ph:r()*6,taken:false})}}
   for(let k=0,tries=0;k<n&&tries<n*60;tries++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(!free(x,y)||!apart(x,y))continue;centres.push({x,y});
     const val=()=>{const roll=r();return roll<.3?0:roll<.65?1:roll<.85?2:roll<.95?3:4},ok=(px,py)=>inside(px,py)&&edgeDistance(course,px,py)>=50&&clear(px,py)&&spaced(px,py)&&elevAt({x:px,y:py})===elevAt({x,y});
@@ -1502,7 +1502,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-06 · 35';
+const BUILD='2026-12-06 · 36';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
