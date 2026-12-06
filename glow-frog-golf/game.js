@@ -1187,7 +1187,9 @@ function geyserHeight(b){const t=b.time,up=.35,down=GEYSER_FALL,H=150;
 // ----- Dust devils (desert): little dusty tornados that drift around a home spot. Land in one and it
 // whirls the frog up, then flings it off in a random direction. -----
 function devilList(){const L=levels[levelIndex];return L._devils||(L._devils=(L.devils||[]).map(([x,y],i)=>({hx:x,hy:y,x,y,ph:i*2.3+.7,hitAt:-9})))}
-function devilStep(){for(const d of devilList()){const t=clock*.32+d.ph;d.x=d.hx+Math.cos(t)*80+Math.sin(t*2.3)*22;d.y=d.hy+Math.sin(t*1.3)*50}}
+// They mostly hold their spot, just a small shuffle. They only grab a frog that lands in them during a shot;
+// one that drifts over a frog sitting between turns leaves it alone.
+function devilStep(){for(const d of devilList()){const t=clock*.45+d.ph;d.x=d.hx+Math.cos(t)*14+Math.sin(t*2.3)*5;d.y=d.hy+Math.sin(t*1.3)*9}}
 const DEVIL_LIFT=1.1,DEVIL_THROW=1.0,DEVIL_H=130;
 function triggerDevil(){
   const d=devilList().find(d=>clock-d.hitAt>2.5&&Math.hypot(frog.x-d.x,frog.y-d.y)<44);if(!d)return false;
@@ -1455,7 +1457,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 25';
+const BUILD='2026-12-05 · 26';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
