@@ -1455,7 +1455,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 24';
+const BUILD='2026-12-05 · 25';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2705,15 +2705,20 @@ function drawTargets(){
   }
 }
 const western=()=>(theme()||{}).launchers==='western';
-// Desert land mine: a bundle of TNT with a fizzing fuse.
+// Desert land mine: a powder-keg lid set flush in the sand with TNT stencilled on it (something you land on),
+// a short fuse poking out of the rim with a spark.
 function drawTNT(m){
-  ctx.save();ctx.translate(m.x,m.y-liftAt(m.x,m.y));
-  ctx.beginPath();ctx.ellipse(2,3,24,24*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(60,30,6,.35)';ctx.fill();
-  for(const [x,c] of [[-11,'#b81d1d'],[11,'#b81d1d'],[0,'#d42a22']]){ctx.beginPath();ctx.roundRect(x-6,-30,12,32,3);ctx.fillStyle=c;ctx.fill();ctx.beginPath();ctx.ellipse(x,-30,6,2.4,0,0,Math.PI*2);ctx.fillStyle='#e9d6b0';ctx.fill()}
-  ctx.fillStyle='#2a1a0e';ctx.fillRect(-18,-17,36,8);ctx.font='800 7px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#ffd23f';ctx.fillText('TNT',0,-11);
-  ctx.beginPath();ctx.moveTo(0,-32);ctx.quadraticCurveTo(6,-42,2,-48);ctx.strokeStyle='#3a2410';ctx.lineWidth=1.6;ctx.stroke();
-  const f=.6+.4*Math.sin(clock*22+m.x);circle(2,-49,3.2*f,'#ffd23f',10);circle(2,-49,1.4,'#fff6dc');
-  for(let k=0;k<3;k++){const a=clock*9+k*2.1;circle(2+Math.cos(a)*6,-50+Math.sin(a)*4,1,'#ff7a1a')}
+  ctx.save();ctx.translate(m.x,m.y-liftAt(m.x,m.y));groundPool(0,0,58,'rgba(212,42,34,.07)');
+  ctx.save();ctx.scale(1,OVAL);
+  circle(2,4,27,'rgba(60,30,6,.35)');circle(0,0,25,'#4a4a54');circle(0,0,21,'#a8622a');
+  ctx.save();ctx.beginPath();ctx.arc(0,0,21,0,Math.PI*2);ctx.clip();ctx.strokeStyle='#7a4216';ctx.lineWidth=1.5;for(let x=-15;x<=15;x+=7.5){ctx.beginPath();ctx.moveTo(x,-22);ctx.lineTo(x,22);ctx.stroke()}ctx.restore();
+  for(let k=0;k<8;k++){const a=k/8*Math.PI*2;circle(Math.cos(a)*23,Math.sin(a)*23,1.4,'#2a2a30')}
+  ctx.restore();
+  ctx.font='900 12px Fredoka, system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#3a1a06';ctx.strokeText('TNT',0,4);ctx.fillStyle='#e02a22';ctx.fillText('TNT',0,4);
+  // fuse and spark at the back rim
+  ctx.beginPath();ctx.moveTo(19,-12);ctx.quadraticCurveTo(24,-20,19,-27);ctx.strokeStyle='#3a2410';ctx.lineWidth=1.8;ctx.stroke();
+  const f=.6+.4*Math.sin(clock*22+m.x);circle(19,-28,3*f,'#ffd23f',10);circle(19,-28,1.3,'#fff6dc');
+  for(let k=0;k<3;k++){const a=clock*9+k*2.1;circle(19+Math.cos(a)*5,-29+Math.sin(a)*3.5,1,'#ff7a1a')}
   ctx.restore();
 }
 function drawMines(){
