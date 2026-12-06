@@ -122,3 +122,17 @@ Links carried forward from the preceding discussion; not reopened for this expor
 Verify cup decay timing, eight-turn handling, multiplier formula, repeatable rewards, award values and match/tie rules before calling this an exact recreation. The goal is faithful gameplay incentives, not a claim of exact mechanical equivalence.
 
 **Guiding principle: The challenge is not necessarily getting to the hole. It is deciding when to get to the hole.**
+
+
+## Boss powers (added December 5, 2026)
+
+Each world after Tiki Island has a boss frog with one signature power that bends a rule of that world in its favour. Powers only apply to the boss, and only in a round of its own world. The world card shows the power before you play.
+
+| World | Boss | Power | Status |
+| --- | --- | --- | --- |
+| Tiki Island | King Kahuna | none | Live |
+| Dune Desert | Sheriff Sandy | Sand traps don't affect it: no −30, no stop, no quarter-power shot out. Its shot planning knows this. | Live |
+| Polar Point | Frostbite | Grips the ice where players slide further | Planned |
+| Black Sand Beach | Ember | Lava burns players (penalty) and bounces them out; the boss swims through it like water | Planned |
+
+Rounds now play the holes of the world you picked. Dune Desert's round is currently one hole, Dusty Gulch.

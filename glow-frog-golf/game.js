@@ -261,7 +261,12 @@ function buildRocks(L){
   L._rockSpots=spots;
 }
 for(const L of levels)buildRocks(L);;
-const roundHoles=levels.filter(L=>!L.sandbox&&!L.map&&!L.world);
+// A round plays one world's holes in order (Tiki's are the untagged ones).
+const worldHoles=id=>levels.filter(L=>!L.sandbox&&!L.map&&(L.world||'tiki')===id);
+let roundHoles=worldHoles('tiki');
+function setRoundWorld(id){roundHoles=worldHoles(id||'tiki');if(!roundHoles.length)roundHoles=worldHoles('tiki')}
+const holeLevel=k=>levels.indexOf(roundHoles[k]);   // round hole number -> level index
+const holeNo=()=>roundHoles.indexOf(levels[levelIndex]);   // current level -> round hole number
 let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].hole,barriers=levels[0].barriers,puddles=levels[0].puddles,targets=levels[0].targets,mines=levels[0].mines,drums=levels[0].drums,leaves=levels[0].leaves,nets=levels[0].nets,snakes=levels[0].snakes,sands=levels[0].sands,hawks=levels[0].hawks||[],whirls=levels[0].whirls||[],crocs=levels[0].crocs||[];
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
 const pointers=new Map();let pinch=null,gestureBlocked=false,dragStart=null,winTime=0,winFrom=null,winTimer=null;
@@ -301,6 +306,16 @@ function shapeContains(shape,p){return inPolygon(p.x,p.y,shape._polygon||(shape.
 function isleShapes(w){return w._isles||(w._isles=(w.isles||[]).map(points=>shapePoints({points})))}
 function waterAt(p){return puddles.findIndex(w=>shapeContains(w,p)&&!isleShapes(w).some(i=>inPolygon(p.x,p.y,i)))}
 function sandAt(p){return sands.findIndex(s=>shapeContains(s,p))}
+// ----- Boss powers: every world's boss (not Tiki's) bends one rule of its world in its own favour. -----
+const BOSS_POWERS={
+  desert:{text:'sand traps don’t slow Sheriff Sandy down',sandImmune:true},
+  // planned: polar (boss grips the ice, you slide), blacksand (lava burns and bounces you; the boss swims it like water)
+};
+const bossPower=id=>(BOSS_POWERS[id]||{}).text||'';
+// Is the frog taking this shot a boss using a power? Only in a round of that boss's own world.
+function bossHas(power){const p=typeof active==='function'?active():null;if(!p||!p.cpu||mode!=='round'||!round)return false;const b=bossOf(round.world||'tiki');return !!(b&&p.name===b.name&&(BOSS_POWERS[round.world]||{})[power])}
+// Sand as it applies to whoever is shooting.
+const sandHits=p=>!bossHas('sandImmune')&&sandAt(p)>=0;
 // Haptics: iPhone has no vibrate API, but toggling a hidden <input switch> plays a
 // system tap (Safari 18+). Android and others use navigator.vibrate.
 let simulating=false;
@@ -407,7 +422,7 @@ function power(){
   const dx=frog.x-aim.x,dy=frog.y-aim.y,len=Math.hypot(dx,dy);
   if(len<2/view.s)return null;
   const limit=MAX_PULL/view.s,pull=Math.min(1,len/limit);
-  const p=pull**2.2,mag=(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*(sandAt(frog)>=0?.25:1);
+  const p=pull**2.2,mag=(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*(sandHits(frog)?.25:1);
   return{x:dx/len*mag,y:dy/len*mag,p,pull,ux:dx/len,uy:dy/len};
 }
 function simulate(v,duration,trace=false){simulating=true;try{return simulateRun(v,duration,trace)}finally{simulating=false}}
@@ -531,6 +546,7 @@ function triggerSnake(){
 }
 function triggerSand(){
   if(sandAt(frog)<0)return false;
+  if(bossHas('sandImmune')){if(!active().sandTold){active().sandTold=true;toast(`${active().name} strolls right through the sand`)}return false}
   awardPoints(-30,'−30 sand');haptic();
   shot=null;eventFlight=null;moving=false;hint.textContent='Stuck in sand · shots have quarter power.';
   for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*55,vy:(Math.random()-.5)*45,life:.5,color:'#e4c58e'});
@@ -907,7 +923,7 @@ function rateShot(r,goal,p){
   if(p.visits)for(const q of p.visits)if(Math.hypot(r.end.x-q.x,r.end.y-q.y)<90)v-=350;
   if(p.traps)for(const q of r.lands.slice(0,1))for(const t of p.traps)if(Math.hypot(q.x-t.x,q.y-t.y)<90)v-=1500;
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of r.trace){if(q.x<x0)x0=q.x;if(q.x>x1)x1=q.x;if(q.y<y0)y0=q.y;if(q.y>y1)y1=q.y}const near=o=>o.x>x0-40&&o.x<x1+40&&o.y>y0-40&&o.y<y1+40;
-  const ex=extras();for(const q of r.lands){if(sandAt(q)>=0)v-=160;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=260;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)bonus+=t.gold?380:140;for(const s of ex.shrooms)if(Math.hypot(q.x-s.x,q.y-s.y)<32)bonus+=220;for(const g of ex.purples)for(const m of g.members)if(Math.hypot(q.x-m.x,q.y-m.y)<24)bonus+=60*g.members.length;for(const t of ex.thorns)if(Math.hypot(q.x-t.x,q.y-t.y)<36)v-=300}
+  const ex=extras();for(const q of r.lands){if(sandHits(q))v-=160;for(const m of mines)if(Math.hypot(q.x-m.x,q.y-m.y)<40)v-=260;for(const t of targets)if(Math.hypot(q.x-t.x,q.y-t.y)<40)bonus+=t.gold?380:140;for(const s of ex.shrooms)if(Math.hypot(q.x-s.x,q.y-s.y)<32)bonus+=220;for(const g of ex.purples)for(const m of g.members)if(Math.hypot(q.x-m.x,q.y-m.y)<24)bonus+=60*g.members.length;for(const t of ex.thorns)if(Math.hypot(q.x-t.x,q.y-t.y)<36)v-=300}
   for(const g of ex.bugs)if(!g.eaten&&near(g)&&r.trace.some((q,k)=>k&&segD(g,r.trace[k-1],q)<20))bonus+=75;
   for(const o of ex.orbs)if(!o.taken&&near(o)&&r.trace.some((q,k)=>k&&segD(o,r.trace[k-1],q)<ORB_R[o.v]+10))bonus+=ORB_VAL[o.v]*2.2;
   for(const c of ex.coconuts)if(!c.cracked&&Math.hypot(r.end.x-c.x,r.end.y-c.y)<30)bonus+=380;
@@ -967,7 +983,7 @@ function loadHole(index){
   if(level.layouts&&mode!=='title'){const k=(load('glow-frog-layout',-1)+1)%level.layouts.length;save('glow-frog-layout',k);const lay=level.layouts[k];level.start=lay.start;level.hole=lay.hole;level.layoutName=lay.name}
   course=level.course;start=level.start;hole=level.hole;barriers=level.barriers;puddles=level.puddles;targets=level.targets;mines=level.mines;drums=level.drums;leaves=level.leaves;nets=level.nets;snakes=level.snakes;sands=level.sands;hawks=level.hawks||[];whirls=level.whirls||[];crocs=level.crocs||[];
   $('par').textContent=`/ ${FREE_SHOTS}`;
-  $('hole-name').textContent=mode==='practice'?`Practice · ${level.name}`:`Hole ${index+1} of ${roundHoles.length} · ${level.name}`;
+  $('hole-name').textContent=mode==='practice'?`Practice · ${level.name}`:`Hole ${roundHoles.indexOf(level)+1} of ${roundHoles.length} · ${level.name}`;
   reset();totemSpots(level);extrasFor(level);resetExtras();
   if(players.length)setupPlayers();
 }
@@ -975,7 +991,7 @@ function playHole(index){
   if(exploring&&mode!=='title')exploreButton.click();
   leaveTitle();closeScreens();loadHole(index);Object.assign(view,cameraTarget());
   clearTimeout(bannerTimer);const L=levels[index];
-  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${index+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`Cup ${CUP} for ${FREE_SHOTS} shots, then −100 a shot`;
+  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${roundHoles.indexOf(L)+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`Cup ${CUP} for ${FREE_SHOTS} shots, then −100 a shot`;
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
 }
 function showSetup(){
@@ -987,18 +1003,18 @@ function showSetup(){
   $('setup-start').onclick=()=>{save(SETUP_KEY,cfg);newRound(cfg)};
   sync();openScreen('setup-screen');
 }
-function newRound(cfg){mode='round';players=makePlayers(cfg);round={hole:0,world:selectedWorld,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:[]}))};save(ROUND_KEY,round);playHole(0)}
+function newRound(cfg){mode='round';setRoundWorld(selectedWorld);players=makePlayers(cfg);round={hole:0,world:selectedWorld,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:[]}))};save(ROUND_KEY,round);playHole(holeLevel(0))}
 // Testing: jump straight to the last hole of a round against the boss of the world you're standing in.
 // Earlier holes are filled in level (same score for both), so the last hole decides it.
 function playFinalBoss(){
   closeScreens();settingsPanel.classList.add('hidden');menuPanel.classList.add('hidden');
   const w=WORLDS[Math.max(0,mapIsland)]||WORLDS[0];selectedWorld=w.id;
   const cfg={...load(SETUP_KEY,{}),cpus:1};cfg.level=cfg.level||'normal';
-  mode='round';players=makePlayers(cfg);const last=roundHoles.length-1;
+  mode='round';setRoundWorld(selectedWorld);players=makePlayers(cfg);const last=roundHoles.length-1;
   round={hole:last,world:selectedWorld,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:Array.from({length:last},()=>({s:6,p:300,cup:1000}))}))};
-  players.forEach((p,i)=>p.card=round.players[i].card);save(ROUND_KEY,round);playHole(last);
+  players.forEach((p,i)=>p.card=round.players[i].card);save(ROUND_KEY,round);playHole(holeLevel(last));
 }
-function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup();mode='round';players=round.players.map(p=>({...p,card:p.card||[]}));playHole(round.hole)}
+function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup();mode='round';setRoundWorld(round.world);selectedWorld=round.world||'tiki';players=round.players.map(p=>({...p,card:p.card||[]}));playHole(holeLevel(round.hole))}
 function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:mySkin(),card:[]}];playHole(i)}
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
@@ -1025,15 +1041,15 @@ function holeFinished(){
   $('result-breakdown').textContent=`${res.s} shot${res.s===1?'':'s'} · ${res.p} encounter points + ${res.cup} cup`+(me.picked?' (the cup ran dry)':'');
   const card=$('result-card'),next=$('result-next'),again=$('result-again'),title=$('result-title');
   if(mode==='round'){
-    players.forEach((p,i)=>{round.players[i].card[levelIndex]={s:p.strokes,p:p.points,cup:p.cup||0}});round.hole=levelIndex+1;save(ROUND_KEY,round);
+    const hn=holeNo();players.forEach((p,i)=>{round.players[i].card[hn]={s:p.strokes,p:p.points,cup:p.cup||0}});round.hole=hn+1;save(ROUND_KEY,round);
     const multi=players.length>1;card.classList.toggle('hidden',!multi&&false);
     // This hole: shots, points, cup and the hole score (points + cup). Round standings sit separately below.
-    const rows=round.players.map(p=>{const c=p.card[levelIndex];return {me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[c.s,c.p,c.cup||0,`<b>${holeScore(c)}</b>`]}});
+    const rows=round.players.map(p=>{const c=p.card[holeNo()];return {me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[c.s,c.p,c.cup||0,`<b>${holeScore(c)}</b>`]}});
     card.innerHTML=multi?standingsHTML(rows,['Shots','Pts','Cup','Hole']):'';card.classList.toggle('hidden',!multi);
     const ranked=round.players.map(p=>({p,t:roundTotal(p)})).sort((a,b)=>b.t-a.t);
-    $('result-round').innerHTML=`<div class="rt-head">Round after ${levelIndex+1} of ${roundHoles.length}</div>`+ranked.map((r,i)=>`<div class="rt-row${r.p.cpu?'':' me'}"><span class="rt-place">${i+1}</span><i class="dot" style="background:${SKINS[r.p.skin].dot}"></i><span class="rt-name">${r.p.name}</span><b class="rt-total">${r.t}</b></div>`).join('');
+    $('result-round').innerHTML=`<div class="rt-head">Round after ${holeNo()+1} of ${roundHoles.length}</div>`+ranked.map((r,i)=>`<div class="rt-row${r.p.cpu?'':' me'}"><span class="rt-place">${i+1}</span><i class="dot" style="background:${SKINS[r.p.skin].dot}"></i><span class="rt-name">${r.p.name}</span><b class="rt-total">${r.t}</b></div>`).join('');
     $('result-round').classList.remove('hidden');
-    const last=levelIndex>=roundHoles.length-1;next.textContent=`Next: Hole ${levelIndex+2}`;next.onclick=()=>playHole(levelIndex+1);next.classList.toggle('hidden',last);$('result-wait').classList.toggle('hidden',!last);
+    const last=holeNo()>=roundHoles.length-1;next.textContent=`Next: Hole ${holeNo()+2}`;{const nl=holeLevel(holeNo()+1);next.onclick=()=>playHole(nl)}next.classList.toggle('hidden',last);$('result-wait').classList.toggle('hidden',!last);
     if(last){const bar=$('result-wait').querySelector('i');bar.style.transition='none';bar.style.width='0%';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition='width 3.2s linear';bar.style.width='100%'}));clearTimeout(window.__toFinal);window.__toFinal=setTimeout(showCeremony,3400)}
     again.classList.add('hidden');title.classList.add('hidden');
   }else{
@@ -1104,7 +1120,7 @@ $('frogs-button').onclick=showFrogs;
 $('menu-practice').onclick=()=>{menuPanel.classList.add('hidden');showPractice()};$('menu-howto').onclick=()=>{menuPanel.classList.add('hidden');openScreen('howto-screen')};
 $('final-title').onclick=showTitle;
 $('resume').onclick=()=>menuPanel.classList.add('hidden');
-$('quit').onclick=()=>{if(mode==='round'&&round){round.hole=levelIndex;save(ROUND_KEY,round)}if(exploring)exploreButton.click();showTitle()};
+$('quit').onclick=()=>{if(mode==='round'&&round){round.hole=holeNo();save(ROUND_KEY,round)}if(exploring)exploreButton.click();showTitle()};
 $('scorecard-button').onclick=()=>{menuPanel.classList.add('hidden');$('scorecard-card').innerHTML=scorecardHTML();openScreen('scorecard-screen')};
 document.getElementById('menu-button').addEventListener('click',()=>{const onMap=mode==='map';$('menu-practice').classList.toggle('hidden',!onMap);$('menu-howto').classList.toggle('hidden',!onMap);$('quit').classList.toggle('hidden',onMap);$('scorecard-button').classList.toggle('hidden',mode!=='round');$('reset').classList.toggle('hidden',mode==='round'||onMap);$('quit').lastChild.textContent=mode==='round'?'Save and quit to the map':'Back to the map'});
 // ===== Little things to hit every hop: glow bugs (+1 each), bounce mushrooms (+3, springs you on), thorns (−3, stops you) =====
@@ -1457,7 +1473,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 27';
+const BUILD='2026-12-05 · 28';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1627,7 +1643,7 @@ var fireMode='sling';try{if(localStorage.getItem('glow-frog-fire')==='target')fi
 var tgt=null,tgtPhase='aim',meterT=0,tap=null;
 const METER_PERIOD=1.5,FULL_ZONE=.95,MISS_POWER=.82;
 var targetSize=.7;try{const v=parseFloat(localStorage.getItem('glow-frog-target-size'));if(v>=.3&&v<=1.6)targetSize=v}catch(e){}
-function shotMag(p){return(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*(sandAt(frog)>=0?.25:1)}
+function shotMag(p){return(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*(sandHits(frog)?.25:1)}
 function firstHop(p){return shotMag(p)*(.25+.45*Math.sqrt(p))}
 function maxRange(){return firstHop(1)}
 function meterValue(){const u=(meterT%METER_PERIOD)/METER_PERIOD;return u<.5?u*2:2-u*2}
@@ -3021,8 +3037,8 @@ function inGate(w,p){return Math.hypot(p.x-w.gate.x,p.y-w.gate.y)<58}
 function showTitle(){
   mode='map';mapCupWorld=null;gatePending=false;won=false;winFrom=null;round=load(ROUND_KEY,null);closeScreens();menuPanel.classList.add('hidden');
   attract=null;exploring=false;body.classList.remove('on-title','map-played');body.classList.add('on-map');$('title-screen').classList.remove('hidden');
-  const live=round&&round.hole<roundHoles.length;$('continue-round').classList.toggle('hidden',!live);
-  if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`Hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
+  if(round)setRoundWorld(round.world);const live=round&&round.hole<roundHoles.length;$('continue-round').classList.toggle('hidden',!live);
+  if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`${(WORLDS.find(w=>w.id===(round.world||'tiki'))||WORLDS[0]).name} · hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
   const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best} points</b>`:'';
   mapZones();if(!MAP_LEVEL.fair){const gs=WORLDS.map(w=>w.gate);MAP_LEVEL.fair={pools:gs.map((g,i)=>[g.x,g.y+30,190+(i*53%70),150+(i*37%50),(i%3-1)*.25]),paths:gs.slice(1).map((g,i)=>{const p=gs[i],mx=(p.x+g.x)/2+(i%2?120:-120),my=(p.y+g.y)/2;return[[p.x,p.y+40,120],[mx,my,90+(i*29%50)],[g.x,g.y+40,120]]})}}
   const at=Math.max(0,Math.min(WORLDS.length-1,load(MAP_AT_KEY,0)|0));mapIsland=at;MAP_LEVEL.start={...WORLDS[at].spawn};
@@ -3050,11 +3066,11 @@ function openWorld(w){
   const n=WORLDS.indexOf(w),live=round&&round.hole<roundHoles.length;
   $('world-eyebrow').textContent=`WORLD ${n+1}`;$('world-name').textContent=w.name;$('world-name').style.color=w.accent;$('world-blurb').textContent=w.blurb;
   const own=levels.map((L,i)=>L.world===w.id?i:-1).filter(i=>i>=0);
-  $('world-note').textContent=w.id==='tiki'?'':own.length?`First look: ${own.length} hole so far, played as practice.`:'Placeholder world: for now it plays the Tiki Island holes.';
-  $('world-continue').classList.toggle('hidden',!live);if(live)$('world-continue-sub').textContent=$('continue-sub').textContent;
+  $('world-note').textContent=w.id==='tiki'?'':own.length?`Early build: ${own.length} hole so far. Boss power: ${bossPower(w.id)||'none'}.`:'Placeholder world: for now it plays the Tiki Island holes.';
+  $('world-continue').classList.toggle('hidden',!live||(round.world||'tiki')!==w.id);if(live)$('world-continue-sub').textContent=$('continue-sub').textContent;
   selectedWorld=w.id;$('world-boss').innerHTML=(()=>{const b=bossOf(w.id),got=ownedFrogs().includes(b.id);return `${frogFace(b.skin)}<div><b>Boss: ${b.name}</b><span>${got?'In your collection':'Beat them to win their frog'}</span></div>`})();
-  $('world-play').innerHTML=own.length?`Play ${levels[own[0]].name}<span class="sub-label">${w.name} · hole 1</span>`:'Play 4 holes<span class="sub-label">Solo or vs the computer</span>';
-  $('world-play').onclick=own.length?()=>{closeScreens();practiceHole(own[0])}:showSetup;$('world-continue').onclick=continueRound;$('world-practice').onclick=showPractice;
+  {const n=worldHoles(w.id).length||4;$('world-play').innerHTML=`Play ${n} hole${n>1?'s':''}<span class="sub-label">Solo or vs ${bossOf(w.id).name}</span>`}
+  $('world-play').onclick=showSetup;$('world-continue').onclick=continueRound;$('world-practice').onclick=showPractice;
   openScreen('world-screen');
 }
 
