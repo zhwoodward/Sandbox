@@ -167,8 +167,24 @@ const levels=[
      shrooms:[[2150,2400],[2350,2330],[2520,2560],[2230,2680],[2450,2800]],
      thorns:[[400,600],[620,450],[780,820],[360,900],[480,820]]},
    beds:[{points:[[950,2350],[1100,2300],[1200,2450],[1050,2520],[930,2460]],palms:[[1060,2410]]},{points:[[1900,2850],[2050,2800],[2120,2950],[1980,3020]],palms:[[2000,2900]]}],
-   barriers:[]}
+   barriers:[]},
 
+  // Desert · Dusty Gulch: a Wild West gulch under a UV moon. The fairway snakes left past a butte (two
+  // levels high, with a gold ring on top), right round a long mesa, then back to a green ringed by dunes.
+  {name:'Dusty Gulch',par:6,fill:true,world:'desert',theme:'desert',
+   course:[[900,3950],[600,3850],[380,3550],[300,3150],[380,2750],[300,2350],[250,1900],[330,1450],[450,1050],[650,700],[900,420],[1200,320],[1500,380],[1750,600],[1850,950],[1800,1350],[1900,1750],[2000,2150],[1950,2600],[1800,3000],[1700,3400],[1500,3750],[1200,3950]].map(([x,y])=>({x,y})),
+   start:{x:1050,y:3720},hole:{x:1060,y:640},
+   fair:{pools:[[1050,3700,230,140,0],[700,3050,270,150,.2],[1420,2380,250,150,-.2],[820,1620,250,150,.15],[1080,660,250,170,0]],
+     paths:[[[1050,3650,170],[850,3350,140],[700,3060,170]],[[720,3000,160],[1050,2720,120],[1420,2380,170]],[[1400,2330,160],[1150,1980,110],[820,1630,170]],[[820,1570,160],[900,1120,130],[1080,700,170]]]},
+   plateaus:[{points:[[420,2300],[470,2160],[610,2110],[760,2170],[800,2300],[740,2430],[600,2470],[470,2420]],h:1},
+             {points:[[500,2290],[540,2210],[620,2190],[700,2230],[710,2300],[650,2360],[560,2360]],h:2},
+             {points:[[1430,1260],[1560,1180],[1700,1230],[1740,1420],[1700,1640],[1560,1700],[1440,1610],[1400,1420]],h:1}],
+   targets:[{x:700,y:3050},{x:1420,y:2380},{x:610,y:2280,gold:true},{x:820,y:1620},{x:1570,y:1430}],
+   sands:[{points:[[940,2900],[1150,2850],[1260,2950],[1110,3060],[950,3020]]},{points:[[1180,1950],[1390,1900],[1500,2000],[1350,2090],[1200,2060]]},
+          {points:[[780,800],[940,750],[980,850],[850,910]]},{points:[[1240,820],[1380,780],[1410,880],[1280,930]]},{points:[[1550,3150],[1680,3080],[1700,3220],[1580,3260]]}],
+   rocks:[{r:18,points:[[460,3330],[520,3170],[560,3010]]},{r:17,points:[[1650,2720],[1700,2560]]},{r:16,points:[[1240,1260],[1370,1190]]}],
+   drums:[{x:1320,y:3320,angle:-1.9}],nets:[{x:1240,y:2700,r:34}],snakes:[{x:520,y:1250,rx:70,ry:48}],
+   puddles:[],mines:[],leaves:[],hawks:[],whirls:[],crocs:[],beds:[],barriers:[]},
 ];
 // ===== World map: the start screen is a small ocean with one island per world =====
 // Each island is an isle in one big ocean, so the frog's own flight, landing and swimming work on it unchanged.
@@ -214,7 +230,7 @@ function roundCorners(pts,R=90){
 }
 for(const L of levels)L.course=roundCorners(L.course,110);
 for(const L of levels)for(const ch of L.rocks||[])for(let i=0;i<ch.points.length-1;i++)L.barriers.push({a:{x:ch.points[i][0],y:ch.points[i][1]},b:{x:ch.points[i+1][0],y:ch.points[i+1][1]},r:ch.r});
-const roundHoles=levels.filter(L=>!L.sandbox&&!L.map);
+const roundHoles=levels.filter(L=>!L.sandbox&&!L.map&&!L.world);
 let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].hole,barriers=levels[0].barriers,puddles=levels[0].puddles,targets=levels[0].targets,mines=levels[0].mines,drums=levels[0].drums,leaves=levels[0].leaves,nets=levels[0].nets,snakes=levels[0].snakes,sands=levels[0].sands,hawks=levels[0].hawks||[],whirls=levels[0].whirls||[],crocs=levels[0].crocs||[];
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
 const pointers=new Map();let pinch=null,gestureBlocked=false,dragStart=null,winTime=0,winFrom=null,winTimer=null;
@@ -1351,7 +1367,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-05 · 18';
+const BUILD='2026-12-05 · 20';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1499,12 +1515,13 @@ function plateauSilhouette(pl){const pts=silhouettePts(pl);ctx.moveTo(pts[0].x,p
 // Drawn like the sketch: one flat violet wall from the ground (or the terrace below) up to the top,
 // then the top in deep green with a soft lighter rim just inside its edge.
 function drawPlateaus(){
+  const PT=(theme()||{}).plateau;
   if(levels[levelIndex].map)return;
   const r=viewRect(140);
   for(const pl of plats()){const b=pl.box,top=pl.h*LIFT;if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY-top>r.b)continue;
-    ctx.beginPath();plateauSilhouette(pl);ctx.fillStyle='#261A48';ctx.fill();
+    ctx.beginPath();plateauSilhouette(pl);ctx.fillStyle=(PT?PT.wall:'#261A48');ctx.fill();
     ctx.save();ctx.beginPath();pl.foot.forEach((q,i)=>i?ctx.lineTo(q.x,q.y-top):ctx.moveTo(q.x,q.y-top));ctx.closePath();
-    ctx.fillStyle='#163029';ctx.fill();ctx.clip();ctx.strokeStyle='#35544B';ctx.lineWidth=4;ctx.stroke();ctx.restore();
+    ctx.fillStyle=(PT?PT.top:'#163029');ctx.fill();ctx.clip();ctx.strokeStyle=(PT?PT.rim:'#35544B');ctx.lineWidth=4;ctx.stroke();ctx.restore();
   }
 }
 // Hide whatever is drawn in fn() where a plateau stands in front of it (the thing is at ground level behind it).
@@ -1708,9 +1725,33 @@ function confetti(g,k,c){
   else if(k===7){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;g.beginPath();g.arc(Math.cos(a)*3.8,Math.sin(a)*3.8,2.7,0,Math.PI*2);g.fill()}g.beginPath();g.fillStyle=PAL.yellow;g.arc(0,0,1.9,0,Math.PI*2);g.fill()}
   else{g.arc(0,1.5,5.2,0,Math.PI*2);g.fill();for(const s of [-1,1]){g.beginPath();g.fillStyle=c;g.arc(s*3.3,-3.6,2.4,0,Math.PI*2);g.fill();g.beginPath();g.fillStyle=PAL.carpet;g.arc(s*3.3,-3.8,1,0,Math.PI*2);g.fill()}}
 }
+// ===== World themes: each world fills the palette slots from the Visual Rules; drawing stays the same =====
+const THEMES={
+  desert:{rough:'#160c26',tint:'rgba(190,140,255,.07)',cupPool:'rgba(255,122,26,.05)',shore:'rgba(255,170,90,.16)',
+    rail:{halo:'rgba(140,255,60,.13)',deep:'#2c6a10',main:'#8cff3a',hi:'#eaffb8'},spill:'140,255,60',
+    carpet:{base:'#0d0719',motifs:'western'},
+    sand:{lip:'#2e1a52',fill:'#5b3d97',marks:'rgba(215,185,255,.22)',ripples:true},
+    plateau:{wall:'#2a1442',top:'#33170f',rim:'#7a3a1e'},bed:{top:'#1d0f2f',side:'#0b0616'},rockPool:'rgba(255,122,26,.10)',
+    rock:{dark:'#3a1c45',light:'#d06a34',mid:'#6e2f58'},
+    tips:['#8cff3a','#ff7a1a','#ffb347','#b07bff','#ff4fa8']},
+};
+const theme=()=>THEMES[(levels[levelIndex]||{}).theme]||null;
+// Desert carpet: black felt printed with UV horseshoes, stars, geckos and wavy violet dashes.
+function westernMotif(g,k,c){
+  g.strokeStyle=c;g.fillStyle=c;g.lineCap='round';g.lineJoin='round';g.lineWidth=3;
+  if(k===0){g.beginPath();g.arc(0,0,7,Math.PI*.05,Math.PI*.95,true);g.stroke();for(const s of [-1,1]){g.beginPath();g.arc(s*6.3,2.6,1,0,Math.PI*2);g.fill()}}
+  else if(k===1){g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?2.6:6.2;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill()}
+  else if(k===2){g.lineWidth=2.6;g.beginPath();g.moveTo(-9,0);g.quadraticCurveTo(0,-3,9,1);g.stroke();g.beginPath();g.ellipse(-9,0,3.4,2.4,0,0,Math.PI*2);g.fill();
+    for(const [x,s] of [[-4,1],[4,1],[-4,-1],[4,-1]]){g.beginPath();g.moveTo(x,0);g.lineTo(x+2*s,4*s);g.stroke()}g.beginPath();g.moveTo(9,1);g.quadraticCurveTo(13,3,15,0);g.stroke()}
+  else{g.lineWidth=3.2;g.beginPath();g.moveTo(-14,0);g.bezierCurveTo(-7,-5,-3,5,4,0);g.bezierCurveTo(8,-3,11,-2,14,0);g.stroke()}
+}
+let carpetFor=null;
 function makeCarpet(){
   const U=260,S=2,c=document.createElement('canvas');c.width=c.height=U*S;const g=c.getContext('2d');g.scale(S,S);
-  g.fillStyle=PAL.carpet;g.fillRect(0,0,U,U);
+  const T=theme();carpetFor=T;g.fillStyle=T?T.carpet.base:PAL.carpet;g.fillRect(0,0,U,U);
+  if(T&&T.carpet.motifs==='western'){const r=rng(21),its=[];for(let i=0;i<54;i++){const k=Math.floor(r()*4);its.push({x:r()*U,y:r()*U,k,c:k===0?'#ff7a1a':k===1?(r()<.5?'#ff7a1a':'#ffd23f'):k===2?'#8cff3a':'#7b5cff',a:k===3?(r()-.5)*.4:r()*Math.PI*2,s:.9+r()*.5})}
+    for(const it of its)for(const ox of [-U,0,U])for(const oy of [-U,0,U]){const x=it.x+ox,y=it.y+oy;if(x<-24||x>U+24||y<-24||y>U+24)continue;g.save();g.translate(x,y);g.rotate(it.a);g.scale(it.s,it.s);westernMotif(g,it.k,it.c);g.restore()}
+    carpetPattern=ctx.createPattern(c,'repeat');try{carpetPattern.setTransform(new DOMMatrix().scale(1/S))}catch(e){}return}
   const r=rng(9),cols=[PAL.mint,PAL.mint,PAL.violet,PAL.violet,PAL.violet,PAL.pink,PAL.orange],items=[];
   for(let i=0;i<46;i++)items.push({x:r()*U,y:r()*U,k:Math.floor(r()*6),c:cols[Math.floor(r()*cols.length)],a:r()*Math.PI*2,s:.85+r()*.55});
   for(const k of [6,6,7,7,8])items.push({x:r()*U,y:r()*U,k,c:k===6?PAL.mint:k===7?PAL.pink:PAL.mint,a:r()*Math.PI*2,s:1});
@@ -1723,7 +1764,7 @@ function makeCarpet(){
 }
 function drawBackground(){
   if(levels[levelIndex].map){drawOcean();return}
-  if(!carpetPattern)makeCarpet();
+  if(!carpetPattern||carpetFor!==theme())makeCarpet();
   const r=viewRect(20);
   ctx.fillStyle=carpetPattern;ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
   ctx.fillStyle='rgba(5,4,14,.8)';ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
@@ -1732,7 +1773,7 @@ function drawBackground(){
   ctx.save();ctx.lineJoin='round';
   for(const [w,a] of [[300,.45]]){ctx.globalAlpha=a;tracePolygon(course);ctx.strokeStyle=carpetPattern;ctx.lineWidth=w;ctx.stroke()}
   ctx.globalAlpha=1;
-  for(const [w,a] of [[160,.07]]){tracePolygon(course);ctx.strokeStyle=`rgba(61,255,176,${a})`;ctx.lineWidth=w;ctx.stroke()}
+  for(const [w,a] of [[160,.07]]){tracePolygon(course);ctx.strokeStyle=`rgba(${theme()?theme().spill:'61,255,176'},${a})`;ctx.lineWidth=w;ctx.stroke()}
   ctx.restore();
 }
 
@@ -1770,8 +1811,10 @@ function borderDecor(){
     const gx=Math.floor(x/G),gy=Math.floor(y/G);let clash=false;
     for(let ix=gx-3;ix<=gx+3&&!clash;ix++)for(let iy=gy-3;iy<=gy+3&&!clash;iy++){const cell=grid.get(ix+','+iy);if(cell)clash=cell.some(p=>Math.hypot(p.x-x,p.y-y)<(p.rad+rad)*.52)}
     if(clash)continue;
-    const roll=r(),kind=kind0==='palm'&&!inCourse(x,y-170*size)&&!inCourse(x+60*size,y-150*size)&&!inCourse(x-60*size,y-150*size)?'palm':d<260&&roll<.035?'torch':d<260&&roll<.06?'tiki':roll<.1?'rock':PLANTS[Math.floor(r()*PLANTS.length)];
-    const p={x,y,rad,size,kind,seed:r(),flip:r()<.5?-1:1,front:above&&(inCourse(x,y-50*size)||d<rad+14),dim:Math.round(Math.min(.9,Math.pow(Math.max(0,(d-50)/420),.8)*.9)*20)/20};
+    const desert=(theme()&&theme().carpet.motifs==='western');
+    const roll=r(),kindBase=kind0==='palm'&&!inCourse(x,y-170*size)&&!inCourse(x+60*size,y-150*size)&&!inCourse(x-60*size,y-150*size)?'palm':d<260&&roll<.035?'torch':d<260&&roll<.06?'tiki':roll<.1?'rock':PLANTS[Math.floor(r()*PLANTS.length)];
+    const kind=!desert?kindBase:kindBase==='palm'?'saguaro':kindBase==='torch'?'torch':kindBase==='tiki'?'skull':kindBase==='rock'?'boulder':DESERT_PLANTS[Math.floor(r()*DESERT_PLANTS.length)];
+    const p={x,y,rad,size,kind,desert:desert&&kind!=='torch'||undefined,seed:r(),flip:r()<.5?-1:1,front:above&&(inCourse(x,y-50*size)||d<rad+14),dim:Math.round(Math.min(.9,Math.pow(Math.max(0,(d-50)/420),.8)*.9)*20)/20};
     out.push(p);const key=gx+','+gy;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(p);
   }
   const torches=out.filter(p=>p.kind==='torch');
@@ -1782,10 +1825,56 @@ function borderDecor(){
 function leaf(len,wid,fill,vein){ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(wid,-len*.42,0,-len);ctx.quadraticCurveTo(-wid,-len*.42,0,0);ctx.fillStyle=C(fill);ctx.fill();if(OUTLINE){ctx.strokeStyle=PAL.ink;ctx.lineWidth=2;ctx.stroke()}if(vein){ctx.beginPath();ctx.moveTo(0,-2);ctx.quadraticCurveTo(wid*.15,-len*.5,0,-len*.88);ctx.strokeStyle=C(vein);ctx.lineWidth=1.4;ctx.stroke()}}
 function at(x,y,rot,f){ctx.save();ctx.translate(x,y);ctx.rotate(rot);f();ctx.restore()}
 function baseLeaves(){at(-3,26,-1.05,()=>leaf(26,9,PAL.leafDark,'#4fd97a'));at(3,26,1.05,()=>leaf(26,9,PAL.leafGreen,'#4fd97a'))}
+// ----- Desert border kit (Wild West): flat fills, one UV rim, dark bases like the tiki kit -----
+const DESERT_PLANTS=['pear','pear','agave','agave','grass','grass','grass','boulder','boulder','smallcactus','barrel','wheel'];
+function drawDesertPlant(p){
+  switch(p.kind){
+    case 'saguaro':{ctx.translate(0,26);const g='#1f9a4a',d='#11602c',rim='#8cff3a',arm=(x,y,w,h)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,w/2);ctx.fillStyle=C(g);ctx.fill()};
+      circle(6,0,22,'rgba(0,0,0,.35)');
+      arm(-11,-120,22,120);arm(-38,-82,13,44);arm(-38,-50,30,13);arm(25,-96,13,48);arm(9,-60,28,13);
+      ctx.fillStyle=C(d);ctx.fillRect(3,-112,6,108);
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(-9,-8);ctx.lineTo(-9,-110);ctx.quadraticCurveTo(-9,-119,0,-119)},C(rim),1.8);
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(-36,-44);ctx.lineTo(-36,-78)},C(rim),1.4);
+      ctx.strokeStyle='rgba(0,0,0,.22)';ctx.lineWidth=1.2;for(let y=-110;y<-6;y+=9){ctx.beginPath();ctx.moveTo(-6,y);ctx.lineTo(-4,y+3);ctx.stroke()}
+      break}
+    case 'smallcactus':{const arm=(x,y,w,h,c)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,w/2);ctx.fillStyle=C(c);ctx.fill()};
+      arm(-7,-30,14,56,'#1f9a4a');arm(-22,-8,10,20,'#1f9a4a');arm(-22,4,18,9,'#1f9a4a');arm(12,-14,10,22,'#1f9a4a');
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(-5,22);ctx.lineTo(-5,-26)},C('#8cff3a'),1.4);break}
+    case 'pear':{for(const [x,y,rx,ry,a,c] of [[-10,12,11,15,-.4,'#1a7d5c'],[10,10,12,16,.35,'#22906a'],[0,-6,12,16,0,'#1f8a63'],[-12,-14,9,12,-.5,'#22906a'],[11,-18,8,11,.4,'#1a7d5c']]){
+        ctx.beginPath();ctx.ellipse(x,y,rx,ry,a,0,Math.PI*2);ctx.fillStyle=C(c);ctx.fill();for(let k=0;k<4;k++)circle(x+Math.cos(k*1.7+a)*rx*.5,y+Math.sin(k*2.3)*ry*.5,.9,C('#d7ffe6'))}
+      uvRim(()=>{ctx.beginPath();ctx.ellipse(0,-6,12,16,0,Math.PI*1.1,Math.PI*1.7)},C('#36e6c0'),1.4);
+      for(const [x,y] of [[-12,-27],[11,-29],[3,-23]]){for(let i=0;i<5;i++){const a=i*Math.PI*2/5;circle(x+Math.cos(a)*2.6,y+Math.sin(a)*2.6,2.2,C('#ff4fa8'))}circle(x,y,1.6,C('#ffd23f'))}
+      break}
+    case 'agave':{for(let i=0;i<9;i++){const a=-Math.PI/2+(i-4)*.32,L=30+(4-Math.abs(i-4))*7;ctx.save();ctx.translate(0,24);ctx.rotate(a+Math.PI/2);
+        ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(0,-L);ctx.lineTo(4,0);ctx.closePath();ctx.fillStyle=C(i%2?'#c9a12a':'#e0b53a');ctx.fill();ctx.restore()}
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(0,24);ctx.lineTo(0,-34)},C('#ffd23f'),1.4);break}
+    case 'grass':{ctx.lineCap='round';for(let i=0;i<9;i++){const a=(i-4)*.17,L=24+((i*7)%5)*5;ctx.beginPath();ctx.moveTo(0,26);ctx.quadraticCurveTo(a*30,26-L*.6,a*58,26-L);ctx.strokeStyle=C(i%3?'#e0a83a':'#ff9a3a');ctx.lineWidth=2.2;ctx.stroke()}
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(0,26);ctx.quadraticCurveTo(4,8,10,-6)},C('#ffd23f'),1.2);break}
+    case 'boulder':{const r=rng(Math.floor(p.seed*1e5));ctx.beginPath();ctx.moveTo(-30,24);ctx.lineTo(-28,2);ctx.lineTo(-14,-14);ctx.lineTo(8,-16);ctx.lineTo(26,-2);ctx.lineTo(30,24);ctx.closePath();ctx.fillStyle=C('#3a1c45');ctx.fill();
+      ctx.beginPath();ctx.moveTo(-28,2);ctx.lineTo(-14,-14);ctx.lineTo(8,-16);ctx.lineTo(2,0);ctx.lineTo(-18,6);ctx.closePath();ctx.fillStyle=C('#d06a34');ctx.fill();
+      ctx.beginPath();ctx.moveTo(8,-16);ctx.lineTo(26,-2);ctx.lineTo(30,24);ctx.lineTo(10,24);ctx.lineTo(2,0);ctx.closePath();ctx.fillStyle=C('#6e2f58');ctx.fill();
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(-24,0);ctx.lineTo(-12,-12);ctx.lineTo(6,-14)},C('#ffb347'),1.4);break}
+    case 'barrel':{ctx.beginPath();ctx.roundRect(-16,-22,32,48,6);ctx.fillStyle=C('#7a3a16');ctx.fill();ctx.fillStyle=C('#5a2a10');ctx.fillRect(4,-22,12,48);
+      ctx.fillStyle=C('#ff8a3d');ctx.fillRect(-16,-14,32,3);ctx.fillRect(-16,14,32,3);ctx.beginPath();ctx.ellipse(0,-22,16,5,0,0,Math.PI*2);ctx.fillStyle=C('#9a4a1e');ctx.fill();
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(-14,22);ctx.lineTo(-14,-18)},C('#ffb347'),1.3);break}
+    case 'wheel':{ctx.translate(0,-4);ctx.rotate(.15);ctx.lineCap='round';ctx.beginPath();ctx.ellipse(0,0,26,28,0,0,Math.PI*2);ctx.strokeStyle=C('#b8562a');ctx.lineWidth=6;ctx.stroke();
+      ctx.strokeStyle=C('#8a3e1c');ctx.lineWidth=3;for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*5,Math.sin(a)*5);ctx.lineTo(Math.cos(a)*24,Math.sin(a)*26);ctx.stroke()}
+      circle(0,0,6,C('#d06a34'));uvRim(()=>{ctx.beginPath();ctx.ellipse(0,0,26,28,0,Math.PI*.9,Math.PI*1.5)},C('#ffb347'),1.5);break}
+    case 'skull':{ctx.translate(0,8);ctx.lineCap='round';
+      for(const s of [-1,1]){ctx.beginPath();ctx.moveTo(s*10,-8);ctx.quadraticCurveTo(s*30,-14,s*34,-30);ctx.strokeStyle=C('#e9e2f5');ctx.lineWidth=5;ctx.stroke()}
+      ctx.beginPath();ctx.moveTo(-12,-12);ctx.quadraticCurveTo(0,-20,12,-12);ctx.lineTo(8,10);ctx.quadraticCurveTo(0,18,-8,10);ctx.closePath();ctx.fillStyle=C('#e9e2f5');ctx.fill();
+      circle(-5,-4,3.4,C('#2a1640'));circle(5,-4,3.4,C('#2a1640'));circle(-5,-4,1.4,C('#b07bff'),6);circle(5,-4,1.4,C('#b07bff'),6);
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(-12,-12);ctx.quadraticCurveTo(0,-20,12,-12)},C('#b07bff'),1.3);break}
+    case 'lantern':{line([{x:0,y:28},{x:0,y:-30}],'#6e3a18',5);line([{x:0,y:-30},{x:14,y:-30}],'#6e3a18',4);
+      const f=1+.08*Math.sin(clock*9+p.seed*20);ctx.save();ctx.translate(14,-26);circle(0,10,16*f,'rgba(255,170,60,.18)');
+      ctx.fillStyle='#4a2a12';ctx.fillRect(-6,0,12,3);ctx.fillRect(-7,17,14,3);ctx.beginPath();ctx.roundRect(-5,3,10,14,3);ctx.fillStyle='#ffb347';ctx.shadowColor='#ff8a1a';ctx.shadowBlur=14;ctx.fill();ctx.shadowBlur=0;circle(0,10,2.4,'#fff1d6');ctx.restore();break}
+  }
+}
 function drawPlant(p){
   ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.size*p.flip,p.size);
   if(p.rot){ctx.translate(0,26);ctx.rotate(p.rot*p.flip);ctx.translate(0,-26)}
   const sway=Math.sin(clock*1.3+p.seed*9)*.035;ctx.rotate(sway);
+  if(p.desert){drawDesertPlant(p);ctx.restore();return}
   switch(p.kind){
     case 'fan':baseLeaves();ctx.fillStyle=C(PAL.leafLime);for(let i=0;i<7;i++)at(0,22,-1.15+i*.38,()=>{ctx.beginPath();ctx.moveTo(-2,0);ctx.lineTo(-7,-40);ctx.quadraticCurveTo(0,-46,7,-40);ctx.lineTo(2,0);ctx.fill()});line([{x:0,y:26},{x:0,y:6}],PAL.leafLime,3);break;
     case 'spike':baseLeaves();at(-6,24,-.45,()=>leaf(34,9,PAL.leafLime,'#e4ff9a'));at(6,24,.45,()=>leaf(34,9,PAL.leafLime,'#e4ff9a'));at(0,26,0,()=>leaf(56,11,PAL.mint,PAL.mintHi));break;
@@ -1798,7 +1887,7 @@ function drawPlant(p){
     case 'flower':baseLeaves();for(const [x,h] of [[-9,34],[3,46],[11,28]]){line([{x:0,y:26},{x,y:26-h}],PAL.leafLime,2.2);flower(x,26-h,1)}break;
     case 'berry':baseLeaves();at(-5,22,-.7,()=>leaf(28,10,PAL.leafGreen,'#4fd97a'));at(5,22,.7,()=>leaf(28,10,PAL.leafDark,'#4fd97a'));for(const [x,y] of [[-9,-10],[8,-16],[0,-26]]){line([{x:0,y:26},{x,y}],PAL.leafGreen,2);circle(x,y,5,PAL.mushroom);circle(x-1.6,y-1.6,1.5,PAL.cream)}break;
     case 'bush':for(const [x,y,r,c] of [[-12,10,15,PAL.leafLime],[10,6,17,PAL.leafGreen],[-2,16,14,PAL.blue],[14,16,12,PAL.blue]])circle(x,y,r,c);circle(-14,6,3,'#e4ff9a');circle(-6,13,2.4,'#c2b4ff');break;
-    case 'torch':{line([{x:0,y:28},{x:0,y:-14}],'#b8843f',5);for(let y=-8;y<24;y+=9)line([{x:-2.5,y},{x:2.5,y}],'#6e4a1d',2);ctx.fillStyle=C('#6e4a1d');ctx.fillRect(-5,-20,10,8);
+    case 'torch':if(theme()&&theme().carpet.motifs==='western'){drawDesertPlant({...p,kind:'lantern'});break}{line([{x:0,y:28},{x:0,y:-14}],'#b8843f',5);for(let y=-8;y<24;y+=9)line([{x:-2.5,y},{x:2.5,y}],'#6e4a1d',2);ctx.fillStyle=C('#6e4a1d');ctx.fillRect(-5,-20,10,8);
       const f=1+.15*Math.sin(clock*13+p.seed*20)+.08*Math.sin(clock*29);circle(0,-25,14*f,'rgba(255,122,26,.18)');
       ctx.beginPath();ctx.moveTo(-6,-20);ctx.quadraticCurveTo(-8,-30,0,-40*f);ctx.quadraticCurveTo(8,-30,6,-20);ctx.closePath();ctx.fillStyle=C(PAL.orange);ctx.fill();
       ctx.beginPath();ctx.moveTo(-3,-20);ctx.quadraticCurveTo(-4,-27,0,-33*f);ctx.quadraticCurveTo(4,-27,3,-20);ctx.closePath();ctx.fillStyle='#ffd36a';ctx.fill();circle(0,-24,2.6,'#fff4d0');break}
@@ -1818,7 +1907,7 @@ function tikiHead(p){
   ctx.fillStyle=C('#2a1a0c');ctx.fillRect(-9,0,18,8);ctx.fillStyle=C(PAL.cream);for(let x=-7;x<8;x+=4.6)ctx.fillRect(x,1,2.6,3);
   ctx.beginPath();ctx.moveTo(-3,-12);ctx.lineTo(0,-4);ctx.lineTo(3,-12);ctx.strokeStyle=C('#2a1a0c');ctx.lineWidth=2;ctx.stroke();
 }
-const GLOW={fan:'61,255,176',spike:'61,255,176',broad:'255,122,26',fern:'123,92,255',cattail:'255,122,26',pads:'61,255,176',shroom:'255,79,168',blade:'123,92,255',flower:'255,79,168',berry:'255,79,168',bush:'123,92,255',palm:'61,255,176',rock:'123,92,255',torch:'255,122,26',tiki:'255,122,26'};
+const GLOW={saguaro:'140,255,60',smallcactus:'140,255,60',pear:'54,230,192',agave:'255,210,63',grass:'255,154,58',boulder:'255,122,26',barrel:'255,122,26',wheel:'255,122,26',skull:'176,123,255',fan:'61,255,176',spike:'61,255,176',broad:'255,122,26',fern:'123,92,255',cattail:'255,122,26',pads:'61,255,176',shroom:'255,79,168',blade:'123,92,255',flower:'255,79,168',berry:'255,79,168',bush:'123,92,255',palm:'61,255,176',rock:'123,92,255',torch:'255,122,26',tiki:'255,122,26'};
 function farView(){return view.s<.42}
 function drawBorder(front=false){
   if(levels[levelIndex].map)return;
@@ -2054,11 +2143,12 @@ function rockList(){
   return course._rocks=out;
 }
 function drawTallRock(k){
+  const RK=(theme()||{}).rock;
   const r=rng(Math.floor(k.seed*1e6)+11),W=17+r()*8,h=46+r()*24;
   ctx.save();ctx.translate(k.x,k.y);ctx.scale(k.s,k.s);
   ctx.beginPath();ctx.moveTo(-W,-h*.15);ctx.lineTo(-W*.92,-h*.6);ctx.lineTo(-W*.45,-h*.95);ctx.lineTo(W*.1,-h);ctx.lineTo(W*.62,-h*.8);ctx.lineTo(W*.95,-h*.4);ctx.lineTo(W,-h*.15);
-  ctx.quadraticCurveTo(W*.95,h*.1,0,h*.1);ctx.quadraticCurveTo(-W*.95,h*.1,-W,-h*.15);ctx.closePath();ctx.fillStyle='#262238';ctx.fill();
-  ctx.beginPath();ctx.moveTo(-W*.92,-h*.6);ctx.lineTo(-W*.45,-h*.95);ctx.lineTo(W*.1,-h);ctx.lineTo(-W*.05,-h*.5);ctx.lineTo(-W*.6,-h*.32);ctx.closePath();ctx.fillStyle='#4a4370';ctx.fill();
+  ctx.quadraticCurveTo(W*.95,h*.1,0,h*.1);ctx.quadraticCurveTo(-W*.95,h*.1,-W,-h*.15);ctx.closePath();ctx.fillStyle=RK?RK.dark:'#262238';ctx.fill();
+  ctx.beginPath();ctx.moveTo(-W*.92,-h*.6);ctx.lineTo(-W*.45,-h*.95);ctx.lineTo(W*.1,-h);ctx.lineTo(-W*.05,-h*.5);ctx.lineTo(-W*.6,-h*.32);ctx.closePath();ctx.fillStyle=RK?RK.light:'#4a4370';ctx.fill();
   ctx.beginPath();ctx.moveTo(W*.1,-h);ctx.lineTo(W*.62,-h*.8);ctx.lineTo(W*.95,-h*.4);ctx.lineTo(W,-h*.15);ctx.quadraticCurveTo(W*.95,h*.1,W*.2,h*.09);ctx.lineTo(-W*.05,-h*.5);ctx.closePath();ctx.fillStyle='#15121f';ctx.fill();
   uvRim(()=>{ctx.beginPath();ctx.moveTo(-W*.5,-h*.25);ctx.lineTo(-W*.25,-h*.5);ctx.lineTo(-W*.35,-h*.7);ctx.lineTo(-W*.1,-h*.85)},k.c,1.6);
   ctx.restore();
@@ -2129,7 +2219,18 @@ function glowShroom(it){
   ctx.beginPath();ctx.moveTo(x-14*s,y-16*s);ctx.quadraticCurveTo(x-13*s,y-34*s,x,y-35*s);ctx.quadraticCurveTo(x+13*s,y-34*s,x+14*s,y-16*s);ctx.closePath();ctx.fillStyle=it.c;ctx.fill();
   ctx.beginPath();ctx.ellipse(x-4*s,y-28*s,4*s,2.4*s,-.4,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.55)';ctx.fill();
 }
+// Desert beds: the same planting beds, filled from the Wild West kit instead (sparser: scrub, not jungle).
+const DESERT_ISLE={leaf:'grass',blades:'grass',monstera:'pear',banana:'agave',fern:'agave',shroom:'smallcactus',palm:'saguaro'};
+function drawDesertItem(it){
+  const kind=DESERT_ISLE[it.type];if(!kind)return;
+  // Scrub, not jungle: keep only a few of the bed's plants, so the bed's dark ground shows between them.
+  const keep={leaf:.07,blades:.12,fern:.3,banana:.45,monstera:.5,shroom:.35,palm:1}[it.type]||0;if(((it.seed||0)*9.73+(it.x||0)*.013)%1>keep)return;
+  const s=it.type==='palm'?it.H/150:(it.s||1)*.8;
+  ctx.save();ctx.translate(it.x,it.y-(it.lift||0)-(kind==='saguaro'?0:26*s));ctx.scale(s*(it.flip||1),s);if(kind==='saguaro')ctx.translate(0,-26);
+  drawDesertPlant({kind,seed:it.seed||0});ctx.restore();
+}
 function drawIslandItem(it,isl,fade){
+  if(theme()&&theme().carpet.motifs==='western'){drawDesertItem(it);return}
   if(it.type==='leaf')bushLeaf(it,isl.tip);
   else if(it.type==='monstera')monstera(it,isl.tip);
   else if(it.type==='banana')banana(it,isl.tip);
@@ -2144,11 +2245,11 @@ function drawIslands(r){
   for(const isl of islands()){
     const b=isl.bb;if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY>r.b)continue;
     ctx.save();ctx.translate(14,12);tracePolygon(isl.pts);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill();ctx.restore();
-    ctx.save();ctx.translate(0,9);tracePolygon(isl.pts);ctx.fillStyle='#030806';ctx.fill();ctx.restore();
-    tracePolygon(isl.pts);ctx.fillStyle='#06120d';ctx.fill();
+    const BD=(theme()||{}).bed;ctx.save();ctx.translate(0,9);tracePolygon(isl.pts);ctx.fillStyle=BD?BD.side:'#030806';ctx.fill();ctx.restore();
+    tracePolygon(isl.pts);ctx.fillStyle=BD?BD.top:'#06120d';ctx.fill();
     for(const it of isl.items)if(it.type==='palm'){ctx.beginPath();ctx.ellipse(it.x+it.H*.3,it.y+6,it.H*.32,it.H*.09,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill()}
   }
-  const rocks=rockList();if(rocks.length){ctx.beginPath();for(const k of rocks){if(!onScreen(r,k.x,k.y,60))continue;ctx.moveTo(k.x+28*k.s,k.y);ctx.ellipse(k.x,k.y,28*k.s,28*k.s*OVAL,0,0,Math.PI*2)}ctx.fillStyle='rgba(61,255,176,.15)';ctx.fill()}
+  const rocks=rockList();if(rocks.length){ctx.beginPath();for(const k of rocks){if(!onScreen(r,k.x,k.y,60))continue;ctx.moveTo(k.x+28*k.s,k.y);ctx.ellipse(k.x,k.y,28*k.s,28*k.s*OVAL,0,0,Math.PI*2)}ctx.fillStyle=(theme()||{}).rockPool||'rgba(61,255,176,.15)';ctx.fill()}
 }
 // Upright pass, run twice around the frog: things behind it first, things in front after.
 // Leaves in front of the frog hide it. A high hop clears foliage, never rocks or palms.
@@ -2352,9 +2453,10 @@ function grassMarks(){
 function railStroke(pts,w){
   const path=()=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y))};
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
-  path();ctx.strokeStyle='rgba(61,255,176,.12)';ctx.lineWidth=w+20;ctx.stroke();
-  ctx.save();ctx.translate(0,7);path();ctx.strokeStyle=PAL.mintDeep;ctx.lineWidth=w;ctx.stroke();ctx.restore();
-  for(const [ww,col] of [[w,PAL.mint],[Math.max(2,w*.28),PAL.mintHi]]){path();ctx.strokeStyle=col;ctx.lineWidth=ww;ctx.stroke()}
+  const R=(theme()||{}).rail||{halo:'rgba(61,255,176,.12)',deep:PAL.mintDeep,main:PAL.mint,hi:PAL.mintHi};
+  path();ctx.strokeStyle=R.halo;ctx.lineWidth=w+20;ctx.stroke();
+  ctx.save();ctx.translate(0,7);path();ctx.strokeStyle=R.deep;ctx.lineWidth=w;ctx.stroke();ctx.restore();
+  for(const [ww,col] of [[w,R.main],[Math.max(2,w*.28),R.hi]]){path();ctx.strokeStyle=col;ctx.lineWidth=ww;ctx.stroke()}
   ctx.restore();
 }
 // Flat light: two hard-edged translucent discs instead of a gradient.
@@ -2366,18 +2468,18 @@ function lightPool(x,y,rad,col){ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,
 function drawCourse(){
   if(levels[levelIndex].map){drawMapIsland();return}
   const r=viewRect(),fair=fairway();
-  tracePolygon(course);ctx.fillStyle=PAL.rough;ctx.fill();
+  const TH=theme();tracePolygon(course);ctx.fillStyle=TH?TH.rough:PAL.rough;ctx.fill();
   ctx.save();tracePolygon(course);ctx.clip();
   ctx.lineJoin='round';ctx.lineCap='round';
   // Translucent layers: where the fairway and a green overlap, they add up to a lighter shade.
-  const tint='rgba(120,255,190,.06)',patches=levels[levelIndex].patches,md=meadow();
+  const tint=TH?TH.tint:'rgba(120,255,190,.06)',patches=levels[levelIndex].patches,md=meadow();
   if(md){ctx.fillStyle=tint;ctx.beginPath();for(const l of md.loops){l.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}ctx.fill('evenodd')}
   else if(patches){ctx.fillStyle=tint;for(const [x,y,rx,ry,rot] of patches){ctx.beginPath();ctx.ellipse(x,y,rx,ry*OVAL,rot||0,0,Math.PI*2);ctx.fill()}}
   else{ctx.beginPath();fair.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=tint;ctx.lineWidth=FAIR_W;ctx.stroke()}
   if(!md){ctx.fillStyle=tint;for(const t of targets){ctx.beginPath();ctx.ellipse(t.x,t.y,FAIR_W*.62,FAIR_W*.62*OVAL,0,0,Math.PI*2);ctx.fill()}
   ctx.beginPath();ctx.ellipse(hole.x,hole.y,FAIR_W*.8,FAIR_W*.8*OVAL,0,0,Math.PI*2);ctx.fill()}
   ctx.globalCompositeOperation='lighter';
-  lightPool(hole.x,hole.y,230,'rgba(123,92,255,.045)');
+  lightPool(hole.x,hole.y,230,TH?TH.cupPool:'rgba(123,92,255,.045)');
   ctx.globalCompositeOperation='source-over';
   if(!farView())for(const m of grassMarks()){
     if(!onScreen(r,m.x,m.y))continue;
@@ -2473,9 +2575,12 @@ function drawSand(){
   ctx.save();tracePolygon(course);ctx.clip();
   for(const sand of sands){
     const pts=sand._polygon||(sand._polygon=shapePoints(sand)),b=polyBox(pts);
-    tracePolygon(pts);ctx.fillStyle='#7a5f36';ctx.fill();
-    ctx.save();tracePolygon(pts);ctx.clip();ctx.translate(0,7);tracePolygon(pts);ctx.fillStyle=PAL.sand;ctx.fill();ctx.restore();
-    drawShapeMarks(sand,'rgba(0,0,0,.17)');
+    const SD=(theme()||{}).sand;tracePolygon(pts);ctx.fillStyle=SD?SD.lip:'#7a5f36';ctx.fill();
+    ctx.save();tracePolygon(pts);ctx.clip();ctx.translate(0,7);tracePolygon(pts);ctx.fillStyle=SD?SD.fill:PAL.sand;ctx.fill();ctx.restore();
+    drawShapeMarks(sand,SD?SD.marks:'rgba(0,0,0,.17)');
+    // Desert dunes: wind ripples so they read as sand, not water.
+    if(SD&&SD.ripples){ctx.save();tracePolygon(pts);ctx.clip();ctx.strokeStyle='rgba(215,185,255,.2)';ctx.lineWidth=2.2;ctx.lineCap='round';
+      for(let y=b.minY+14;y<b.maxY;y+=20){ctx.beginPath();for(let x=b.minX-10;x<=b.maxX+10;x+=10){const yy=y+Math.sin(x*.045+y*.13)*4;x===b.minX-10?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.stroke()}ctx.restore()}
   }
   ctx.restore();
   for(const sand of sands)for(const m of sandShrooms(sand))if(onScreen(r,m.x,m.y,20)){ctx.beginPath();ctx.ellipse(m.x,m.y+6*m.s,14*m.s,4*m.s,0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill();mushroom(m.x,m.y+6*m.s,m.s)}
@@ -2803,10 +2908,12 @@ function mapCupOut(){const w=mapCupWorld;won=false;winTime=0;winFrom=null;mapCup
 function openWorld(w){
   const n=WORLDS.indexOf(w),live=round&&round.hole<roundHoles.length;
   $('world-eyebrow').textContent=`WORLD ${n+1}`;$('world-name').textContent=w.name;$('world-name').style.color=w.accent;$('world-blurb').textContent=w.blurb;
-  $('world-note').textContent=w.id==='tiki'?'':'Placeholder world: for now it plays the Tiki Island holes.';
+  const own=levels.map((L,i)=>L.world===w.id?i:-1).filter(i=>i>=0);
+  $('world-note').textContent=w.id==='tiki'?'':own.length?`First look: ${own.length} hole so far, played as practice.`:'Placeholder world: for now it plays the Tiki Island holes.';
   $('world-continue').classList.toggle('hidden',!live);if(live)$('world-continue-sub').textContent=$('continue-sub').textContent;
   selectedWorld=w.id;$('world-boss').innerHTML=(()=>{const b=bossOf(w.id),got=ownedFrogs().includes(b.id);return `${frogFace(b.skin)}<div><b>Boss: ${b.name}</b><span>${got?'In your collection':'Beat them to win their frog'}</span></div>`})();
-  $('world-play').onclick=showSetup;$('world-continue').onclick=continueRound;$('world-practice').onclick=showPractice;
+  $('world-play').innerHTML=own.length?`Play ${levels[own[0]].name}<span class="sub-label">${w.name} · hole 1</span>`:'Play 4 holes<span class="sub-label">Solo or vs the computer</span>';
+  $('world-play').onclick=own.length?()=>{closeScreens();practiceHole(own[0])}:showSetup;$('world-continue').onclick=continueRound;$('world-practice').onclick=showPractice;
   openScreen('world-screen');
 }
 
