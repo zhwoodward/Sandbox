@@ -1165,7 +1165,7 @@ function extrasFor(L){
   const bugs=[];for(const c of swarmCentres){const n=4+Math.floor(r()*4);for(let k=0;k<n;k++){const a=r()*Math.PI*2,d=12+r()*46,x=c.x+Math.cos(a)*d,y=c.y+Math.sin(a)*d*OVAL;if(inside(x,y))bugs.push({x,y,ph:r()*6,eaten:false})}}
   const shrooms=pick(Math.round(area*1.3),(x,y)=>free(x,y,60)&&(md?md.at(x,y)<20:true),230,swarmCentres).map(p=>({...p,hitAt:-9}));
   const thorns=pick(Math.round(area*1.1),(x,y)=>free(x,y,60)&&(md?!onFair(x,y)&&md.at(x,y)<160:true),240,[...swarmCentres,...shrooms]).map(p=>({...p,seed:r()*9}));
-  L._extrasPre=[...shrooms,...thorns,...swarmCentres];
+  L._extrasPre=[...shrooms,...thorns,...swarmCentres];L._thornsPre=thorns;
   const orbs=makeOrbs(L,r,b,(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>70&&Math.hypot(x-L.start.x,y-L.start.y)>150),coconuts=makeCoconuts(L,r,b,(x,y)=>free(x,y,90)&&onFair(x,y));
   const purples=pick(2,(x,y)=>free(x,y,150)&&onFair(x,y),500,[...swarmCentres,...shrooms]).map(c=>purpleRing(c.x,c.y,3+Math.floor(r()*5)));
   const geysers=makeGeysers(L,r,b);
@@ -1381,15 +1381,24 @@ function makeOrbs(L,r,b,free){
   const out=[];
   if(L.extras&&L.extras.orbs){for(const [x,y,v] of L.extras.orbs)out.push({x,y,v:v??1,ph:r()*6,taken:false});return out}
   const area=(b.maxX-b.minX)*(b.maxY-b.minY)/1e6,n=Math.round(area*2.2);
+  // Keep bubbles off things you land on, and from crowding each other.
+  const items=[...targets,...nets,...drums,...mines,...leaves],clear=(x,y)=>items.every(o=>Math.hypot(o.x-x,(o.y-y)/OVAL)>75),spaced=(x,y)=>out.every(o=>Math.hypot(o.x-x,(o.y-y)/OVAL)>70);
+  // Bait: richer bubbles hang around TNT, thorns and over sand traps, so grabbing them is a gamble.
+  const hazards=[...mines.map(m=>({x:m.x,y:m.y,ring:true})),...(L._thornsPre||[]).map(t=>({x:t.x,y:t.y,ring:true})),
+    ...sands.map(sd=>{const P=sd._polygon||(sd._polygon=shapePoints(sd));return{x:P.reduce((a,q)=>a+q.x,0)/P.length,y:P.reduce((a,q)=>a+q.y,0)/P.length,ring:false}})];
+  for(const h of hazards){if(r()>.6)continue;const m=3+Math.floor(r()*3),a0=r()*Math.PI*2;
+    for(let j=0;j<m;j++){const a=a0+j*Math.PI*2/m+(r()-.5)*.5,d=h.ring?70+r()*35:r()*70,px=h.x+Math.cos(a)*d,py=h.y+Math.sin(a)*d*OVAL;
+      if(!inside(px,py)||edgeDistance(course,px,py)<50||!spaced(px,py)||(h.ring?false:!items.every(o=>Math.hypot(o.x-px,(o.y-py)/OVAL)>75)))continue;
+      const roll=r();out.push({x:px,y:py,v:roll<.45?2:roll<.8?3:4,ph:r()*6,taken:false})}}
   for(let k=0,tries=0;k<n&&tries<n*60;tries++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(!free(x,y))continue;
-    const val=()=>{const roll=r();return roll<.3?0:roll<.65?1:roll<.85?2:roll<.95?3:4},ok=(px,py)=>inside(px,py)&&edgeDistance(course,px,py)>=50;
+    const val=()=>{const roll=r();return roll<.3?0:roll<.65?1:roll<.85?2:roll<.95?3:4},ok=(px,py)=>inside(px,py)&&edgeDistance(course,px,py)>=50&&clear(px,py)&&spaced(px,py);
     if(r()<.35){// a line of 2-4, the classic string to hop along
       const a=r()*Math.PI*2,len=2+Math.floor(r()*3),gap=70+r()*40;
       for(let j=0;j<len;j++){const px=x+Math.cos(a)*gap*j,py=y+Math.sin(a)*gap*j*OVAL;if(ok(px,py))out.push({x:px,y:py,v:val(),ph:r()*6,taken:false})}}
     else{// a loose cluster of 4-7: smaller bubbles round the edge, the best one near the middle
-      const n2=4+Math.floor(r()*4),R=60+n2*9,pts=[];
-      for(let t=0;t<n2*25&&pts.length<n2;t++){const a=r()*Math.PI*2,d=pts.length?R*Math.sqrt(r()):0,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*OVAL;
-        if(!ok(px,py)||pts.some(q=>Math.hypot(q.x-px,(q.y-py)/OVAL)<48))continue;pts.push({x:px,y:py})}
+      const n2=3+Math.floor(r()*5),R=80+n2*16,pts=[];
+      for(let t=0;t<n2*30&&pts.length<n2;t++){const a=r()*Math.PI*2,d=pts.length?R*Math.sqrt(r()):0,px=x+Math.cos(a)*d,py=y+Math.sin(a)*d*OVAL;
+        if(!ok(px,py)||pts.some(q=>Math.hypot(q.x-px,(q.y-py)/OVAL)<80))continue;pts.push({x:px,y:py})}
       pts.forEach((q,j)=>{const v=j===0?Math.max(2,val()):Math.min(2,val());out.push({x:q.x,y:q.y,v,ph:r()*6,taken:false})})}
     k++}
   return out;
@@ -1485,7 +1494,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-06 · 33';
+const BUILD='2026-12-06 · 34';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
