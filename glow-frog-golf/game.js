@@ -272,9 +272,12 @@ let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget
 const pointers=new Map();let pinch=null,gestureBlocked=false,dragStart=null,winTime=0,winFrom=null,winTimer=null;
 
 function cameraTarget(){const s=view.s,w=view.w,h=view.h;let fx=frog.x,fy=frog.y;if(typeof tgt!=='undefined'&&tgt&&fireMode==='target'&&!moving&&!won){fx+=(tgt.x-frog.x)*.5;fy+=(tgt.y-frog.y)*.5}return{x:w*.5-fx*s,y:h*.5-fy*s}}
+// Zoom that fits the whole course (plus a margin) on screen; explore mode can zoom out this far (testing aid).
+function fitZoom(){const b=bounds(),base=Math.min(view.w/400,view.h/780)*1.35;return Math.min(view.w/(b.maxX-b.minX+160),view.h/(b.maxY-b.minY+160))/base}
+function fitCourse(){const b=bounds();setZoom(fitZoom());view.x=view.w/2-(b.minX+b.maxX)/2*view.s;view.y=view.h/2-(b.minY+b.maxY)/2*view.s}
 function setZoom(next,anchorX=view.w/2,anchorY=view.h/2){
   const before={x:(anchorX-view.x)/view.s,y:(anchorY-view.y)/view.s};
-  zoom=Math.max(.25,Math.min(2.3,next));
+  zoom=Math.max(exploring?Math.min(.25,fitZoom()):.25,Math.min(2.3,next));
   view.s=Math.min(view.w/400,view.h/780)*1.35*zoom;
   view.x=anchorX-before.x*view.s;view.y=anchorY-before.y*view.s;
   document.querySelector('#zoom').textContent=zoom.toFixed(2)+'×';
@@ -1475,7 +1478,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-06 · 29';
+const BUILD='2026-12-06 · 30';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1829,6 +1832,8 @@ setFireMode(fireMode);
 function pointerDistance(){const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 function pointerCenter(){const [a,b]=[...pointers.values()];return{x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
 const exploreButton=document.getElementById('explore');
+// Testing aid: tap the zoom pill to see the whole course at once; tap again to go back.
+let fitBack=null;document.getElementById('explore-zoom').onclick=()=>{if(!exploring)return;if(fitBack){setZoom(fitBack.z);view.x=fitBack.x;view.y=fitBack.y;fitBack=null}else{fitBack={z:zoom,x:view.x,y:view.y};fitCourse()}$('fit-label').textContent=fitBack?'Back':'Fit all'};
 exploreButton.onclick=()=>{
   exploring=!exploring;aim=null;aimTarget=null;aimAngle=null;dragStart=null;pinch=null;pointers.clear();gestureBlocked=false;
   if(exploring){
@@ -1839,7 +1844,7 @@ exploreButton.onclick=()=>{
   }else{
     document.querySelector('#map-icon').classList.remove('hidden');document.querySelector('#play-icon').classList.add('hidden');
     exploreButton.setAttribute('aria-label','Explore map');exploreButton.title='Explore map';
-    document.querySelector('#explore-zoom').classList.add('hidden');hint.textContent='Drag back anywhere, then release to jump.';
+    document.querySelector('#explore-zoom').classList.add('hidden');hint.textContent='Drag back anywhere, then release to jump.';fitBack=null;$('fit-label').textContent='Fit all';
     exploreButton.setAttribute('aria-pressed','false');setZoom(PLAY_ZOOM);Object.assign(view,cameraTarget());
   }
 };
@@ -2483,7 +2488,7 @@ function drawPalms(front){
 }
 // Fireflies drift over the beds.
 function drawFireflies(){
-  if(farView())return;
+  if(farView()&&!exploring)return;
   const r=viewRect(100);ctx.save();ctx.globalCompositeOperation='lighter';
   for(const isl of course._isl||[]){
     if(!isl.flies.length)continue;const b=isl.bb;if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY>r.b)continue;
@@ -3097,7 +3102,7 @@ function drawPointers(){
   }
 }
 function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawFrog();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawGeyserColumn();drawFrog();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawGeyserColumn();drawFrog();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawGeyserColumn();drawFrog();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 // Testing: wipe progress (frogs, unlocks, saved round, best scores, map spot) but keep settings. Tap twice to confirm.
 {const b=document.getElementById('reset-progress');let armed=0;if(b)b.addEventListener('click',()=>{
   if(Date.now()-armed>3000){armed=Date.now();b.textContent='Tap again to reset everything';return}

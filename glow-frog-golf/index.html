@@ -37,7 +37,8 @@ button:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .bottom{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));right:calc(14px + env(safe-area-inset-right))}
 .hint{display:none}
 #explore[aria-pressed=true]{border-color:var(--violet);box-shadow:0 0 16px #8b5cff66}
-.explore-zoom{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));right:calc(14px + env(safe-area-inset-right));padding:4px 10px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mint);pointer-events:none}
+.explore-zoom{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));right:calc(14px + env(safe-area-inset-right));padding:4px 10px;border-radius:99px;font-size:13px;font-weight:500;color:var(--mint);pointer-events:auto;z-index:3}
+.explore-zoom b{font-weight:600;color:var(--cream)}
 
 /* Dialogs */
 .overlay,.menu,.settings{position:fixed;inset:0;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:#07060fcc;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
@@ -297,7 +298,7 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
 
 <button id="frogs-button" class="round plaque" aria-label="Your frogs" title="Your frogs"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5c0 2.6-3.6 4-8 4s-8-1.4-8-4z"/><circle cx="8" cy="8" r="2.6"/><circle cx="16" cy="8" r="2.6"/><path d="M9 15.5c1.8 1.2 4.2 1.2 6 0"/></svg></button>
 <button id="pu-button" class="round plaque hidden" aria-label="Power-ups" title="Power-ups"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h6L9.5 22 19 9.5h-6.2z"/></svg><span class="pu-count" id="pu-count"></span></button>
-<div class="explore-zoom plaque hidden" id="explore-zoom">Zoom <span id="zoom">0.70×</span></div>
+<button class="explore-zoom plaque hidden" id="explore-zoom" aria-label="Fit the whole course">Zoom <span id="zoom">0.70×</span> · <b id="fit-label">Fit all</b></button>
 <div class="bottom">
   <div class="hint" id="hint">Drag back anywhere, then release to jump.</div>
   <button id="explore" class="round plaque" aria-label="Explore map" aria-pressed="false" title="Explore map">
