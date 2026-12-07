@@ -773,15 +773,19 @@ function closeScreens(){for(const el of document.querySelectorAll('.screen'))el.
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('.screen').classList.add('hidden');
 const toPar=n=>n===0?'E':(n>0?'+':'')+n,sign=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 function resultWord(s,par){if(s===1)return 'Frog in one!';const d=s-par;return d<=-3?'Albatross!':d===-2?'Eagle!':d===-1?'Birdie!':d===0?'Par':d===1?'Bogey':d===2?'Double bogey':'+'+d}
-const LIP=30,FREE_SHOTS=8,CUP=1000,HOLE_IN_ONE=1500,CUP_DECAY=100;
+const LIP=30,FREE_SHOTS=8,CUP=1000,HOLE_IN_ONE=1500,CUP_DECAY=100,SOLO_RIVAL=3;
 // Hole score = encounter points + cup reward. No par. The cup is worth 1000 until someone finishes,
 // then drops 100 a round. Solo plays against a simulated rival who finishes on shot 3.
+// Eight shots is a hard limit: miss the cup by then and you keep your encounter points but get no cup.
 let firstFinish=null;
 const holeScore=r=>r.p+(r.cup||0);
-// The cup holds 1000 for the first 8 shots (or until someone frogs in, if sooner); then it drops 100 a shot.
-// When it would be worth nothing, the hole is over for that player.
-function cupStart(){return firstFinish===null?FREE_SHOTS:Math.min(FREE_SHOTS,firstFinish)}
-function cupValue(n){if(n===1&&firstFinish===null)return HOLE_IN_ONE;return Math.max(0,CUP-CUP_DECAY*Math.max(0,n-cupStart()))}
+// The round the cup starts draining after: the first frog-in, or the solo rival's shot 3.
+function cupStart(){return firstFinish!==null?firstFinish:(players.length>1?FREE_SHOTS:SOLO_RIVAL)}
+// Cup value for a frog-in on shot n. Any frog-in on shot 1 is a hole-in-one (1500 in all), even after someone else's.
+function cupValue(n){if(n>FREE_SHOTS)return 0;if(n===1)return HOLE_IN_ONE;return Math.max(0,CUP-CUP_DECAY*Math.max(0,n-cupStart()))}
+// Final order: most points; tie broken by fewest total shots; still level = shared win.
+function roundShots(p){return (p.card||[]).reduce((a,r)=>a+(r?r.s:0),0)}
+function standings(list){const r=list.map((p,i)=>({p,i,t:roundTotal(p),s:roundShots(p)})).sort((a,b)=>b.t-a.t||a.s-b.s);const w=r.filter(x=>x.t===r[0].t&&x.s===r[0].s);return {ranked:r,winners:w,tie:w.length>1}}
 // --- Players ---
 const SKINS=[
   {body:'#b6ff3b',limb:'#8fe02a',limbDark:'#74c41c',bump:'#e2ff9a',eye:'#120a22',dot:'#b6ff3b'},
@@ -870,7 +874,7 @@ function updateHud(){
   const multi=players.length>1;
   $('who').classList.toggle('hidden',!multi);if(multi){$('who').textContent=p.cpu?`${p.name}'s turn`:'Your turn';$('who').style.color=SKINS[p.skin].dot}
   $('pips').classList.toggle('hidden',!TOTEMS_ON);$('pips').innerHTML=p.lit.map(l=>`<i class="${l?'on':''}"></i>`).join('');
-  $('cupv').textContent=p.done?(p.cup||0):cupValue(strokes+1);$('par').textContent=strokes<FREE_SHOTS?`/ ${FREE_SHOTS}`:'shots';
+  $('cupv').textContent=p.done?(p.cup||0):cupValue(strokes+1);$('par').textContent=`/ ${FREE_SHOTS}`;
   const L=levels[levelIndex],board=$('board');
   board.classList.toggle('hidden',!multi);
   if(multi)board.innerHTML=players.map((q,i)=>{const live=i===turnIdx?{s:strokes,p:points}:{s:q.strokes,p:q.points},tot=roundTotal(q)+live.p+(q.done?q.cup||0:0);return `<div class="${i===turnIdx?'now':''}${q.done?' done':''}"><i style="background:${SKINS[q.skin].dot}"></i>${q.name}<b>${tot}</b></div>`}).join('');
@@ -911,8 +915,9 @@ function shotEnded(){
   triggerCoconut();boostLanded();
   const p=active();(p.visits||(p.visits=[])).push({x:frog.x,y:frog.y});
   if(p.cpu&&p.expect){const now=navField(p.expect.goal)(frog.x,frog.y),was=navField(p.expect.goal)(p.expect.land.x,p.expect.land.y);if(now>was+450)(p.traps||(p.traps=[])).push(p.expect.land);p.expect=null}
-  if(!p.done&&cupValue(strokes+1)<=0){p.done=true;p.picked=true;p.cup=0;pointTags.push({x:frog.x,y:frog.y-30,life:1.6,label:'Cup is empty'})}
-  else if(!p.done&&strokes===cupStart()&&!p.cpu)setTimeout(()=>toast('Cup now drops 100 a shot'),400);
+  if(!p.done&&strokes>=FREE_SHOTS){p.done=true;p.picked=true;p.cup=0;pointTags.push({x:frog.x,y:frog.y-30,life:1.6,label:'Out of shots · no cup'})}
+  else if(!p.done&&!p.cpu&&strokes===FREE_SHOTS-1)setTimeout(()=>toast('Last shot · frog in or lose the cup'),400);
+  else if(!p.done&&!p.cpu&&firstFinish===null&&players.length===1&&strokes===SOLO_RIVAL)setTimeout(()=>toast('Your rival frogged in · cup drops 100 a shot'),400);
   turnWait=1.4;
 }
 function holedOut(){const p=active();p.done=true;p.cup=cupValue(strokes);
@@ -959,7 +964,7 @@ function navField(goal){
 }
 function rateShot(r,goal,p){
   // When to head for the cup: greedy early while the cup is full, home-bound when shots run out or the cup is draining.
-  const left=cupStart()-strokes,greed=left<=1?.15:firstFinish!==null?.6:1.5,pull=left<=1?1.6:greed>1?.6:1;
+  const left=FREE_SHOTS-strokes,greed=left<=2?.15:firstFinish!==null?.6:1.5,pull=left<=2?1.6:greed>1?.6:1;
   const lit=p.lit,ts=totems(),nd=navField(goal);let v=-nd(r.end.x,r.end.y)*pull,gain=0,bonus=0;
   ts.forEach((t,i)=>{if(!lit[i]&&r.trace.some((q,k)=>k&&segD(t,r.trace[k-1],q)<28)){v+=500;gain++}});
   const open=!TOTEMS_ON||lit.filter(Boolean).length+gain>=3,cupR=19*settings.cupSize;
@@ -1039,7 +1044,7 @@ function playHole(index){
   if(exploring&&mode!=='title')exploreButton.click();
   leaveTitle();closeScreens();loadHole(index);Object.assign(view,cameraTarget());
   clearTimeout(bannerTimer);const L=levels[index];
-  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${roundHoles.indexOf(L)+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`Cup ${CUP} for ${FREE_SHOTS} shots, then −100 a shot`;
+  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${roundHoles.indexOf(L)+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`${FREE_SHOTS} shots · cup ${CUP}, −100 a `+(players.length>1?'round after the first frog-in':`shot after shot ${SOLO_RIVAL}`);
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
 }
 function showSetup(){
@@ -1094,7 +1099,7 @@ function holeFinished(){
     // This hole: shots, points, cup and the hole score (points + cup). Round standings sit separately below.
     const rows=round.players.map(p=>{const c=p.card[holeNo()];return {me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[c.s,c.p,c.cup||0,`<b>${holeScore(c)}</b>`]}});
     card.innerHTML=multi?standingsHTML(rows,['Shots','Pts','Cup','Hole']):'';card.classList.toggle('hidden',!multi);
-    const ranked=round.players.map(p=>({p,t:roundTotal(p)})).sort((a,b)=>b.t-a.t);
+    const ranked=standings(round.players).ranked;
     $('result-round').innerHTML=`<div class="rt-head">Round after ${holeNo()+1} of ${roundHoles.length}</div>`+ranked.map((r,i)=>`<div class="rt-row${r.p.cpu?'':' me'}"><span class="rt-place">${i+1}</span><i class="dot" style="background:${SKINS[r.p.skin].dot}"></i><span class="rt-name">${r.p.name}</span><b class="rt-total">${r.t}</b></div>`).join('');
     $('result-round').classList.remove('hidden');
     const last=holeNo()>=roundHoles.length-1;next.textContent=`Next: Hole ${holeNo()+2}`;{const nl=holeLevel(holeNo()+1);next.onclick=()=>playHole(nl)}next.classList.toggle('hidden',last);$('result-wait').classList.toggle('hidden',!last);
@@ -1112,8 +1117,9 @@ function frogFace(skin,big){const c=SKINS[skin]||SKINS[0];return `<div class="cf
 function showCeremony(){
   if(!round)return;
   const me=round.players[0],multi=round.players.length>1,list=round.players.map((p,i)=>({p,i,t:roundTotal(p)}));
-  const ranked=[...list].sort((a,b)=>b.t-a.t),top=ranked[0],tie=multi&&ranked[1].t===top.t;
-  const boss=round.world&&bossOf(round.world),won=multi&&!tie&&top.i===0&&boss&&round.players[1].name===boss.name,fresh=won&&!ownedFrogs().includes(boss.id);
+  const {winners,tie:tied}=standings(round.players),top=winners[0],tie=multi&&tied,iWon=winners.some(x=>x.i===0);
+  // A shared win (still level after the shots tiebreak) counts as beating the boss.
+  const boss=round.world&&bossOf(round.world),won=multi&&iWon&&boss&&round.players[1].name===boss.name,fresh=won&&!ownedFrogs().includes(boss.id);
   if(fresh)save(FROGS_KEY,[...ownedFrogs(),boss.id]);
   const best=load(BEST_KEY,null);round.badges=[];if(best==null||roundTotal(me)>best){save(BEST_KEY,roundTotal(me));if(best!=null)round.badges.push('New best round')}
   save(ROUND_KEY,null);
@@ -1128,8 +1134,9 @@ function showCeremony(){
   T(3500,()=>{$('cer-win').textContent=multi?'The winner is…':'Your score';$('cer-win').classList.add('show');if(multi){let n=0;const roll=setInterval(()=>{SFX.tick();if(++n>14)clearInterval(roll)},70)}});
   T(4800,()=>{
     const w=$('cer-win');
-    if(multi&&!tie){const col=st.querySelector(`[data-i="${top.i}"]`);col.classList.add('winner');col.insertAdjacentHTML('afterbegin','<div class="crown"></div>');for(const c of st.querySelectorAll('.cer-col:not(.winner)'))c.classList.add('dim');w.textContent=top.p.cpu?`${top.p.name} wins!`:'You win!'}
-    else if(tie){w.textContent="It's a tie!"}
+    if(multi){for(const x of winners){const col=st.querySelector(`[data-i="${x.i}"]`);col.classList.add('winner');col.insertAdjacentHTML('afterbegin','<div class="crown"></div>')}for(const c of st.querySelectorAll('.cer-col:not(.winner)'))c.classList.add('dim');
+      const byShots=standings(round.players).ranked.filter(x=>x.t===top.t).length>1;
+      w.textContent=tie?(iWon?'Shared win!':`${winners.map(x=>x.p.name).join(' & ')} share the win`):(top.p.cpu?`${top.p.name} wins!`:'You win!')+(byShots?' · fewer shots':'')}
     else{w.textContent=`${roundTotal(me)} points`+(round.badges.length?' · new best!':'')}
     w.classList.add('pop');SFX.win();
     throwConfetti(multi&&!tie?top.p.skin:null);
@@ -1143,9 +1150,9 @@ function throwConfetti(skin){
 }
 $('cer-card').onclick=showFinal;$('cer-again').onclick=()=>newRound(load(SETUP_KEY,{cpus:1,level:'normal'}));$('cer-title-btn').onclick=showTitle;
 function showFinal(){
-  const ranked=round.players.map(p=>({...p,total:roundTotal(p)})).sort((a,b)=>b.total-a.total),me=round.players[0],myTotal=roundTotal(me),multi=round.players.length>1;
+  const me=round.players[0],myTotal=roundTotal(me),multi=round.players.length>1;
   const w=$('final-word');
-  if(multi){const top=ranked[0],tie=ranked[1]&&ranked[1].total===top.total;w.textContent=tie?'Tie!':top.cpu?`${top.name} wins`:'You win!';w.classList.toggle('over',!tie&&top.cpu)}
+  if(multi){const {winners,tie}=standings(round.players),iWon=winners.some(x=>x.i===0),top=winners[0].p;w.textContent=tie?(iWon?'Shared win!':'Tie'):top.cpu?`${top.name} wins`:'You win!';w.classList.toggle('over',!iWon)}
   else{w.textContent=`${myTotal} points`;w.classList.remove('over')}
   const encTotal=me.card.reduce((a,r)=>a+(r?r.p:0),0),cupTotal=me.card.reduce((a,r)=>a+(r?r.cup||0:0),0);
   $('final-strokes').textContent=encTotal;$('final-par').textContent=cupTotal;$('final-points').textContent=myTotal;
@@ -1547,7 +1554,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-07 · 37';
+const BUILD='2026-12-07 · 38';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{

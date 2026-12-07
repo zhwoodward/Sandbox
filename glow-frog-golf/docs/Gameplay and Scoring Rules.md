@@ -43,9 +43,17 @@ Use the original game's scoring scale as the initial prototype rather than the e
 | Maximum shots per player per hole | 8 |
 | Holes per match | 4 |
 
-Multiplayer: alternate turns; a turn consists of one player-initiated shot plus all resulting hops, swimming and encounter chains. Resolve all events before passing control. A finished player takes no further shots. At the turn limit, retain encounter points but award no cup points to unfinished players (proposed). Use a shared round counter for decay, not individual opponent actions, pending verification. A hole-in-one earns 1500 total cup points, not 1500 plus 1000. Clamp cup reward at zero. Tie handling is undecided.
+Multiplayer: alternate turns; a turn consists of one player-initiated shot plus all resulting hops, swimming and encounter chains. Resolve all events before passing control. A finished player takes no further shots.
 
-Single-player prototype: use a configurable simulated opponent finish round (initially round 3) until actual opponents exist. Cup rewards by shot: 1500, 1000, 1000, 900, 800, 700, 600, 500. This is a substitute for opponent pressure, not a Ribbit King rule. Consider visible rival progress or a ghost opponent later. Do not describe the simulated deadline as par.
+### Settled rules (decided December 7, 2026)
+
+**Cup decay.** Rounds are counted by shot number, shared by all players. The cup holds 1000 until the first frog-in, then drops 100 for every later round, starting with the next round (a player finishing later in the same round still gets the full 1000). Any frog-in on shot 1 is a hole-in-one worth 1500 in total, even if someone else already finished. The cup is clamped at zero.
+
+**Solo.** A simulated rival frogs in on shot 3 (`SOLO_RIVAL` in game.js). Cup rewards by shot: 1500, 1000, 1000, 900, 800, 700, 600, 500. A toast announces the rival's frog-in. This stands in for opponent pressure and is not a Ribbit King rule. Never describe it as par.
+
+**Eight-shot limit.** Eight shots is a hard limit. A player who has not frogged in after shot 8 is out of the hole: they keep their encounter points and get no cup points. A toast warns before the last shot.
+
+**Ties.** The highest round total wins. A tie goes to the player with fewer total shots across the round. If still level, it is a shared win, and a shared win counts as beating the world's boss (you win their frog).
 
 ## 4. Encounter economy
 
@@ -74,7 +82,9 @@ Use these as scale references, not a requirement to reproduce every creature. Re
 
 ## 5. Multipliers and chains
 
-Ribbit King reportedly increases scoring multipliers through successful interactions. Exact increment/reset rules remain unverified. Prototype a per-shot chain multiplier, reset at the next player-initiated shot. Decide which encounters increase it, whether repeated contacts count, and how penalties behave. Prevent infinite farming through cooldowns, consumed rewards, or bounded chain length. Do not multiply cup rewards unless deliberately approved.
+Ribbit King reportedly increases scoring multipliers through successful interactions. Exact increment/reset rules remain unverified.
+
+**Settled chain rule (December 7, 2026).** The chain lives for one launch and resets on the next player-initiated shot. Every positive encounter raises it one step: ×1, ×1.5, ×2, ×2.5, capped at ×3 (`CHAIN_MAX` = 5 steps). Values are rounded to the nearest 5. Penalties are not multiplied and do not break the chain. Bugs are multiplied but do not raise the chain. Swim strokes, totems, geysers and the cup are never multiplied. The cap bounds farming.
 
 Illustrative chain (not a verified original-game formula): fly 30 x1, web 30 x2, bubble 100 x3, another bubble 100 x3 = 690 points. The purpose is to make clusters of interacting objects valuable.
 
