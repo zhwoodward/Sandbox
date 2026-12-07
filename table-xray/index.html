@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table X-Ray</title>
+<meta name="claude:search" content="An interactive lesson tool for teaching HTML tables. A teacher steps through a fixed lesson sequence while live code on the left renders as a real table on the right, with an X-ray mode that outlines and labels every table, tr, th and td. Hovering a cell highlights its code line and the reverse. A Practice tab gives students build and fix-the-bug challenges with automatic checking, like a code playground or live HTML editor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm classroom instrument, clear at screen-share distance
+   IDEA: a code-and-browser workbench with an X-ray lens over the table
+   PICTURE: the live split view itself; X-ray labels drawn on the rendered table
+   COLOUR and TYPE: white/graphite, tag hues (slate table, teal tr, violet th, blue td), yellow pointer; Inter + JetBrains Mono
+   LAYOUT: slim top bar, step rail, step banner, code | browser panes */
+:root{color-scheme:light dark;--z:1;--bg:light-dark(#f3f4f6,#0d0f13);--card:light-dark(#fff,#16191f);--ink:light-dark(#14161a,#e8eaef);--mute:light-dark(#5d6470,#9aa1ad);--line:light-dark(#e2e5ea,#272b33);--pri:light-dark(#1f2937,#e8eaef);--on-pri:light-dark(#fff,#111);--code:#15171c;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--c-table:#475569;--c-tr:#0f766e;--c-th:#7c3aed;--c-td:#2563eb;--ok:#0f766e;--bad:#e11d48;--gold:#fcc642;--gold-ink:#1d1603;--bench:light-dark(#e6e8ec,#08090c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:9px;min-height:40px;padding:0 14px;font-weight:500}
+button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(2vw,14px);background:var(--card);border-bottom:1px solid var(--line);min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{display:block;font-size:17px;line-height:1.1}.brand span{font-size:13px;color:var(--mute)}
+.tabs{display:flex;background:var(--bg);border-radius:11px;padding:3px;gap:3px}
+.tabs button{border:0;background:none;min-height:36px}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:8px}
+.sw i{width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s}
+.sw[aria-pressed=true]{border-color:var(--c-tr)}.sw[aria-pressed=true] i{background:var(--c-tr)}.sw[aria-pressed=true] i::after{transform:translateX(12px)}
+.zoom{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.zoom button{border:0;border-radius:0;min-width:40px;padding:0 10px}.zoom output{font-size:13px;color:var(--mute);width:46px;text-align:center}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="7" fill="#1f2937"/><g fill="none" stroke-width="2"><rect x="7" y="8" width="20" height="18" rx="2" stroke="#94a3b8"/><path d="M7 14h20" stroke="#c084fc"/><path d="M7 20h20" stroke="#2dd4bf"/><path d="M14 8v18M20 8v18" stroke="#60a5fa" stroke-dasharray="2 2"/></g></svg>
+    <div><b>Table X-Ray</b><span>HTML tables, live</span></div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="lesson" aria-selected="true">Lesson</button>
+    <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
+  </nav>
+  <div class="tools">
+    <button id="xr" class="sw" aria-pressed="false" title="Toggle X-ray (X)"><i></i>X-ray</button>
+    <div class="zoom" aria-label="Text size"><button id="zm" aria-label="Smaller text">A−</button><output id="zv">100%</output><button id="zp" aria-label="Larger text">A+</button></div>
+    <button id="railBtn" aria-pressed="true">Steps</button>
+  </div>
+</header>
+
+<style>
+.view{display:grid;grid-template-columns:250px minmax(0,1fr);height:calc(100dvh - 61px)}
+.view.norail{grid-template-columns:minmax(0,1fr)}.view.norail .rail{display:none}
+.rail{background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:12px 10px}
+.ri{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;min-height:42px;font-size:14px;margin-bottom:2px}
+.ri .n{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--bg);font-size:12px;font-weight:600;color:var(--mute)}
+.ri em{margin-left:auto;font-style:normal;font-size:11px;font-weight:600;color:var(--bad);border:1px solid currentColor;border-radius:5px;padding:1px 5px}
+.ri em.done{color:var(--ok)}
+.ri[aria-current=true]{background:var(--bg);font-weight:600}.ri[aria-current=true] .n{background:var(--gold);color:var(--gold-ink)}
+.stage{display:flex;flex-direction:column;gap:12px;padding:14px max(1.6vw,12px);min-height:0}
+.bar{display:flex;gap:18px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:14px;padding:14px 18px}
+.bt{flex:1}
+.kicker{font-size:13px;color:var(--mute);font-weight:600}
+.bar h1{margin:2px 0 4px;font-size:calc(26px*var(--z));line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+.bar p{margin:0;font-size:calc(17px*var(--z));color:var(--ink);max-width:78ch;line-height:1.5}
+.bar code,.fb code{font-family:var(--mono);font-size:.92em;background:var(--bg);padding:1px 5px;border-radius:5px}
+.lessoncard{background:light-dark(#fff8e3,#221d0e);color:var(--ink);border:1px solid light-dark(#f2e2ae,#3b3214);border-left:6px solid var(--gold);border-radius:18px;padding:20px 24px}
+.lessoncard .num{flex:none;width:calc(64px*var(--z));height:calc(64px*var(--z));border-radius:16px;background:var(--gold);color:var(--gold-ink);display:grid;place-items:center;font:700 calc(30px*var(--z))/1 Inter,sans-serif}
+.lessoncard .kicker{color:light-dark(#8a6a12,#e3b94f)}
+.lessoncard h1{font-size:calc(34px*var(--z));line-height:1.08;margin:2px 0 8px}
+.lessoncard p{color:var(--ink);font-size:calc(19px*var(--z))}
+.lessoncard code{background:rgba(252,198,66,.3)}
+.lessoncard button{background:var(--card);border-color:light-dark(#ecd99c,#3b3214)}
+.lessoncard .pri{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:600}
+.lessoncard button:disabled{opacity:.4;cursor:default}
+.bench{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;background:var(--bench);border-radius:18px;padding:8px 10px 10px}
+.bench>.bl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);padding:2px 4px}
+.bench>.bl b{color:var(--ink);font-weight:600}
+.bench>.bl i{width:8px;height:8px;border-radius:50%;background:#2dd4bf;box-shadow:0 0 0 3px rgba(45,212,191,.25)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pri{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
+.panes{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.col{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px;min-height:0}
+.pane{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:0}
+.ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);font-size:14px;min-height:50px}
+.ph b{margin-right:auto}.ph small{color:var(--mute)}
+.ins{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute)}
+.ins button{font-family:var(--mono);font-size:13px;min-height:32px;padding:0 9px}
+.ins button[data-ins=table]{color:var(--c-table)}.ins button[data-ins=tr]{color:var(--c-tr)}.ins button[data-ins=th]{color:var(--c-th)}.ins button[data-ins=td]{color:var(--c-td)}
+.legend{display:flex;gap:10px;font:500 12px var(--mono)}
+.legend span{display:flex;align-items:center;gap:4px}.legend i{width:12px;height:12px;border-radius:3px;border:2px solid}
+.pv{flex:1;overflow:auto;background:#fff;min-height:0}
+.ed{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);background:var(--code);min-height:0;overflow:hidden;font:400 calc(16px*var(--z))/1.6 var(--mono)}
+.gut{padding:14px 10px 60px 12px;color:#596070;text-align:right;overflow:hidden;user-select:none;border-right:1px solid #262a33;font-size:.85em;line-height:calc(1.6em/.85)}
+.gut span{display:block}
+.wrap{position:relative;min-height:0}
+.hl,.ed textarea{position:absolute;inset:0;margin:0;padding:14px 16px 60px;font:inherit;line-height:inherit;white-space:pre;tab-size:2;letter-spacing:0;border:0;overflow:hidden;overflow-wrap:normal}
+.ed textarea{overflow:auto;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:#fff;resize:none;outline:none;width:100%;height:100%}
+.ed textarea::selection{background:rgba(96,165,250,.35)}
+.hl{color:#e6e8ee;pointer-events:none}
+.ln{display:block;margin:0 -16px;padding:0 16px;min-height:1.6em}
+.ln.new{background:rgba(45,212,191,.13);box-shadow:inset 3px 0 #2dd4bf}
+.ln.rng{background:rgba(252,198,66,.08)}.ln.on{background:rgba(252,198,66,.26);box-shadow:inset 3px 0 #fcc642}
+.t-table{color:#cbd5e1}.t-tr{color:#2dd4bf}.t-th{color:#c084fc}.t-td{color:#60a5fa}.t-other{color:#f0abfc}.t-attr{color:#94a3b8}
+.fb{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--bad);border-radius:12px;padding:12px 16px;font-size:calc(16px*var(--z))}
+.fb.ok{border-left-color:var(--ok)}.fb b{display:block;margin-bottom:4px}.fb ul{margin:0;padding-left:20px}
+@media (max-width:900px){
+  .view,.view.norail{grid-template-columns:minmax(0,1fr);height:auto}
+  .rail{display:flex;overflow-x:auto;gap:6px;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+  .ri{flex:none;width:auto;white-space:nowrap}
+  .bar{flex-direction:column}.nav{justify-content:flex-start}.bench{flex:none}
+  .panes{grid-template-columns:minmax(0,1fr)}
+  .ed{min-height:340px}.pv{min-height:260px}.col{grid-template-rows:auto auto}
+}
+</style>
+
+<main id="lesson" class="view">
+  <aside class="rail" id="rail" aria-label="Lesson steps"></aside>
+  <section class="stage">
+    <div class="bar lessoncard">
+      <div class="num" id="snum" aria-hidden="true">1</div>
+      <div class="bt"><span class="kicker" id="sk"></span><h1 id="st"></h1><p id="sn"></p></div>
+      <div class="nav">
+        <button id="reset" hidden>Reset step</button>
+        <button id="prev" aria-label="Previous step">← Back</button>
+        <button id="next" class="pri">Next →</button>
+      </div>
+    </div>
+    <div class="bench">
+    <div class="bl"><i></i><b>Live code</b>Edit anything. The browser updates as you type.</div>
+    <div class="panes">
+      <div class="pane">
+        <div class="ph"><b>Code</b><div class="ins">Insert <button data-ins="table">table</button><button data-ins="tr">tr</button><button data-ins="th">th</button><button data-ins="td">td</button></div></div>
+        <div class="ed" id="edL"></div>
+      </div>
+      <div class="pane">
+        <div class="ph"><b>What the browser shows</b><div class="legend" hidden><span><i style="border-color:var(--c-table)"></i>table</span><span><i style="border-color:var(--c-tr)"></i>tr</span><span><i style="border-color:var(--c-th)"></i>th</span><span><i style="border-color:var(--c-td);border-style:dashed"></i>td</span></div><small class="plain">No CSS, browser defaults</small></div>
+        <div class="pv" id="pvL"></div>
+      </div>
+    </div>
+    </div>
+  </section>
+</main>
+
+<main id="practice" class="view" hidden>
+  <aside class="rail" id="plist" aria-label="Practice challenges"></aside>
+  <section class="stage">
+    <div class="bar">
+      <div class="bt"><span class="kicker" id="pk"></span><h1 id="pt"></h1><p id="pn"></p></div>
+      <div class="nav">
+        <button id="phint">Hint</button>
+        <button id="preset">Start over</button>
+        <button id="pcheck" class="pri">Check my table</button>
+      </div>
+    </div>
+    <div class="fb" id="fb" hidden aria-live="polite"></div>
+    <div class="bench">
+    <div class="bl"><i></i><b>Your workspace</b>Write code until your table matches the target.</div>
+    <div class="panes">
+      <div class="pane">
+        <div class="ph"><b>Your code</b><div class="ins">Insert <button data-ins="table">table</button><button data-ins="tr">tr</button><button data-ins="th">th</button><button data-ins="td">td</button></div></div>
+        <div class="ed" id="edP"></div>
+      </div>
+      <div class="col">
+        <div class="pane"><div class="ph"><b>Target: make yours match</b></div><div class="pv" id="pvT"></div></div>
+        <div class="pane"><div class="ph"><b>Your table</b><small class="plain">No CSS, browser defaults</small></div><div class="pv" id="pvP"></div></div>
+      </div>
+    </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const store={get(k,d){try{const v=localStorage.getItem('tx-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tx-'+k,JSON.stringify(v))}catch(e){}}};
+
+const H3=`<table>
+  <tr>
+    <th>Rank</th>
+    <th>Song</th>
+    <th>Artist</th>
+  </tr>`;
+const LESSON=[
+{t:"Data with nowhere to go",note:"This is a song chart: rows and columns of data. But where does the song end and the artist begin? Nothing lines up. A table gives every piece of data its own cell.",code:`<h3>Class Top Songs</h3>
+<p>1 Buddy Holly Weezer</p>
+<p>2 The Cave Mumford & Sons</p>
+<p>3 Stick Season Noah Kahan</p>`},
+{t:"<table>: the container",note:"Every table starts with `<table>` and ends with `</table>`. Look at the browser: nothing! A table is only a container. Turn on X-ray to see the empty box.",code:`<table>
+
+</table>`},
+{t:"<tr>: a table row",note:"`tr` means table row. Rows go inside the table. Still nothing shows, because a row holds cells, not text.",code:`<table>
+  <tr>
+
+  </tr>
+</table>`},
+{t:"<td>: a data cell",note:"`td` means table data. Each `td` is one cell. Three cells in a row make three columns. Cells go in rows, rows go in the table.",code:`<table>
+  <tr>
+    <td>1</td>
+    <td>Buddy Holly</td>
+    <td>Weezer</td>
+  </tr>
+</table>`},
+{t:"Stack more rows",note:"Each new `tr` starts a new line of the table. The columns line up on their own, because every row has the same number of cells.",code:`<table>
+  <tr>
+    <td>1</td>
+    <td>Buddy Holly</td>
+    <td>Weezer</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>The Cave</td>
+    <td>Mumford & Sons</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>Stick Season</td>
+    <td>Noah Kahan</td>
+  </tr>
+</table>`},
+{t:"<th>: header cells",note:"`th` means table header. It works just like `td`, but it labels a column. The browser makes header text bold and centered, with no CSS.",code:`${H3}
+  <tr>
+    <td>1</td>
+    <td>Buddy Holly</td>
+    <td>Weezer</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>The Cave</td>
+    <td>Mumford & Sons</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>Stick Season</td>
+    <td>Noah Kahan</td>
+  </tr>
+</table>`},
+{t:"Add a column",note:"To add a column, add one cell to every row, including the header row. Check: does every row have 4 cells now?",code:`<table>
+  <tr>
+    <th>Rank</th>
+    <th>Song</th>
+    <th>Artist</th>
+    <th>Album</th>
+  </tr>
+  <tr>
+    <td>1</td>
+    <td>Buddy Holly</td>
+    <td>Weezer</td>
+    <td>Blue Album</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>The Cave</td>
+    <td>Mumford & Sons</td>
+    <td>Sigh No More</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>Stick Season</td>
+    <td>Noah Kahan</td>
+    <td>Stick Season</td>
+  </tr>
+</table>`},
+{bug:1,t:"Bug: a missing cell",note:"Row 2 only has 2 cells. The browser doesn't fix this. It leaves a hole at the end of the row. Can you find the missing line?",code:`${H3}
+  <tr>
+    <td>1</td>
+    <td>Buddy Holly</td>
+    <td>Weezer</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>The Cave</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>Stick Season</td>
+    <td>Noah Kahan</td>
+  </tr>
+</table>`},
+{bug:1,t:"Bug: an extra cell",note:"One row has 4 cells when the others have 3. The extra cell sticks out past the edge of the table.",code:`${H3}
+  <tr>
+    <td>1</td>
+    <td>Buddy Holly</td>
+    <td>Weezer</td>
+    <td>Rock</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>The Cave</td>
+    <td>Mumford & Sons</td>
+  </tr>
+</table>`},
+{bug:1,t:"Bug: two rows in one",note:"Someone forgot to close one row and start the next. Six cells end up in one long row. Where do `</tr>` and `<tr>` belong?",code:`${H3}
+  <tr>
+    <td>1</td>
+    <td>Buddy Holly</td>
+    <td>Weezer</td>
+    <td>2</td>
+    <td>The Cave</td>
+    <td>Mumford & Sons</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td>Stick Season</td>
+    <td>Noah Kahan</td>
+  </tr>
+</table>`},
+{bug:1,t:"Bug: text outside a cell",note:"The word NEW! isn't inside a `td`, so the browser moves it out of the table and puts it above. All text in a table must live inside a cell.",code:`${H3}
+  <tr>
+    <td>1</td>
+    <td>Buddy Holly</td>
+    NEW!
+    <td>Weezer</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td>The Cave</td>
+    <td>Mumford & Sons</td>
+  </tr>
+</table>`},
+{t:"Your turn: favorite snacks",note:"Let's build a class table of favorite snacks. Call out your name, your snack, and whether it's sweet or salty. Each answer is a new `tr` with three `td`s.",code:`<table>
+  <tr>
+    <th>Name</th>
+    <th>Snack</th>
+    <th>Sweet or salty?</th>
+  </tr>
+  <tr>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>`}
+];
+
+const PRACTICE=[
+{kind:"Build",t:"Two by two",task:"Build a table with 2 rows and 2 cells in each row: Dog | Biscuit, then Cat | Pepper. No header row yet.",hint:"One `<table>`, two `<tr>`s, and two `<td>`s inside each row.",start:`<table>
+
+</table>`,target:`<table>
+  <tr><td>Dog</td><td>Biscuit</td></tr>
+  <tr><td>Cat</td><td>Pepper</td></tr>
+</table>`},
+{kind:"Build",t:"Lunch menu",task:"Build the menu with a header row (Day, Lunch) and three days: Mon Tacos, Tue Pizza, Wed Soup.",hint:"The first row uses `<th>`. The other three rows use `<td>`.",start:"",target:`<table>
+  <tr><th>Day</th><th>Lunch</th></tr>
+  <tr><td>Mon</td><td>Tacos</td></tr>
+  <tr><td>Tue</td><td>Pizza</td></tr>
+  <tr><td>Wed</td><td>Soup</td></tr>
+</table>`},
+{kind:"Fix",t:"One long row",task:"Two clubs got squashed into one row. Split them so every club has its own row.",hint:"After Chess Club's day, close the row with `</tr>` and open a new one with `<tr>`.",start:`<table>
+  <tr>
+    <th>Club</th>
+    <th>Meets</th>
+  </tr>
+  <tr>
+    <td>Chess Club</td>
+    <td>Monday</td>
+    <td>Art Club</td>
+    <td>Wednesday</td>
+  </tr>
+  <tr>
+    <td>Coding Club</td>
+    <td>Friday</td>
+  </tr>
+</table>`,target:`<table>
+  <tr><th>Club</th><th>Meets</th></tr>
+  <tr><td>Chess Club</td><td>Monday</td></tr>
+  <tr><td>Art Club</td><td>Wednesday</td></tr>
+  <tr><td>Coding Club</td><td>Friday</td></tr>
+</table>`},
+{kind:"Fix",t:"Wrong cell type",task:"The header row isn't bold, and one score is. Swap the cell types so only the header row uses th.",hint:"Look for `<td>` in the first row and `<th>` further down. Change both the opening and closing tags.",start:`<table>
+  <tr>
+    <td>Player</td>
+    <td>Score</td>
+  </tr>
+  <tr>
+    <td>Ava</td>
+    <td>12</td>
+  </tr>
+  <tr>
+    <td>Leo</td>
+    <th>9</th>
+  </tr>
+</table>`,target:`<table>
+  <tr><th>Player</th><th>Score</th></tr>
+  <tr><td>Ava</td><td>12</td></tr>
+  <tr><td>Leo</td><td>9</td></tr>
+</table>`},
+{kind:"Fix",t:"Missing cell",task:"Tuesday is missing its low temperature. It should be 48.",hint:"Every row needs 3 cells. Add a `<td>` to Tuesday's row.",start:`<table>
+  <tr>
+    <th>Day</th>
+    <th>High</th>
+    <th>Low</th>
+  </tr>
+  <tr>
+    <td>Monday</td>
+    <td>61</td>
+    <td>45</td>
+  </tr>
+  <tr>
+    <td>Tuesday</td>
+    <td>58</td>
+  </tr>
+</table>`,target:`<table>
+  <tr><th>Day</th><th>High</th><th>Low</th></tr>
+  <tr><td>Monday</td><td>61</td><td>45</td></tr>
+  <tr><td>Tuesday</td><td>58</td><td>48</td></tr>
+</table>`},
+{kind:"Fix",t:"Runaway text",task:"The words (sold out) jumped above the table. They belong inside the Popcorn cell: Popcorn (sold out).",hint:"Text has to be between `<td>` and `</td>`. Move (sold out) inside the Popcorn cell.",start:`<table>
+  <tr>
+    <th>Snack</th>
+    <th>Price</th>
+  </tr>
+  <tr>
+    <td>Pretzel</td>
+    <td>$2</td>
+  </tr>
+  <tr>
+    <td>Popcorn</td> (sold out)
+    <td>$3</td>
+  </tr>
+</table>`,target:`<table>
+  <tr><th>Snack</th><th>Price</th></tr>
+  <tr><td>Pretzel</td><td>$2</td></tr>
+  <tr><td>Popcorn (sold out)</td><td>$3</td></tr>
+</table>`},
+{kind:"Build",t:"Text to table",task:"Turn this schedule into a table. Keep the heading. Use headers Period, Class, Room, and put only the number in each cell (1, Web Design, 12).",hint:"Delete the `<p>` lines once their data is in your table. Leave the `<h3>` above it.",start:`<h3>My Schedule</h3>
+<p>Period 1 - Web Design - Room 12</p>
+<p>Period 2 - Biology - Room 4</p>
+<p>Period 3 - Art - Room 9</p>
+`,target:`<h3>My Schedule</h3>
+<table>
+  <tr><th>Period</th><th>Class</th><th>Room</th></tr>
+  <tr><td>1</td><td>Web Design</td><td>12</td></tr>
+  <tr><td>2</td><td>Biology</td><td>4</td></tr>
+  <tr><td>3</td><td>Art</td><td>9</td></tr>
+</table>`}
+];
+
+/* ---------- editor ---------- */
+const TAGS=['table','tr','th','td'];
+function hlLine(line){
+  let out='',last=0,m;const re=/<(\/?)([a-zA-Z][a-zA-Z0-9]*)([^>]*)(>?)/g;
+  while((m=re.exec(line))){
+    out+=esc(line.slice(last,m.index));
+    const n=m[2].toLowerCase(),c=TAGS.includes(n)?'t-'+n:'t-other';
+    out+=`<span class="${c}">${esc('<'+m[1]+m[2])}</span>`+(m[3]?`<span class="t-attr">${esc(m[3])}</span>`:'')+(m[4]?`<span class="${c}">&gt;</span>`:'');
+    last=re.lastIndex;
+  }
+  return out+esc(line.slice(last));
+}
+function makeEditor(root,{onInput,onPoint}){
+  root.innerHTML='<div class="gut" aria-hidden="true"></div><div class="wrap"><pre class="hl" aria-hidden="true"></pre><textarea spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" aria-label="HTML code"></textarea></div>';
+  const gut=root.querySelector('.gut'),pre=root.querySelector('.hl'),ta=root.querySelector('textarea');
+  const marks={new:new Set(),on:new Set(),rng:null};let key='';
+  const sync=()=>{pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;gut.scrollTop=ta.scrollTop};
+  function paint(){
+    const lines=ta.value.split('\n');
+    pre.innerHTML=lines.map((l,i)=>{let c='ln';if(marks.new.has(i))c+=' new';if(marks.rng&&i>=marks.rng[0]&&i<=marks.rng[1])c+=' rng';if(marks.on.has(i))c+=' on';return `<span class="${c}">${hlLine(l)||' '}</span>`}).join('');
+    gut.innerHTML=lines.map((_,i)=>`<span>${i+1}</span>`).join('');sync();
+  }
+  const lh=()=>pre.firstChild?pre.firstChild.getBoundingClientRect().height:24;
+  const caretLine=()=>ta.value.slice(0,ta.selectionStart).split('\n').length-1;
+  ta.addEventListener('input',()=>{paint();onInput(ta.value)});
+  ta.addEventListener('scroll',sync);
+  ta.addEventListener('mousemove',e=>{const r=ta.getBoundingClientRect();onPoint(Math.floor((e.clientY-r.top+ta.scrollTop-14)/lh()))});
+  ta.addEventListener('mouseleave',()=>onPoint(document.activeElement===ta?caretLine():-1));
+  ta.addEventListener('click',()=>onPoint(caretLine()));
+  ta.addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))onPoint(caretLine())});
+  ta.addEventListener('blur',()=>onPoint(-1));
+  const put=(text,caret)=>{const s=ta.selectionStart;ta.setRangeText(text,s,ta.selectionEnd,'end');if(caret!=null)ta.setSelectionRange(s+caret,s+caret);ta.dispatchEvent(new Event('input'))};
+  const indent=()=>{const v=ta.value,ls=v.lastIndexOf('\n',ta.selectionStart-1)+1;return v.slice(ls).match(/^[ \t]*/)[0]};
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){ta.blur();return}
+    if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();put('  ');return}
+    if(e.key==='Enter'){
+      e.preventDefault();const v=ta.value,s=ta.selectionStart,ls=v.lastIndexOf('\n',s-1)+1,ind=indent(),before=v.slice(ls,s);
+      if(/<(table|tr)\b[^>]*>\s*$/i.test(before)){
+        if(/^\s*<\/(table|tr)>/i.test(v.slice(ta.selectionEnd))){const a='\n'+ind+'  ';put(a+'\n'+ind,a.length)}else put('\n'+ind+'  ');
+      }else put('\n'+ind);
+    }
+  });
+  return{ta,paint,
+    set(v){ta.value=v;ta.scrollTop=0;ta.scrollLeft=0;paint()},
+    mark(m){const k=JSON.stringify([[...(m.new||marks.new)],[...(m.on||marks.on)],m.rng!==undefined?m.rng:marks.rng]);if(k===key)return;key=k;Object.assign(marks,m);paint()},
+    show(line){const h=lh(),top=line*h,vis=ta.clientHeight;if(top<ta.scrollTop||top>ta.scrollTop+vis-h*2){ta.scrollTop=Math.max(0,top-vis/3);sync()}},
+    insertTag(n){
+      ta.focus();const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);
+      if(n==='td'||n==='th')put(`<${n}>${sel}</${n}>`,n.length+2+sel.length);
+      else{const ind=indent(),inner=ind+'  ';put(`<${n}>\n${inner}${sel}\n${ind}</${n}>`,n.length+3+inner.length+sel.length)}
+    }};
+}
+
+/* ---------- live browser view ---------- */
+const PCSS=`.page{font-family:"Times New Roman",Times,serif;font-size:calc(16px*var(--z,1));line-height:1.25;color:#000;background:#fff;padding:16px;min-height:100%}
+.empty{color:#9aa0aa;font:italic 14px system-ui,sans-serif}
+.hov{outline:3px solid #e0a91f!important;background:rgba(252,198,66,.38)!important}
+.xr{padding:44px 16px 16px 84px}
+.xr table{position:relative;outline:2px solid #475569;outline-offset:6px;min-width:80px;height:34px;margin:4px 0 40px;background:rgba(71,85,105,.05);border-spacing:6px}
+.xr table::before{content:"table";position:absolute;bottom:calc(100% + 12px);left:-8px}
+.xr tr{background:rgba(15,118,110,.13)}
+.xr td,.xr th{position:relative;outline:2px dashed #2563eb;outline-offset:-2px;padding:18px 12px 8px;min-width:2.6em}
+.xr th{outline:2px solid #7c3aed;background:rgba(124,58,237,.1)}
+.xr td::after,.xr th::after{content:"td";position:absolute;top:3px;right:5px;font:600 10px/1 ui-monospace,Menlo,monospace;color:#2563eb}
+.xr th::after{content:"th";color:#7c3aed}
+.xr tr>:first-child::before{content:"tr";position:absolute;top:50%;right:calc(100% + 20px);transform:translateY(-50%);background:#0f766e}
+.xr table::before,.xr tr>:first-child::before{font:600 11px/1 ui-monospace,Menlo,monospace;color:#fff;padding:4px 7px;border-radius:5px;white-space:nowrap}
+.xr table::before{background:#475569}`;
+function prep(code){
+  let k=0,line=0,pos=0;const map=[],stack=[];
+  const out=code.replace(/<(\/?)(table|tr|th|td)\b([^>]*)>/gi,(m,sl,name,rest,off)=>{
+    for(;pos<off;pos++)if(code.charCodeAt(pos)===10)line++;
+    name=name.toLowerCase();
+    if(sl){for(let i=stack.length-1;i>=0;i--)if(stack[i].n===name){map[stack[i].u].c=line;stack.length=i;break}return m}
+    const u=k++;map[u]={o:line,c:line,n:name,u};stack.push({n:name,u});
+    return `<${name}${rest.replace(/\/\s*$/,'')} data-x="${u}">`;
+  });
+  return{out,map};
+}
+function makeView(host,onPoint){
+  const sh=host.attachShadow({mode:'open'});
+  sh.innerHTML=`<style>${PCSS}</style><div class="page"></div>`;
+  const page=sh.querySelector('.page');let map=[];
+  const light=us=>{page.querySelectorAll('.hov').forEach(n=>n.classList.remove('hov'));us.forEach(u=>{const n=page.querySelector(`[data-x="${u}"]`);if(n)n.classList.add('hov')})};
+  if(onPoint){
+    page.addEventListener('mouseover',e=>{const el=e.target.closest('[data-x]');const it=el?map[+el.dataset.x]:null;light(it?[it.u]:[]);onPoint(it)});
+    page.addEventListener('mouseleave',()=>{light([]);onPoint(null)});
+  }
+  return{get map(){return map},light,
+    render(code){const p=prep(code);map=p.map;page.innerHTML=code.trim()?p.out:'<span class="empty">Nothing to show yet. Start typing.</span>'},
+    xray(on){page.classList.toggle('xr',on)}};
+}
+function wire(edRoot,host,onChange){
+  let view;
+  const ed=makeEditor(edRoot,{
+    onInput:v=>{view.render(v);onChange(v)},
+    onPoint:line=>{
+      if(line<0){view.light([]);ed.mark({on:new Set(),rng:null});return}
+      const map=view.map;let c=map.filter(m=>m.o===line||m.c===line);
+      const leaves=c.filter(m=>m.n==='td'||m.n==='th');if(leaves.length)c=leaves;
+      if(!c.length){const inside=map.filter(m=>m.o<=line&&m.c>=line);if(inside.length)c=[inside[inside.length-1]]}
+      view.light(c.map(m=>m.u));
+      ed.mark({on:new Set([line]),rng:c.length?[Math.min(...c.map(m=>m.o)),Math.max(...c.map(m=>m.c))]:null});
+    }});
+  view=makeView(host,it=>{
+    if(!it){ed.mark({on:new Set(),rng:null});return}
+    ed.mark({on:new Set([it.o,it.c]),rng:[it.o,it.c]});ed.show(it.o);
+  });
+  return{ed,view};
+}
+
+/* ---------- lesson ---------- */
+const L=wire($('#edL'),$('#pvL'),v=>{edits[li]=v;ed1.mark({new:new Set()});$('#reset').hidden=false;railL()});
+const ed1=L.ed;const edits={};let li=Math.min(store.get('step',0),LESSON.length-1);
+function diff(a,b){
+  const A=a.split('\n').map(s=>s.trim()),B=b.split('\n').map(s=>s.trim());
+  const dp=Array.from({length:A.length+1},()=>new Array(B.length+1).fill(0));
+  for(let i=A.length-1;i>=0;i--)for(let j=B.length-1;j>=0;j--)dp[i][j]=A[i]===B[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+  const keep=new Set();let i=0,j=0;
+  while(i<A.length&&j<B.length){if(A[i]===B[j]){keep.add(j);i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else j++}
+  const s=new Set();B.forEach((l,k)=>{if(!keep.has(k)&&l)s.add(k)});return s;
+}
+function railL(){
+  $('#rail').innerHTML=LESSON.map((s,i)=>`<button class="ri" data-i="${i}" ${i===li?'aria-current="true"':''}><span class="n">${i+1}</span><span>${esc(s.t)}</span>${s.bug?'<em>Bug</em>':''}${edits[i]!=null?'<em class="done">Edited</em>':''}</button>`).join('');
+}
+function loadL(i){
+  li=Math.max(0,Math.min(LESSON.length-1,i));store.set('step',li);
+  const s=LESSON[li],code=edits[li]??s.code;
+  $('#snum').textContent=li+1;
+  $('#sk').textContent=`Lesson · Step ${li+1} of ${LESSON.length}${s.bug?' · Find the bug':''}`;
+  $('#st').textContent=s.t;$('#sn').innerHTML=fmt(s.note);
+  ed1.set(code);ed1.mark({new:edits[li]!=null||!li?new Set():diff(LESSON[li-1].code,s.code),on:new Set(),rng:null});
+  L.view.render(code);$('#reset').hidden=edits[li]==null;
+  $('#prev').disabled=!li;$('#next').hidden=li===LESSON.length-1;railL();
+  const cur=$('#rail [aria-current=true]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+$('#rail').addEventListener('click',e=>{const b=e.target.closest('.ri');if(b)loadL(+b.dataset.i)});
+$('#prev').onclick=()=>loadL(li-1);$('#next').onclick=()=>loadL(li+1);
+$('#reset').onclick=()=>{delete edits[li];loadL(li)};
+
+/* ---------- practice ---------- */
+let pi=Math.min(store.get('pi',0),PRACTICE.length-1);const done=new Set(store.get('done',[]));const drafts=store.get('drafts',{});
+const P=wire($('#edP'),$('#pvP'),v=>{drafts[pi]=v;store.set('drafts',drafts)});
+const T=makeView($('#pvT'));
+function listP(){
+  $('#plist').innerHTML=PRACTICE.map((c,i)=>`<button class="ri" data-i="${i}" ${i===pi?'aria-current="true"':''}><span class="n">${i+1}</span><span>${esc(c.t)}</span>${done.has(i)?'<em class="done">Done ✓</em>':c.kind==='Fix'?'<em>Fix</em>':''}</button>`).join('');
+}
+function loadP(i){
+  pi=i;store.set('pi',pi);const c=PRACTICE[pi],code=drafts[pi]??c.start;
+  $('#pk').textContent=`Challenge ${pi+1} of ${PRACTICE.length} · ${c.kind==='Fix'?'Fix the bug':'Build it'}`;
+  $('#pt').textContent=c.t;$('#pn').innerHTML=fmt(c.task);
+  P.ed.set(code);P.view.render(code);T.render(c.target);$('#fb').hidden=true;listP();
+}
+const norm=s=>s.replace(/\s+/g,' ').trim().toLowerCase();
+function shape(code){
+  const d=new DOMParser().parseFromString(code,'text/html'),t=d.querySelector('table');
+  const rows=t?[...t.rows].map(r=>[...r.cells].map(c=>({tag:c.tagName.toLowerCase(),text:norm(c.textContent)}))):null;
+  d.querySelectorAll('table').forEach(n=>n.remove());
+  return{rows,stray:norm(d.body.textContent)};
+}
+function check(){
+  const me=shape(P.ed.ta.value),tg=shape(PRACTICE[pi].target),msg=[];
+  if(!me.rows)msg.push('There is no `<table>` yet.');
+  else{
+    if(me.rows.length!==tg.rows.length)msg.push(`Your table has ${me.rows.length} row${me.rows.length===1?'':'s'}. The target has ${tg.rows.length}.`);
+    tg.rows.forEach((r,i)=>{const m=me.rows[i];if(!m)return;
+      if(m.length!==r.length){msg.push(`Row ${i+1} has ${m.length} cell${m.length===1?'':'s'}. It needs ${r.length}.`);return}
+      r.forEach((c,j)=>{if(m[j].tag!==c.tag)msg.push(`Row ${i+1}, cell ${j+1} should be a \`<${c.tag}>\`, not \`<${m[j].tag}>\`.`);
+        else if(m[j].text!==c.text)msg.push(`Row ${i+1}, cell ${j+1} says "${m[j].text||'(empty)'}". It should say "${c.text}".`)});
+    });
+  }
+  if(me.stray!==tg.stray){
+    if(tg.stray&&!me.stray.includes(tg.stray))msg.push(`Keep this outside the table: "${tg.stray}".`);
+    const extra=me.stray.replace(tg.stray,'').trim();
+    if(extra)msg.push(`This text isn't inside any cell, so the browser moved it out of the table: "${extra}".`);
+  }
+  const fb=$('#fb');fb.hidden=false;
+  if(!msg.length){done.add(pi);store.set('done',[...done]);fb.className='fb ok';fb.innerHTML=`<b>It matches. Nice work!</b>${pi<PRACTICE.length-1?'<button id="pnext" class="pri" style="margin-top:6px">Next challenge →</button>':'You finished every challenge.'}`;const n=$('#pnext');if(n)n.onclick=()=>loadP(pi+1);listP()}
+  else{fb.className='fb';fb.innerHTML=`<b>Not quite yet. Here's what's different:</b><ul>${msg.slice(0,4).map(m=>`<li>${fmt(m)}</li>`).join('')}</ul>`}
+}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('.ri');if(b)loadP(+b.dataset.i)});
+$('#pcheck').onclick=check;
+$('#preset').onclick=()=>{delete drafts[pi];store.set('drafts',drafts);loadP(pi)};
+$('#phint').onclick=()=>{const fb=$('#fb');fb.hidden=false;fb.className='fb ok';fb.innerHTML=`<b>Hint</b>${fmt(PRACTICE[pi].hint)}`};
+
+/* ---------- shared controls ---------- */
+document.querySelectorAll('.ins button').forEach(b=>b.onclick=()=>(b.closest('#practice')?P.ed:ed1).insertTag(b.dataset.ins));
+let xr=store.get('xr',false),z=store.get('z',1),tab=store.get('tab','lesson'),rail=store.get('rail',true);
+function setX(on){xr=on;store.set('xr',on);$('#xr').setAttribute('aria-pressed',on);[L.view,P.view,T].forEach(v=>v.xray(on));
+  document.querySelectorAll('.legend').forEach(n=>n.hidden=!on);document.querySelectorAll('.plain').forEach(n=>n.hidden=on)}
+function setZ(v){z=Math.round(Math.max(.8,Math.min(1.8,v))*10)/10;store.set('z',z);document.documentElement.style.setProperty('--z',z);$('#zv').textContent=Math.round(z*100)+'%';ed1.paint();P.ed.paint()}
+function setTab(t){tab=t;store.set('tab',t);document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));$('#lesson').hidden=t!=='lesson';$('#practice').hidden=t!=='practice';$('#railBtn').textContent=t==='lesson'?'Steps':'List'}
+function setRail(on){rail=on;store.set('rail',on);$('#railBtn').setAttribute('aria-pressed',on);document.querySelectorAll('.view').forEach(v=>v.classList.toggle('norail',!on))}
+$('#xr').onclick=()=>setX(!xr);$('#zm').onclick=()=>setZ(z-.1);$('#zp').onclick=()=>setZ(z+.1);$('#railBtn').onclick=()=>setRail(!rail);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.addEventListener('keydown',e=>{
+  if(e.target.tagName==='TEXTAREA'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='x'||e.key==='X'){setX(!xr);return}
+  if(tab!=='lesson')return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();loadL(li+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();loadL(li-1)}
+});
+setZ(z);setTab(tab);setRail(rail);loadL(li);loadP(pi);setX(xr);
+}
+</script>
+</body>
+</html>
