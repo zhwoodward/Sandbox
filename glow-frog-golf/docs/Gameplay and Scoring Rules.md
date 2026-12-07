@@ -39,13 +39,19 @@ Use the original game's scoring scale as the initial prototype rather than the e
 |---|---:|
 | Hole-in-one | 1500 |
 | Normal cup | 1000 |
-| Cup decay per round after first finish | 100 |
-| Maximum shots per player per hole | 8 |
+| Cup decay per shot after shot 8 | 100 |
+| Shots at full cup value | 8 |
 | Holes per match | 4 |
 
-Multiplayer: alternate turns; a turn consists of one player-initiated shot plus all resulting hops, swimming and encounter chains. Resolve all events before passing control. A finished player takes no further shots. At the turn limit, retain encounter points but award no cup points to unfinished players (proposed). Use a shared round counter for decay, not individual opponent actions, pending verification. A hole-in-one earns 1500 total cup points, not 1500 plus 1000. Clamp cup reward at zero. Tie handling is undecided.
+Multiplayer: alternate turns; a turn consists of one player-initiated shot plus all resulting hops, swimming and encounter chains. Resolve all events before passing control. A finished player takes no further shots.
 
-Single-player prototype: use a configurable simulated opponent finish round (initially round 3) until actual opponents exist. Cup rewards by shot: 1500, 1000, 1000, 900, 800, 700, 600, 500. This is a substitute for opponent pressure, not a Ribbit King rule. Consider visible rival progress or a ghost opponent later. Do not describe the simulated deadline as par.
+### Settled rules (decided December 7, 2026)
+
+**Cup value (replaces the Ribbit King first-finish decay).** A frog-in on shot 1 is a hole-in-one worth 1500 in total, for any player. Shots 2 to 8 are worth 1000, whether or not anyone else has finished, in solo and versus alike. There is no simulated solo rival.
+
+**After shot 8.** Play continues. The cup drops 100 for every shot after the 8th (shot 9 is worth 900, shot 17 is worth 100). When the next shot would be worth nothing, the player is out of the hole with no cup points (after 17 shots). Encounter points still count during these extra shots. A toast announces the drop after shot 8.
+
+**Ties.** The highest round total wins. A tie goes to the player with fewer total shots across the round. If still level, it is a shared win, and a shared win counts as beating the world's boss (you win their frog).
 
 ## 4. Encounter economy
 
@@ -74,7 +80,9 @@ Use these as scale references, not a requirement to reproduce every creature. Re
 
 ## 5. Multipliers and chains
 
-Ribbit King reportedly increases scoring multipliers through successful interactions. Exact increment/reset rules remain unverified. Prototype a per-shot chain multiplier, reset at the next player-initiated shot. Decide which encounters increase it, whether repeated contacts count, and how penalties behave. Prevent infinite farming through cooldowns, consumed rewards, or bounded chain length. Do not multiply cup rewards unless deliberately approved.
+Ribbit King reportedly increases scoring multipliers through successful interactions. Exact increment/reset rules remain unverified.
+
+**Settled chain rule (December 7, 2026).** The chain lives for one launch and resets on the next player-initiated shot. Every positive encounter raises it one step: ×1, ×1.5, ×2, ×2.5, capped at ×3 (`CHAIN_MAX` = 5 steps). Values are rounded to the nearest 5. Penalties are not multiplied and do not break the chain. Bugs are multiplied but do not raise the chain. Swim strokes, totems, geysers and the cup are never multiplied. The cap bounds farming.
 
 Illustrative chain (not a verified original-game formula): fly 30 x1, web 30 x2, bubble 100 x3, another bubble 100 x3 = 690 points. The purpose is to make clusters of interacting objects valuable.
 
