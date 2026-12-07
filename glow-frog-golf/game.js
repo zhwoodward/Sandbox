@@ -271,10 +271,50 @@ let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].ho
 let frog={...start},heading=0,strokes=0,points=0,pointTags=[],aim=null,aimTarget=null,aimAngle=null,aimRawAngle=null,aimTargetAngle=null,moving=false,won=false,shot=null,swim=null,eventFlight=null,lastMine=null,lastDrum=null,lastLeaf=null,lastNet=null,lastSnake=null,snakeAttack=null,snakeRetreat=null,clock=0,last=0,particles=[],zoom=PLAY_ZOOM,exploring=false,view={s:1,x:0,y:0,w:0,h:0};
 const pointers=new Map();let pinch=null,gestureBlocked=false,dragStart=null,winTime=0,winFrom=null,winTimer=null;
 
-function cameraTarget(){const s=view.s,w=view.w,h=view.h;let fx=frog.x,fy=frog.y;if(typeof tgt!=='undefined'&&tgt&&fireMode==='target'&&!moving&&!won){fx+=(tgt.x-frog.x)*.5;fy+=(tgt.y-frog.y)*.5}return{x:w*.5-fx*s,y:h*.5-fy*s}}
+function cameraTarget(useAim){const s=view.s,w=view.w,h=view.h;if(useAim&&aimFrameNow){const f=aimFrameNow;return{x:f.sx-f.cx*s,y:f.sy-f.cy*s}}let fx=frog.x,fy=frog.y;if(typeof tgt!=='undefined'&&tgt&&fireMode==='target'&&!moving&&!won){fx+=(tgt.x-frog.x)*.5;fy+=(tgt.y-frog.y)*.5}return{x:w*.5-fx*s,y:h*.5-fy*s}}
 // Zoom that fits the whole course (plus a margin) on screen; explore mode can zoom out this far (testing aid).
 function fitZoom(){const b=bounds(),base=Math.min(view.w/400,view.h/780)*1.35;return Math.min(view.w/(b.maxX-b.minX+160),view.h/(b.maxY-b.minY+160))/base}
 function fitCourse(){const b=bounds();setZoom(fitZoom());view.x=view.w/2-(b.minX+b.maxX)/2*view.s;view.y=view.h/2-(b.minY+b.maxY)/2*view.s}
+// Aim cam: while you aim, the camera zooms so the frog, the aim indicator and where the shot would finish bouncing
+// all fit on screen with a little room to the edges. Aiming sideways on a portrait phone zooms out further than aiming up.
+let aimBoost=1,aimFrameNow=null,aimPreview=null,aimInsets={top:0,at:-1};
+function baseScale(){return Math.min(view.w/400,view.h/780)*1.35}
+// Marks drawn at a fixed size on screen (aim tongue, target, CPU arc) whatever the aim cam is doing.
+function uiK(){return baseScale()/view.s}
+function slingLands(v){
+  const ang=Math.atan2(v.y,v.x),key=Math.round(ang*200)+','+Math.round(v.p*400)+','+Math.round(frog.x)+','+Math.round(frog.y),now=performance.now();
+  if(aimPreview&&(aimPreview.key===key||now-aimPreview.at<60))return aimPreview.lands;
+  const r=previewShot(v.p,ang);aimPreview={key,at:now,lands:r.lands};return r.lands;
+}
+function aimPoints(){
+  if(exploring||mode==='title'||mode==='map'||moving||won||pendingLaunch||turnIntro>0||uiOpen())return null;
+  const pts=[{x:frog.x,y:frog.y-liftShown}],add=q=>pts.push({x:q.x,y:q.y-liftAt(q.x,q.y)});
+  if(isCpuTurn()){if(!cpuAim)return null;add(cpuAim);return{pts}}
+  if(fireMode==='target'){if(!tgt||!targetReady())return null;add(tgt);const pv=shotPreview();if(pv)pv.lands.forEach(add);return{pts}}
+  const v=power();if(!v||v.pull<.03)return null;
+  slingLands(v).forEach(add);
+  // The tongue is a fixed length on screen, so it's framed in screen pixels rather than world units.
+  return{pts,tip:{ux:v.ux,uy:v.uy,len:(12+105+9*settings.indicatorWidth)*settings.indicatorSize*baseScale()}};
+}
+function aimFrame(){
+  const a=aimPoints();if(!a)return null;
+  const base=baseScale(),now=performance.now();
+  if(now-aimInsets.at>500){const hud=document.querySelector('.hud');aimInsets={top:hud?Math.max(0,hud.getBoundingClientRect().bottom):0,at:now}}
+  const m=Math.max(28,Math.min(view.w,view.h)*.085),frogPad=26*settings.frogSize;
+  const L=m,R=view.w-m,T=Math.min(view.h*.3,aimInsets.top+m*.5),B=view.h-m;
+  const f=a.pts[0];
+  // Screen-space box (relative to the frog) at scale s.
+  const box=s=>{let x0=-frogPad,x1=frogPad,y0=-frogPad*1.6,y1=frogPad*.6;
+    for(const q of a.pts){const x=(q.x-f.x)*s,y=(q.y-f.y)*s;x0=Math.min(x0,x-14);x1=Math.max(x1,x+14);y0=Math.min(y0,y-14);y1=Math.max(y1,y+14)}
+    if(a.tip){const x=a.tip.ux*a.tip.len,y=a.tip.uy*a.tip.len;x0=Math.min(x0,x-8);x1=Math.max(x1,x+8);y0=Math.min(y0,y-8);y1=Math.max(y1,y+8)}
+    return{x0,x1,y0,y1}};
+  const fits=s=>{const b=box(s);return b.x1-b.x0<=R-L&&b.y1-b.y0<=B-T};
+  // Zoom in no closer than a comfortable close-up; zoom out as far as it takes.
+  let hi=base*Math.max(zoom,.85),lo=base*.08;
+  if(!fits(hi)){for(let i=0;i<22;i++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid}hi=lo}
+  const s=hi,b=box(s);
+  return{s,cx:f.x+(b.x0+b.x1)/2/s,cy:f.y+(b.y0+b.y1)/2/s,sx:(L+R)/2,sy:(T+B)/2};
+}
 function setZoom(next,anchorX=view.w/2,anchorY=view.h/2){
   const before={x:(anchorX-view.x)/view.s,y:(anchorY-view.y)/view.s};
   zoom=Math.max(exploring?Math.min(.25,fitZoom()):.25,Math.min(2.3,next));
@@ -402,8 +442,10 @@ document.getElementById('menu-close').onclick=()=>menuPanel.classList.add('hidde
 document.getElementById('settings-button').onclick=()=>{menuPanel.classList.add('hidden');settingsPanel.classList.remove('hidden')};
 document.getElementById('settings-close').onclick=()=>settingsPanel.classList.add('hidden');
 
+let dragNow=null;
 function updateAim(dt){
   if(!aimTarget)return;
+  if(dragStart&&dragNow)aimTarget={x:frog.x+(dragNow.x-dragStart.x)/view.s,y:frog.y+(dragNow.y-dragStart.y)/view.s};
   const dx=aimTarget.x-frog.x,dy=aimTarget.y-frog.y,len=Math.hypot(dx,dy);
   if(len<.001){aim={...frog};return}
   const rawAngle=Math.atan2(dy,dx),pull=Math.min(1,len*view.s/MAX_PULL);
@@ -696,8 +738,11 @@ function update(dt){
   // Cinematic framing: when something happens to the frog, the camera moves in; it eases back out a beat after things settle.
   const cine=!exploring&&mode!=='title'&&mode!=='map'&&!!(pendingLaunch||shot||eventFlight||swim||snakeAttack||whirlTrip);
   cineHold=cine?.9:Math.max(0,cineHold-dt);
-  if(!exploring){const want=cineHold>0?Math.max(CINE_ZOOM,CINE_ABS/zoom):1,old=view.s;camBoost+=(want-camBoost)*(1-Math.exp(-dt*(want>camBoost?5:1.8)));const next=Math.min(view.w/400,view.h/780)*1.35*zoom*camBoost;if(Math.abs(next-old)>1e-4){const cx=(view.w/2-view.x)/old,cy=(view.h/2-view.y)/old;view.s=next;view.x=view.w/2-cx*next;view.y=view.h/2-cy*next}}
-  const target=cameraTarget(),ease=1-Math.exp(-dt*(turnIntro>0?1.7:shot||swim||eventFlight||snakeAttack?4.2:4.6));
+  aimFrameNow=aimFrame();
+  if(!exploring){const want=cineHold>0?Math.max(CINE_ZOOM,CINE_ABS/zoom):1,old=view.s;camBoost+=(want-camBoost)*(1-Math.exp(-dt*(want>camBoost?5:1.8)));
+    const aimWant=aimFrameNow?aimFrameNow.s/(baseScale()*zoom*camBoost):1;aimBoost+=(aimWant-aimBoost)*(1-Math.exp(-dt*(aimFrameNow?3.6:2.4)));
+    const next=baseScale()*zoom*camBoost*aimBoost;if(Math.abs(next-old)>1e-4){const cx=(view.w/2-view.x)/old,cy=(view.h/2-view.y)/old;view.s=next;view.x=view.w/2-cx*next;view.y=view.h/2-cy*next}}
+  const target=cameraTarget(true),ease=1-Math.exp(-dt*(turnIntro>0?1.7:shot||swim||eventFlight||snakeAttack?4.2:4.6));
   if(!exploring){view.x+=(target.x-view.x)*ease;view.y+=(target.y-view.y)*ease;}
 }
 let camBoost=1,cineHold=0;const CINE_ZOOM=1.4,CINE_ABS=1.0;
@@ -964,7 +1009,7 @@ function cpuStep(dt){
   launch({x:ux*mag,y:uy*mag,p:c.p,pull:Math.max(.05,Math.pow(c.p,1/2.2)),ux,uy});
 }
 function drawCpuAim(){
-  if(!cpuAim||!isCpuTurn()||moving)return;const k=1/zoom,dx=cpuAim.x-frog.x,dy=cpuAim.y-frog.y,D=Math.hypot(dx,dy),col=SKINS[active().skin].dot;
+  if(!cpuAim||!isCpuTurn()||moving)return;const k=uiK(),dx=cpuAim.x-frog.x,dy=cpuAim.y-frog.y,D=Math.hypot(dx,dy),col=SKINS[active().skin].dot;
   ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=col;ctx.globalAlpha=.8;const al=liftAt(cpuAim.x,cpuAim.y);ctx.beginPath();ctx.moveTo(frog.x,frog.y-liftShown);ctx.quadraticCurveTo(frog.x+dx/2,(frog.y-liftShown+cpuAim.y-al)/2-D*.35,cpuAim.x,cpuAim.y-al);ctx.stroke();ctx.restore();
   ctx.beginPath();ctx.ellipse(cpuAim.x,cpuAim.y-al,16*k,16*k*OVAL,0,0,Math.PI*2);ctx.lineWidth=3*k;ctx.strokeStyle=col;ctx.stroke();
 }
@@ -1502,7 +1547,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-06 · 36';
+const BUILD='2026-12-07 · 37';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1829,7 +1874,7 @@ function drawPreview(locked,k){
 }
 function drawTarget(){
   if(!targetReady()||!tgt)return;
-  const dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy),locked=tgtPhase==='meter',k=1/zoom,pulse=1+.06*Math.sin(clock*5);
+  const dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy),locked=tgtPhase==='meter',k=uiK(),pulse=1+.06*Math.sin(clock*5);
   drawReach(k);
   // Dotted arc from the frog to the landing spot.
   ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=locked?PAL.lime:PAL.cream;ctx.globalAlpha=.85;
@@ -1880,7 +1925,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(swim&&swim.ocean&&!uiOpen()){joy={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};return}
   if(moving||won||uiOpen()||gestureBlocked||isCpuTurn()||turnIntro>0||gatePending)return;
   if(fireMode==='target'){targetDown(e);return}
-  dragStart={x:e.clientX,y:e.clientY};aimTarget={...frog};aimAngle=null;aim={...frog};
+  dragStart={x:e.clientX,y:e.clientY};dragNow={...dragStart};aimTarget={...frog};aimAngle=null;aim={...frog};
 });
 canvas.addEventListener('pointermove',e=>{
   const previous=pointers.get(e.pointerId);if(!previous)return;
@@ -1895,7 +1940,7 @@ canvas.addEventListener('pointermove',e=>{
   }
   if(joy&&joy.id===e.pointerId){joy.x=e.clientX;joy.y=e.clientY;return}
   if(fireMode==='target'&&!gestureBlocked){targetMove(e);return}
-  if(dragStart&&!gestureBlocked)aimTarget={x:frog.x+(e.clientX-dragStart.x)/view.s,y:frog.y+(e.clientY-dragStart.y)/view.s};
+  if(dragStart&&!gestureBlocked){dragNow={x:e.clientX,y:e.clientY};aimTarget={x:frog.x+(e.clientX-dragStart.x)/view.s,y:frog.y+(e.clientY-dragStart.y)/view.s}}
 });
 let joy=null;
 function endPointer(e,cancel=false){
@@ -3038,15 +3083,15 @@ function drawFrogBody(){
 }
 function drawAim(){
   const v=power();if(!v)return;
-  const length=105/zoom,near=12/zoom,width=9/zoom*settings.indicatorWidth,tail=5/zoom*settings.indicatorWidth;
+  const k=uiK(),length=105*k,near=12*k,width=9*k*settings.indicatorWidth,tail=5*k*settings.indicatorWidth;
   ctx.save();ctx.translate(frog.x,frog.y-liftShown);
   ctx.rotate(Math.atan2(v.uy,v.ux));ctx.scale(settings.indicatorSize,settings.indicatorSize);
   // The tongue points toward the shot, opposite the drag; fill shows power.
   ctx.beginPath();ctx.moveTo(near,-width);ctx.lineTo(near+length,-tail);
   ctx.quadraticCurveTo(near+length+tail,0,near+length,tail);ctx.lineTo(near,width);ctx.closePath();
-  ctx.fillStyle='rgba(10,6,22,.55)';ctx.fill();ctx.strokeStyle=PAL.cream;ctx.lineWidth=2/zoom;ctx.lineJoin='round';ctx.stroke();
+  ctx.fillStyle='rgba(10,6,22,.55)';ctx.fill();ctx.strokeStyle=PAL.cream;ctx.lineWidth=2*k;ctx.lineJoin='round';ctx.stroke();
   const fill=Math.max(0,Math.min(1,v.pull)),end=near+length*fill,endWidth=width+(tail-width)*fill;
-  if(fill>0){ctx.beginPath();ctx.moveTo(near,-width+1/zoom);ctx.lineTo(end,-endWidth+1/zoom);ctx.quadraticCurveTo(end+endWidth,0,end,endWidth-1/zoom);ctx.lineTo(near,width-1/zoom);ctx.closePath();ctx.fillStyle=PAL.pink;ctx.fill()}
+  if(fill>0){ctx.beginPath();ctx.moveTo(near,-width+1*k);ctx.lineTo(end,-endWidth+1*k);ctx.quadraticCurveTo(end+endWidth,0,end,endWidth-1*k);ctx.lineTo(near,width-1*k);ctx.closePath();ctx.fillStyle=PAL.pink;ctx.fill()}
   ctx.restore();
 }
 function drawSplash(){
