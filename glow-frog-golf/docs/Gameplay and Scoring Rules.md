@@ -39,19 +39,17 @@ Use the original game's scoring scale as the initial prototype rather than the e
 |---|---:|
 | Hole-in-one | 1500 |
 | Normal cup | 1000 |
-| Cup decay per round after first finish | 100 |
-| Maximum shots per player per hole | 8 |
+| Cup decay per shot after shot 8 | 100 |
+| Shots at full cup value | 8 |
 | Holes per match | 4 |
 
 Multiplayer: alternate turns; a turn consists of one player-initiated shot plus all resulting hops, swimming and encounter chains. Resolve all events before passing control. A finished player takes no further shots.
 
 ### Settled rules (decided December 7, 2026)
 
-**Cup decay.** Rounds are counted by shot number, shared by all players. The cup holds 1000 until the first frog-in, then drops 100 for every later round, starting with the next round (a player finishing later in the same round still gets the full 1000). Any frog-in on shot 1 is a hole-in-one worth 1500 in total, even if someone else already finished. The cup is clamped at zero.
+**Cup value (replaces the Ribbit King first-finish decay).** A frog-in on shot 1 is a hole-in-one worth 1500 in total, for any player. Shots 2 to 8 are worth 1000, whether or not anyone else has finished, in solo and versus alike. There is no simulated solo rival.
 
-**Solo.** A simulated rival frogs in on shot 3 (`SOLO_RIVAL` in game.js). Cup rewards by shot: 1500, 1000, 1000, 900, 800, 700, 600, 500. A toast announces the rival's frog-in. This stands in for opponent pressure and is not a Ribbit King rule. Never describe it as par.
-
-**Eight-shot limit.** Eight shots is a hard limit. A player who has not frogged in after shot 8 is out of the hole: they keep their encounter points and get no cup points. A toast warns before the last shot.
+**After shot 8.** Play continues. The cup drops 100 for every shot after the 8th (shot 9 is worth 900, shot 17 is worth 100). When the next shot would be worth nothing, the player is out of the hole with no cup points (after 17 shots). Encounter points still count during these extra shots. A toast announces the drop after shot 8.
 
 **Ties.** The highest round total wins. A tie goes to the player with fewer total shots across the round. If still level, it is a shared win, and a shared win counts as beating the world's boss (you win their frog).
 

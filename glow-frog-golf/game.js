@@ -773,16 +773,13 @@ function closeScreens(){for(const el of document.querySelectorAll('.screen'))el.
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('.screen').classList.add('hidden');
 const toPar=n=>n===0?'E':(n>0?'+':'')+n,sign=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 function resultWord(s,par){if(s===1)return 'Frog in one!';const d=s-par;return d<=-3?'Albatross!':d===-2?'Eagle!':d===-1?'Birdie!':d===0?'Par':d===1?'Bogey':d===2?'Double bogey':'+'+d}
-const LIP=30,FREE_SHOTS=8,CUP=1000,HOLE_IN_ONE=1500,CUP_DECAY=100,SOLO_RIVAL=3;
-// Hole score = encounter points + cup reward. No par. The cup is worth 1000 until someone finishes,
-// then drops 100 a round. Solo plays against a simulated rival who finishes on shot 3.
-// Eight shots is a hard limit: miss the cup by then and you keep your encounter points but get no cup.
+const LIP=30,FREE_SHOTS=8,CUP=1000,HOLE_IN_ONE=1500,CUP_DECAY=100;
+// Hole score = encounter points + cup reward. No par. A frog-in on shot 1 is worth 1500, shots 2-8 are worth 1000,
+// then the cup drops 100 for every shot after the 8th. When it would be worth nothing, the hole is over for that player.
 let firstFinish=null;
 const holeScore=r=>r.p+(r.cup||0);
-// The round the cup starts draining after: the first frog-in, or the solo rival's shot 3.
-function cupStart(){return firstFinish!==null?firstFinish:(players.length>1?FREE_SHOTS:SOLO_RIVAL)}
 // Cup value for a frog-in on shot n. Any frog-in on shot 1 is a hole-in-one (1500 in all), even after someone else's.
-function cupValue(n){if(n>FREE_SHOTS)return 0;if(n===1)return HOLE_IN_ONE;return Math.max(0,CUP-CUP_DECAY*Math.max(0,n-cupStart()))}
+function cupValue(n){if(n===1)return HOLE_IN_ONE;return Math.max(0,CUP-CUP_DECAY*Math.max(0,n-FREE_SHOTS))}
 // Final order: most points; tie broken by fewest total shots; still level = shared win.
 function roundShots(p){return (p.card||[]).reduce((a,r)=>a+(r?r.s:0),0)}
 function standings(list){const r=list.map((p,i)=>({p,i,t:roundTotal(p),s:roundShots(p)})).sort((a,b)=>b.t-a.t||a.s-b.s);const w=r.filter(x=>x.t===r[0].t&&x.s===r[0].s);return {ranked:r,winners:w,tie:w.length>1}}
@@ -874,7 +871,7 @@ function updateHud(){
   const multi=players.length>1;
   $('who').classList.toggle('hidden',!multi);if(multi){$('who').textContent=p.cpu?`${p.name}'s turn`:'Your turn';$('who').style.color=SKINS[p.skin].dot}
   $('pips').classList.toggle('hidden',!TOTEMS_ON);$('pips').innerHTML=p.lit.map(l=>`<i class="${l?'on':''}"></i>`).join('');
-  $('cupv').textContent=p.done?(p.cup||0):cupValue(strokes+1);$('par').textContent=`/ ${FREE_SHOTS}`;
+  $('cupv').textContent=p.done?(p.cup||0):cupValue(strokes+1);$('par').textContent=strokes<FREE_SHOTS?`/ ${FREE_SHOTS}`:'shots';
   const L=levels[levelIndex],board=$('board');
   board.classList.toggle('hidden',!multi);
   if(multi)board.innerHTML=players.map((q,i)=>{const live=i===turnIdx?{s:strokes,p:points}:{s:q.strokes,p:q.points},tot=roundTotal(q)+live.p+(q.done?q.cup||0:0);return `<div class="${i===turnIdx?'now':''}${q.done?' done':''}"><i style="background:${SKINS[q.skin].dot}"></i>${q.name}<b>${tot}</b></div>`}).join('');
@@ -915,14 +912,13 @@ function shotEnded(){
   triggerCoconut();boostLanded();
   const p=active();(p.visits||(p.visits=[])).push({x:frog.x,y:frog.y});
   if(p.cpu&&p.expect){const now=navField(p.expect.goal)(frog.x,frog.y),was=navField(p.expect.goal)(p.expect.land.x,p.expect.land.y);if(now>was+450)(p.traps||(p.traps=[])).push(p.expect.land);p.expect=null}
-  if(!p.done&&strokes>=FREE_SHOTS){p.done=true;p.picked=true;p.cup=0;pointTags.push({x:frog.x,y:frog.y-30,life:1.6,label:'Out of shots · no cup'})}
-  else if(!p.done&&!p.cpu&&strokes===FREE_SHOTS-1)setTimeout(()=>toast('Last shot · frog in or lose the cup'),400);
-  else if(!p.done&&!p.cpu&&firstFinish===null&&players.length===1&&strokes===SOLO_RIVAL)setTimeout(()=>toast('Your rival frogged in · cup drops 100 a shot'),400);
+  if(!p.done&&cupValue(strokes+1)<=0){p.done=true;p.picked=true;p.cup=0;pointTags.push({x:frog.x,y:frog.y-30,life:1.6,label:'Cup is empty'})}
+  else if(!p.done&&!p.cpu&&strokes===FREE_SHOTS)setTimeout(()=>toast('Cup now drops 100 a shot'),400);
   turnWait=1.4;
 }
 function holedOut(){const p=active();p.done=true;p.cup=cupValue(strokes);
   pointTags.push({x:hole.x,y:hole.y-50,life:1.8,label:(strokes===1?'Hole in one! +':'Frog-in! +')+p.cup});
-  if(firstFinish===null){firstFinish=strokes;if(players.length>1&&players.some(q=>!q.done))setTimeout(()=>toast(`${p.cpu?p.name:'You'} frogged in · cup drops 100 a round`),300)}
+  if(firstFinish===null){firstFinish=strokes;if(players.length>1&&players.some(q=>!q.done))setTimeout(()=>toast(`${p.cpu?p.name:'You'} frogged in`),300)}
   stashPlayer(p);setTimeout(()=>{if(mode==='title')return;if(players.every(p=>p.done))holeFinished();else nextTurn()},1300)}
 function turnStep(dt){
   if(mode==='title'||!players.length)return;
@@ -1044,7 +1040,7 @@ function playHole(index){
   if(exploring&&mode!=='title')exploreButton.click();
   leaveTitle();closeScreens();loadHole(index);Object.assign(view,cameraTarget());
   clearTimeout(bannerTimer);const L=levels[index];
-  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${roundHoles.indexOf(L)+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`${FREE_SHOTS} shots · cup ${CUP}, −100 a `+(players.length>1?'round after the first frog-in':`shot after shot ${SOLO_RIVAL}`);
+  $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${roundHoles.indexOf(L)+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`Cup ${CUP} for ${FREE_SHOTS} shots, then −100 a shot`;
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
 }
 function showSetup(){
