@@ -504,12 +504,44 @@ function triggerMine(){
   const mine=mines.find(m=>m!==lastMine&&Math.hypot(frog.x-m.x,frog.y-m.y)<22);
   if(!mine)return false;
   lastMine=mine;haptic();awardPoints(30,'+30 mine',mine.x,mine.y);
-  const angle=Math.random()*Math.PI*2,distance=settings.mineDistance/view.s;
-  const duration=settings.mineAirTime;
+  // A big blast: higher, longer in the air and a bit farther than the player's mine settings alone.
+  const angle=Math.random()*Math.PI*2,distance=settings.mineDistance/view.s*1.5+70;
+  const duration=settings.mineAirTime*1.4;
+  explosions.push({x:mine.x,y:mine.y,at:clock,t:0,seed:Math.random()*99});
   eventFlight={kind:'mine',time:0,duration,vel:{x:Math.cos(angle)*distance/duration,y:Math.sin(angle)*distance/duration},height:0,spin:(Math.random()<.5?-1:1)*(Math.PI*3+Math.random()*Math.PI*2)/duration};
   shot=null;moving=true;hint.textContent='Boom!';
-  for(let i=0;i<18;i++){const a=i*Math.PI*2/18,s=45+Math.random()*100;particles.push({x:mine.x,y:mine.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45+Math.random()*.35,color:i%2?'#ffb353':'#ff6589'})}
+  for(let i=0;i<30;i++){const a=i*Math.PI*2/30,s=80+Math.random()*190;particles.push({x:mine.x,y:mine.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s*OVAL,life:.5+Math.random()*.5,color:i%3?'#ffb353':i%2?'#ff6589':'#fff1b8'})}
   return true;
+}
+// Mine / TNT explosions: a flash, a fireball that swells and fades into rising smoke, a shockwave ring
+// across the ground, a scorch mark and debris flung up and out. Purely visual; each lasts EXPLODE_T seconds.
+let explosions=[];const EXPLODE_T=1.6;
+function drawExplosions(){
+  if(!explosions.length)return;
+  explosions=explosions.filter(e=>(e.t=clock-e.at)<EXPLODE_T);
+  for(const e of explosions){const t=e.t,L=liftAt(e.x,e.y),r=rng(Math.floor(e.seed*1e4)+3);
+    ctx.save();ctx.translate(e.x,e.y-L);
+    // scorch + shockwave on the ground
+    ctx.save();ctx.scale(1,OVAL);
+    ctx.globalAlpha=Math.min(1,(EXPLODE_T-t)/.6)*.55;circle(0,0,38,'#1a0c04');
+    if(t<.5){const u=t/.5;ctx.globalAlpha=1-u;ctx.beginPath();ctx.arc(0,0,30+u*170,0,Math.PI*2);ctx.strokeStyle='#fff1b8';ctx.lineWidth=10*(1-u)+2;ctx.shadowColor='#ffb353';ctx.shadowBlur=18;ctx.stroke()}
+    ctx.restore();
+    // white flash
+    if(t<.14){ctx.globalAlpha=1-t/.14;circle(0,-20,110,'rgba(255,250,220,.9)',40)}
+    // fireball: swells fast, rises a little, cools from yellow to red to smoke
+    const fu=Math.min(1,t/.9);
+    for(let i=0;i<9;i++){const a=i/9*Math.PI*2+e.seed,d=(14+r()*22)*Math.min(1,t/.18),rise=-30-90*fu-r()*30*fu,R=(26+r()*20)*(t<.18?t/.18:1)*(1+.5*fu);
+      const x=Math.cos(a)*d,y=Math.sin(a)*d*.6+rise;
+      if(fu<1){ctx.globalAlpha=(1-fu)*.95;circle(x,y,R,fu<.3?'#ffe27a':fu<.6?'#ff8a2a':'#d8341e',18)}
+      // smoke takes over as the fire cools
+      ctx.globalAlpha=Math.max(0,Math.min(1,(t-.25)/.4))*Math.max(0,(EXPLODE_T-t)/(EXPLODE_T-.6))*.35;circle(x*1.1,y-40*fu-20*Math.max(0,t-.9),R*.95,'#9a8470')}
+    if(t<.35){ctx.globalAlpha=1-t/.35;circle(0,-30*fu-10,24+40*(t/.35),'#fff6dc',30)}
+    // debris: keg staves and rocks thrown up and out, falling back
+    for(let i=0;i<12;i++){const a=r()*Math.PI*2,sp=90+r()*170,up=180+r()*220,tt=Math.min(t,1.1),x=Math.cos(a)*sp*tt,y=Math.sin(a)*sp*tt*OVAL-(up*tt-260*tt*tt);
+      if(y>Math.sin(a)*sp*tt*OVAL+2)continue;
+      ctx.globalAlpha=Math.min(1,(1.1-t)*4);ctx.save();ctx.translate(x,Math.min(y,0));ctx.rotate(t*12*(i%2?1:-1)+i);ctx.fillStyle=i%3?'#7a4216':'#3a2a1a';ctx.fillRect(-4,-1.5,8,3);ctx.restore()}
+    ctx.restore()}
+  ctx.globalAlpha=1;
 }
 let drumAudio=null;
 function playDrum(){
@@ -649,7 +681,7 @@ function update(dt){
       // +10 for every full second up on the water.
       while(blast.secs<Math.floor(Math.min(blast.time,blast.hold+.35))){blast.secs++;awardPoints(10,'+10 geyser',frog.x,frog.y-liftShown-blast.height*settings.frogSize-30);const tg=pointTags[pointTags.length-1];if(tg)tg._l=1;SFX.coin(false)}
     }else
-    blast.height=(blast.kind==='hawk'?300:blast.kind==='pad'?45:blast.kind==='whirl'?120:blast.kind==='croc'?140:blast.kind==='mine'?230:blast.kind==='drum'?180:blast.kind==='net'?170:blast.kind==='snack'?50:blast.kind==='purple'?55:blast.kind==='climb'?60:150)*Math.sin(Math.PI*blast.time/blast.duration);
+    blast.height=(blast.kind==='hawk'?300:blast.kind==='pad'?45:blast.kind==='whirl'?120:blast.kind==='croc'?140:blast.kind==='mine'?360:blast.kind==='drum'?180:blast.kind==='net'?170:blast.kind==='snack'?50:blast.kind==='purple'?55:blast.kind==='climb'?60:150)*Math.sin(Math.PI*blast.time/blast.duration);
     if(blast.time>=blast.duration){
       eventFlight=null;
       if(blast.kind==='snack')SFX.buzzOff();flightBase=0;settleTerrain();
@@ -771,7 +803,7 @@ function reset(){
   if(typeof tgt!=='undefined'){tgt=null;tgtPhase='aim';tap=null}
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
   combo=0;frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
-  shot=null;swim=null;eventFlight=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];
+  shot=null;swim=null;eventFlight=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];explosions=[];
   Object.assign(view,cameraTarget());
   hint.textContent=exploring?'Drag to explore · pinch to zoom.':'Drag back anywhere, then release to jump.';
 }
@@ -1274,33 +1306,65 @@ function devilList(){const L=levels[levelIndex];return L._devils||(L._devils=(L.
 // They mostly hold their spot, just a small shuffle. They only grab a frog that lands in them during a shot;
 // one that drifts over a frog sitting between turns leaves it alone.
 function devilStep(){for(const d of devilList()){const t=clock*.45+d.ph;d.x=d.hx+Math.cos(t)*14+Math.sin(t*2.3)*5;d.y=d.hy+Math.sin(t*1.3)*9}}
-const DEVIL_LIFT=1.1,DEVIL_THROW=1.0,DEVIL_H=130;
+// The funnel is DEVIL_FUNNEL tall on screen. The frog is carried up inside it to the top (DEVIL_LIFT s),
+// pops out of the top (DEVIL_POP s), then is flung off (DEVIL_THROW s). Frog heights are scaled by frog
+// size when drawn, so heights here are divided by it to line up with the funnel.
+const DEVIL_LIFT=1.3,DEVIL_POP=.3,DEVIL_THROW=1.1,DEVIL_FUNNEL=150,DEVIL_POP_UP=55;
+const devilSway=(d,u)=>Math.sin(clock*4+u*5+d.ph)*u*14;
 function triggerDevil(){
   const d=devilList().find(d=>clock-d.hitAt>2.5&&Math.hypot(frog.x-d.x,frog.y-d.y)<44);if(!d)return false;
   d.hitAt=clock;SFX.whoosh();haptic();awardPoints(30,'dust devil');
-  eventFlight={kind:'devil',wait:0,time:0,duration:DEVIL_LIFT+DEVIL_THROW,vel:{x:0,y:0},height:0,spin:13,d,thrown:false};
+  eventFlight={kind:'devil',wait:0,time:0,duration:DEVIL_LIFT+DEVIL_POP+DEVIL_THROW,vel:{x:0,y:0},height:0,spin:13,d,thrown:false};
   shot=null;moving=true;hint.textContent='Dust devil!';return true;
 }
 function devilUpdate(b){
-  if(b.time<DEVIL_LIFT){const u=b.time/DEVIL_LIFT;frog.x+=(b.d.x-frog.x)*.2;frog.y+=(b.d.y-frog.y)*.2;b.vel={x:0,y:0};b.height=DEVIL_H*(1-(1-u)**2)}
+  const fs=settings.frogSize||.65,top=DEVIL_FUNNEL/fs,peak=(DEVIL_FUNNEL+DEVIL_POP_UP)/fs;
+  if(b.time<DEVIL_LIFT){const u=b.time/DEVIL_LIFT;frog.x+=(b.d.x-frog.x)*.2;frog.y+=(b.d.y-frog.y)*.2;b.vel={x:0,y:0};b.inside=true;b.height=top*(u<.5?2*u*u:1-2*(1-u)**2)}
+  else if(b.time<DEVIL_LIFT+DEVIL_POP){frog.x+=(b.d.x-frog.x)*.2;frog.y+=(b.d.y-frog.y)*.2;b.vel={x:0,y:0};b.inside=false;
+    if(!b.popped){b.popped=true;SFX.whoosh();haptic();const sw=devilSway(b.d,1);
+      for(let i=0;i<16;i++){const a=i/16*Math.PI*2;particles.push({x:b.d.x+sw,y:b.d.y,_l:1,vx:Math.cos(a)*(70+Math.random()*60),vy:Math.sin(a)*30-40-Math.random()*60,life:.5+Math.random()*.3,color:i%2?'#f3d9a6':'#d6a05a'})}
+      // the puff sits at the funnel mouth: lift it up there (these particles skip the usual ground lift)
+      for(let i=particles.length-16;i<particles.length;i++)particles[i].y-=DEVIL_FUNNEL+liftAt(b.d.x,b.d.y)}
+    const u=(b.time-DEVIL_LIFT)/DEVIL_POP;b.height=top+(peak-top)*(1-(1-u)**2)}
   else{if(!b.thrown){b.thrown=true;SFX.whoosh();const a=Math.random()*Math.PI*2,D=230+Math.random()*200;b.vel={x:Math.cos(a)*D/DEVIL_THROW,y:Math.sin(a)*D*OVAL/DEVIL_THROW};heading=a+Math.PI/2}
-    const u=(b.time-DEVIL_LIFT)/DEVIL_THROW;b.height=DEVIL_H*(1-u)+60*Math.sin(Math.PI*u)}
+    const u=(b.time-DEVIL_LIFT-DEVIL_POP)/DEVIL_THROW;b.height=peak*(1-u)*(1-u*.3)+40*Math.sin(Math.PI*u)}
 }
-function drawDevils(){
-  const r=viewRect(140);
-  for(const d of devilList()){if(!onScreen(r,d.x,d.y,140))continue;
-    onGround(d.x,d.y,()=>{ctx.save();ctx.translate(d.x,d.y);
-      groundPool(0,0,70,'rgba(255,214,140,.05)');
-      ctx.beginPath();ctx.ellipse(0,2,34,34*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(120,70,20,.25)';ctx.fill();
-      // a funnel of spinning dust rings, narrow at the ground and wide at the top, swaying as it goes
-      const H=150,N=11;
-      for(let i=0;i<N;i++){const u=i/(N-1),y=-u*H,w=10+u*34,sway=Math.sin(clock*4+u*5+d.ph)*u*14,spin=clock*9+i*.9;
-        ctx.beginPath();ctx.ellipse(sway,y,w,w*.32,0,0,Math.PI*2);ctx.fillStyle=`rgba(214,160,90,${.16+.1*(1-u)})`;ctx.fill();
+// While the frog is inside a funnel, it follows the funnel's sway and circles inside it.
+function devilFrogOffset(){const b=eventFlight;if(!b||b.kind!=='devil'||!b.inside||!frogIsActive())return 0;
+  const u=Math.min(1,(b.height||0)*(settings.frogSize||.65)/DEVIL_FUNNEL),w=10+u*34;return devilSway(b.d,u)+Math.cos(clock*9)*w*.3}
+// part: 0 whole funnel, 1 back half only (drawn before the frog), 2 front half only (drawn after it),
+// so a frog riding inside looks wrapped in the dust rather than pasted on top.
+function drawDevil(d,part){
+  onGround(d.x,d.y,()=>{ctx.save();ctx.translate(d.x,d.y);
+    // clip to the back (above each ring's centre line) or the front (below it) half of a ring
+    const half=(x,y,w,fn)=>{if(!part)return fn();ctx.save();ctx.beginPath();ctx.rect(x-w-6,part===1?y-w-6:y,2*w+12,w+6);ctx.clip();fn();ctx.restore()};
+    if(part!==2){groundPool(0,0,70,'rgba(255,214,140,.05)');
+      ctx.beginPath();ctx.ellipse(0,2,34,34*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(120,70,20,.25)';ctx.fill()}
+    // a funnel of spinning dust rings, narrow at the ground and wide at the top, swaying as it goes
+    const H=DEVIL_FUNNEL,N=11;
+    for(let i=0;i<N;i++){const u=i/(N-1),y=-u*H,w=10+u*34,sway=devilSway(d,u),spin=clock*9+i*.9;
+      if(part!==2){ctx.beginPath();ctx.ellipse(sway,y,w,w*.32,0,0,Math.PI*2);ctx.fillStyle=`rgba(214,160,90,${.16+.1*(1-u)})`;ctx.fill()}
+      // the front of the dust is a veil over the frog, thin enough to still see it
+      else{ctx.beginPath();ctx.ellipse(sway,y,w,w*.32,0,0,Math.PI);ctx.lineTo(sway-w,y-H/(N-1));ctx.lineTo(sway+w,y-H/(N-1));ctx.closePath();ctx.fillStyle='rgba(214,160,90,.07)';ctx.fill()}
+      half(sway,y,w,()=>{
         ctx.beginPath();ctx.ellipse(sway,y,w,w*.32,0,spin%(Math.PI*2),spin%(Math.PI*2)+Math.PI*.9);ctx.strokeStyle='rgba(255,236,200,.55)';ctx.lineWidth=2;ctx.stroke();
-        ctx.beginPath();ctx.ellipse(sway,y,w*.7,w*.22,0,spin*1.3%(Math.PI*2),spin*1.3%(Math.PI*2)+Math.PI*.6);ctx.strokeStyle='rgba(150,95,30,.45)';ctx.lineWidth=1.6;ctx.stroke()}
-      // grit and pebbles whirling round it
-      for(let k=0;k<9;k++){const u=((clock*.5+k/9)%1),a=clock*7+k*2.4,w=12+u*38,sway=Math.sin(clock*4+u*5+d.ph)*u*14;circle(sway+Math.cos(a)*w,-u*150+Math.sin(a)*w*.32,1.6+(k%3)*.6,k%2?'#8a5a24':'#f3d9a6')}
-      ctx.restore()})}
+        ctx.beginPath();ctx.ellipse(sway,y,w*.7,w*.22,0,spin*1.3%(Math.PI*2),spin*1.3%(Math.PI*2)+Math.PI*.6);ctx.strokeStyle='rgba(150,95,30,.45)';ctx.lineWidth=1.6;ctx.stroke()})}
+    // grit and pebbles whirling round it: the ones on the near side go in front
+    for(let k=0;k<9;k++){const u=((clock*.5+k/9)%1),a=clock*7+k*2.4,w=12+u*38,sway=devilSway(d,u),nearSide=Math.sin(a)>0;
+      if(part&&(part===2)!==nearSide)continue;circle(sway+Math.cos(a)*w,-u*H+Math.sin(a)*w*.32,1.6+(k%3)*.6,k%2?'#8a5a24':'#f3d9a6')}
+    ctx.restore()});
+}
+const devilHolding=()=>{const b=eventFlight;return b&&b.kind==='devil'&&b.inside?b.d:null};
+function drawDevils(){
+  const r=viewRect(140),held=devilHolding();
+  for(const d of devilList()){if(!onScreen(r,d.x,d.y,140))continue;
+    // a devil standing in front of the frog is drawn after it (drawDevilFront)
+    if(d===held)drawDevil(d,1);else if(!(d.y>frog.y&&!eventFlight?.height))drawDevil(d,0)}
+}
+function drawDevilFront(){
+  const r=viewRect(140),held=devilHolding();
+  for(const d of devilList()){if(!onScreen(r,d.x,d.y,140))continue;
+    if(d===held)drawDevil(d,2);else if(d.y>frog.y&&!eventFlight?.height)drawDevil(d,0)}
 }
 let lastShroom=null;
 function triggerShroom(){
@@ -1565,7 +1629,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-07 · 38';
+const BUILD='2026-12-07 · 39';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2567,7 +2631,9 @@ function drawPalms(front){
     const it=u.it;
     if(!onScreen(r,it.x,it.y,it.type==='palm'?220:70))continue;
     if(far&&(it.type==='leaf'||it.type==='shroom'||it.type==='blades'))continue;
-    const inFront=u.k>frog.y&&(!high||it.type==='palm');
+    // Small plants (cacti, shrubs) only cover the frog when it is well behind them: a frog standing at
+    // or just behind a plant's base is drawn over it, so it never looks swallowed by a cactus.
+    const inFront=u.k>frog.y+(it.type==='palm'?0:24)&&(!high||it.type==='palm');
     if(inFront!==front)continue;
     drawIslandItem(it,u.isl,fade);
   }
@@ -3090,8 +3156,8 @@ let drawingOther=false;const frogIsActive=()=>!drawingOther;
 function drawFrogBody(){
   const h=eventFlight?.height||shot?.height||0;ctx.save();ctx.translate(frog.x,frog.y);const dip=won?Math.max(0,Math.min(1,(winTime-.2)/.55)):0;const wm=whirlTrip?.phase==='in'?1-.85*Math.min(1,whirlTrip.t/1.6):1;ctx.scale(settings.frogSize*(1-dip)*wm,settings.frogSize*(1-dip)*wm);ctx.translate(-frog.x,-frog.y);
   const sh=Math.max(.35,1-h/260);ctx.beginPath();ctx.ellipse(frog.x+2,frog.y+4,11*sh,11*sh*OVAL,0,0,Math.PI*2);ctx.fillStyle=`rgba(4,2,12,${.6*sh+.15})`;ctx.fill();
-  ctx.save();ctx.translate(frog.x,frog.y-h+dip*12);
-  if(h>0){const g=1+h/240;ctx.scale(g,g)}
+  ctx.save();ctx.translate(frog.x+devilFrogOffset()/settings.frogSize,frog.y-h+dip*12);
+  if(h>0){const g=eventFlight?.kind==='devil'?1+Math.min(h,90)/240:1+h/240;ctx.scale(g,g)}
   if(pendingLaunch){const u=1-pendingLaunch.t/LAUNCH_BEAT;let sx=1,sy=1;
     if(u<.25){}else if(u<.85){const a=(u-.25)/.6,e=1-(1-a)**3;sx=1+.22*e;sy=1-.32*e;ctx.translate(Math.sin(clock*40)*.6*e,0)}else{const a=(u-.85)/.15;sx=1.22-.36*a;sy=.68+.5*a}
     ctx.translate(0,8);ctx.scale(sx,sy);ctx.translate(0,-8)}
@@ -3189,7 +3255,7 @@ function drawPointers(){
   }
 }
 function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawGeyserColumn();drawFrog();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawGeyserColumn();drawFrog();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 // Testing: wipe progress (frogs, unlocks, saved round, best scores, map spot) but keep settings. Tap twice to confirm.
 {const b=document.getElementById('reset-progress');let armed=0;if(b)b.addEventListener('click',()=>{
   if(Date.now()-armed>3000){armed=Date.now();b.textContent='Tap again to reset everything';return}

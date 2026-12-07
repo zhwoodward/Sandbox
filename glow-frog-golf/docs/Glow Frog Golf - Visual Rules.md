@@ -198,3 +198,6 @@ Rules:
   | Planting beds | Sparse scrub |
 - **Not in the desert:** bounce mushrooms, purple mushroom rings or geysers.
 - **Desert-only:** dust devils, which drift around a spot, lift the frog and fling it in a random direction.
+- **Dust devil ride:** the frog is drawn inside the funnel (back half of the dust behind it, front half over it), rides up to the very top, pops out of the mouth with a puff of dust, then is flung.
+- **Mine / TNT blast:** a white flash, a ground shockwave ring, a fireball that cools from yellow to red into light smoke, flying debris and a scorch mark. The frog is blasted higher, longer and farther than other launchers.
+- **Frog vs. plants:** small plants (cacti, shrubs) only cover the frog when it is well behind them; a frog at or just behind a plant's base is drawn in front, so it is never hidden in a cactus.
