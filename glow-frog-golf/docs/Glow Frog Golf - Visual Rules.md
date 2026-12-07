@@ -201,3 +201,4 @@ Rules:
 - **Dust devil ride:** the frog is drawn inside the funnel (back half of the dust behind it, front half over it), rides up to the very top, pops out of the mouth with a puff of dust, then is flung.
 - **Mine / TNT blast:** a white flash, a ground shockwave ring, a fireball that cools from yellow to red into light smoke, flying debris and a scorch mark. The frog is blasted higher, longer and farther than other launchers.
 - **Frog vs. plants:** small plants (cacti, shrubs) only cover the frog when it is well behind them; a frog at or just behind a plant's base is drawn in front, so it is never hidden in a cactus.
+- **Desert-only:** the Gila Monster Slide (a beaded pink-orange and black Gila lying with its chin on a boulder, a cream chute with glowing amber rails down its back), and scorpions, which glow cyan under the UV moon the way real scorpions do under blacklight.

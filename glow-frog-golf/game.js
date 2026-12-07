@@ -186,6 +186,7 @@ const levels=[
           {r:17,points:[[880,3380]],n:3},{r:15,points:[[1550,2050]],n:2},{r:18,points:[[640,1880]],n:1},{r:15,points:[[1250,1500]],n:3},{r:14,points:[[1700,3500]],n:2}],
    drums:[{x:1320,y:3320,angle:-1.9}],nets:[{x:1240,y:2700,r:34}],snakes:[{x:520,y:1250,rx:70,ry:48}],
    devils:[[1000,2450],[1200,1150]],
+   gilas:[{x:1665,y:2455,tx:1488,ty:2400}],scorpions:[{x:930,y:1300,angle:2.2},{x:1000,y:3430,angle:-1.2}],
    puddles:[],mines:[{x:1080,y:2120},{x:560,y:2700},{x:1330,y:930}],leaves:[{x:560,y:1700,angle:-1.2}],hawks:[],whirls:[],crocs:[],beds:[],barriers:[]},
 ];
 // ===== World map: the start screen is a small ocean with one island per world =====
@@ -474,7 +475,7 @@ function simulate(v,duration,trace=false){simulating=true;try{return simulateRun
 function simulateRun(v,duration,trace){let p={...frog},vel={x:v.x,y:v.y},points=[{...p}];const dt=1/90,n=Math.ceil(duration/dt);for(let i=0;i<n;i++){p.x+=vel.x*dt;p.y+=vel.y*dt;collision(p,vel);if(trace&&i%4===0)points.push({...p})}points.push({...p});return{p,vel,points}}
 let combo=0;
 const CHAIN_MAX=5;
-const SOUND_FOR={drum:'drum',leaf:'whoosh',net:'boing',mine:'boom',snake:'hiss',boing:'boing',ouch:'ouch',hawk:'whoosh',whirlpool:'suck',croc:'snap',pad:'boing',orb:'pop',bug:'pop',coconut:'crack',stroke:'paddle'};
+const SOUND_FOR={drum:'drum',leaf:'whoosh',net:'boing',mine:'boom',snake:'hiss',boing:'boing',ouch:'ouch',hawk:'whoosh',whirlpool:'suck',croc:'snap','gila slide':'whoosh',scorpion:'snap',pad:'boing',orb:'pop',bug:'pop',coconut:'crack',stroke:'paddle'};
 function encounterSound(label){const k=Object.keys(SOUND_FOR).find(k=>(label||'').includes(k));if(!k)return;const n=SOUND_FOR[k];if(n==='boing')SFX.boing(k==='boing');else if(n==='pop')SFX.pop(k==='bug'?0:2);else SFX[n]()}
 function awardPoints(amount,label,x=frog.x,y=frog.y){
   if(mode==='map')return;
@@ -633,7 +634,7 @@ function triggerSand(){
 let pendingLaunch=null;const LAUNCH_BEAT=1.1;
 function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;if(mode==='map'&&!override){const l=Math.hypot(v.x,v.y)||1;mapAim={ux:v.x/l,uy:v.y/l,r:maxRange()*.6}}pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;if(mode!=='map')cineHold=1}
 function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
-function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed,boost:useBoost()};hint.textContent='Hop, hop, hop…';}
+function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed,boost:useBoost()};hint.textContent='Hop, hop, hop…';}
 // While aiming, the frog turns to face where it's aimed (slingshot tongue, target, or the computer's pick), spinning
 // smoothly the short way round rather than snapping.
 let faceAngle=0;
@@ -669,7 +670,7 @@ function update(dt){
     }
   }else if(eventFlight){
     const blast=eventFlight;
-    if(blast.wait>0){blast.wait=Math.max(0,blast.wait-dt)}else{
+    if(blast.wait>0){blast.wait=Math.max(0,blast.wait-dt);if(blast.kind==='scorp')scorpHold(blast)}else{
     const steps=Math.max(1,Math.ceil(dt*100)),step=dt/steps;
     for(let i=0;i<steps;i++){
       frog.x+=blast.vel.x*step;frog.y+=blast.vel.y*step;
@@ -677,6 +678,7 @@ function update(dt){
     }
     blast.time=Math.min(blast.duration,blast.time+dt);
     if(blast.kind==='devil')devilUpdate(blast);
+    else if(blast.kind==='gila')gilaUpdate(blast);
     else if(blast.kind==='geyser'){blast.height=geyserHeight(blast);if(!blast.tossT&&blast.time>=blast.duration-GEYSER_FALL)geyserToss(blast);
       // +10 for every full second up on the water.
       while(blast.secs<Math.floor(Math.min(blast.time,blast.hold+.35))){blast.secs++;awardPoints(10,'+10 geyser',frog.x,frog.y-liftShown-blast.height*settings.frogSize-30);const tg=pointTags[pointTags.length-1];if(tg)tg._l=1;SFX.coin(false)}
@@ -690,7 +692,7 @@ function update(dt){
         const landingWater=waterAt(frog);
         if(landingWater<0)SFX.land(sandAt(frog)>=0,1);
         if(landingWater>=0)landOnWater(blast.vel,landingWater);
-        else if(!triggerSand()&&!triggerThorns()&&!triggerGeyser()&&!triggerDevil()&&!triggerPurple()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
+        else if(!triggerSand()&&!triggerThorns()&&!triggerGeyser()&&!triggerDevil()&&!triggerGila()&&!triggerScorpion()&&!triggerPurple()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
       }
     }
     }
@@ -761,7 +763,7 @@ function update(dt){
           const landingWater=waterAt(frog);
           if(landingWater<0)SFX.land(sandAt(frog)>=0,hop);
           if(landingWater>=0)landOnWater(shot.vel,landingWater);
-          else if(triggerSand()||triggerThorns()||triggerGeyser()||triggerDevil()||triggerPurple()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
+          else if(triggerSand()||triggerThorns()||triggerGeyser()||triggerDevil()||triggerGila()||triggerScorpion()||triggerPurple()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
             // A course event replaces this hop before ordinary bounce resolution.
           }else{
           for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:hop===0?'#b6ff3b':'#ff4fa8'});
@@ -803,7 +805,7 @@ function reset(){
   if(typeof tgt!=='undefined'){tgt=null;tgtPhase='aim';tap=null}
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
   combo=0;frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
-  shot=null;swim=null;eventFlight=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];explosions=[];
+  shot=null;swim=null;eventFlight=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];explosions=[];
   Object.assign(view,cameraTarget());
   hint.textContent=exploring?'Drag to explore · pinch to zoom.':'Drag back anywhere, then release to jump.';
 }
@@ -939,7 +941,7 @@ function stashPlayer(p){p.frog={...frog};p.heading=heading;p.strokes=strokes;p.p
 function loadPlayer(i){
   turnIdx=i;const p=players[i];
   frog={...p.frog};heading=p.heading||0;strokes=p.strokes;points=p.points;combo=0;
-  shot=null;swim=null;eventFlight=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
+  shot=null;swim=null;eventFlight=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
   tgt=null;tgtPhase='aim';tap=null;cpu=null;cpuAim=null;wasMoving=false;lastSeen=null;pendingLaunch=null;
   strokesEl.textContent=strokes;$('points').textContent=points;setSkin(p.skin);updateHud();
 }
@@ -1629,7 +1631,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-07 · 39';
+const BUILD='2026-12-07 · 40';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2683,7 +2685,7 @@ function drawPalm(H,lean,seed,fade=1){
   ctx.restore();
 }
 // ===== Water and sky events: croc logs, whirlpool pairs, lily-pad hopping, hawk drops =====
-let lastHawk=null,padTrail=[],whirlTrip=null,lastCroc=null,lastWhirl=null;
+let lastHawk=null,padTrail=[],whirlTrip=null,lastCroc=null,lastWhirl=null,lastGila=null,lastScorp=null;
 // Landing in water: a croc snaps you back, a whirlpool sends you to its twin, a lily pad starts a hop chain;
 // otherwise the frog swims.
 function tryCroc(dx0,dy0){
@@ -2777,6 +2779,129 @@ function drawCrocs(){
     circle(16,-8,3.6,PAL.yellow);circle(16,8,3.6,PAL.yellow);circle(16,-8,1.4,'#000');circle(16,8,1.4,'#000');
     ctx.restore();
   }
+}
+// ===== Desert critters: the Gila Monster Slide and scorpions =====
+// Gila Monster Slide (desert): a big beaded lizard lying with its chin on a boulder; its back is a playground
+// slide running from the head (top) down to the tail. Land anywhere on it and the frog rides the rest of the
+// way down, scoring by how far it slid, then pops off the tail. Level data: gilas:[{x,y,tx,ty}] (head, tail).
+const GILA_H=64,GILA_W=34;
+function gilaGeom(g){if(g._geo)return g._geo;const dx=g.tx-g.x,dy=g.ty-g.y,len=Math.hypot(dx,dy),d={x:dx/len,y:dy/len};return g._geo={len,d,n:{x:-d.y,y:d.x}}}
+const gilaLift=u=>GILA_H*Math.pow(Math.max(0,1-u),1.25)+5;
+function triggerGila(){
+  const gs=levels[levelIndex].gilas||[];
+  for(const g of gs){if(g===lastGila)continue;const {len,d}=gilaGeom(g),dx=frog.x-g.x,dy=frog.y-g.y,along=dx*d.x+dy*d.y,side=Math.abs(-dx*d.y+dy*d.x);
+    if(along<-40||along>len||side>GILA_W+4*settings.frogSize||(along<0&&Math.hypot(dx,dy)>40))continue;
+    const s=Math.max(0,along/len),dist=(1-s)*len,pts=30+10*Math.round(dist/45);
+    lastGila=g;g.hitAt=clock;haptic();awardPoints(pts,`+${pts} gila slide`,g.x+d.x*len*s,g.y+d.y*len*s-gilaLift(s)-20);
+    const climb=.18,ride=.35+.9*(1-s),off=.42;
+    eventFlight={kind:'gila',wait:0,time:0,duration:climb+ride+off,vel:{x:0,y:0},height:0,spin:0,g,s,climb,ride,off,from:{x:frog.x,y:frog.y},h0:shot?.height||0};
+    heading=Math.atan2(d.y,d.x)+Math.PI/2;shot=null;moving=true;hint.textContent='Wheee! Gila slide!';return true}
+  return false;
+}
+function gilaUpdate(b){
+  const g=b.g,{len,d}=gilaGeom(g),t=b.time;
+  heading=Math.atan2(d.y,d.x)+Math.PI/2;
+  if(t<b.climb){const k=t/b.climb,u=b.s,px=g.x+d.x*len*u,py=g.y+d.y*len*u;frog.x=b.from.x+(px-b.from.x)*k;frog.y=b.from.y+(py-b.from.y)*k;b.vel={x:0,y:0};b.height=gilaLift(u)*k}
+  else if(t<b.climb+b.ride){const k=(t-b.climb)/b.ride,u=b.s+(1-b.s)*k*k;frog.x=g.x+d.x*len*u;frog.y=g.y+d.y*len*u;b.vel={x:0,y:0};b.height=gilaLift(u);g.rideAt=clock;
+    if(Math.random()<.5)particles.push({x:frog.x-d.x*10,y:frog.y-d.y*10-b.height,vx:(Math.random()-.5)*30,vy:-20-Math.random()*20,life:.3,color:Math.random()<.5?'#ffe9a8':'#ff9a6a'})}
+  else{if(!b.popped){b.popped=true;SFX.boing(false);frog.x=g.tx;frog.y=g.ty;const sp=65/b.off;b.vel={x:d.x*sp,y:d.y*sp}}
+    const k=(t-b.climb-b.ride)/b.off;b.height=gilaLift(1)*(1-k)+46*Math.sin(Math.PI*k)}
+}
+function drawGilas(){
+  const gs=levels[levelIndex].gilas;if(!gs||!gs.length)return;const r=viewRect(200);
+  for(const g of gs){if(!onScreen(r,g.x,g.y,300)&&!onScreen(r,g.tx,g.ty,300))continue;onGround(g.x,g.y,()=>drawGila(g))}
+}
+function drawGila(g){
+  const {len,d,n}=gilaGeom(g),P=(u,v,h=0)=>({x:g.x+d.x*len*u+n.x*v,y:g.y+d.y*len*u+n.y*v*.85-h}),hitT=clock-(g.hitAt??-9);
+  const W=u=>u<0?GILA_W*.8:u<.75?GILA_W*(1-.12*u):GILA_W*.91*Math.max(.12,(1.18-u)/.43);
+  const N=26,us=[...Array(N+1)].map((_,i)=>-.08+1.26*i/N),lift=u=>u<1?gilaLift(u):Math.max(1,5-(u-1)*20);
+  const poly=(v0,v1,hOff=0)=>{ctx.beginPath();us.forEach((u,i)=>{const p=P(u,W(u)*v0,lift(u)+hOff);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)});[...us].reverse().forEach(u=>{const p=P(u,W(u)*v1,lift(u)+hOff);ctx.lineTo(p.x,p.y)});ctx.closePath()};
+  groundPool(g.x+d.x*len*.5,g.y+d.y*len*.5,len*.75,'rgba(255,120,90,.035)');
+  // shadow on the sand
+  ctx.beginPath();us.forEach((u,i)=>{const p=P(u,-W(u)*1.15);i?ctx.lineTo(p.x+6,p.y+5):ctx.moveTo(p.x+6,p.y+5)});[...us].reverse().forEach(u=>{const p=P(u,W(u)*1.15);ctx.lineTo(p.x+6,p.y+5)});ctx.closePath();ctx.fillStyle='rgba(60,25,5,.3)';ctx.fill();
+  // the boulder the head rests on
+  const R=P(-.17,0);ctx.save();ctx.translate(R.x,R.y);
+  const lump=(cx,cy,rx,ry,col)=>{ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()};
+  lump(4,-14,48,26,'#7a4a22');lump(-14,-30,34,30,'#8e5a2c');lump(16,-36,34,30,'#8e5a2c');lump(0,-GILA_H+10,40,20,'#b47c44');lump(-8,-GILA_H+6,22,11,'#c99258');
+  ctx.beginPath();ctx.moveTo(-36,-22);ctx.quadraticCurveTo(-14,-30,4,-18);ctx.moveTo(20,-28);ctx.quadraticCurveTo(32,-22,42,-30);ctx.strokeStyle='rgba(60,30,8,.5)';ctx.lineWidth=2;ctx.stroke();
+  uvRim(()=>{ctx.beginPath();ctx.ellipse(0,-GILA_H+10,40,20,0,Math.PI*1.05,Math.PI*1.95)},'#ffb347',1.4);ctx.restore();
+  // legs: splayed out to the sides, toes on the ground
+  for(const [u,f] of [[.1,1],[.62,-1]])for(const s of [-1,1]){const a=P(u,W(u)*s*.75,lift(u)*.6),k=P(u+.05*f,W(u)*s*1.5),m=P(u+.02*f,W(u)*s*1.45,lift(u)*.4);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(m.x,m.y,k.x,k.y);ctx.strokeStyle='#24141c';ctx.lineWidth=15;ctx.lineCap='round';ctx.stroke();ctx.strokeStyle='#ff8a62';ctx.lineWidth=6;ctx.setLineDash([4,6]);ctx.stroke();ctx.setLineDash([]);
+    for(let t=-1;t<=1;t++)circle(k.x+d.x*7*f+n.x*s*t*5,k.y+d.y*7*f+n.y*s*t*4,3.2,'#ff9a72')}
+  // body: a thick side wall, then the beaded back in pink-orange and black bands
+  poly(-1,1,-9);ctx.fillStyle='#24141c';ctx.fill();
+  poly(-1,1);ctx.fillStyle='#ff8a62';ctx.shadowColor='#ff6a4a';ctx.shadowBlur=DIM?0:10;ctx.fill();ctx.shadowBlur=0;
+  ctx.save();poly(-1,1);ctx.clip();
+  for(let i=0;i<12;i++){const u0=-.04+i*.098+(i%2)*.02,u1=u0+.045;ctx.beginPath();const a=P(u0,-W(u0)*1.1,lift(u0)),b=P(u1,-W(u1)*1.1,lift(u1)),c=P(u1+.02,W(u1)*1.1,lift(u1)),e=P(u0+.03,W(u0)*1.1,lift(u0));ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.lineTo(e.x,e.y);ctx.closePath();ctx.fillStyle='#24141c';ctx.fill()}
+  const rr=rng(Math.round(g.x*7+g.y));for(let i=0;i<70;i++){const u=-.06+rr()*1.2,v=(rr()*2-1)*.9,p=P(u,W(u)*v,lift(u));circle(p.x,p.y,1.3+rr()*1.4,rr()<.5?'#ffc39a':'#3a2230')}
+  ctx.restore();
+  // the slide down its back: a cream chute with glowing rails
+  ctx.beginPath();for(let i=0;i<=N;i++){const u=.02+.98*i/N,p=P(u,-W(u)*.52,lift(u)+2);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}for(let i=N;i>=0;i--){const u=.02+.98*i/N,p=P(u,W(u)*.52,lift(u)+2);ctx.lineTo(p.x,p.y)}ctx.closePath();
+  const ride=Math.max(0,1-(clock-(g.rideAt??-9))/.4);ctx.fillStyle='#ffe7a6';ctx.shadowColor='#ffd36a';ctx.shadowBlur=DIM?0:8+10*ride;ctx.fill();ctx.shadowBlur=0;
+  ctx.beginPath();for(let i=0;i<=N;i++){const u=.06+.9*i/N,p=P(u,-W(u)*.1,lift(u)+2.5);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;ctx.stroke();
+  for(const s of [-1,1])uvRim(()=>{ctx.beginPath();for(let i=0;i<=N;i++){const u=.02+.98*i/N,p=P(u,W(u)*.55*s,lift(u)+5);i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)}},'#ffb347',2.2);
+  // the head, resting on the boulder at the top of the slide
+  const hb=P(-.02,0,GILA_H+4),ht=P(-.2,0,GILA_H+2),ang=Math.atan2(ht.y-hb.y,ht.x-hb.x),bob=Math.sin(clock*1.6)*1.2;
+  ctx.save();ctx.translate((hb.x+ht.x)/2,(hb.y+ht.y)/2+bob);ctx.rotate(ang);const hl=Math.hypot(ht.x-hb.x,ht.y-hb.y)/2+18;
+  ctx.beginPath();ctx.ellipse(-hl*.2,0,hl*.85,24,0,0,Math.PI*2);ctx.ellipse(hl*.35,0,hl*.65,19,0,0,Math.PI*2);ctx.fillStyle='#24141c';ctx.fill();
+  ctx.beginPath();ctx.ellipse(-hl*.35,0,hl*.55,16,0,0,Math.PI*2);ctx.fillStyle='#ff8a62';ctx.fill();ctx.beginPath();ctx.ellipse(hl*.4,0,hl*.5,13,0,0,Math.PI*2);ctx.fillStyle='#ff9f7a';ctx.globalAlpha=.55;ctx.fill();ctx.globalAlpha=1;
+  for(const [x,y] of [[-14,-5],[-6,6],[2,-7],[-20,4]])circle(x,y,2.2,'#ffc39a');
+  for(const s of [-1,1]){circle(hl*.25,s*15,5,'#ffd36a',DIM?0:6);circle(hl*.29,s*15,2.4,'#000')}
+  const tg=(clock*1.3+g.x)%2.2<.35||hitT<.6;if(tg){ctx.beginPath();ctx.moveTo(hl+8,0);ctx.lineTo(hl+22,0);ctx.lineTo(hl+28,-5);ctx.moveTo(hl+22,0);ctx.lineTo(hl+28,5);ctx.strokeStyle=PAL.pink;ctx.lineWidth=2;ctx.stroke()}
+  ctx.restore();
+  // a little glowing sign so it reads as a ride
+  if(hitT<1.2){const p=P(.5,0,lift(.5)+40);ctx.globalAlpha=Math.max(0,1-hitT/1.2);ctx.font='900 16px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe7a6';ctx.fillText('WHEE!',p.x,p.y-hitT*20);ctx.globalAlpha=1}
+}
+// Scorpions (desert): glow cyan under the UV moon, like real ones. Land on one and it pinches the frog in its
+// claws, shakes it, and flings it away (like the croc). Level data: scorpions:[{x,y,angle}] (angle in world radians).
+function scorpList(){return levels[levelIndex].scorpions||[]}
+function triggerScorpion(){
+  const s=scorpList().find(s=>s!==lastScorp&&Math.hypot(frog.x-s.x,frog.y-s.y)<34+6*settings.frogSize);if(!s)return false;
+  lastScorp=s;s.hitAt=clock;haptic(true);awardPoints(30,'+30 scorpion',s.x,s.y-30);
+  // it turns to face the frog and grabs it in its claws
+  const away=Math.atan2(frog.y-s.y,frog.x-s.x)||s.angle||0;s.face=away;
+  const grip={x:s.x+Math.cos(away)*30,y:s.y+Math.sin(away)*30*OVAL},dur=.85,dist=320;
+  eventFlight={kind:'scorp',wait:.5,time:0,duration:dur,vel:{x:Math.cos(away)*dist/dur,y:Math.sin(away)*dist/dur},height:0,spin:(Math.random()<.5?-1:1)*Math.PI*4/dur,grip,from:{x:frog.x,y:frog.y},s};
+  heading=away+Math.PI/2;shot=null;moving=true;hint.textContent='Pinched!';return true;
+}
+// While pinched (the eventFlight wait), hold the frog in the claws.
+function scorpHold(b){const k=Math.min(1,(.5-b.wait)/.12);frog.x=b.from.x+(b.grip.x-b.from.x)*k;frog.y=b.from.y+(b.grip.y-b.from.y)*k;if(b.wait<.05&&!b.flung){b.flung=true;SFX.whoosh();b.s.flingAt=clock}}
+function drawScorpions(){
+  const L=scorpList();if(!L.length)return;const r=viewRect(120);
+  for(const s of L){if(!onScreen(r,s.x,s.y,120))continue;onGround(s.x,s.y,()=>drawScorpion(s))}
+}
+function drawScorpion(s){
+  const t=clock-(s.hitAt??-9),grab=t<.55,fling=clock-(s.flingAt??-9)<.3;
+  const face=s.face!==undefined&&t<4?s.face:s.angle||0,ang=Math.atan2(Math.sin(face)/OVAL,Math.cos(face));
+  const sway=Math.sin(clock*1.7+s.x)*.06,CY='#4fffe9',BODY='#0e2a2e';
+  ctx.save();ctx.translate(s.x,s.y);
+  groundPool(0,0,60,'rgba(79,255,233,.05)');
+  ctx.beginPath();ctx.ellipse(3,4,30,30*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(30,12,2,.35)';ctx.fill();
+  ctx.save();ctx.scale(1,OVAL);ctx.rotate(ang+sway);
+  // legs: four on each side, twitching
+  for(const side of [-1,1])for(let i=0;i<4;i++){const x=6-i*7,tw=Math.sin(clock*(grab?30:3)+i*1.7+side)*2;ctx.beginPath();ctx.moveTo(x,side*6);ctx.quadraticCurveTo(x+2,side*20,x-4+tw,side*26);ctx.strokeStyle=BODY;ctx.lineWidth=3.2;ctx.lineCap='round';ctx.stroke();ctx.strokeStyle=CY;ctx.lineWidth=1;ctx.globalAlpha=.7;ctx.stroke();ctx.globalAlpha=1}
+  // claws: open wide while waiting, snapped shut on a grab
+  const open=grab?.05:.35+.25*Math.sin(clock*2.2+s.y);
+  for(const side of [-1,1]){ctx.save();ctx.translate(10,side*6);ctx.rotate(side*(.5-(grab?.25:0)));
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(13,side*4);ctx.strokeStyle=BODY;ctx.lineWidth=4;ctx.stroke();uvRim(()=>{ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(13,side*4)},CY,1);
+    ctx.translate(13,side*4);ctx.rotate(-side*.5);
+    ctx.beginPath();ctx.ellipse(5,0,7,4.5,0,0,Math.PI*2);ctx.fillStyle=BODY;ctx.fill();uvRim(()=>{ctx.beginPath();ctx.ellipse(5,0,7,4.5,0,0,Math.PI*2)},CY,1.2);
+    for(const j of [-1,1]){ctx.save();ctx.translate(10,j*1.5);ctx.rotate(j*open);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(6,j*2,10,0);ctx.strokeStyle=CY;ctx.lineWidth=2.4;ctx.stroke();ctx.restore()}
+    ctx.restore()}
+  // body: head plate and a segmented back
+  ctx.beginPath();ctx.ellipse(6,0,8,7.5,0,0,Math.PI*2);ctx.fillStyle=BODY;ctx.fill();uvRim(()=>{ctx.beginPath();ctx.ellipse(6,0,8,7.5,0,0,Math.PI*2)},CY,1.3);
+  for(let i=0;i<4;i++){ctx.beginPath();ctx.ellipse(-3-i*5.5,0,5,8-i*.6,0,0,Math.PI*2);ctx.fillStyle=BODY;ctx.fill();uvRim(()=>{ctx.beginPath();ctx.ellipse(-3-i*5.5,0,5,8-i*.6,0,-1.2,1.2)},CY,1)}
+  circle(11,-2.5,1.4,'#ffffff');circle(11,2.5,1.4,'#ffffff');
+  ctx.restore();
+  // tail: rises from the back and curls up over the body, stinger glowing
+  const b0={x:Math.cos(ang+sway)*-24,y:Math.sin(ang+sway)*-24*OVAL},dx=Math.cos(ang),dy=Math.sin(ang)*OVAL,strike=fling?1:grab?.6:.15+.1*Math.sin(clock*2+s.x);
+  const R=15,cx=b0.x,cy=b0.y-R,segs=7,th1=Math.PI*(.78+.22*strike);let px=b0.x,py=b0.y;
+  for(let i=1;i<=segs;i++){const th=-Math.PI/2+(th1+Math.PI/2)*i/segs,rr=R*(1-.12*i/segs),nx=cx-dx*Math.cos(th)*rr,ny=cy-Math.sin(th)*rr*1.15-dy*Math.cos(th)*rr;
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(nx,ny);ctx.strokeStyle=BODY;ctx.lineWidth=7-i*.5;ctx.lineCap='round';ctx.stroke();circle(nx,ny,4-i*.3,BODY);uvRim(()=>{ctx.beginPath();ctx.arc(nx,ny,4-i*.3,Math.PI*1.1,Math.PI*1.9)},CY,1);px=nx;py=ny}
+  ctx.beginPath();ctx.moveTo(px,py);ctx.quadraticCurveTo(px+dx*10,py-6,px+dx*12,py+3);ctx.strokeStyle=CY;ctx.lineWidth=2.2;ctx.shadowColor=CY;ctx.shadowBlur=DIM?0:10;ctx.stroke();ctx.shadowBlur=0;
+  circle(px,py,3.4,'#b6fff4',DIM?0:10);
+  ctx.restore();
 }
 // Fine grain over the whole scene, like printed illustration.
 let grainPattern=null;
@@ -3162,7 +3287,7 @@ function drawFrogBody(){
     if(u<.25){}else if(u<.85){const a=(u-.25)/.6,e=1-(1-a)**3;sx=1+.22*e;sy=1-.32*e;ctx.translate(Math.sin(clock*40)*.6*e,0)}else{const a=(u-.85)/.15;sx=1.22-.36*a;sy=.68+.5*a}
     ctx.translate(0,8);ctx.scale(sx,sy);ctx.translate(0,-8)}
   const angle=frogIsActive()&&!moving?faceAngle:heading;
-  const dz=dizzyNow()&&!moving&&frogIsActive()?Math.sin(clock*3)*.14:0;ctx.rotate(angle+dz+(eventFlight?eventFlight.spin*(eventFlight.time-(eventFlight.tossT||0)):0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0||(eventFlight.kind==='geyser'&&eventFlight.time>.3&&eventFlight.time<eventFlight.duration-.4)?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
+  const dz=dizzyNow()&&!moving&&frogIsActive()?Math.sin(clock*3)*.14:0;ctx.rotate(angle+dz+(eventFlight?eventFlight.spin*(eventFlight.time-(eventFlight.tossT||0)):0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0)+(eventFlight&&eventFlight.kind==='scorp'&&eventFlight.wait>0?Math.sin(clock*55)*.3:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0||(eventFlight.kind==='gila'&&!eventFlight.popped)||(eventFlight.kind==='geyser'&&eventFlight.time>.3&&eventFlight.time<eventFlight.duration-.4)?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
   ctx.restore();drawBackItem(angle,h);ctx.restore();
 }
 function drawAim(){
@@ -3201,7 +3326,7 @@ function mapSnapshot(){
     const saveCtx=ctx,saveView={...view};
     ctx=g;Object.assign(view,{s:k,x:-(b.minX-M)*k,y:-(b.minY-M)*k,w,h});
     g.fillStyle=PAL.void;g.fillRect(0,0,w,h);g.save();g.translate(view.x,view.y);g.scale(k,k);
-    drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawHole();
+    drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawHole();
     const fy=frog.y;frog.y=-1e9;drawPalms(true);frog.y=fy;
     g.restore();ctx=saveCtx;Object.assign(view,saveView);
     return course._snap={c,x:b.minX-M,y:b.minY-M,w:w/k,h:h/k};
@@ -3255,7 +3380,7 @@ function drawPointers(){
   }
 }
 function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 // Testing: wipe progress (frogs, unlocks, saved round, best scores, map spot) but keep settings. Tap twice to confirm.
 {const b=document.getElementById('reset-progress');let armed=0;if(b)b.addEventListener('click',()=>{
   if(Date.now()-armed>3000){armed=Date.now();b.textContent='Tap again to reset everything';return}

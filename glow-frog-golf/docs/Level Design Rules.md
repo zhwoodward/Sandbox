@@ -239,6 +239,8 @@ These are in the game now and available to any level. Add or remove them freely 
 | Whirlpool | Swirls the frog away and spits it out at a paired pond | A shortcut with a catch |
 | Hawk | Carries the frog to one of its drop spots | Good or bad luck; drops must be on land |
 | Croc, lily pads | Croc tosses a swimming frog; pads chain up to 4 hops | In ponds |
+| Gila Monster Slide (desert) | Land anywhere on its back and the frog rides the rest of the slide down, +30 plus +10 per ~45 slid, then pops ~65 off the tail | Aim the tail at a ring or the next stretch; `gilas:[{x,y,tx,ty}]` is head (top) then tail |
+| Scorpion (desert) | Land on it: +30, it pinches the frog, shakes it and flings it ~320 straight away from itself | Open fairway where a fling could help or hurt; `scorpions:[{x,y,angle}]` |
 | Lip-in | A frog resting within ~30 of the cup drops in | All greens |
 | Computer opponent | One CPU, Easy/Normal/Hard; misses on the meter in target mode | Validates routes: if it gets stuck, players will too |
 
