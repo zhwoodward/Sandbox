@@ -121,6 +121,7 @@ Rules:
 - **Effects attach to the object.** They spawn at the object's drawn position, including plateau lift, and ride with it.
 - **Point bubbles:** Fredoka 700 at about 18px, with a 4px void outline. Yellow for gains, pink for losses. They float up and fade.
 - **Camera beats:** the shot cam zooms in on the frog and eases back out. The world map keeps a steady camera.
+- **Aim cam:** while aiming, the camera zooms to fit the frog, the aim indicator and where the shot would finish bouncing, with a small margin to the screen edges (and below the HUD). Sideways shots on a portrait phone zoom out further than shots up the screen. The aim indicator, target and CPU arc stay a fixed size on screen.
 - **Sound follows sight:** every visible event has a matching sound from the SFX set. Same action, same pitch.
 
 ## 11. States
