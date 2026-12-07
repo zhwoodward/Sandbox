@@ -758,6 +758,7 @@ function update(dt){
       }
       if(shot){
         shot.height=(hop===0?105*settings.hopHeight:hop===1?32:12)*Math.sqrt(shot.strength)*Math.sin(Math.PI*prog);
+        if(prog>.5&&prog<1&&triggerGila(shot.height)){}else
         if(prog>=1){
           shot.height=0;settleTerrain();
           const landingWater=waterAt(frog);
@@ -1631,7 +1632,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-07 · 40';
+const BUILD='2026-12-07 · 41';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2787,21 +2788,36 @@ function drawCrocs(){
 const GILA_H=64,GILA_W=34;
 function gilaGeom(g){if(g._geo)return g._geo;const dx=g.tx-g.x,dy=g.ty-g.y,len=Math.hypot(dx,dy),d={x:dx/len,y:dy/len};return g._geo={len,d,n:{x:-d.y,y:d.x}}}
 const gilaLift=u=>GILA_H*Math.pow(Math.max(0,1-u),1.25)+5;
-function triggerGila(){
+// Where on a Gila (as a slide position 0 head … 1 tail) a frog at ground (x,y) and height h touches it, or -1.
+// Two ways count: physically (over the body and no higher than its back) and as drawn (the frog's picture sits on
+// the raised back, head or boulder), so a landing that looks like it's on the Gila always starts the slide.
+function gilaHit(g,x,y,h){
+  const {len,d,n}=gilaGeom(g),fr=4*settings.frogSize;
+  const dx=x-g.x,dy=y-g.y,along=dx*d.x+dy*d.y,side=Math.abs(-dx*d.y+dy*d.x),u0=along/len;
+  if(u0>=-.22&&u0<=1&&side<GILA_W+fr&&h<=(u0<0?GILA_H+6:gilaLift(u0)+10))return Math.max(0,u0);
+  if(h>12)return -1;
+  const vy=y-h,ax=n.x,ay=n.y*.85,al=Math.hypot(ax,ay);
+  for(let i=0;i<=56;i++){const u=-.3+1.32*i/56,L=u<0?GILA_H+4:gilaLift(Math.min(1,u)),cx=g.x+d.x*len*u,cy=g.y+d.y*len*u-L,ex=x-cx,ey=vy-cy;
+    const a=ex*d.x+ey*d.y,b=(ex*ax+ey*ay)/al,w=(u<0?30:GILA_W*.9)+fr;
+    if((a/(len*.03+8))**2+(b/w)**2<=1)return Math.max(0,Math.min(1,u))}
+  const R={x:g.x-d.x*len*.17,y:g.y-d.y*len*.17};
+  if(Math.abs(x-R.x)<48+fr&&vy<R.y+14&&vy>R.y-GILA_H-22)return 0;
+  return -1;
+}
+function triggerGila(h=0){
   const gs=levels[levelIndex].gilas||[];
-  for(const g of gs){if(g===lastGila)continue;const {len,d}=gilaGeom(g),dx=frog.x-g.x,dy=frog.y-g.y,along=dx*d.x+dy*d.y,side=Math.abs(-dx*d.y+dy*d.x);
-    if(along<-40||along>len||side>GILA_W+4*settings.frogSize||(along<0&&Math.hypot(dx,dy)>40))continue;
-    const s=Math.max(0,along/len),dist=(1-s)*len,pts=30+10*Math.round(dist/45);
+  for(const g of gs){if(g===lastGila)continue;const s=gilaHit(g,frog.x,frog.y,h);if(s<0)continue;
+    const {len,d}=gilaGeom(g),dist=(1-s)*len,pts=30+10*Math.round(dist/45);
     lastGila=g;g.hitAt=clock;haptic();awardPoints(pts,`+${pts} gila slide`,g.x+d.x*len*s,g.y+d.y*len*s-gilaLift(s)-20);
-    const climb=.18,ride=.35+.9*(1-s),off=.42;
-    eventFlight={kind:'gila',wait:0,time:0,duration:climb+ride+off,vel:{x:0,y:0},height:0,spin:0,g,s,climb,ride,off,from:{x:frog.x,y:frog.y},h0:shot?.height||0};
+    const climb=.18,ride=.45+1.2*(1-s),off=.42;
+    eventFlight={kind:'gila',wait:0,time:0,duration:climb+ride+off,vel:{x:0,y:0},height:h,spin:0,g,s,climb,ride,off,from:{x:frog.x,y:frog.y},h0:h};
     heading=Math.atan2(d.y,d.x)+Math.PI/2;shot=null;moving=true;hint.textContent='Wheee! Gila slide!';return true}
   return false;
 }
 function gilaUpdate(b){
   const g=b.g,{len,d}=gilaGeom(g),t=b.time;
   heading=Math.atan2(d.y,d.x)+Math.PI/2;
-  if(t<b.climb){const k=t/b.climb,u=b.s,px=g.x+d.x*len*u,py=g.y+d.y*len*u;frog.x=b.from.x+(px-b.from.x)*k;frog.y=b.from.y+(py-b.from.y)*k;b.vel={x:0,y:0};b.height=gilaLift(u)*k}
+  if(t<b.climb){const k=t/b.climb,u=b.s,px=g.x+d.x*len*u,py=g.y+d.y*len*u;frog.x=b.from.x+(px-b.from.x)*k;frog.y=b.from.y+(py-b.from.y)*k;b.vel={x:0,y:0};b.height=b.h0+(gilaLift(u)-b.h0)*k}
   else if(t<b.climb+b.ride){const k=(t-b.climb)/b.ride,u=b.s+(1-b.s)*k*k;frog.x=g.x+d.x*len*u;frog.y=g.y+d.y*len*u;b.vel={x:0,y:0};b.height=gilaLift(u);g.rideAt=clock;
     if(Math.random()<.5)particles.push({x:frog.x-d.x*10,y:frog.y-d.y*10-b.height,vx:(Math.random()-.5)*30,vy:-20-Math.random()*20,life:.3,color:Math.random()<.5?'#ffe9a8':'#ff9a6a'})}
   else{if(!b.popped){b.popped=true;SFX.boing(false);frog.x=g.tx;frog.y=g.ty;const sp=65/b.off;b.vel={x:d.x*sp,y:d.y*sp}}
