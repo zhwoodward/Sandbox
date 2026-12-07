@@ -602,8 +602,23 @@ let pendingLaunch=null;const LAUNCH_BEAT=1.1;
 function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;if(mode==='map'&&!override){const l=Math.hypot(v.x,v.y)||1;mapAim={ux:v.x/l,uy:v.y/l,r:maxRange()*.6}}pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;if(mode!=='map')cineHold=1}
 function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
 function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed,boost:useBoost()};hint.textContent='Hop, hop, hop…';}
+// While aiming, the frog turns to face where it's aimed (slingshot tongue, target, or the computer's pick), spinning
+// smoothly the short way round rather than snapping.
+let faceAngle=0;
+function aimHeading(){
+  if(moving||won||exploring||mode==='title')return null;
+  if(isCpuTurn()){if(!cpuAim)return null;const dx=cpuAim.x-frog.x,dy=cpuAim.y-frog.y;return Math.hypot(dx,dy)>4?Math.atan2(dy,dx)+Math.PI/2:null}
+  if(fireMode==='target'){if(!tgt||!targetReady())return null;const dx=tgt.x-frog.x,dy=tgt.y-frog.y;return Math.hypot(dx,dy)>4?Math.atan2(dy,dx)+Math.PI/2:null}
+  const v=aim&&power();return v?Math.atan2(v.y,v.x)+Math.PI/2:null;
+}
+function turnFrog(dt){
+  const want=aimHeading();if(want!==null)heading=want;
+  if(moving||turnIntro>0){faceAngle=heading;return}
+  const d=Math.atan2(Math.sin(heading-faceAngle),Math.cos(heading-faceAngle));
+  faceAngle=Math.abs(d)<.002?heading:faceAngle+d*(1-Math.exp(-dt*10));
+}
 function update(dt){
-  releaseLaunch(dt);
+  releaseLaunch(dt);turnFrog(dt);
   {const want=plats().length?elevAt(frog)*LIFT:0;liftShown+=(want-liftShown)*(1-Math.exp(-dt*(want>liftShown?14:9)))}
   clock+=dt;
   if(snakeRetreat){snakeRetreat.time+=dt;if(snakeRetreat.time>=.48)snakeRetreat=null}
@@ -1547,7 +1562,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-07 · 37';
+const BUILD='2026-12-07 · 38';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -3077,7 +3092,7 @@ function drawFrogBody(){
   if(pendingLaunch){const u=1-pendingLaunch.t/LAUNCH_BEAT;let sx=1,sy=1;
     if(u<.25){}else if(u<.85){const a=(u-.25)/.6,e=1-(1-a)**3;sx=1+.22*e;sy=1-.32*e;ctx.translate(Math.sin(clock*40)*.6*e,0)}else{const a=(u-.85)/.15;sx=1.22-.36*a;sy=.68+.5*a}
     ctx.translate(0,8);ctx.scale(sx,sy);ctx.translate(0,-8)}
-  const v=aim&&power(),angle=v?Math.atan2(v.y,v.x)+Math.PI/2:heading;
+  const angle=frogIsActive()&&!moving?faceAngle:heading;
   const dz=dizzyNow()&&!moving&&frogIsActive()?Math.sin(clock*3)*.14:0;ctx.rotate(angle+dz+(eventFlight?eventFlight.spin*(eventFlight.time-(eventFlight.tossT||0)):0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0||(eventFlight.kind==='geyser'&&eventFlight.time>.3&&eventFlight.time<eventFlight.duration-.4)?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
   ctx.restore();drawBackItem(angle,h);ctx.restore();
 }
