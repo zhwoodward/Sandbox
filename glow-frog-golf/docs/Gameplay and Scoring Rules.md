@@ -143,7 +143,7 @@ Each world after Tiki Island has a boss frog with one signature power that bends
 | Polar Point | Frostbite | Grips the ice where players slide further | Planned |
 | Black Sand Beach | Ember | Lava burns players (penalty) and bounces them out; the boss swims through it like water | Planned |
 
-Rounds now play the holes of the world you picked. Dune Desert's round is currently one hole, Dusty Gulch.
+Rounds now play the holes of the world you picked. Dune Desert's round is four holes: Dusty Gulch, Minefield Wash, Mesa Climb and Gila Run.
 
 ## Power-ups
 

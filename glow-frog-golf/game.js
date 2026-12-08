@@ -188,6 +188,71 @@ const levels=[
    devils:[[1000,2450],[1200,1150]],
    gilas:[{x:1665,y:2455,tx:1488,ty:2400}],scorpions:[{x:930,y:1300,angle:2.2},{x:1000,y:3430,angle:-1.2}],
    puddles:[],mines:[{x:1080,y:2120},{x:560,y:2700},{x:1330,y:930}],leaves:[{x:560,y:1700,angle:-1.2}],hawks:[],whirls:[],crocs:[],beds:[],barriers:[]},
+
+  // Desert · Minefield Wash: a dry wash bends round a big two-step mesa. The short line runs up the west
+  // side through a field of TNT and cholla; the long way swings east, where a scorpion flings you north and
+  // a Gila slides you toward the green. A dust devil at the mesa's foot can toss you up onto it (gold ring).
+  {name:'Minefield Wash',par:6,fill:true,world:'desert',theme:'desert',
+   course:[[1100,3980],[700,3900],[350,3650],[220,3200],[260,2700],[220,2200],[260,1700],[230,1200],[330,800],[560,480],[900,280],[1250,230],[1600,300],[1950,500],[2150,850],[2200,1300],[2300,1800],[2350,2300],[2280,2800],[2150,3250],[1900,3650],[1500,3920]].map(([x,y])=>({x,y})),
+   start:{x:1000,y:3700},hole:{x:1150,y:640},
+   fair:{pools:[[1000,3700,230,140,0],[500,2250,190,130,0],[1950,2900,240,150,0],[2000,1700,230,150,0],[1150,640,250,170,0]],
+     paths:[[[1000,3650,160],[620,3150,120],[500,2300,110],[560,1500,110],[1100,700,160]],
+       [[1050,3650,160],[1600,3250,130],[1950,2900,160]],[[1950,2850,150],[2050,2300,120],[2000,1700,150]],[[2000,1650,150],[1750,1050,120],[1200,680,160]]]},
+   plateaus:[{points:[[800,2700],[760,2300],[830,1850],[1000,1600],[1300,1560],[1600,1660],[1720,2000],[1690,2450],[1500,2750],[1150,2860]],h:1},
+             {points:[[1020,2450],[990,2150],[1100,1920],[1340,1880],[1500,2060],[1480,2360],[1300,2540]],h:2}],
+   targets:[{x:500,y:2050},{x:2050,y:2250},{x:1240,y:2200,gold:true},{x:1440,y:920}],
+   sands:[{points:[[820,880],[960,840],[990,940],[860,980]]},{points:[[1350,440],[1480,420],[1500,520],[1370,540]]},{points:[[2150,2050],[2250,2000],[2270,2100],[2170,2140]]}],
+   rocks:[{r:16,points:[[2200,2600],[2240,2450]]},{r:15,points:[[1650,3500]],n:2},{r:14,points:[[1900,1250]],n:2}],
+   drums:[],nets:[],snakes:[{x:400,y:3300,rx:60,ry:44}],
+   devils:[[1250,2990],[2100,1350]],
+   gilas:[{x:1750,y:1250,tx:1500,ty:980}],scorpions:[{x:2020,y:2520,angle:-1.57}],
+   puddles:[],mines:[{x:560,y:3000},{x:420,y:2700},{x:640,y:2600},{x:470,y:2450},{x:620,y:2100},{x:400,y:1950},{x:560,y:1820},{x:690,y:1700},{x:420,y:1600},{x:600,y:1350},{x:780,y:1150},{x:850,y:780}],
+   leaves:[],hawks:[],whirls:[],crocs:[],beds:[],barriers:[],
+   extras:{purples:[],coconuts:[],shrooms:[],swarms:[[1950,2900,5],[2000,1700,5],[1240,2200,4]],
+     thorns:[[350,2400],[700,2350],[330,2100],[720,1900],[460,1700],[380,2950],[300,1450]]}},
+
+  // Desert · Mesa Climb: the cup sits on the summit of a three-step mesa. Only a full first hop climbs two
+  // steps at once, so it takes two good jumps (or a lucky dust devil) to get up. Gila slides beside the
+  // cliffs carry a frog that falls short back down to rings.
+  {name:'Mesa Climb',par:6,fill:true,world:'desert',theme:'desert',
+   course:[[1200,3980],[800,3900],[450,3650],[300,3200],[330,2700],[250,2200],[300,1700],[250,1200],[350,750],[650,420],[1050,260],[1450,250],[1850,400],[2150,700],[2250,1150],[2200,1650],[2300,2150],[2250,2700],[2100,3200],[1850,3650],[1550,3900]].map(([x,y])=>({x,y})),
+   start:{x:1250,y:3700},hole:{x:1250,y:1050},
+   fair:{pools:[[1250,3700,230,140,0],[800,2900,240,150,.2],[1700,2500,240,150,-.2],[1250,2150,260,150,0],[1250,1050,200,150,0]],
+     paths:[[[1250,3650,160],[950,3200,130],[800,2900,160]],[[1250,3650,160],[1550,3000,130],[1700,2500,160]],
+       [[800,2850,150],[1000,2400,120],[1250,2150,160]],[[1700,2450,150],[1500,2300,120],[1250,2150,160]]]},
+   plateaus:[{points:[[620,1700],[580,1300],[680,900],[880,640],[1250,540],[1650,620],[1850,900],[1880,1300],[1800,1700],[1550,1880],[1250,1930],[900,1880]],h:1},
+             {points:[[800,1500],[800,1050],[980,800],[1300,720],[1600,830],[1700,1100],[1620,1480],[1250,1620]],h:2},
+             {points:[[1000,1150],[1050,900],[1250,820],[1450,880],[1520,1080],[1400,1250],[1150,1280]],h:3}],
+   targets:[{x:1000,y:2400},{x:500,y:1950},{x:1960,y:1900},{x:720,y:1150,gold:true}],
+   sands:[{points:[[900,3350],[1050,3300],[1080,3400],[930,3440]]},{points:[[1450,2700],[1600,2650],[1620,2750],[1480,2790]]}],
+   rocks:[{r:17,points:[[400,3000],[420,2850]]},{r:15,points:[[2050,2650]],n:2}],
+   drums:[],nets:[],snakes:[{x:2000,y:2400,rx:60,ry:44}],
+   devils:[[1000,2550],[1600,2100],[500,2050]],
+   gilas:[{x:430,y:1450,tx:480,ty:1830},{x:2050,y:1400,tx:1980,ty:1780}],scorpions:[{x:1250,y:2450,angle:-1.57}],
+   puddles:[],mines:[{x:1250,y:2700},{x:600,y:2500},{x:1900,y:2900},{x:1450,y:2300}],
+   leaves:[],hawks:[],whirls:[],crocs:[],beds:[],barriers:[],
+   extras:{purples:[],coconuts:[],shrooms:[],swarms:[[800,2900,5],[1700,2500,5],[1250,2150,6]],
+     thorns:[[450,2800],[2050,3000],[350,2300],[2100,2200],[1500,3450]]}},
+
+  // Desert · Gila Run: a long run east, then a dogleg north to the cup. Three Gila Monster slides lie nose to
+  // tail along the run, so a frog that lands on the first can ride all three. Cactus lines both sides.
+  {name:'Gila Run',par:7,fill:true,world:'desert',theme:'desert',
+   course:[[200,2500],[300,2100],[600,1950],[1000,2000],[1500,1950],[2000,1900],[2300,1700],[2350,1300],[2250,900],[2300,500],[2600,250],[3000,300],[3250,650],[3300,1100],[3200,1600],[3250,2100],[3150,2600],[2800,2900],[2300,3000],[1800,2950],[1300,3000],[800,2950],[400,2850]].map(([x,y])=>({x,y})),
+   start:{x:450,y:2500},hole:{x:2800,y:620},
+   fair:{pools:[[450,2500,220,140,0],[1300,2450,230,140,0],[2050,2450,230,140,0],[2800,1500,230,150,0],[2800,620,250,170,0]],
+     paths:[[[450,2480,160],[850,2450,130],[1300,2450,160]],[[1300,2450,150],[1700,2460,120],[2050,2450,160]],
+       [[2050,2420,150],[2550,2100,130],[2800,1500,160]],[[2800,1450,150],[2750,1050,120],[2800,650,170]]]},
+   targets:[{x:1690,y:2280},{x:2740,y:1630,gold:true},{x:1050,y:2750},{x:3050,y:1500}],
+   sands:[{points:[[2350,2350],[2480,2300],[2520,2400],[2380,2440]]},{points:[[2550,700],[2650,650],[2680,760],[2570,790]]},{points:[[2950,450],[3080,420],[3100,520],[2980,540]]}],
+   rocks:[{r:16,points:[[2450,1000],[2420,1200]]},{r:15,points:[[3100,2400]],n:2}],
+   drums:[],nets:[],snakes:[{x:600,y:2750,rx:60,ry:44}],
+   devils:[[2200,2200],[2950,1150]],
+   gilas:[{x:700,y:2280,tx:950,ty:2280},{x:1030,y:2280,tx:1280,ty:2280},{x:1360,y:2280,tx:1610,ty:2280},{x:2650,y:2000,tx:2720,ty:1700}],
+   scorpions:[{x:2450,y:2650,angle:-.8}],
+   puddles:[],mines:[{x:1900,y:2700},{x:2500,y:2500},{x:2950,y:2300},{x:2650,y:1250},{x:3000,y:900}],
+   leaves:[],hawks:[],whirls:[],crocs:[],beds:[],barriers:[],
+   extras:{purples:[],coconuts:[],shrooms:[],swarms:[[1300,2450,5],[2050,2450,5],[2800,1500,5]],
+     thorns:[[700,2120],[1000,2110],[1300,2110],[1600,2100],[1900,2080],[800,2700],[1200,2720],[1600,2700],[2050,2720]]}},
 ];
 // ===== World map: the start screen is a small ocean with one island per world =====
 // Each island is an isle in one big ocean, so the frog's own flight, landing and swimming work on it unchanged.
@@ -1637,7 +1702,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-08 · 42';
+const BUILD='2026-12-08 · 43';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
