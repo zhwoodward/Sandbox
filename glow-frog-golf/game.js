@@ -1117,7 +1117,12 @@ function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup()
 function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:mySkin(),card:[]}];playHole(i)}
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
-  $('hole-picks').innerHTML=levels.map((L,i)=>{if(L.map)return '';const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${L.sandbox?"S":i+1}</span><span class="t">${L.name}<small>${L.sandbox?"Sandbox · new tee and cup each play":"Cup 1000 for 8 shots"}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
+  // Only the holes of the land you're in: the world you opened, or the one you're standing in on the map.
+  const wid=mode==='map'&&mapIsland>=0?WORLDS[mapIsland].id:selectedWorld,w=WORLDS.find(x=>x.id===wid)||WORLDS[0];
+  let own=levels.map((L,i)=>i).filter(i=>!levels[i].map&&(levels[i].world||'tiki')===w.id);
+  if(!own.some(i=>!levels[i].sandbox))own=levels.map((L,i)=>i).filter(i=>!levels[i].map&&!levels[i].world);
+  $('practice-world').textContent=w.name;let n=0;
+  $('hole-picks').innerHTML=own.map(i=>{const L=levels[i];if(!L.sandbox)n++;const b=best[i];return `<button class="hole-pick" data-hole="${i}"><span class="num">${L.sandbox?"S":n}</span><span class="t">${L.name}<small>${L.sandbox?"Sandbox · new tee and cup each play":"Cup 1000 for 8 shots"}</small></span><span class="b">${b!=null?`Best<br>${b} pts`:''}</span></button>`}).join('');
   for(const b of document.querySelectorAll('.hole-pick'))b.onclick=()=>practiceHole(+b.dataset.hole);
   openScreen('practice-screen');
 }
@@ -1632,7 +1637,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-07 · 41';
+const BUILD='2026-12-08 · 42';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{

@@ -228,7 +228,7 @@ body.on-map .title-screen .best{margin:0 0 8px}
 body.on-map.map-played .title-screen{background:none}
 body.on-map.map-played .title-screen .logo{opacity:0;transform:translateY(-20px)}
 body.on-map.map-played .title-screen .best{opacity:0}
-#world-screen .eyebrow{margin:0;font-size:12px;letter-spacing:.14em;color:var(--mute);font-weight:600}
+#world-screen .eyebrow,#practice-screen .eyebrow{margin:0;font-size:12px;letter-spacing:.14em;color:var(--mute);font-weight:600}
 #world-screen h2{margin:2px 0 0}
 #world-screen .note{color:var(--orange)!important;margin:6px 0 4px!important}#world-screen .note:empty{display:none}
 #world-screen .btn{margin-top:10px;width:100%}
@@ -408,7 +408,7 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
 </div></div>
 
 <div class="overlay hidden screen" id="practice-screen" role="dialog" aria-modal="true" aria-label="Practice"><div class="sign">
-  <div class="head"><h2>Practice</h2><button class="close" data-close aria-label="Back">×</button></div>
+  <div class="head"><div><p class="eyebrow" id="practice-world" style="text-transform:uppercase">Tiki Island</p><h2>Practice</h2></div><button class="close" data-close aria-label="Back">×</button></div>
   <p class="sub">Play any hole on its own. Practice scores don't count toward a round.</p>
   <div class="holes" id="hole-picks"></div>
 </div></div>
