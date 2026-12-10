@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--sand:#f4d6b5;--paper:#fbe8d2;--ink:#24292b;--mut:#5e574c;--lilac:#bdb2ea;--sky:#a5dcf2;--or:#e2742b;--okc:#1f6b3a;--okbg:#dff1e2;--noc:#a3301c;--line:rgba(36,41,43,.18)}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--sand)}
+h1{font:400 22px Bungee,Figtree,sans-serif;margin:0}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--lilac);padding:12px 16px;border-bottom:3px solid var(--ink)}
+.top small{display:block;font-weight:700;color:var(--ink)}
+.wrap{padding:14px 16px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink);padding:12px 14px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:10px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.btn.pri{background:var(--sky)}.btn.sm{min-height:30px;padding:0 9px;font-size:13px;box-shadow:none}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=url],select{font:inherit;padding:7px 10px;border:2px solid var(--ink);border-radius:10px;background:#fffdf8;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.set input{flex:1;min-width:260px}
+.msg{font-weight:700;font-size:13px}.msg.ok{color:var(--okc)}.msg.no{color:var(--noc)}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.st{background:#fffdf8;border:2px solid var(--ink);border-radius:12px;padding:8px;text-align:center}
+.st b{display:block;font-size:22px;line-height:1.1}.st span{font-size:12px;font-weight:700;color:var(--mut)}
+.st.hot{background:#fbe0d8}.st.done{background:var(--okbg)}
+table{width:100%;border-collapse:collapse;background:#fffdf8;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+th{background:var(--ink);color:var(--paper);text-align:left;font-size:13px;padding:8px;font-weight:700;white-space:nowrap}
+td{padding:8px;border-top:1px solid var(--line);vertical-align:top;font-size:14px}
+tr.hid td{opacity:.55}
+.name{font-weight:800}
+.bar{width:110px;height:12px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:var(--paper);display:inline-block;vertical-align:middle;margin-right:6px}
+.bar i{display:block;height:100%;background:var(--sky)}
+.q{max-width:300px}.q small{display:block;color:var(--mut)}
+.yes{color:var(--okc);font-weight:800}.no{color:var(--mut)}
+.stale{color:var(--noc);font-weight:700}
+.work td{background:var(--paper)}
+.work pre{white-space:pre-wrap;font:inherit;margin:4px 0 10px;background:#fffdf8;border:1px solid var(--line);border-radius:8px;padding:8px}
+.empty{padding:20px;text-align:center;color:var(--mut)}
+.k{font-family:ui-monospace,Menlo,monospace;background:#fffdf8;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.svs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0}
+.svs div{background:#fffdf8;border:2px solid var(--ink);border-radius:12px;padding:8px}.svs b{display:block;font-size:18px}.svs span{font-size:12px;font-weight:700;color:var(--mut)}
+.cm{margin:6px 0 0;padding-left:1.2em}.cm li{margin:4px 0}.cm small{color:var(--mut)}
+label.tg{display:inline-flex;gap:6px;align-items:center;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="top"><div><h1>Script Speedrun</h1><small>Class progress</small></div>
+  <div class="row"><span class="msg" id="upd"></span><button class="btn" id="refresh">Refresh</button></div></div>
+<div class="wrap">
+  <div class="card">
+    <div class="row set"><label for="sub"><b>Canvas submit link</b></label><input type="url" id="sub" placeholder="Paste the link to the Canvas assignment where students upload their script"><button class="btn pri" id="savesub">Save link</button><span class="msg" id="submsg"></span></div>
+    <p style="margin:8px 0 0;font-size:13px;color:var(--mut)">Students see a "Submit on Canvas" button after they download their script. Change this any time and it updates for everyone. Sync key for the package: <span class="k" id="key"></span></p>
+  </div>
+  <div class="card"><div class="steps" id="steps"></div></div>
+  <div class="row" style="margin-bottom:10px">
+    <input type="text" id="find" placeholder="Search names" style="min-width:200px">
+    <select id="sort"><option value="last">Sort: last active</option><option value="name">Sort: name</option><option value="pct">Sort: least progress first</option></select>
+    <label class="tg"><input type="checkbox" id="showhid"><span>Show hidden students (<span id="nhid">0</span>)</span></label>
+    <span style="flex:1"></span>
+    <button class="btn sm" id="hideall">Hide everyone shown</button>
+    <button class="btn sm" id="showall">Unhide everyone</button>
+  </div>
+  <table style="margin-bottom:14px"><thead><tr><th>Student</th><th>Progress</th><th>Step</th><th>Topic and question</th><th>Length</th><th>Downloaded</th><th>Submit</th><th>Last active</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+  <div class="card" id="svcard"></div>
+</div>
+<script>
+const STEPN = ['Topic', 'Sources', 'Points', 'Hook', 'Write', 'Closing', 'Your script'];
+let D = { students: [] }, open = new Set();
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ago = t => { if (!t) return '—'; const m = Math.round((D.now - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' hr ago' : Math.round(m / 1440) + ' days ago'; };
+const fmt = s => s < 60 ? s + ' sec' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function load() {
+  $('#upd').textContent = 'Loading…';
+  google.script.run.withSuccessHandler(d => { D = d; if (document.activeElement !== $('#sub')) $('#sub').value = d.submitUrl || ''; $('#key').textContent = d.key || ''; $('#upd').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); draw(); })
+    .withFailureHandler(e => { $('#upd').textContent = 'Could not load: ' + e.message; }).getDashboard();
+}
+function shown() {
+  const f = $('#find').value.trim().toLowerCase(), sh = $('#showhid').checked;
+  let l = D.students.filter(s => (sh || !s.hidden) && (!f || s.name.toLowerCase().includes(f)));
+  const so = $('#sort').value;
+  l.sort((a, b) => so === 'name' ? a.name.localeCompare(b.name) : so === 'pct' ? a.pct - b.pct : b.last - a.last);
+  return l;
+}
+function drawSurvey() {
+  const ids = new Set(D.students.filter(s => $('#showhid').checked || !s.hidden).map(s => s.id));
+  const l = (D.survey || []).filter(v => ids.has(v.id) || !D.students.some(s => s.id === v.id));
+  if (!l.length) { $('#svcard').innerHTML = '<b>Student reviews</b><p style="margin:6px 0 0;color:var(--mut)">No reviews yet. Students see the review at the end of the last page.</p>'; return; }
+  const avg = k => (l.reduce((a, v) => a + (v[k] || 0), 0) / l.filter(v => v[k]).length || 0).toFixed(1);
+  const top = k => { const c = {}; l.forEach(v => v[k] && (c[v[k]] = (c[v[k]] || 0) + 1)); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? t[0] + ' (' + t[1] + ')' : '—'; };
+  const cms = l.filter(v => v.more.trim()).sort((a, b) => b.at - a.at);
+  $('#svcard').innerHTML = '<b>Student reviews (' + l.length + ')</b><div class="svs"><div><b>' + avg('helpful') + ' / 5</b><span>Helped write the script</span></div><div><b>' + avg('easy') + ' / 5</b><span>Easy to follow</span></div><div><b>' + esc(top('best')) + '</b><span>Helped most</span></div><div><b>' + esc(top('stuck')) + '</b><span>Got stuck on</span></div></div>' +
+    (cms.length ? '<b style="font-size:14px">What they would change</b><ul class="cm">' + cms.map(v => '<li>' + esc(v.more) + ' <small>' + esc(v.name) + '</small></li>').join('') + '</ul>' : '');
+}
+function draw() {
+  drawSurvey();
+  const vis = D.students.filter(s => !s.hidden);
+  $('#nhid').textContent = D.students.length - vis.length;
+  const counts = STEPN.map((n, i) => vis.filter(s => s.step === i + 1 && !(s.downloads > 0)).length), done = vis.filter(s => s.downloads > 0).length, mx = Math.max(...counts);
+  $('#steps').innerHTML = STEPN.map((n, i) => '<div class="st' + (mx > 1 && counts[i] === mx ? ' hot' : '') + '"><b>' + counts[i] + '</b><span>' + (i + 1) + '. ' + n + '</span></div>').join('') + '<div class="st done"><b>' + done + '</b><span>Downloaded</span></div>';
+  const l = shown();
+  if (!l.length) { $('#rows').innerHTML = '<tr><td colspan="9" class="empty">' + (D.students.length ? 'No students match. Check "Show hidden students" or clear the search.' : 'No students yet. Their progress shows up here once they open Script Speedrun in Canvas.') + '</td></tr>'; return; }
+  $('#rows').innerHTML = l.map(s => {
+    const stale = s.last && D.now - s.last > 15 * 60000 && !(s.downloads > 0);
+    let h = '<tr class="' + (s.hidden ? 'hid' : '') + '"><td class="name">' + esc(s.name || s.id) + '</td><td><span class="bar"><i style="width:' + s.pct + '%"></i></span>' + s.pct + '%</td><td>' + s.step + '. ' + esc(s.stepName) + '</td>' +
+      '<td class="q">' + esc(s.topic || '—') + (s.question ? '<small>' + esc(s.question) + '</small>' : '') + '</td><td>' + s.words + ' words<br><small>' + fmt(s.secs) + '</small></td>' +
+      '<td>' + (s.downloads > 0 ? '<span class="yes">Yes</span>' : '<span class="no">No</span>') + '</td><td>' + (s.submits > 0 ? '<span class="yes">Clicked</span>' : '<span class="no">—</span>') + '</td>' +
+      '<td class="' + (stale ? 'stale' : '') + '">' + ago(s.last) + '</td><td style="white-space:nowrap"><button class="btn sm" data-v="' + esc(s.id) + '">' + (open.has(s.id) ? 'Close' : 'View work') + '</button> <button class="btn sm" data-h="' + esc(s.id) + '">' + (s.hidden ? 'Unhide' : 'Hide') + '</button></td></tr>';
+    if (open.has(s.id)) h += '<tr class="work"><td colspan="9"><b>Script</b><pre>' + esc(s.script || '(nothing yet)') + '</pre><b>Sources</b><pre>' + esc(s.sources || '(none yet)') + '</pre></td></tr>';
+    return h; }).join('');
+}
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-v]'), hd = e.target.closest('[data-h]');
+  if (v) { const id = v.dataset.v; open.has(id) ? open.delete(id) : open.add(id); draw(); }
+  if (hd) { const id = hd.dataset.h, s = D.students.find(x => x.id === id); s.hidden = !s.hidden; draw(); google.script.run.withFailureHandler(err => { s.hidden = !s.hidden; draw(); alert('Could not save: ' + err.message); }).setHidden(id, s.hidden); }
+});
+$('#hideall').onclick = () => { const ids = shown().filter(s => !s.hidden).map(s => s.id); if (!ids.length) return; ids.forEach(id => D.students.find(x => x.id === id).hidden = true); draw(); google.script.run.setManyHidden(ids, true); };
+$('#showall').onclick = () => { const ids = D.students.filter(s => s.hidden).map(s => s.id); if (!ids.length) return; ids.forEach(id => D.students.find(x => x.id === id).hidden = false); draw(); google.script.run.setManyHidden(ids, false); };
+$('#find').oninput = draw; $('#sort').onchange = draw; $('#showhid').onchange = draw; $('#refresh').onclick = load;
+$('#savesub').onclick = () => { const m = $('#submsg'); m.className = 'msg'; m.textContent = 'Saving…';
+  google.script.run.withSuccessHandler(u => { m.className = 'msg ok'; m.textContent = u ? 'Saved. Students will see it right away.' : 'Cleared. The Submit button is hidden.'; })
+    .withFailureHandler(err => { m.className = 'msg no'; m.textContent = err.message; }).saveSubmitLink($('#sub').value); };
+load(); setInterval(load, 30000);
+</script>
+</body>
+</html>

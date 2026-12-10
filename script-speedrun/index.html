@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Script Speedrun: teacher guide and download</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--sand:#f4ead8;--ink:#1f1d1a;--card:#fffaf1;--orange:#e8692c;--line:#d9ccb4}
+*{box-sizing:border-box}body{margin:0;background:var(--sand);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:28px 18px 60px}
+h1{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(30px,7vw,46px);line-height:1.1;margin:0 0 8px}
+h2{font-family:Bungee,sans-serif;font-weight:400;font-size:22px;margin:36px 0 10px}
+.lead{font-size:19px;margin:0 0 20px}
+.dl{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:18px;display:grid;gap:10px}
+.btn{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:12px 14px;background:#fff;font-weight:700}
+.btn small{font-weight:400;color:#5b554c}.btn.main{background:var(--orange);color:#fff}.btn.main small{color:#fff}
+.btn:hover{transform:translateY(-1px)}
+table{border-collapse:collapse;width:100%;background:var(--card);margin:10px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:#efe2c9}
+code{background:#efe2c9;padding:1px 5px;border-radius:4px;font-size:.9em}
+li{margin:6px 0}a{color:#b3471a}
+.wrap{overflow-x:auto}
+footer{margin-top:40px;font-size:14px;color:#5b554c}
+</style></head><body><main>
+<h1>Script Speedrun</h1>
+<p class="lead">A one-class-period news script builder for Canvas. Free to use in your classroom.</p>
+<div class="dl">
+<a class="btn main" href="script-speedrun-scorm.zip" download>Download the Canvas package <small>.zip, upload as is</small></a>
+<a class="btn" href="package/index.html" target="_blank" rel="noopener">Try the student view <small>opens in a new tab</small></a>
+<a class="btn" href="google-sheet/Code.gs" download>Code.gs <small>for the optional dashboard</small></a>
+<a class="btn" href="google-sheet/Dashboard.html" download>Dashboard.html <small>for the optional dashboard</small></a>
+</div>
+
+<p>Script Speedrun takes a student from no topic to a finished 60–90
+second news video script in one class period, inside Canvas. It works
+for grades 8–12 on laptops, Chromebooks, tablets and phones.</p>
+<h2 id="what-it-is">What it is</h2>
+<p>Students go through 7 short steps, about 35 minutes in all:</p>
+<ol type="1">
+<li><strong>Topic:</strong> pick a topic and question four ways: their
+own idea, a question maker, an AI prompt, or a ready topic with 2
+checked sources.</li>
+<li><strong>Sources:</strong> find 2 sources and write 2 facts from
+each.</li>
+<li><strong>Points:</strong> choose 3 main points, each backed by a
+different fact.</li>
+<li><strong>Hook:</strong> write a hook and two sentences of
+background.</li>
+<li><strong>Write:</strong> turn each point into spoken lines, with
+linking phrases so it doesn't say "according to" three times.</li>
+<li><strong>Closing:</strong> the takeaway and sign-off.</li>
+<li><strong>Your script:</strong> the whole script as an editable
+document with a time meter, then download as a Word file and
+submit.</li>
+</ol>
+<p>Each step opens with short instructions and an example. The work
+unlocks after "Got it," and Next stays locked until the step is done. A
+pulsing marker shows what to do next.</p>
+<p>Extras built in: Read this to me, Talk it (dictation), a teleprompter
+for practice, a copyable AI feedback prompt that coaches without
+rewriting, and a short review at the end. There are no paid AI features:
+the AI options are prompts students paste into whatever AI they already
+use.</p>
+<h2 id="pick-a-setup">Pick a setup</h2>
+<p>There are two ways to run it. Both use the same zip file.</p>
+<div class=wrap><table>
+<thead>
+<tr class="header">
+<th></th>
+<th>Quick setup</th>
+<th>Full setup</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Time to set up</td>
+<td>About 10 minutes</td>
+<td>About 30 minutes</td>
+</tr>
+<tr class="even">
+<td>Student work saves in Canvas</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Live progress dashboard</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td>Hide students by period</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td>Submit button links to your Canvas assignment</td>
+<td>Only if you edit one file</td>
+<td>Yes, set from the dashboard</td>
+</tr>
+<tr class="even">
+<td>Student reviews of the tool</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>If you just want to try it, start with the quick setup. You can
+switch to the full setup later without students losing anything.</p>
+<h2 id="quick-setup-no-tracking">Quick setup (no tracking)</h2>
+<ol type="1">
+<li>Check that your Canvas course can import SCORM. In your course, open
+Settings &gt; Navigation and look for <strong>SCORM</strong>. If it
+isn't there, ask your Canvas admin to turn on the SCORM tool.</li>
+<li>Open <strong>SCORM</strong> in your course navigation and upload
+<code>script-speedrun-scorm.zip</code>. Leave the zip as it is: don't
+unzip it.</li>
+<li>When the upload finishes, choose <strong>Import as graded
+assignment</strong>. Canvas makes a new assignment for it.</li>
+<li>Open that assignment and add a short note at the top about what it
+is and how students turn in their script. Then publish it.</li>
+<li>Test it with <strong>Student View</strong>: type a little in each
+step, download the script, and make sure the Word file opens.</li>
+</ol>
+<p>In the quick setup the Submit button stays hidden, so tell students
+where to upload their script. To show the button, follow step 6 of the
+full setup and leave the url and key empty.</p>
+<h2 id="full-setup-google-sheet-dashboard">Full setup (Google Sheet
+dashboard)</h2>
+<p>You need the zip plus two code files: <code>Code.gs</code> and
+<code>Dashboard.html</code>. You paste them in once, and you don't need
+to know how to code.</p>
+<ol type="1">
+<li><strong>Make the Sheet.</strong> Create a new Google Sheet and name
+it something like "Script Speedrun tracker". Then open
+<strong>Extensions &gt; Apps Script</strong>.</li>
+<li><strong>Paste the code.</strong> In the Apps Script editor, delete
+what's in <code>Code.gs</code> and paste in all of <code>Code.gs</code>.
+Click <strong>+</strong> next to Files, choose <strong>HTML</strong>,
+and name it exactly <code>Dashboard</code> (the editor adds .html).
+Paste in all of <code>Dashboard.html</code>. Click Save.</li>
+<li><strong>Run setup once.</strong> Pick <code>setup</code> in the
+function menu at the top and click <strong>Run</strong>. Google asks for
+permission the first time. Click through it (choose Advanced, then Go to
+the project, if you see a warning). Your Sheet now has Students,
+Settings and Survey tabs, and Settings has a random <strong>Sync
+key</strong>.</li>
+<li><strong>Deploy as a web app.</strong> Click <strong>Deploy &gt; New
+deployment</strong>, pick the <strong>Web app</strong> type, set
+<strong>Execute as: Me</strong> and <strong>Who has access:
+Anyone</strong>, then Deploy. Copy the <strong>Web app URL</strong> (it
+ends in <code>/exec</code>). If "Anyone" isn't offered, your school
+account blocks it: use a personal Google account or ask your Google
+admin.</li>
+<li><strong>Open the dashboard.</strong> Reload the Sheet. A
+<strong>Script Speedrun</strong> menu appears: choose <strong>Open
+dashboard</strong>. Paste your Canvas submission assignment link into
+the submit link box and save.</li>
+<li><strong>Put your settings in the zip.</strong> Unzip
+<code>script-speedrun-scorm.zip</code> and open <code>config.js</code>
+in Notepad or TextEdit. Paste the web app URL between the quotes after
+<code>url:</code>, and the Sync key from the Settings tab after
+<code>key:</code>. Leave <code>submitUrl</code> empty (the dashboard
+sets it). Save the file.</li>
+<li><strong>Re-zip it.</strong> Select all the files inside the folder
+(not the folder itself) and zip them. On Windows: right-click &gt; Send
+to &gt; Compressed (zipped) folder. On a Mac: right-click &gt; Compress.
+<code>imsmanifest.xml</code> must sit at the top level of the zip, or
+Canvas rejects it.</li>
+<li><strong>Upload to Canvas.</strong> Follow the quick setup with your
+new zip. Test in Student View, and you should see yourself appear in the
+dashboard within a few seconds.</li>
+</ol>
+<p>If you ever paste in updated code, use <strong>Deploy &gt; Manage
+deployments</strong>, click the pencil, pick <strong>New
+version</strong>, and Deploy. That keeps the same URL, so the zip
+doesn't need to change. Making a brand-new deployment gives you a new
+URL, and then you'd need to redo steps 6 to 8.</p>
+<h2 id="using-the-dashboard">Using the dashboard</h2>
+<p>Open it from the Sheet with <strong>Script Speedrun &gt; Open
+dashboard</strong>. It refreshes every 30 seconds.</p>
+<ul>
+<li><strong>Step counts</strong> across the top show how many students
+are on each step, plus how many have downloaded. A pile-up on one step
+tells you where to help.</li>
+<li><strong>Student table:</strong> name, progress, current step, topic
+and question, script length (words and read-aloud time), downloaded,
+submit, and last active. Last active turns red when a student has been
+idle for 15 minutes or more and hasn't downloaded yet.</li>
+<li><strong>View work</strong> opens what the student has written so
+far, so you can conference without asking them to share a screen.</li>
+<li><strong>Hide</strong> takes a student off the board without deleting
+their work. Use it to separate periods: hide everyone shown, then unhide
+one class. <strong>Show hidden</strong> and <strong>Unhide all</strong>
+bring them back.</li>
+<li><strong>Search and sort</strong> by name, step or last active.</li>
+<li><strong>Submit clicked</strong> means the student opened your Canvas
+assignment from the button. It doesn't prove they uploaded the file, so
+check the assignment itself.</li>
+<li><strong>Student reviews</strong> sums up the end-of-lesson survey:
+average ratings, the most common answers, and comments. Every response
+is also in the Survey tab.</li>
+</ul>
+<p>The Sheet updates when a student starts, changes steps, pauses typing
+for about 8 seconds, downloads, submits, and leaves the page.</p>
+<h2 id="running-it-in-a-35-minute-class">Running it in a 35-minute
+class</h2>
+<p>Each step shows students roughly how many minutes it should take,
+with no timers or countdowns:</p>
+<div class=wrap><table>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Minutes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1. Topic</td>
+<td>4</td>
+</tr>
+<tr class="even">
+<td>2. Sources</td>
+<td>11</td>
+</tr>
+<tr class="odd">
+<td>3. Points</td>
+<td>7</td>
+</tr>
+<tr class="even">
+<td>4. Hook</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>5. Script</td>
+<td>5</td>
+</tr>
+<tr class="even">
+<td>6. Closing</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td>7. Review and download</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>A plan that has worked:</p>
+<ul>
+<li><strong>First 3 minutes:</strong> show the start page and the
+example script. Tell them the finish line: a downloaded script with a
+hook, three points and a closing, then the Submit button.</li>
+<li><strong>While they work:</strong> keep the dashboard open. When
+three or more students sit on the same step, pull them into a quick
+small group. Sources is the usual slow spot.</li>
+<li><strong>Stuck on a topic?</strong> Point them to the ready topics.
+Each one comes with checked sources, so they can go straight to
+writing.</li>
+<li><strong>Last 3 minutes:</strong> have everyone download, even if
+they aren't done. Their work saves in Canvas, so they can come back and
+finish.</li>
+</ul>
+<p>Students can't skip ahead. Next unlocks only when a step is done, so
+a student who rushes still writes every part.</p>
+<h2 id="troubleshooting-and-privacy">Troubleshooting and privacy</h2>
+<ul>
+<li><strong>The download doesn't start.</strong> Some browsers block
+downloads inside Canvas. Have the student use <strong>Copy
+script</strong> and paste it into a Google Doc or Word file.</li>
+<li><strong>Talk it (dictation) doesn't work.</strong> Browsers often
+block the mic inside Canvas. Use the device's own dictation: Windows key
++ H on Windows, Search + D on a Chromebook (once dictation is turned on
+in settings), or the mic on a phone or tablet keyboard.</li>
+<li><strong>No one shows up in the dashboard.</strong> Check the URL and
+key in <code>config.js</code>, make sure the web app access is set to
+Anyone, and make sure you re-zipped the files and not the folder.</li>
+<li><strong>Updating the package.</strong> Canvas can't replace a SCORM
+package in place. Either delete it and upload the new one before
+students start (deleting it loses their saved progress in Canvas), or
+swap the file behind the existing assignment (<a
+href="https://kb.wisc.edu/page.php?id=77321&amp;no_frill=1">UW-Madison
+KB 77321</a> shows how).</li>
+<li><strong>Student data.</strong> Names and writing go to your own
+Google Sheet and nowhere else. Check your district's rules before
+collecting student work in a personal Google account.</li>
+<li><strong>The sync key</strong> lives inside the zip, so a student who
+digs could find it. It only lets someone add rows to your Sheet, so
+treat it as a light lock. Make a new key in the Settings tab and update
+<code>config.js</code> if you need to.</li>
+<li><strong>Example content.</strong> The example script and topics are
+made up for practice. Ready-topic sources were checked in December 2026,
+so click through them before class.</li>
+</ul>
+<p>Feedback welcome: tell me what confused students and where they got
+stuck.</p>
+
+<footer>By Zach Woodward, December 2026.</footer>
+</main></body></html>
