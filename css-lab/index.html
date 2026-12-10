@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSS Lab</title>
+<meta name="claude:search" content="An interactive intro CSS lesson for high school web design, built as a 16:9 slide deck a teacher can screen-share or students can click through. Six chapters: switch one website between looks, style a page with visual controls, build CSS rules, style many elements with one rule, restyle a fictional client's website against a live checklist, then an exit ticket and a free CSS playground. Real CSS runs in a sandboxed live preview. Screenprint look in sand, charcoal and sky blue. Like an interactive slideshow or guided coding tutorial.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: one teacher talking to another, plain and a little playful; every slide says what to do first
+   IDEA: an interactive slide deck from a screenprint shop: each slide is a lab bench with a live browser window on it
+   PICTURE: the live preview window, real CSS on real HTML, filling half of most slides
+   COLOUR+TYPE: Woodward Interactive brand: sand ground, ink outlines, sky (Web & Code) header band with wave, one orange spark for Next; Bungee titles, Figtree body, mono code
+   LAYOUT: 1280x720 slide scaled to fit the window on laptops and projectors (charcoal letterbox); header with chapter rail, slide body, footer nav; phones get a scrolling version */
+:root{color-scheme:light dark;--sand:light-dark(#f4d6b5,#1d2224);--paper:light-dark(#fbe8d2,#2a3033);--ink:light-dark(#24292b,#f4d6b5);--mut:light-dark(#5e574c,#c4b19a);--edge:light-dark(#24292b,#d8c1a4);--sky:#a5dcf2;--or:#e2742b;--on:#24292b;--line:light-dark(rgba(36,41,43,.22),rgba(244,214,181,.22));--soft:light-dark(#d6eef9,#2f4048);--code:light-dark(#fff8ee,#15191b);--ok:light-dark(#1d6a39,#8fd9a8);--no:light-dark(#8a3b12,#f4a77a);
+--ts:light-dark(#9b2a6e,#f2a7b6);--tk:light-dark(#1d5f86,#a5dcf2);--tv:light-dark(#7a4600,#f7bd8f);--tt:light-dark(#5b3fa8,#bdb2ea);--mono:ui-monospace,"Cascadia Mono",Menlo,Consolas,"Liberation Mono",monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--sand);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+html.deck body{background:#24292b;overflow:hidden;height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #1d5f86;outline-offset:2px}
+code,pre,textarea.ed{font-family:var(--mono)}
+code{font-size:.92em;background:var(--code);border:1px solid var(--line);border-radius:6px;padding:0 5px;overflow-wrap:anywhere}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+#stage{background:var(--sand);display:flex;flex-direction:column;position:relative}
+html.deck #stage{position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;border-radius:6px}
+html:not(.deck) #stage{min-height:100vh}
+.top{background:var(--sky);color:var(--on);position:relative;padding:10px 24px;z-index:2;display:flex;gap:14px;align-items:center;flex:none}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:-21px;height:22px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 22' preserveAspectRatio='none'%3E%3Cpath d='M0 0H40V8C33 8 31 20 20 20S7 8 0 8Z' fill='%23a5dcf2'/%3E%3C/svg%3E") repeat-x 0 0/40px 22px}
+.logo{font:400 24px/1 Bungee,"Arial Black",sans-serif;margin:0;flex:none}
+.rail{display:flex;gap:5px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px}
+.rail button{flex:none;display:flex;gap:6px;align-items:center;min-height:38px;padding:0 11px 0 4px;border-radius:999px;border:2px solid var(--on);background:#d9f0fa;color:var(--on);font-weight:700;font-size:13px;cursor:pointer}
+.rail button b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--on);font:400 12px Bungee,sans-serif}
+.rail button b .ic{width:15px;height:15px}
+.rail button[aria-current=step]{background:var(--on);color:#fff}
+.rail button[aria-current=step] b{color:var(--on)}
+.rail button.done b{background:var(--on);color:#fff}
+.rail button[aria-current=step].done b{background:#fff;color:var(--on)}
+.rail button:disabled{opacity:.55;cursor:not-allowed;border-style:dashed}
+.kit{display:flex;gap:3px;flex:none;align-items:center}
+.kit span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px dashed rgba(36,41,43,.45);color:rgba(36,41,43,.55)}
+.kit span.got{border:2px solid var(--on);background:var(--on);color:#fff}
+.kit .ic{width:16px;height:16px}
+.count{flex:none;font-weight:800;font-size:13px;white-space:nowrap}
+@media(max-width:899px){.top{flex-wrap:wrap;padding:10px 14px}.rail{order:3;flex-basis:100%}.kit{margin-left:auto}}
+
+.sbody{flex:1;min-height:0;padding:36px 36px 12px;display:flex;flex-direction:column}
+html:not(.deck) .sbody{padding:36px 14px 20px}
+.slide{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px}
+.shead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;flex:none}
+.kick{font-weight:800;font-size:13px;padding:2px 10px;border-radius:999px;border:2px solid var(--edge);background:var(--paper)}
+.shead h2{margin:0;font-size:30px;line-height:1.1;text-wrap:balance}
+.sarea{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.cols{display:grid;gap:20px;flex:1;min-height:0}
+.cols>*{min-height:0;min-width:0}
+html.deck .cols>.scroll{overflow:auto;padding:2px 8px 8px 2px}
+html:not(.deck) .cols{grid-template-columns:minmax(0,1fr)!important}
+html:not(.deck) .pvcol{order:-1}
+.say{font-size:18px;font-weight:600;margin:0}
+
+.card{background:var(--paper);border:3px solid var(--edge);border-radius:20px;box-shadow:4px 4px 0 var(--edge);padding:18px 20px;margin-bottom:16px}
+.card:last-child{margin-bottom:0}
+.card h3{margin:0 0 8px;font-size:19px;line-height:1.25}
+.howto{background:var(--soft)}
+.howto ol{margin:0;padding-left:1.3em;font-size:19px}.howto li{margin:4px 0}
+.small{font-size:14px;color:var(--mut);margin:8px 0 0}
+
+.win{border:3px solid var(--edge);border-radius:18px;background:var(--paper);box-shadow:4px 4px 0 var(--edge);overflow:hidden;display:flex;flex-direction:column}
+html.deck .pvcol .win{height:100%}
+.win .bar{display:flex;gap:6px;align-items:center;padding:7px 12px;border-bottom:3px solid var(--edge);font-size:13px;font-weight:700;background:var(--sky);color:var(--on);flex:none}
+.win .bar i{width:11px;height:11px;border-radius:50%;border:2px solid var(--on);background:#fff}
+.win .bar span{margin-left:6px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-weight:600}
+.win .bar em{font-style:normal;font-weight:700;font-size:12px;background:#fff;border:2px solid var(--on);border-radius:99px;padding:0 8px}
+.win iframe{display:block;width:100%;height:280px;border:0;background:#fff;flex:1}
+html.deck .pvcol .win iframe{height:auto;min-height:0}
+html:not(.deck) .win iframe{height:300px;flex:none}
+
+.code{border:2px solid var(--edge);border-radius:14px;overflow:hidden;background:var(--code);margin-bottom:12px}
+.ch{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 10px;border-bottom:2px solid var(--edge);font-size:13px;font-weight:700;background:var(--paper)}
+.lang{font:400 13px Bungee,sans-serif;padding:1px 8px;border-radius:8px;border:2px solid var(--edge);color:var(--on)}
+.lang.html{background:#bdb2ea}.lang.css{background:var(--sky)}
+.rw{display:inline-flex;gap:4px;align-items:center;color:var(--mut)}
+.rw .ic{width:16px;height:16px}
+.cap{margin-left:auto;color:var(--mut);font-weight:600}
+pre{margin:0;padding:12px 14px;font-size:15px;line-height:1.55;overflow-x:auto;white-space:pre}
+textarea.ed{display:block;width:100%;min-height:200px;border:0;padding:12px 14px;font-size:16px;line-height:1.55;background:var(--code);resize:vertical;tab-size:2;white-space:pre;overflow-wrap:normal;overflow-x:auto}
+textarea.ed:focus-visible{outline-offset:-3px}
+.t-s{color:var(--ts);font-weight:700}.t-k{color:var(--tk);font-weight:700}.t-v{color:var(--tv)}.t-p{color:var(--mut)}.t-t{color:var(--tt)}.t-c{color:var(--mut);font-style:italic}
+.flash{background:light-dark(#fff1a8,#4a4520);border-radius:4px;transition:background 1s}
+mark.hl{display:inline-block;min-width:100%;background:light-dark(#d6eef9,#2f4048);color:inherit;border-left:4px solid var(--edge);margin-left:-14px;padding-left:10px}
+.note{display:inline-block;font-family:Figtree,sans-serif;font-weight:700;font-size:12px;background:var(--sky);color:var(--on);border-radius:99px;padding:0 8px;margin-left:8px}
+
+.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--edge);background:var(--paper);box-shadow:3px 3px 0 var(--edge);font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn.pri{background:var(--sky);color:var(--on)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+.btn.big{min-height:56px;font-size:19px;justify-content:flex-start;padding:0 18px}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}
+.btn[aria-pressed=true]{background:var(--on);color:#fff}
+:root[data-theme=dark] .btn[aria-pressed=true]{background:var(--sky);color:var(--on)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn[aria-pressed=true]{background:var(--sky);color:var(--on)}}
+.go{background:var(--or)!important;color:var(--on)!important;animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:3px 3px 0 var(--edge),0 0 0 0 rgba(226,116,43,.6)}80%,100%{box-shadow:3px 3px 0 var(--edge),0 0 0 12px rgba(226,116,43,0)}}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vseg{display:grid;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.grp{border-top:2px solid var(--line);padding-top:10px;margin-top:10px}
+.grp:first-child{border-top:0;padding-top:0;margin-top:0}
+.grp h4{margin:0 0 4px;font-size:16px}
+.lbl{display:block;font-weight:600;font-size:14px;margin:6px 0 4px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:6px;align-items:center;min-height:36px;padding:0 10px 0 6px;border-radius:999px;border:2px solid var(--edge);background:var(--paper);font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.chip i{width:20px;height:20px;border-radius:50%;border:2px solid var(--edge);flex:none}
+.chip[aria-pressed=true]{outline:3px solid var(--edge);outline-offset:1px;font-weight:800}
+.chip[aria-pressed=true]::after{content:"\2713";font-weight:800}
+.chip.pick input{width:24px;height:24px;border:0;padding:0;background:none;cursor:pointer}
+input[type=range]{width:100%;accent-color:#1d5f86;height:30px}
+select{min-height:44px;width:100%;border:2px solid var(--edge);border-radius:12px;background:var(--paper);padding:0 10px;font-size:16px}
+.cin{font:16px var(--mono);border:2px dashed var(--edge);border-radius:8px;background:var(--paper);padding:2px 8px;width:9.5em;max-width:100%;min-height:40px}
+
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;min-height:56px;padding:8px 14px;border-radius:14px;border:2px solid var(--edge);background:var(--paper);cursor:pointer;font-weight:600;font-size:19px}
+.opt b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--edge);font:400 14px Bungee,sans-serif}
+.opt[aria-pressed=true]{background:var(--soft);outline:3px solid var(--edge)}
+.pollq{font-size:26px!important;line-height:1.2!important;margin-bottom:16px!important}
+.qr{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.qr img{width:100%;max-width:240px;image-rendering:pixelated;border:3px solid var(--edge);border-radius:12px;background:#fff}
+.fb{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:2px solid;margin-top:12px;background:var(--code)}
+.fb.ok{border-color:var(--ok)}.fb.ok .ic{color:var(--ok)}
+.fb.no{border-color:var(--no)}.fb.no .ic{color:var(--no)}
+.fb.tip{border-color:var(--edge);border-style:dashed}
+.lint{font-size:14px}
+.lint .fb{margin:0 0 8px}
+.locked{display:flex;gap:10px;align-items:center;color:var(--mut);font-weight:600;padding:14px;border:2px dashed var(--line);border-radius:14px}
+
+.cover{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:stretch}
+.cover h1{font:400 88px/.95 Bungee,"Arial Black",sans-serif;margin:6px 0 6px}
+.cover .sub{font-size:26px;font-weight:800;margin:0 0 16px}
+.clist{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.clist li{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}
+.clist b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--sky);color:var(--on);border:2px solid var(--edge);font:400 13px Bungee,sans-serif}
+.clist small{color:var(--mut);font-weight:600}
+.cfoot{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:14px}
+.cfoot a,.cfoot button{color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;font-size:13px}
+@media(max-width:899px){.cover{grid-template-columns:minmax(0,1fr)}.cover h1{font-size:56px}.clist{grid-template-columns:minmax(0,1fr)}}
+.open{flex:1;display:grid;grid-template-columns:150px minmax(0,1fr);gap:28px;align-items:center;max-width:1040px;width:100%;margin:0 auto}
+.bignum{width:150px;height:150px;border-radius:30px;background:var(--sky);color:var(--on);border:4px solid var(--edge);box-shadow:6px 6px 0 var(--edge);display:grid;place-items:center;font:400 80px Bungee,sans-serif}
+.open h2{font-size:52px;line-height:1.02;margin:8px 0 8px;text-wrap:balance}
+.obj{margin:0 0 18px;font-weight:700;font-size:20px;display:flex;gap:8px;align-items:flex-start}
+.obj .ic{margin-top:4px}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-block;font-size:14px;font-weight:700;padding:2px 12px;border-radius:999px;border:2px solid var(--edge);background:var(--paper)}
+.pill.tag{background:var(--sky);color:var(--on)}
+@media(max-width:899px){.open{grid-template-columns:minmax(0,1fr)}.bignum{width:80px;height:80px;font-size:40px;border-radius:18px}.open h2{font-size:34px}}
+.anat pre{font-size:44px;line-height:1.45;padding:6px 4px;background:none;white-space:pre}
+@media(max-width:899px){.anat pre{font-size:28px}}
+.anat button{font:inherit;border:0;border-bottom:5px solid transparent;background:none;padding:0 4px;cursor:pointer;border-radius:8px}
+.anat button[aria-pressed=true]{background:var(--soft);border-bottom-color:var(--edge)}
+.explain{min-height:3.4em;font-weight:600;font-size:19px;padding:12px 16px;border-radius:12px;background:var(--code);border:2px solid var(--edge)}
+.legend{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.legend li{border:2px solid var(--edge);border-radius:14px;padding:10px 14px;background:var(--code);font-size:17px}
+.legend b{display:block;font-size:21px}
+.pick3{display:grid;gap:12px;margin:0 0 12px}
+.pick3>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick3 span.k{width:5.5em;font-weight:700;font-size:15px}
+.blank{color:var(--mut)}
+.chip.lg{min-height:44px;font-size:16px;padding:0 14px}
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--code)}
+.check li.y{border-color:var(--ok)}
+.check .bx{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--edge);display:grid;place-items:center}
+.check li.y .bx{background:var(--ok);border-color:var(--ok);color:var(--paper)}
+.check li.y .bx .ic{width:18px;height:18px}
+.check .st{font-size:12px;font-weight:800;color:var(--mut);display:block}
+.check li.y .st{color:var(--ok)}
+.check details{font-size:14px;color:var(--mut);margin-top:2px}
+.check summary{cursor:pointer;font-weight:600}
+.client{display:flex;gap:16px;align-items:flex-start}
+.client .lg{flex:none;width:72px;height:72px;border-radius:18px;border:3px solid var(--edge);display:grid;place-items:center;font:400 28px Bungee,sans-serif;color:var(--on)}
+.brief{font-size:24px;font-weight:700;line-height:1.3;margin:6px 0 0}
+.ideas{border:2px solid var(--edge);border-radius:14px;padding:0 12px;margin-bottom:10px;background:var(--paper)}
+.ideas summary{min-height:42px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.ideas .sw{padding-bottom:12px}
+.ideas h5{margin:4px 0 6px;font-size:13px;color:var(--mut)}
+textarea.note2{width:100%;min-height:110px;border:2px solid var(--edge);border-radius:12px;background:var(--code);padding:10px;font-size:17px}
+.cheat table{width:100%;border-collapse:collapse;font-size:14px}
+.cheat th,.cheat td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.cheat td:first-child{white-space:nowrap}
+.done-card{background:var(--sky);color:var(--on);border-color:var(--on)}
+.done-card h3{font:400 40px Bungee,sans-serif;margin-bottom:6px}
+.skills{display:flex;flex-wrap:wrap;gap:8px}
+.skills span{display:inline-flex;gap:6px;align-items:center;font-weight:800;padding:4px 12px 4px 8px;border-radius:999px;border:2px solid var(--on);background:#fff}
+
+.foot{flex:none;position:relative;background:var(--sand);border-top:3px solid var(--edge);padding:8px 24px;display:flex;gap:10px;align-items:center}
+html:not(.deck) .foot{position:sticky;bottom:0;z-index:3;padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.pbar{position:absolute;left:0;right:0;top:-3px;height:6px;background:transparent}
+.pbar i{display:block;height:100%;background:var(--sky);border-right:3px solid var(--edge);transition:width .4s}
+.nextup{flex:1;text-align:center;font-weight:600;font-size:15px;color:var(--mut)}
+.nextup b{color:var(--ink)}
+@media(max-width:560px){.foot .btn span{display:none}.nextup{font-size:13px}.foot .tonly{display:none}}
+.notes{position:absolute;left:24px;bottom:70px;width:min(560px,calc(100% - 48px));z-index:5;border-style:dashed}
+.notes[hidden]{display:none}
+.notes h3{display:flex;gap:8px;align-items:center}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.go{outline:4px solid var(--or)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-color" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V5h12v2M10 5v14M7 19h6M14 13v-1h7v1M17.5 12v7M16 19h3"/></symbol>
+<symbol id="i-bg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/></symbol>
+<symbol id="i-braces" viewBox="0 0 24 24"><path d="M8 4c-2 0-3 1-3 3v2c0 1.5-1 3-2 3 1 0 2 1.5 2 3v2c0 2 1 3 3 3M16 4c2 0 3 1 3 3v2c0 1.5 1 3 2 3-1 0-2 1.5-2 3v2c0 2-1 3-3 3"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+</svg>
+<div id="stage">
+  <header class="top"><p class="logo">CSS Lab</p><nav class="rail" id="rail" aria-label="Chapters"></nav><div class="kit" id="kit" aria-label="Skills"></div><span class="count" id="count"></span></header>
+  <main class="sbody" id="main" tabindex="-1"></main>
+  <div class="card notes" id="notes" hidden></div>
+  <div class="foot">
+    <div class="pbar" aria-hidden="true"><i id="pfill"></i></div>
+    <button class="btn" id="prev"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg><span>Back</span></button>
+    <div class="nextup" id="nextup" aria-live="polite"></div>
+    <span id="tbtns" class="row"></span>
+    <button class="btn pri" id="next"><span>Next</span><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+  </div>
+</div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ic=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+/* ---------- content ---------- */
+const SITES={
+travel:{name:'Orbit Travel',file:'orbit.example',html:`<header>ORBIT TRAVEL</header>
+<main>
+  <h1>Explore the unknown.</h1>
+  <p>Your next adventure starts here.</p>
+  <button>Explore trips</button>
+</main>`},
+summit:{name:'Summit Adventures',file:'summit.html',html:`<h1>Summit Adventures</h1>
+<p>Find your next adventure.</p>
+<h2>Explore our trips</h2>
+<p>Discover mountains, forests, and trails.</p>
+<h2>Plan your visit</h2>
+<p>Adventure is closer than you think.</p>`},
+nova:{name:'Nova Esports',file:'nova.html',html:`<h1>Nova Esports</h1>
+<p>A competitive gaming team for every skill level.</p>
+<h2>Join the squad</h2>
+<p>Tryouts are open all season.</p>
+<h2>Match schedule</h2>
+<p>We play online every Thursday night.</p>`},
+bakery:{name:'Golden Crust Bakery',file:'golden-crust.html',html:`<h1>Golden Crust Bakery</h1>
+<p>Fresh bread every morning.</p>
+<h2>Today's specials</h2>
+<p>Cinnamon rolls, sourdough, and fruit tarts.</p>
+<h2>Visit us</h2>
+<p>Open daily from 6 AM to 2 PM.</p>`},
+photo:{name:'Juniper Lane Photography',file:'juniper-lane.html',html:`<h1>Juniper Lane Photography</h1>
+<p>Portraits, weddings, and quiet moments.</p>
+<h2>Portfolio</h2>
+<p>A collection of my favorite work.</p>
+<h2>Book a session</h2>
+<p>Spring dates are now open.</p>`},
+garden:{name:'Garden Club',file:'garden-club.html',html:`<h1>Garden Club</h1>
+<p>We meet every Tuesday after school.</p>
+<p>New members are always welcome.</p>`}
+};
+const THEMES=[
+{k:'plain',name:'No CSS',css:''},
+{k:'space',name:'Space',css:`body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background-color: #0f1430;
+  background-image: radial-gradient(circle, #8b84d8 2px, transparent 2.5px), radial-gradient(circle, #5f5aa6 1.5px, transparent 2px);
+  background-size: 130px 110px, 70px 90px;
+  background-position: 20px 10px, 50px 45px;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 32px 40px 0;
+  font-size: 22px;
+  font-weight: bold;
+  color: #b9aef7;
+}
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 62%;
+  padding: 24px 40px 40px;
+}
+h1 {
+  font-size: clamp(36px, 8vw, 64px);
+  line-height: 1.05;
+  margin: 0 0 20px;
+}
+p {
+  font-size: 22px;
+  color: #d6d3f5;
+  margin: 0 0 28px;
+}
+button {
+  background-color: #7b68d9;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 16px 56px;
+  font-size: 20px;
+}
+/* the planet */
+body::before {
+  content: "";
+  position: absolute;
+  right: 8%;
+  top: 90px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background-color: #6a5cc0;
+}
+/* the ring */
+body::after {
+  content: "";
+  position: absolute;
+  right: calc(8% - 40px);
+  top: 140px;
+  width: 225px;
+  height: 46px;
+  border: 8px solid #c4a8f5;
+  border-radius: 50%;
+  transform: rotate(-20deg);
+}
+/* small screens: hide the art */
+@media (max-width: 600px) {
+  body::before,
+  body::after {
+    display: none;
+  }
+}`},
+{k:'retro',name:'Retro',css:`body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background-color: #f3e3c2;
+  color: #333333;
+  font-family: Arial, sans-serif;
+}
+header {
+  position: relative;
+  z-index: 1;
+  padding: 32px 40px 0;
+  font-size: 22px;
+  font-weight: bold;
+  color: #222222;
+}
+main {
+  position: relative;
+  z-index: 1;
+  padding: 24px 40px 40px;
+}
+h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(36px, 8vw, 64px);
+  line-height: 1.05;
+  color: #8f3b24;
+  max-width: 470px;
+  margin: 0 0 16px;
+}
+p {
+  font-size: 22px;
+  margin: 0 0 28px;
+}
+button {
+  background-color: #a94a33;
+  color: white;
+  border: none;
+  padding: 16px 56px;
+  font-size: 20px;
+}
+/* the sun */
+body::before {
+  content: "";
+  position: absolute;
+  right: 6%;
+  top: 40px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background-color: #e8a33f;
+}
+/* the mountains */
+body::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60%;
+  background-color: #e6c69e;
+  clip-path: polygon(0 60%, 25% 0, 42% 45%, 65% 5%, 100% 55%, 100% 100%, 0 100%);
+}
+/* small screens: hide the art */
+@media (max-width: 600px) {
+  body::before,
+  body::after {
+    display: none;
+  }
+}`},
+{k:'minimal',name:'Minimal',css:`body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background-color: #e7efe3;
+  color: #2a332e;
+  font-family: Arial, sans-serif;
+}
+header {
+  padding: 32px 40px 0;
+  font-size: 22px;
+  font-weight: bold;
+  color: #1d2a22;
+}
+main {
+  position: relative;
+  z-index: 1;
+  max-width: 62%;
+  padding: 24px 40px 40px;
+}
+h1 {
+  font-size: clamp(36px, 8vw, 64px);
+  line-height: 1.05;
+  color: #2f5640;
+  margin: 0 0 16px;
+}
+p {
+  font-size: 22px;
+  margin: 0 0 28px;
+}
+button {
+  background-color: #335e45;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 16px 56px;
+  font-size: 20px;
+}
+/* the big circle */
+body::before {
+  content: "";
+  position: absolute;
+  right: 6%;
+  top: 90px;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background-color: #b5cab2;
+}
+/* the thin ring inside it */
+body::after {
+  content: "";
+  position: absolute;
+  right: calc(6% + 34px);
+  top: 124px;
+  width: 128px;
+  height: 128px;
+  border: 2px solid #6f8f72;
+  border-radius: 50%;
+}
+/* small screens: hide the art */
+@media (max-width: 600px) {
+  body::before,
+  body::after {
+    display: none;
+  }
+}`}];
+const STARTER=`h1 {
+  color: black;
+  font-size: 24px;
+}
+body {
+  background-color: white;
+  font-family: Arial;
+}`;
+const FONTS=['Arial, sans-serif','Verdana, sans-serif','Georgia, serif','"Times New Roman", serif','"Trebuchet MS", sans-serif','"Courier New", monospace','Impact, sans-serif','"Comic Sans MS", cursive','Tahoma, sans-serif','"Palatino Linotype", serif'];
+const KNOWN=['arial','verdana','georgia','times new roman','times','trebuchet ms','courier new','courier','impact','comic sans ms','tahoma','palatino linotype','palatino','garamond','helvetica','segoe ui','lucida console','lucida sans unicode','brush script mt','book antiqua','calibri','cambria','candara','consolas','franklin gothic medium','gill sans','century gothic','arial black','roboto','open sans','serif','sans-serif','monospace','cursive','fantasy','system-ui'];
+const COLORIDEAS=[['Greens',['darkgreen','forestgreen','seagreen','darkolivegreen','olivedrab']],['Light backgrounds',['honeydew','mintcream','ivory','beige','linen','oldlace','aliceblue','lavender']],['Warm',['saddlebrown','sienna','chocolate','firebrick','darkorange','tomato']],['Bright',['deepskyblue','magenta','lime','gold','orangered','cyan']],['Dark',['black','midnightblue','darkslategray','indigo','#111111']],['Grays',['gray','dimgray','darkgray','slategray','lightgray','whitesmoke']]];
+
+/* ---------- state ---------- */
+const KEY='csslab-v1';
+const D2={h1c:'black',h1s:32,h1w:'bold',pc:'black',pst:'normal',bg:'white',ff:'Arial, sans-serif'};
+const DEF=()=>({sl:0,m:{},intro:{},seed:Math.floor(Math.random()*1e9),
+ c1:{seen:{},poll:null,th:'plain',rev:false},
+ c2:Object.assign({},D2),
+ c3:{ready:false,a:{sel:'',prop:'',val:''},b:{prop:'',val:''},c:'',pass:{},tries:{a:0,b:0,c:0},hint:{a:0,b:0,c:0}},
+ c4:{css:`h2 {\n  color: purple;\n  background-color: lavender;\n}`,extra:0,q:null},
+ c5:{client:'summit',css:{},note:{},done:{}},
+ c6:{site:'summit',css:{},q:null,before:false}});
+let S=(()=>{const d=DEF();try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)for(const k in d){if(s[k]!==undefined)d[k]=(typeof d[k]==='object'&&d[k]&&!Array.isArray(d[k]))?Object.assign(d[k],s[k]):s[k]}}catch(e){}return d})();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let T=location.hash==='#teacher';
+
+/* ---------- helpers ---------- */
+function rng(id){let a=0;for(const c of String(S.seed)+id)a=(a*31+c.charCodeAt(0))|0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,id){if(T)return arr.slice();const r=rng(id),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function hlLine(l){let m;
+ if(m=l.match(/^(\s*)([^{}]+?)\s*\{\s*([^{}]*?)\s*\}\s*$/))return esc(m[1])+`<span class="t-s">${esc(m[2])}</span> <span class="t-p">{</span> `+m[3].split(';').filter(x=>x.trim()).map(d=>hlLine(d.trim()+';')).join(' ')+' <span class="t-p">}</span>';
+ if(m=l.match(/^(\s*)([^{}:;]+?)(\s*)\{(\s*)$/))return esc(m[1])+`<span class="t-s">${esc(m[2])}</span>${m[3]}<span class="t-p">{</span>`;
+ if(m=l.match(/^(\s*)([\w-]+)(\s*):(\s*)([^;]*?)(;?)(\s*)$/))return esc(m[1])+`<span class="t-k">${esc(m[2])}</span>${m[3]}<span class="t-p">:</span>${m[4]}<span class="t-v">${esc(m[5])}</span><span class="t-p">${m[6]}</span>`;
+ if(m=l.match(/^(\s*)\}(\s*)$/))return esc(m[1])+'<span class="t-p">}</span>';
+ if(/^\s*\/\*.*\*\/\s*$/.test(l))return `<span class="t-c">${esc(l)}</span>`;
+ return esc(l)}
+const hlCSS=s=>s.split('\n').map(hlLine).join('\n');
+const hlHTML=s=>esc(s).replace(/&lt;(\/?[!a-zA-Z][\s\S]*?)&gt;/g,'<span class="t-t">&lt;$1&gt;</span>');
+const buildDoc=(html,css,title='Preview')=>`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style id="u">${String(css).replace(/<\/style/gi,'<\\/style')}</style></head><body>${html}</body></html>`;
+function rgb(s){const m=String(s).match(/[\d.]+/g)||[0,0,0];const a=m.slice(0,4).map(Number);if(a.length<4)a[3]=1;return a}
+function hsl([r,g,b]){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?((g-b)/d+(g<b?6:0)):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return{h,s,l}}
+const cv=document.createElement('canvas').getContext('2d');
+function toHex(c){cv.fillStyle='#000';cv.fillStyle=c;const v=cv.fillStyle;return v[0]==='#'?v:'#000000'}
+function toast(html){const t=$('#toast');t.innerHTML=html;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2600)}
+async function copy(text,btn){let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e2){}ta.remove()}
+ if(btn){const o=btn.innerHTML;btn.innerHTML=ic(ok?'check':'info')+(ok?' Copied':' Select and copy by hand');setTimeout(()=>btn.innerHTML=o,1800)}}
+const fb=(ok,msg)=>`<div class="fb ${ok?'ok':'no'}" role="status">${ic(ok?'check':'info')}<div><b>${ok?'Yes!':'Not yet.'}</b> ${msg}</div></div>`;
+const tip=msg=>`<div class="fb tip" role="status">${ic('bulb')}<div>${msg}</div></div>`;
+const ro=(lang,html,cap='')=>`<div class="code"><div class="ch"><span class="lang ${lang}">${lang.toUpperCase()}</span><span class="rw">${ic('lock')} Read-only</span>${cap?`<span class="cap">${cap}</span>`:''}</div><pre>${html}</pre></div>`;
+function insertAt(ta,text){const s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??s;ta.setRangeText(text,s,e,'end');ta.focus();ta.dispatchEvent(new Event('input'))}
+
+/* live preview: real CSS in a sandboxed iframe (no scripts) */
+function preview(host,html,css,label){
+ host.innerHTML=`<div class="win"><div class="bar"><i></i><i></i><i></i><span>${esc(label)}</span><em>Live preview</em></div><iframe sandbox="allow-same-origin" title="Live preview of ${esc(label)}"></iframe></div>`;
+ const f=$('iframe',host);
+ const P={f,html,css,ready:false,on:null,
+  doc(){try{return f.contentDocument}catch(e){return null}},
+  set(c){P.css=c;const d=P.ready&&P.doc(),st=d&&d.getElementById('u');if(st){st.textContent=c;P.on&&P.on()}else{P.ready=false;f.srcdoc=buildDoc(P.html,P.css)}},
+  setHTML(h){P.html=h;P.ready=false;f.srcdoc=buildDoc(P.html,P.css)},
+  cs(sel,i=0){const d=P.doc();const el=d&&d.querySelectorAll(sel)[i];return el?d.defaultView.getComputedStyle(el):null},
+  all(sel){const d=P.doc();return d?[...d.querySelectorAll(sel)].map(el=>d.defaultView.getComputedStyle(el)):[]},
+  bg(){const d=P.doc();if(!d)return[255,255,255,1];let c=rgb(getComputedStyle(d.body).backgroundColor);if(!c[3]){c=rgb(d.defaultView.getComputedStyle(d.documentElement).backgroundColor);if(!c[3])c=[255,255,255,1]}return c}};
+ f.addEventListener('load',()=>{P.ready=true;P.on&&P.on()});
+ f.srcdoc=buildDoc(html,css);
+ return P}
+
+/* beginner-friendly CSS checker */
+const PROPLIST=['color','background-color','font-size','font-family','font-weight','font-style','text-align','padding','margin','border','border-radius','line-height','letter-spacing','text-decoration','text-transform'];
+function lev(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const sup=(p,v)=>{try{return CSS.supports(p,v)}catch(e){return true}};
+function lint(css,d){
+ const out=[],src=css.replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '));
+ const lineAt=o=>src.slice(0,o).split('\n').length;
+ const o=(src.match(/{/g)||[]).length,c=(src.match(/}/g)||[]).length;
+ if(o>c)out.push('A rule is missing its closing brace <code>}</code>. Every <code>{</code> needs a <code>}</code> at the end of the rule.');
+ if(c>o)out.push('There is an extra <code>}</code>. Each rule gets one <code>{</code> and one <code>}</code>.');
+ const re=/([^{}]*)\{([^{}]*)(\}|$)/g;let m,last=0;
+ while((m=re.exec(src))&&m[0]){last=re.lastIndex;const sel=m[1].trim(),L=lineAt(m.index+m[1].search(/\S|$/));
+  if(!sel)out.push(`Line ${L}: a <code>{</code> has no selector in front of it. Start a rule with what you want to style, like <code>h1</code>.`);
+  else for(const s of sel.split(',').map(x=>x.trim())){let ok=true;try{document.createDocumentFragment().querySelector(s)}catch(e){ok=false}
+   if(!s||!ok)out.push(`Line ${L}: <code>${esc(s||',')}</code> isn't a selector the browser understands. Use a tag name like <code>h1</code>, <code>p</code> or <code>body</code>.`);
+   else if(d&&!d.querySelector(s))out.push(`Line ${L}: nothing on this page matches <code>${esc(s)}</code>. Check the spelling, or look at the HTML for the tags you can use.`)}
+  let off=m.index+m[1].length+1;
+  for(const part of m[2].split(';')){const t=part.trim(),DL=lineAt(off+part.search(/\S|$/));off+=part.length+1;if(!t)continue;
+   const n=(t.match(/:/g)||[]).length;
+   if(!n){out.push(`Line ${DL}: <code>${esc(t)}</code> needs a colon between the property and the value, like <code>color: red</code>.`);continue}
+   if(n>1){out.push(`Line ${DL}: looks like a semicolon <code>;</code> is missing. End each declaration with <code>;</code> before the next one starts.`);continue}
+   let [p,v]=t.split(':').map(x=>x.trim());p=p.toLowerCase();
+   if(/\s/.test(p)){out.push(`Line ${DL}: property names never have spaces. Join the words with a dash, like <code>${esc(p.replace(/\s+/g,'-'))}</code>.`);continue}
+   if(!sup(p,'inherit')){const best=PROPLIST.map(x=>[x,lev(p,x)]).sort((a,b)=>a[1]-b[1])[0];out.push(`Line ${DL}: <code>${esc(p)}</code> isn't a CSS property.${best[1]<=3?` Did you mean <code>${best[0]}</code>?`:''}`);continue}
+   if(!v){out.push(`Line ${DL}: <code>${esc(p)}</code> needs a value after the colon.`);continue}
+   if(!sup(p,v)){
+    if(/^\d+(\.\d+)?$/.test(v))out.push(`Line ${DL}: sizes need a unit. Write <code>${esc(v)}px</code>, not <code>${esc(v)}</code>.`);
+    else if(/^\d+(\.\d+)?\s+px$/i.test(v))out.push(`Line ${DL}: no space between the number and <code>px</code>. Write <code>${esc(v.replace(/\s+/g,''))}</code>.`);
+    else if(/color/.test(p))out.push(`Line ${DL}: <code>${esc(v)}</code> isn't a color name the browser knows. Check the spelling, or try one from Color ideas.`);
+    else out.push(`Line ${DL}: <code>${esc(v)}</code> isn't a value <code>${esc(p)}</code> understands.`)}}}
+ const rest=src.slice(last).trim();if(rest&&!rest.includes('{'))out.push(`Some text at the end isn't inside a rule: <code>${esc(rest.slice(0,30))}</code>. Every declaration goes inside <code>{ }</code>.`);
+ return [...new Set(out)].slice(0,3)}
+function lintBox(box,css,d){if(!css.trim()){box.innerHTML='';return}const L=lint(css,d);box.innerHTML=L.length?L.map(x=>tip('<b>Code tip.</b> '+x)).join(''):`<div class="fb ok" role="status">${ic('check')}<div>No code problems found.</div></div>`}
+function decls(css,d,el){/* parsed declarations from rules whose selector matches el */
+ const res={};css.replace(/\/\*[\s\S]*?\*\//g,'').replace(/([^{}]*)\{([^{}]*)\}/g,(m,sel,body)=>{let hit=false;try{hit=sel.split(',').some(s=>s.trim()&&el.matches(s.trim()))}catch(e){}
+  if(hit)body.split(';').forEach(x=>{const i=x.indexOf(':');if(i>0)res[x.slice(0,i).trim().toLowerCase()]=x.slice(i+1).trim().toLowerCase()})});return res}
+function fontState(fam){const list=String(fam).split(',').map(x=>x.trim().replace(/^["']|["']$/g,'').toLowerCase()).filter(Boolean);
+ if(!list.length)return'none';if(list[0]==='arial'&&list.length<=2)return'same';return list.some(x=>KNOWN.includes(x))?'ok':'unknown'}
+const isWhite=c=>c[0]>=250&&c[1]>=250&&c[2]>=250;
+
+/* quiz / poll */
+function quiz(box,Q,get,set,after){
+ const order=shuffle(Q.opts.map((_,i)=>i),Q.id);
+ const draw=()=>{const a=get();
+  box.innerHTML=`<h3>${Q.q}</h3><div class="opts" role="group" aria-label="Answer choices">${order.map((i,k)=>`<button class="opt" data-i="${i}" aria-pressed="${a===i}"><b>${'ABCD'[k]}</b><span>${Q.opts[i]}</span></button>`).join('')}</div>${a==null?'':fb(a===Q.ans,Q.fb[a])}${T?`<div class="row" style="margin-top:12px"><button class="btn sm" data-cp>${ic('copy')} Copy poll for Engageli</button><button class="btn sm" data-rv>${ic('eye')} Reveal answer</button></div>`:''}`;
+  $$('.opt',box).forEach(b=>b.onclick=()=>{set(+b.dataset.i);save();draw();after&&after();upd()});
+  const cp=$('[data-cp]',box);if(cp)cp.onclick=()=>{const t=document.createElement('div');t.innerHTML=Q.q+'\n'+order.map((i,k)=>'ABCD'[k]+') '+Q.opts[i]).join('\n');copy(t.textContent,cp)};
+  const rv=$('[data-rv]',box);if(rv)rv.onclick=()=>{set(Q.ans);save();draw();after&&after();upd()}};
+ draw()}
+
+function award(k){if(S.m[k])return;S.m[k]=1;save();upd()}
+const MILES=[{k:'color',name:'Color',ic:'color'},{k:'bg',name:'Background',ic:'bg'},{k:'type',name:'Typography',ic:'type'},{k:'rules',name:'CSS Rules',ic:'braces'},{k:'design',name:'Designer',ic:'star'}];
+
+/* ---------- questions ---------- */
+const QR='data:image/png;base64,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';
+const POLL1={id:'p1',q:'What changed when we switched looks?',opts:['The content (the words and elements)','The appearance (how it looks)','Both the content and the appearance','Neither'],ans:1,
+ fb:['Look again: switch between two looks and read the heading. Did any words change?','The words and elements never changed. Only the CSS did. HTML is the content; CSS is how it looks.','Did any words change, or only how they look? Switch looks and read the heading closely.','Something definitely changed! Switch looks again: what was different?']};
+const Q4={id:'q4',q:'Where does internal CSS go in an HTML document?',opts:['In a <code>&lt;style&gt;</code> element inside the <code>&lt;head&gt;</code>','Inside the <code>&lt;title&gt;</code> element','Inside each <code>&lt;h2&gt;</code> element','In a <code>&lt;p&gt;</code> at the end of the <code>&lt;body&gt;</code>'],ans:0,
+ fb:['The <code>&lt;style&gt;</code> element sits in the <code>&lt;head&gt;</code>, so one set of rules styles the whole page.','The title is the name in the browser tab. Look for the element that holds the CSS rules.','Then you would repeat it for every heading. One rule in one place styles them all. Where is that place?','Anything in a <code>&lt;p&gt;</code> shows up as text on the page. Look in the head of the document.']};
+const EXIT={id:'ex',q:'Which CSS rule changes every paragraph\'s text color to blue?',opts:['<code>p { color: blue; }</code>','<code>h1 { color: blue; }</code>','<code>p { background-color: blue; }</code>','<code>h1 { background-color: blue; }</code>'],ans:0,
+ fb:['The selector <code>p</code> picks every paragraph, and <code>color</code> changes the text.','The selector <code>h1</code> picks the main heading, so only the heading turns blue.','Close. That rule picks paragraphs, but <code>background-color</code> colors the area behind the text.','Check both parts: which element does <code>h1</code> pick, and what does <code>background-color</code> change?']};
+function pollSlide(el,Q,get,set,after){
+ el.innerHTML=`<div class="cols" style="grid-template-columns:${T?'minmax(0,1fr) 270px':'minmax(0,1fr)'}"><div class="scroll"><div class="card" id="qz" style="max-width:860px"></div></div>${T?`<div class="qr"><img src="${QR}" alt="Engageli single choice poll tag"><p class="small" style="margin:0">Engageli turns this slide into a poll. Options A to D match the screen.</p></div>`:''}</div>`;
+ quiz($('#qz',el),Q,get,set,after);$('#qz h3',el).classList.add('pollq')}
+
+/* ---------- slides ---------- */
+const CH=[
+{name:'The power of CSS',short:'Power',tag:'Learn',min:4,obj:'I can explain that HTML is the content and CSS is how it looks.',
+ steps:['Switch the website between four looks.','Notice what changes and what stays the same.','Answer the poll, then look at the code.'],
+ teach:'Switch looks live. Ask: what changed? Run the poll (A to D match the screen), Reveal answer, then show the code. Point out that the HTML never changes. Some of the CSS here (padding, letter-spacing, gradients) comes in later lessons.',
+ slides:[['Pick a look',s1look,()=>Object.keys(S.c1.seen).length<4?`Try all four looks (${Object.keys(S.c1.seen).length} of 4)`:null],
+  ['Poll: what changed?',el=>pollSlide(el,POLL1,()=>S.c1.poll,v=>S.c1.poll=v),()=>S.c1.poll===1?null:'Answer the poll'],
+  ['Same HTML, different CSS',s1code]]},
+{name:'Meet your design tools',short:'Tools',tag:'Try',min:5,obj:'I can change colors, sizes and fonts and see the CSS that does it.',
+ steps:['Use the controls to style the heading, the paragraphs and the whole page.','Watch the preview and the CSS change together.','Try something silly, then something that looks good.'],
+ teach:'Invite silly combos first, then "make it look good." Point out that the heading color only changes the h1, because that rule starts with h1.',
+ slides:[['Style it with controls',s2tools,()=>{const l=[['color','a text color'],['bg','the background'],['type','a size or font']].filter(x=>!S.m[x[0]]).map(x=>x[1]);return l.length?'Change '+l.join(', ').replace(/, ([^,]*)$/,' and $1'):null}]]},
+{name:'Build a CSS rule',short:'Rules',tag:'Try',min:6,obj:'I can write a CSS rule with a selector, a property and a value.',
+ steps:['Tap each part of a rule to learn its name.','Do challenges A, B and C. Hints are free, and you can retry as many times as you like.'],
+ teach:'Tap the rule parts to teach selector, property and value. Students do A to C; use Show answer if the room is stuck.',
+ slides:[['Anatomy of a CSS rule',s3anat],
+  ['Challenge A: make all paragraphs blue',chalA,()=>S.c3.pass.a?null:'Finish challenge A'],
+  ['Challenge B: make the main heading 36px',chalB,()=>S.c3.pass.b?null:'Finish challenge B'],
+  ['Challenge C: make the heading green and bold',chalC,()=>S.c3.pass.c?null:'Finish challenge C']]},
+{name:'One rule, many elements',short:'Many',tag:'Try',min:4,obj:'I can style every matching element with one rule, and I know where internal CSS goes.',
+ steps:['Change the color in the h2 rule and watch every h2 change.','Add a heading. The same rule styles it too.','Find where the CSS lives in a full HTML document.'],
+ teach:'Click Add a heading live: the existing rule styles it automatically. Point to the <style> inside the <head>. Keep head vs. body brief.',
+ slides:[['One rule styles every h2',s4rule,()=>S.c4.extra>0?null:'Tap Add a heading'],
+  ['Where the CSS lives',s4doc],
+  ['Poll: where does CSS go?',el=>pollSlide(el,Q4,()=>S.c4.q,v=>S.c4.q=v),()=>S.c4.q===0?null:'Answer the poll']]},
+{name:'Client makeover',short:'Makeover',tag:'Do',min:12,obj:'I can use CSS to make a website match a client\'s mood.',
+ steps:['Read the client\'s brief.','Edit the CSS until every checklist item is done. The font is your call: there\'s no single right answer.','Write one sentence about your choices and share your design.'],
+ teach:'Read the brief aloud. About 12 minutes. Font choice is open. Ask two or three students to paste their CSS in chat and explain the mood. Extra clients are optional for fast finishers.',
+ slides:[['Meet your client',s5brief],['Makeover studio',s5work,()=>Object.values(S.c5.done).some(Boolean)?null:'Finish the client checklist'],['Share your design',s5share]]},
+{name:'Exit ticket + free design',short:'Finish',tag:'Do',min:4,obj:'I can use basic CSS rules to change the appearance of a webpage.',
+ steps:['Answer the exit ticket.','Then keep designing in the playground if you have time. Copy your page to keep it.'],
+ teach:'Run the exit poll. The playground is optional: good for early finishers or homework. Invite students to share or compare makeovers.',
+ slides:[['Exit ticket',el=>pollSlide(el,EXIT,()=>S.c6.q,v=>S.c6.q=v),()=>S.c6.q===0?null:'Answer the exit ticket'],['Free design playground',s6play],['Lesson complete',s6done]]}];
+const SL=[{ch:-1,title:'CSS Lab',render:sCover,need:()=>null}];
+CH.forEach((c,i)=>{c.first=SL.length;SL.push({ch:i,title:c.name,open:true,render:el=>sOpen(el,i),need:()=>null});c.slides.forEach(s=>SL.push({ch:i,title:s[0],render:s[1],need:s[2]||(()=>null)}))});
+const chDone=i=>SL.every(s=>s.ch!==i||!s.need());
+
+function sCover(el){
+ el.innerHTML=`<div class="cover"><div><div class="meta"><span class="pill tag">Web design</span><span class="pill">35 min</span><span class="pill">6 chapters</span></div>
+ <h1>CSS Lab</h1><p class="sub">From plain to polished</p>
+ <p class="obj">${ic('target')} I can use basic CSS rules to change the appearance of a webpage.</p>
+ <ul class="clist">${CH.map((c,i)=>`<li><b>${i+1}</b><span>${c.name} <small>${c.min} min</small></span></li>`).join('')}</ul>
+ <div class="cfoot"><span>A Woodward Interactive lesson</span>${T?'':'<a href="#teacher">Teacher mode</a>'}<button type="button" id="wipe">Start over</button><span>Work saves only in this browser.</span></div></div>
+ <div class="pvcol" id="pv"></div></div>`;
+ preview($('#pv',el),SITES.travel.html,THEMES[1].css,SITES.travel.file);
+ $('#wipe',el).onclick=e=>{const b=e.currentTarget;if(b.dataset.arm){try{localStorage.removeItem(KEY)}catch(x){}S=DEF();save();render()}else{b.dataset.arm=1;b.textContent='Tap again to erase your progress';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Start over'}},4000)}}}
+function sOpen(el,i){const c=CH[i];
+ el.innerHTML=`<div class="open"><div class="bignum">${i+1}</div><div><div class="meta"><span class="pill tag">${c.tag}</span><span class="pill">${c.min} min</span></div><h2>${c.name}</h2><p class="obj">${ic('target')} ${esc(c.obj)}</p>
+ <div class="card howto"><h3>What to do</h3><ol>${c.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div></div></div>`}
+
+/* 01 */
+const th1=()=>THEMES.find(t=>t.k===S.c1.th)||THEMES[0];
+function s1look(el){
+ el.innerHTML=`<div class="cols" style="grid-template-columns:300px minmax(0,1fr)"><div class="scroll"><div class="card"><h3>Pick a look</h3><div class="vseg" role="group" aria-label="Website look">${THEMES.map(t=>`<button class="btn big" data-th="${t.k}">${t.name}</button>`).join('')}</div><p class="small" id="seen"></p></div>
+ <p class="say">The HTML stays exactly the same. Only the CSS changes.</p></div><div class="pvcol" id="pv"></div></div>`;
+ const P=preview($('#pv',el),SITES.travel.html,th1().css,SITES.travel.file);
+ const draw=()=>{$$('[data-th]',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===S.c1.th));const n=Object.keys(S.c1.seen).length;$('#seen',el).textContent=n<4?`Looks tried: ${n} of 4`:'You tried all four looks.'};
+ $$('[data-th]',el).forEach(b=>b.onclick=()=>{S.c1.th=b.dataset.th;S.c1.seen[b.dataset.th]=1;save();P.set(th1().css);draw();upd()});
+ S.c1.seen[S.c1.th]=1;save();draw()}
+function s1code(el){
+ el.innerHTML=`<div class="row" role="group" aria-label="Website look">${THEMES.map(t=>`<button class="btn sm" data-th="${t.k}">${t.name}</button>`).join('')}<span class="small" style="margin:0 0 0 8px">HTML is the <b>content</b>. CSS is the <b>presentation</b>.</span></div>
+ <div class="cols" style="grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)"><div class="scroll" id="hc"></div><div class="scroll" id="cc"></div><div class="pvcol" id="pv"></div></div>`;
+ $('#hc',el).innerHTML=ro('html',hlHTML(SITES.travel.html),'Same for every look')+'<p class="small">Some of this CSS comes in later lessons, like <code>padding</code> and the shapes drawn with <code>::before</code>. Today: colors, sizes and fonts.</p>';
+ const P=preview($('#pv',el),SITES.travel.html,th1().css,SITES.travel.file);
+ const draw=()=>{const t=th1();$$('[data-th]',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===S.c1.th));$('#cc',el).innerHTML=ro('css',t.css?hlCSS(t.css):'<span class="t-c">/* No CSS. This is how a browser\n   shows plain HTML. */</span>',`${t.name} look`)};
+ $$('[data-th]',el).forEach(b=>b.onclick=()=>{S.c1.th=b.dataset.th;S.c1.seen[b.dataset.th]=1;save();P.set(th1().css);draw()});draw()}
+
+/* 02 */
+function s2tools(el){
+ const s=S.c2;
+ const TXT=['black','purple','crimson','teal','darkorange','hotpink','navy'],BGS=['white','lavender','lightyellow','honeydew','mistyrose','black','gold'];
+ const sw=(k,list,lab)=>`<span class="lbl" id="l-${k}">${lab}</span><div class="sw" role="group" aria-labelledby="l-${k}">${list.map(c=>`<button class="chip" data-k="${k}" data-v="${c}" aria-pressed="${s[k]===c}" title="${c}"><i style="background:${c}"></i>${c}</button>`).join('')}<label class="chip pick"><input type="color" data-k="${k}" value="${toHex(s[k])}" aria-label="Pick any color">Any</label></div>`;
+ const seg=(k,vals,lab)=>`<span class="lbl" id="l-${k}">${lab}</span><div class="seg" role="group" aria-labelledby="l-${k}">${vals.map(v=>`<button class="btn sm" data-k="${k}" data-v="${v}" aria-pressed="${s[k]===v}">${v}</button>`).join('')}</div>`;
+ el.innerHTML=`<div class="cols" style="grid-template-columns:360px minmax(0,1fr) 300px"><div class="scroll"><div class="card">
+  <div class="grp"><h4>Heading <code>h1</code></h4>${sw('h1c',TXT,'Text color')}
+   <label class="lbl" for="h1s">Font size: <b id="h1sv">${s.h1s}px</b></label><input type="range" id="h1s" min="16" max="72" step="2" value="${s.h1s}">
+   ${seg('h1w',['bold','normal'],'Font weight')}</div>
+  <div class="grp"><h4>Paragraphs <code>p</code></h4>${sw('pc',TXT,'Text color')}${seg('pst',['normal','italic'],'Font style')}</div>
+  <div class="grp"><h4>Whole page <code>body</code></h4>${sw('bg',BGS,'Background color')}
+   <label class="lbl" for="ff">Font family</label><select id="ff">${FONTS.map(f=>`<option ${s.ff===f?'selected':''}>${esc(f)}</option>`).join('')}</select></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="silly">${ic('spark')} Make it silly</button><button class="btn" id="rst">${ic('reset')} Reset</button></div>
+ </div></div><div class="pvcol" id="pv"></div><div class="scroll" id="gen"></div></div>`;
+ const html=`<h1>Welcome to my page</h1>\n<p>This paragraph is here so you can see the difference between a heading and a paragraph.</p>\n<p>Try something silly. Then try something that looks great.</p>`;
+ const css=k=>{const L=[['h1 {'],['  color: '+s.h1c+';','h1c'],['  font-size: '+s.h1s+'px;','h1s'],['  font-weight: '+s.h1w+';','h1w'],['}'],['p {'],['  color: '+s.pc+';','pc'],['  font-style: '+s.pst+';','pst'],['}'],['body {'],['  background-color: '+s.bg+';','bg'],['  font-family: '+s.ff+';','ff'],['}']];
+  return{text:L.map(x=>x[0]).join('\n'),html:L.map(x=>`<span class="${x[1]&&x[1]===k?'flash':''}">${hlLine(x[0])}</span>`).join('\n')}};
+ const P=preview($('#pv',el),html,css().text,'my-page.html');
+ const gen=k=>{const c=css(k);$('#gen',el).innerHTML=ro('css',c.html,'Made by your choices');P.set(c.text);setTimeout(()=>$$('#gen .flash',el).forEach(x=>x.classList.remove('flash')),900)};
+ const ch=(k,v)=>{s[k]=v;save();
+  if((k==='h1c'||k==='pc')&&v!==D2[k])award('color');
+  if(k==='bg'&&v!==D2.bg)award('bg');
+  if(['h1s','h1w','pst','ff'].includes(k)&&v!==D2[k])award('type');
+  $$(`button[data-k="${k}"]`,el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
+  gen(k)};
+ $$('button[data-k]',el).forEach(b=>b.onclick=()=>ch(b.dataset.k,b.dataset.v));
+ $$('input[type=color]',el).forEach(i=>i.oninput=()=>ch(i.dataset.k,i.value));
+ $('#h1s',el).oninput=e=>{$('#h1sv',el).textContent=e.target.value+'px';ch('h1s',+e.target.value)};
+ $('#ff',el).onchange=e=>ch('ff',e.target.value);
+ $('#silly',el).onclick=()=>{const p=a=>a[Math.floor(Math.random()*a.length)];Object.assign(s,{h1c:p(TXT.slice(1)),pc:p(TXT.slice(1)),bg:p(BGS.slice(1)),h1s:p([16,48,64,72]),ff:p(FONTS.slice(5,8)),pst:'italic'});['h1c','bg','ff'].forEach(k=>ch(k,s[k]));s2tools(el)};
+ $('#rst',el).onclick=()=>{Object.assign(s,D2);save();s2tools(el)};
+ gen()}
+
+/* 03 */
+function s3anat(el){
+ const PARTS={sel:['Selector','which thing?','<code>h1</code> picks every <code>&lt;h1&gt;</code> on the page.'],prop:['Property','change what?','<code>color</code> changes the text color.'],val:['Value','change to what?','<code>purple</code> is the new color.'],brace:['Braces','','<code>{ }</code> hold the declarations for this selector.'],colon:['Colon','','The <code>:</code> goes between the property and the value.'],semi:['Semicolon','','The <code>;</code> ends a declaration, like a period ends a sentence.']};
+ el.innerHTML=`<div class="cols" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)"><div class="card anat"><p class="say" style="margin-bottom:4px">Tap any part of the rule.</p>
+ <pre aria-label="h1 { color: purple; }"><button data-p="sel" class="t-s">h1</button> <button data-p="brace" class="t-p">{</button>
+  <button data-p="prop" class="t-k">color</button><button data-p="colon" class="t-p">:</button> <button data-p="val" class="t-v">purple</button><button data-p="semi" class="t-p">;</button>
+<button data-p="brace" class="t-p">}</button></pre>
+ <div class="explain" id="ex" aria-live="polite">The whole thing is a <b>rule</b>. <code>color: purple;</code> is a <b>declaration</b>.</div></div>
+ <ul class="legend"><li><b class="t-s">Selector</b>Which thing? <code>h1</code></li><li><b class="t-k">Property</b>Change what? <code>color</code></li><li><b class="t-v">Value</b>Change to what? <code>purple</code></li><li><b>Punctuation</b><code>{ }</code> hold it all, <code>:</code> splits, <code>;</code> ends.</li></ul></div>`;
+ $$('.anat [data-p]',el).forEach(b=>b.onclick=()=>{$$('.anat [data-p]',el).forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===b.dataset.p));const p=PARTS[b.dataset.p];$('#ex',el).innerHTML=`<b>${p[0]}${p[1]?': '+p[1]:''}</b> ${p[2]}`})}
+const lockMsg=t=>`<div class="locked">${ic('lock')} ${t}</div>`;
+function passC(k){if(!S.c3.pass[k]){S.c3.pass[k]=1;save();if(S.c3.pass.a&&S.c3.pass.b&&S.c3.pass.c)award('rules');upd()}}
+function hintRow(k,H){return `<div class="row" style="margin-top:12px"><button class="btn pri" data-ck>${ic('check')} Check answer</button><button class="btn" data-hi>${ic('bulb')} Hint</button>${T?`<button class="btn" data-ans>${ic('eye')} Show answer</button>`:''}</div><div data-out aria-live="polite"></div><div data-hout>${H.slice(0,S.c3.hint[k]).map((h,i)=>tip(`<b>Hint ${i+1}.</b> ${h}`)).join('')}</div>`}
+function bindHints(k,H,box){$('[data-hi]',box).onclick=()=>{S.c3.hint[k]=Math.min(H.length,S.c3.hint[k]+1);save();$('[data-hout]',box).innerHTML=H.slice(0,S.c3.hint[k]).map((h,i)=>tip(`<b>Hint ${i+1}.</b> ${h}`)).join('')+(S.c3.hint[k]>=H.length?'<p class="small">That\'s every hint.</p>':'')}}
+const C2='grid-template-columns:minmax(0,1fr) minmax(0,1fr)';
+
+function chalA(box){
+ const a=S.c3.a,O={sel:shuffle(['h1','p','body'],'as'),prop:shuffle(['color','background-color'],'ap'),val:shuffle(['red','blue','green'],'av')};
+ const H=['Paragraph tags look like <code>&lt;p&gt;</code>. A selector is the tag name without the angle brackets.','To change the color of the text itself, the property is just <code>color</code>.','The value is the color the task names.'];
+ const B='<span class=blank>___</span>';
+ const rule=()=>`<span class="t-s">${a.sel||B}</span> <span class="t-p">{</span> <span class="t-k">${a.prop||B}</span><span class="t-p">:</span> <span class="t-v">${a.val||B}</span><span class="t-p">;</span> <span class="t-p">}</span>`;
+ box.innerHTML=`<div class="cols" style="${C2}"><div class="scroll">
+ <div class="pick3">${[['sel','Selector'],['prop','Property'],['val','Value']].map(([k,l])=>`<div role="group" aria-label="${l}"><span class="k">${l}</span>${O[k].map(v=>`<button class="chip lg" data-k="${k}" data-v="${v}" aria-pressed="${a[k]===v}">${v}</button>`).join('')}</div>`).join('')}</div>
+ <div class="code"><div class="ch"><span class="lang css">CSS</span><span class="rw">${ic('pencil')} Built from your picks</span></div><pre id="ar" style="font-size:20px">${rule()}</pre></div>
+ ${hintRow('a',H)}</div><div class="pvcol" id="apv"></div></div>`;
+ const css=()=>a.sel&&a.prop&&a.val?`${a.sel} { ${a.prop}: ${a.val}; }`:'';
+ const P=preview($('#apv',box),SITES.garden.html,css(),SITES.garden.file);
+ $$('[data-k]',box).forEach(b=>b.onclick=()=>{a[b.dataset.k]=b.dataset.v;save();$$(`[data-k="${b.dataset.k}"]`,box).forEach(x=>x.setAttribute('aria-pressed',x===b));$('#ar',box).innerHTML=rule();P.set(css());$('[data-out]',box).innerHTML=''});
+ bindHints('a',H,box);
+ const out=$('[data-out]',box);
+ $('[data-ck]',box).onclick=()=>{
+  if(!css()){out.innerHTML=fb(false,'Pick a selector, a property and a value first.');return}
+  const ps=P.all('p'),h=P.cs('h1');if(!h){out.innerHTML=fb(false,'The preview is still loading. Try again in a second.');return}
+  const blue=x=>rgb(x.color).slice(0,3).join()==='0,0,255';
+  const ok=ps.every(blue)&&rgb(h.color).slice(0,3).join()==='0,0,0'&&isWhite(P.bg());
+  S.c3.tries.a++;save();
+  if(ok){out.innerHTML=fb(true,'<code>p { color: blue; }</code> picks every paragraph and turns its text blue. The heading stayed the same.');passC('a');return}
+  let m;
+  if(a.sel==='h1')m='Look at the preview: which element changed? Is that the element the task asks for?';
+  else if(a.sel==='body')m='Look at the preview: did only the paragraphs change, or did more of the page change too?';
+  else if(a.prop==='background-color')m='Something changed. Was it the text itself, or the area behind the text?';
+  else m='The paragraphs changed. Is that the color the task asks for?';
+  out.innerHTML=fb(false,m+' Change one pick and check again.')};
+ const an=$('[data-ans]',box);if(an)an.onclick=()=>{Object.assign(a,{sel:'p',prop:'color',val:'blue'});save();chalA(box)}}
+
+function chalB(box){
+ const b=S.c3.b,H=['The property is two words joined by a dash.','It starts with <code>font-</code> and is about how big the text is.','Sizes need a number and a unit with no space, like <code>20px</code>.'];
+ box.innerHTML=`<div class="cols" style="${C2}"><div class="scroll">
+ <p class="say" style="margin-bottom:10px">The selector is done. Fill in the property and the value.</p>
+ <div class="code"><div class="ch"><span class="lang css">CSS</span><span class="rw">${ic('pencil')} Fill in the blanks</span></div><pre style="font-size:20px"><span class="t-s">h1</span> <span class="t-p">{</span>
+  <input class="cin" id="bp" aria-label="Property" placeholder="property" autocapitalize="off" autocomplete="off" spellcheck="false"><span class="t-p">:</span> <input class="cin" id="bv" aria-label="Value" placeholder="value" autocapitalize="off" autocomplete="off" spellcheck="false" style="width:6.5em"><span class="t-p">;</span>
+<span class="t-p">}</span></pre></div>
+ ${hintRow('b',H)}</div><div class="pvcol" id="bpv"></div></div>`;
+ $('#bp',box).value=b.prop;$('#bv',box).value=b.val;
+ const css=()=>`h1 { ${b.prop}: ${b.val}; }`;
+ const P=preview($('#bpv',box),`<h1>Summer Reading List</h1>\n<p>Five books to read before school starts.</p>`,css(),'reading-list.html');
+ const inp=()=>{b.prop=$('#bp',box).value.trim();b.val=$('#bv',box).value.trim();save();P.set(css());$('[data-out]',box).innerHTML=''};
+ $('#bp',box).oninput=inp;$('#bv',box).oninput=inp;
+ bindHints('b',H,box);const out=$('[data-out]',box);
+ $('[data-ck]',box).onclick=()=>{
+  const p=b.prop.toLowerCase(),v=b.val.toLowerCase();S.c3.tries.b++;save();
+  if(!p||!v){out.innerHTML=fb(false,'Fill in both blanks: the property and the value.');return}
+  const h=P.cs('h1'),pp=P.cs('p');
+  if(h&&parseFloat(h.fontSize)===36&&parseFloat(pp.fontSize)===16){out.innerHTML=fb(true,'<code>h1 { font-size: 36px; }</code>. The property names what to change; the value says how much.');passC('b');return}
+  let m;
+  if(/\s/.test(p))m='Property names never have spaces. Join the words with a dash.';
+  else if(!sup(p,'inherit'))m=`<code>${esc(p)}</code> isn't a CSS property. Check the spelling.`;
+  else if(p!=='font-size')m='Look at the preview: did the heading get bigger? Which property changes text size?';
+  else if(/^\d+(\.\d+)?$/.test(v))m='Sizes need a unit. Add <code>px</code> right after the number, with no space.';
+  else if(/\s/.test(v))m='Take out the space between the number and the unit.';
+  else if(!sup(p,v))m=`<code>${esc(v)}</code> isn't a size the browser understands. Try a number followed by px.`;
+  else m='The heading changed size. Is it the size the task asks for?';
+  out.innerHTML=fb(false,m)};
+ const an=$('[data-ans]',box);if(an)an.onclick=()=>{Object.assign(b,{prop:'font-size',val:'36px'});save();chalB(box)}}
+
+function chalC(box){
+ const H=['You need one selector and two declarations inside the braces. Each declaration ends with <code>;</code>.','One declaration sets the color: <code>color: green;</code>','The other makes text bold. The property is <code>font-weight</code>.'];
+ box.innerHTML=`<div class="cols" style="${C2}"><div class="scroll">
+ <p class="say" style="margin-bottom:10px">Write the whole rule yourself: a selector and two declarations. Any shade of green works.</p>
+ <div class="code"><div class="ch"><span class="lang css">CSS</span><span class="rw">${ic('pencil')} You write this</span></div><textarea class="ed" id="ct" rows="5" style="min-height:140px" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your CSS rule" placeholder="h1 {&#10;  ...&#10;}"></textarea></div>
+ <div class="lint" id="cl"></div>
+ ${hintRow('c',H)}</div><div class="pvcol" id="cpv"></div></div>`;
+ const ta=$('#ct',box);ta.value=S.c3.c;
+ const P=preview($('#cpv',box),`<h1>Garden Club</h1>\n<p>This week: planting tomatoes and basil.</p>`,S.c3.c,'garden-club.html');
+ P.on=()=>lintBox($('#cl',box),S.c3.c,P.doc());
+ ta.oninput=()=>{S.c3.c=ta.value;save();P.set(ta.value);$('[data-out]',box).innerHTML=''};
+ bindHints('c',H,box);const out=$('[data-out]',box);
+ $('[data-ck]',box).onclick=()=>{
+  S.c3.tries.c++;save();const css=S.c3.c,d=P.doc();
+  if(!css.trim()){out.innerHTML=fb(false,'Write your rule in the box first.');return}
+  const L=lint(css,d),h=P.cs('h1'),p=P.cs('p'),dc=decls(css,d,d.querySelector('h1'));
+  const g=hsl(rgb(h.color)),green=g.h>=75&&g.h<=170&&g.s>.25&&g.l>.08&&g.l<.85,bold=/^(bold|bolder|[7-9]00)$/.test(dc['font-weight']||'');
+  const pSame=rgb(p.color).slice(0,3).join()==='0,0,0'&&parseInt(p.fontWeight)<=400;
+  if(green&&bold&&pSame){out.innerHTML=fb(true,'Two declarations in one rule. Fun fact: headings are bold by default, but designers often write it anyway so the look is clear in the code.');passC('c');return}
+  let m;
+  if(L.length)m='Check the code tip under your CSS first.';
+  else if(!Object.keys(dc).length)m='Your rule needs to select the heading. Which tag is the heading in the HTML?';
+  else if(!pSame)m='Your CSS also changed the paragraph. Only the heading should change.';
+  else if(!green)m='The heading isn\'t green yet. Add a color declaration.';
+  else m='Green, nice. Now add a second declaration to make it bold.';
+  out.innerHTML=fb(false,m)};
+ const an=$('[data-ans]',box);if(an)an.onclick=()=>{S.c3.c='h1 {\n  color: green;\n  font-weight: bold;\n}';save();chalC(box)}}
+
+/* 04 */
+const EXTRA=['Meet the team','Our menu','Events','Questions','Contact us','Gallery','Reviews','Newsletter'];
+const html4=()=>{let h=`<h2>Our story</h2>\n<p>Welcome to our website.</p>\n<h2>Our products</h2>\n<p>Explore our collection.</p>`;for(let i=0;i<S.c4.extra;i++)h+=`\n<h2>${EXTRA[i%EXTRA.length]}</h2>\n<p>New section ${i+1}.</p>`;return h};
+function s4rule(el){
+ const c=S.c4;
+ el.innerHTML=`<div class="cols" style="${C2}"><div class="scroll">
+  <div class="code"><div class="ch"><span class="lang css">CSS</span><span class="rw">${ic('pencil')} You can edit this</span></div><textarea class="ed" id="ed4" rows="5" style="min-height:150px;font-size:18px" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="CSS for every h2"></textarea></div>
+  <div class="lint" id="l4"></div>
+  <div class="row"><button class="btn pri" id="add">${ic('plus')} Add a heading</button><button class="btn" id="r4">${ic('reset')} Reset</button></div>
+  <p class="say" id="cnt" aria-live="polite" style="margin-top:14px"></p></div>
+  <div class="pvcol" id="pv"></div></div>`;
+ const ta=$('#ed4',el);ta.value=c.css;
+ const P=preview($('#pv',el),html4(),c.css,'my-website.html');
+ const cnt=()=>{$('#cnt',el).textContent=`One rule is styling ${2+c.extra} headings.`};
+ P.on=()=>lintBox($('#l4',el),c.css,P.doc());
+ ta.oninput=()=>{c.css=ta.value;save();P.set(c.css)};
+ $('#add',el).onclick=()=>{c.extra++;save();P.setHTML(html4());cnt();upd()};
+ $('#r4',el).onclick=()=>{c.css=DEF().c4.css;c.extra=0;save();s4rule(el);upd()};
+ cnt()}
+function s4doc(el){
+ const c=S.c4,css=c.css.split('\n').map(l=>'    '+l).join('\n');
+ const lines=['<!DOCTYPE html>','<html>','<head>','  <title>My website</title>','@@','</head>','<body>',...html4().split('\n').map(l=>'  '+l),'</body>','</html>'];
+ el.innerHTML=`<div class="cols" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div class="scroll">${ro('html',lines.map(l=>l==='@@'?`<mark class="hl">${hlHTML('  <style>')}<span class="note">CSS goes here</span>\n${hlCSS(css)}\n${hlHTML('  </style>')}</mark>`:hlHTML(l)).join('\n'),'my-website.html')}</div>
+ <div class="scroll"><ul class="legend"><li><b><code>&lt;head&gt;</code></b>Information about the page. Not shown on the page itself.</li><li><b><code>&lt;style&gt;</code></b>Internal CSS lives here, inside the head. One set of rules styles the whole page.</li><li><b><code>&lt;body&gt;</code></b>Everything you see on the page.</li></ul></div></div>`}
+
+/* 05 */
+const font=P=>{const b=fontState(P.cs('body').fontFamily),h=fontState(P.cs('h1').fontFamily);return b==='ok'||h==='ok'?'ok':(b==='unknown'||h==='unknown')?'unknown':'same'};
+const FONTITEM={label:'Font chosen to fit the brand',hint:'Swap <code>Arial</code> for a font from Font ideas. There\'s no single right answer: pick one that matches the mood.',test:P=>font(P)==='ok',warn:P=>font(P)==='unknown'?'We don\'t recognize that font. Pick one from Font ideas, or add a backup after a comma, like <code>Georgia, serif</code>.':''};
+const H1=P=>hsl(rgb(P.cs('h1').color)),BG=P=>hsl(P.bg()),PX=(P,s)=>parseFloat(P.cs(s).fontSize);
+const CLIENTS={
+summit:{mark:'SA',col:'#bccf9a',who:'Summit Adventures, an outdoor travel company',brief:'Our website looks boring. Make it feel adventurous, natural, and welcoming.',items:[
+ {label:'Main heading is dark green',hint:'In the <code>h1</code> rule, change <code>black</code> to a dark green like <code>darkgreen</code> or <code>forestgreen</code>.',test:P=>{const c=H1(P);return c.h>=75&&c.h<=170&&c.s>.2&&c.l<=.4}},
+ {label:'Main heading is 36px',hint:'Change the <code>h1</code> <code>font-size</code> value to <code>36px</code>.',test:P=>PX(P,'h1')===36},
+ {label:'Light page background (not plain white)',hint:'Change <code>body</code>\'s <code>background-color</code> to a light color like <code>honeydew</code> or <code>ivory</code>.',test:P=>BG(P).l>=.8&&!isWhite(P.bg())},FONTITEM]},
+nova:{mark:'NE',col:'#a3b5ef',who:'Nova Esports, a gaming team',brief:'Our page feels flat. Make it feel energetic and futuristic.',items:[
+ {label:'Dark page background',hint:'Try <code>black</code>, <code>midnightblue</code> or <code>#111111</code> for the body background.',test:P=>BG(P).l<=.25},
+ {label:'Main heading in a bright, bold color',hint:'Try <code>lime</code>, <code>deepskyblue</code> or <code>magenta</code>.',test:P=>{const c=H1(P);return c.s>=.6&&c.l>=.4&&c.l<=.8}},
+ {label:'Main heading at least 40px',hint:'Set the <code>h1</code> <code>font-size</code> to <code>40px</code> or more.',test:P=>PX(P,'h1')>=40},
+ {label:'Paragraph text is light, so it reads on dark',hint:'Add a new rule: <code>p { color: white; }</code> or a light gray.',test:P=>hsl(rgb(P.cs('p').color)).l>=.7},FONTITEM]},
+bakery:{mark:'GC',col:'#f7bd8f',who:'Golden Crust Bakery',brief:'Our site feels cold. Make it feel warm and friendly.',items:[
+ {label:'Main heading in a warm color (red, orange or brown)',hint:'Try <code>saddlebrown</code>, <code>chocolate</code> or <code>firebrick</code>.',test:P=>{const c=H1(P);return(c.h<=45||c.h>=345)&&c.s>=.3&&c.l>=.15&&c.l<=.7}},
+ {label:'Main heading at least 36px',hint:'Set the <code>h1</code> <code>font-size</code> to <code>36px</code> or more.',test:P=>PX(P,'h1')>=36},
+ {label:'Warm, light background (not plain white)',hint:'Try <code>linen</code>, <code>oldlace</code> or <code>beige</code>.',test:P=>{const c=BG(P);return c.l>=.8&&!isWhite(P.bg())&&(c.h<=65||c.h>=330)}},FONTITEM]},
+photo:{mark:'JL',col:'#dba3d6',who:'Juniper Lane Photography',brief:'My site feels loud. Make it feel clean and elegant.',items:[
+ {label:'Main heading is not bold',hint:'Add <code>font-weight: normal;</code> to the <code>h1</code> rule.',test:P=>parseInt(P.cs('h1').fontWeight)<=400},
+ {label:'Main heading at least 40px',hint:'Set the <code>h1</code> <code>font-size</code> to <code>40px</code> or more.',test:P=>PX(P,'h1')>=40},
+ {label:'Paragraph text is a soft gray',hint:'Add a new rule: <code>p { color: gray; }</code> or try <code>dimgray</code>.',test:P=>{const c=hsl(rgb(P.cs('p').color));return c.s<=.15&&c.l>=.25&&c.l<=.7}},FONTITEM]}};
+function ideas(){return `<details class="ideas"><summary>${ic('color')}&nbsp; Color ideas (tap to add at your cursor)</summary>${COLORIDEAS.map(([g,l])=>`<h5>${g}</h5><div class="sw">${l.map(c=>`<button class="chip" data-ins="${c}"><i style="background:${c}"></i>${c}</button>`).join('')}</div>`).join('')}</details>
+ <details class="ideas"><summary>${ic('type')}&nbsp; Font ideas</summary><p class="small" style="margin-top:0">Not every computer has every font, so a backup goes after the comma.</p><div class="sw">${FONTS.map(f=>`<button class="chip" data-ins="${esc(f)}" style="font-family:${esc(f)}">${esc(f)}</button>`).join('')}</div></details>`}
+function s5brief(el){
+ const c=S.c5,k=c.client,C=CLIENTS[k];
+ el.innerHTML=`<div class="cols" style="${C2}"><div class="scroll"><div class="card"><div class="client"><span class="lg" style="background:${C.col}">${C.mark}</span><div><h3 style="margin:0;font-size:22px">${C.who}</h3><p class="brief">"${C.brief}"</p></div></div></div>
+ <div class="card"><h3>Pick your client</h3><div class="row" role="group" aria-label="Choose a client">${Object.keys(CLIENTS).map(x=>`<button class="btn sm" data-cl="${x}" aria-pressed="${x===k}">${SITES[x].name.split(' ')[0]}${x==='summit'?' (today)':''}${c.done[x]?' '+ic('check'):''}</button>`).join('')}</div><p class="small">Summit is today's client. The others are extra challenges.</p></div></div>
+ <div class="scroll"><div class="card"><h3>What the client needs</h3><ul class="check">${C.items.map(it=>`<li><span class="bx"></span><div>${it.label}</div></li>`).join('')}</ul><p class="small">Everything else is your design choice.</p></div></div></div>`;
+ $$('[data-cl]',el).forEach(b=>b.onclick=()=>{c.client=b.dataset.cl;save();s5brief(el)})}
+function s5work(el){
+ const c=S.c5,k=c.client,C=CLIENTS[k],site=SITES[k];if(c.css[k]==null)c.css[k]=STARTER;
+ el.innerHTML=`<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)"><div class="scroll">
+  <div class="card" style="padding:14px 16px"><h3 style="font-size:16px">${C.who}: checklist</h3><ul class="check" id="ck"></ul></div>
+  <div class="code"><div class="ch"><span class="lang css">CSS</span><span class="rw">${ic('pencil')} You can edit this</span><span class="cap">HTML stays the same</span></div><textarea class="ed" id="ed5" rows="9" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your CSS for ${esc(site.name)}"></textarea></div>
+  <div class="lint" id="l5"></div>
+  ${ideas()}
+  <div class="row"><button class="btn" id="bf" aria-pressed="false">${ic('eye')} Show before</button><button class="btn" id="r5">${ic('reset')} Reset</button></div>
+  <details class="ideas" style="margin-top:12px"><summary>${ic('lock')}&nbsp; The HTML (read-only)</summary>${ro('html',hlHTML(site.html))}</details>
+ </div><div class="pvcol" id="pv"></div></div>`;
+ const ta=$('#ed5',el);ta.value=c.css[k];
+ const P=preview($('#pv',el),site.html,c.css[k],site.file);let before=false;
+ const check=()=>{if(before||!P.doc()||!P.cs('h1'))return;lintBox($('#l5',el),c.css[k],P.doc());
+  const res=C.items.map(it=>{let ok=false;try{ok=it.test(P)}catch(e){}return ok});
+  $('#ck',el).innerHTML=C.items.map((it,i)=>{const w=it.warn&&it.warn(P);return `<li class="${res[i]?'y':''}"><span class="bx">${res[i]?ic('check'):''}</span><div><span class="st">${res[i]?'Done':'To do'}</span>${it.label}${w?`<div class="small" style="margin:2px 0 0">${w}</div>`:''}${res[i]?'':`<details><summary>How?</summary>${it.hint}</details>`}</div></li>`}).join('');
+  const all=res.every(Boolean);if(all!==!!c.done[k]){c.done[k]=all?1:0;save();if(all)award('design');upd()}};
+ P.on=check;
+ ta.oninput=()=>{c.css[k]=ta.value;save();if(!before)P.set(ta.value)};
+ $$('[data-ins]',el).forEach(b=>b.onclick=()=>insertAt(ta,b.dataset.ins));
+ $('#bf',el).onclick=e=>{before=!before;e.currentTarget.setAttribute('aria-pressed',before);P.set(before?STARTER:c.css[k]);if(!before)check()};
+ $('#r5',el).onclick=()=>{c.css[k]=STARTER;save();s5work(el)}}
+function s5share(el){
+ const c=S.c5,k=c.client,site=SITES[k],css=c.css[k]??STARTER;
+ el.innerHTML=`<div class="cols" style="${C2}"><div class="scroll"><div class="card"><label class="lbl" for="nt" style="margin-top:0;font-size:18px">Designer's note: how do your choices make the site feel the way the client wants?</label><textarea class="note2" id="nt" placeholder="I picked ... because ..."></textarea>
+ <div class="row" style="margin-top:12px"><button class="btn pri" id="cp5">${ic('copy')} Copy my CSS and note</button></div><p class="small">Paste it in the class chat to share. Compare: how did someone else make the same client feel different?</p></div></div>
+ <div class="pvcol" id="pv"></div></div>`;
+ $('#nt',el).value=c.note[k]||'';
+ preview($('#pv',el),site.html,css,site.file);
+ $('#nt',el).oninput=e=>{c.note[k]=e.target.value;save()};
+ $('#cp5',el).onclick=e=>copy(css+(c.note[k]?'\n\n/* '+c.note[k].replace(/\*\//g,'')+' */':''),e.currentTarget)}
+
+/* 06 */
+const CHEAT=[['color','Text color','<code>color: teal;</code>'],['background-color','Color behind the content','<code>background-color: honeydew;</code>'],['font-size','How big text is','<code>font-size: 36px;</code>'],['font-family','Which font','<code>font-family: Georgia, serif;</code>'],['font-weight','How thick text is','<code>font-weight: bold;</code>'],['font-style','Slanted or not','<code>font-style: italic;</code>'],['text-align','Bonus: line text up','<code>text-align: center;</code>'],['padding','Bonus: space inside','<code>padding: 20px;</code>'],['border','Bonus: a line around it','<code>border: 3px solid black;</code>'],['border-radius','Bonus: round corners','<code>border-radius: 12px;</code>'],['line-height','Bonus: space between lines','<code>line-height: 1.6;</code>'],['letter-spacing','Bonus: space between letters','<code>letter-spacing: 2px;</code>']];
+function docOf(site,css){return `<!DOCTYPE html>\n<html>\n<head>\n  <title>${site.name}</title>\n  <style>\n${css.split('\n').map(l=>'    '+l).join('\n')}\n  </style>\n</head>\n<body>\n${site.html.split('\n').map(l=>'  '+l).join('\n')}\n</body>\n</html>`}
+function s6play(el){
+ const c=S.c6;
+ el.innerHTML=`<div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)"><div class="scroll">
+  <label class="lbl" for="site" style="margin-top:0">Website</label><select id="site">${['summit','nova','bakery','photo','travel','garden'].map(x=>`<option value="${x}" ${c.site===x?'selected':''}>${SITES[x].name}</option>`).join('')}</select>
+  <div class="code" style="margin-top:12px"><div class="ch"><span class="lang css">CSS</span><span class="rw">${ic('pencil')} You can edit this</span></div><textarea class="ed" id="ed6" rows="10" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Your CSS"></textarea></div>
+  <div class="lint" id="l6"></div>
+  ${ideas()}
+  <details class="ideas cheat"><summary>${ic('braces')}&nbsp; CSS cheat sheet</summary><table><thead><tr><th>Property</th><th>What it does</th><th>Try</th></tr></thead><tbody>${CHEAT.map(r=>`<tr><td><code>${r[0]}</code></td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><p class="small">Rule shape: <code>selector { property: value; }</code></p></details>
+  <div class="row"><button class="btn" id="bf6" aria-pressed="false">${ic('eye')} Show before</button><button class="btn" id="r6">${ic('reset')} Reset</button><button class="btn pri" id="cpd">${ic('copy')} Copy full HTML page</button><button class="btn" id="cpc">${ic('copy')} Copy CSS</button></div>
+  <p class="small">Copy full HTML page gives one file with your CSS in the <code>&lt;style&gt;</code>. Paste it into a code editor as a new <code>.html</code> file.</p>
+ </div><div class="pvcol" id="pv"></div></div>`;
+ const k=()=>c.site,start=x=>x in CLIENTS?(S.c5.css[x]||STARTER):'/* Write any CSS you like */\nbody {\n  \n}';
+ if(c.css[k()]==null)c.css[k()]=start(k());
+ const ta=$('#ed6',el);ta.value=c.css[k()];let before=false;
+ const P=preview($('#pv',el),SITES[k()].html,c.css[k()],SITES[k()].file);
+ P.on=()=>{if(!before)lintBox($('#l6',el),c.css[k()],P.doc())};
+ ta.oninput=()=>{c.css[k()]=ta.value;save();if(!before)P.set(ta.value)};
+ $$('[data-ins]',el).forEach(b=>b.onclick=()=>insertAt(ta,b.dataset.ins));
+ $('#site',el).onchange=e=>{c.site=e.target.value;save();s6play(el)};
+ $('#bf6',el).onclick=e=>{before=!before;e.currentTarget.setAttribute('aria-pressed',before);P.set(before?'':c.css[k()])};
+ $('#r6',el).onclick=()=>{c.css[k()]=start(k());save();s6play(el)};
+ $('#cpd',el).onclick=e=>copy(docOf(SITES[k()],c.css[k()]),e.currentTarget);
+ $('#cpc',el).onclick=e=>copy(c.css[k()],e.currentTarget)}
+function s6done(el){
+ el.innerHTML=`<div class="cols" style="${C2}"><div class="scroll"><div class="card done-card"><h3>Lesson complete</h3><p class="say" style="margin-bottom:14px">You used CSS rules to change how a webpage looks.</p><div class="skills">${MILES.filter(m=>S.m[m.k]).map(m=>`<span>${ic(m.ic)}${m.name}</span>`).join('')||'<span>Keep going: try the chapters again</span>'}</div>
+ <div class="row" style="margin-top:16px"><button class="btn" id="share">${ic('chat')} Copy my makeover CSS</button></div></div>
+ <div class="card"><h3>Coming up in CSS</h3><p style="margin:0">Classes and IDs, so you can style one element without styling them all. Then external stylesheets, so one CSS file styles a whole website.</p></div></div>
+ <div class="pvcol" id="pv"></div></div>`;
+ const k=S.c5.client;preview($('#pv',el),SITES[k].html,S.c5.css[k]??STARTER,SITES[k].file);
+ $('#share',el).onclick=e=>copy(S.c5.css[k]??STARTER,e.currentTarget)}
+
+/* ---------- shell ---------- */
+const canGo=j=>T||SL.slice(0,j).every(s=>!s.need());
+function upd(){
+ const cur=S.sl,s=SL[cur];
+ $('#rail').innerHTML=CH.map((c,i)=>{const lk=!canGo(c.first),d=chDone(i);return `<button ${s.ch===i?'aria-current="step"':''} class="${d?'done':''}" data-go="${c.first}" ${lk?'disabled':''} aria-label="Chapter ${i+1}: ${c.name}${lk?', locked':''}"><b>${lk?ic('lock'):i+1}</b>${c.short}</button>`}).join('');
+ $$('#rail [data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+ $('#kit').innerHTML=MILES.map(m=>`<span class="${S.m[m.k]?'got':''}" title="${m.name}: ${S.m[m.k]?'done':'not yet'}">${ic(S.m[m.k]?'check':m.ic)}<span class="sr">${m.name} ${S.m[m.k]?'done':'not yet'}</span></span>`).join('');
+ $('#count').textContent=`${cur+1} / ${SL.length}`;
+ $('#pfill').style.width=(cur/(SL.length-1)*100)+'%';
+ const last=cur===SL.length-1,need=s.need(),blocked=!T&&!!need;
+ $('#prev').disabled=cur===0;
+ const nx=$('#next');nx.disabled=last||blocked;nx.classList.toggle('go',!last&&!blocked&&!T);
+ $('#nextup').innerHTML=last?'<b>All done.</b>':need&&!T?`<b>Next up:</b> ${esc(need)}`:`<b>Next:</b> ${esc(SL[cur+1].title)}`;
+ $('#tbtns').innerHTML=T?`<button class="btn sm tonly" id="nb" aria-expanded="${!$('#notes').hidden}">${ic('chat')} Notes</button><button class="btn sm tonly" id="fs">${ic('full')} Present</button><button class="btn sm tonly" id="tout">Student view</button>`:`<button class="btn sm tonly" id="tin">Teacher mode</button>`;
+ if(T){$('#nb').onclick=()=>{const n=$('#notes');n.hidden=!n.hidden;upd()};
+  $('#fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){$('#fs').disabled=true;$('#fs').title='Full screen is not available here'}};
+  $('#tout').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);T=false;render()}}
+ else $('#tin').onclick=()=>{try{history.replaceState(null,'','#teacher')}catch(e){}T=true;render()}}
+function go(j){if(j<0||j>=SL.length||!canGo(j))return;S.sl=j;save();render();$('#main').focus({preventScroll:true});if(!document.documentElement.classList.contains('deck'))window.scrollTo(0,0)}
+function render(){
+ const s=SL[S.sl],m=$('#main');
+ const c=CH[s.ch];
+ $('#notes').innerHTML=c?`<h3>${ic('chat')} Teacher notes: ${esc(c.name)}</h3><p style="margin:0">${esc(c.teach)}</p>`:`<h3>${ic('chat')} Teacher notes</h3><p style="margin:0">Arrow keys or Page Up/Down move between slides. Present goes full screen. Polls show an Engageli tag and A to D options in a fixed order.</p>`;
+ if(!T)$('#notes').hidden=true;
+ if(s.ch<0||s.open){m.innerHTML='<div class="slide" id="sa"></div>';s.render($('#sa'))}
+ else{m.innerHTML=`<div class="slide"><div class="shead"><span class="kick">${s.ch+1} · ${esc(c.name)}</span><h2>${esc(s.title)}</h2></div><div class="sarea" id="sa"></div></div>`;s.render($('#sa'))}
+ upd()}
+function fit(){const st=$('#stage'),d=innerWidth>=900&&innerHeight>=500;document.documentElement.classList.toggle('deck',d);
+ if(d){const k=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`scale(${k})`;st.style.left=(innerWidth-1280*k)/2+'px';st.style.top=(innerHeight-720*k)/2+'px'}else{st.style.transform=st.style.left=st.style.top=''}}
+addEventListener('resize',fit);fit();
+$('#prev').onclick=()=>go(S.sl-1);$('#next').onclick=()=>{if(!$('#next').disabled)go(S.sl+1)};
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
+ if(e.key==='ArrowRight'||e.key==='PageDown'){if(!$('#next').disabled){e.preventDefault();go(S.sl+1)}}
+ if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(S.sl-1)}});
+addEventListener('hashchange',()=>{const t=location.hash==='#teacher';if(t!==T){T=t;render()}});
+if(!(S.sl>=0&&S.sl<SL.length)||!canGo(S.sl))S.sl=0;
+render();
+}
+</script>
+</body>
+</html>
