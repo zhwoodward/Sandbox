@@ -957,6 +957,22 @@ function s6done(el){
  const k=S.c5.client;preview($('#pv',el),SITES[k].html,S.c5.css[k]??STARTER,SITES[k].file);
  $('#share',el).onclick=e=>copy(S.c5.css[k]??STARTER,e.currentTarget)}
 
+const RESETS={
+ 'Pick a look':()=>{S.c1.th='plain';S.c1.seen={}},
+ 'Poll: what changed?':()=>{S.c1.poll=null},
+ 'Same HTML, different CSS':()=>{S.c1.th='plain'},
+ 'Style it with controls':()=>{S.c2=Object.assign({},D2)},
+ 'Challenge A: make all paragraphs blue':()=>{S.c3.a={sel:'',prop:'',val:''};S.c3.pass.a=0;S.c3.hint.a=0},
+ 'Challenge B: make the main heading 36px':()=>{S.c3.b={prop:'',val:''};S.c3.pass.b=0;S.c3.hint.b=0},
+ 'Challenge C: make the heading green and bold':()=>{S.c3.c='';S.c3.pass.c=0;S.c3.hint.c=0},
+ 'One rule styles every h2':()=>{S.c4.css=DEF().c4.css;S.c4.extra=0},
+ 'Where the CSS lives':()=>{S.c4.css=DEF().c4.css;S.c4.extra=0},
+ 'Poll: where does CSS go?':()=>{S.c4.q=null},
+ 'Meet your client':()=>{S.c5.client='summit'},
+ 'Makeover studio':()=>{S.c5.css[S.c5.client]=STARTER;S.c5.done[S.c5.client]=0},
+ 'Share your design':()=>{S.c5.note[S.c5.client]=''},
+ 'Exit ticket':()=>{S.c6.q=null},
+ 'Free design playground':()=>{delete S.c6.css[S.c6.site]}};
 /* ---------- shell ---------- */
 const canGo=j=>T||SL.slice(0,j).every(s=>!s.need());
 function upd(){
@@ -970,9 +986,10 @@ function upd(){
  $('#prev').disabled=cur===0;
  const nx=$('#next');nx.disabled=last||blocked;nx.classList.toggle('go',!last&&!blocked&&!T);
  $('#nextup').innerHTML=last?'<b>All done.</b>':need&&!T?`<b>Next up:</b> ${esc(need)}`:`<b>Next:</b> ${esc(SL[cur+1].title)}`;
- $('#tbtns').innerHTML=T?`<button class="btn sm tonly" id="nb" aria-expanded="${!$('#notes').hidden}">${ic('chat')} Notes</button><button class="btn sm tonly" id="fs">${ic('full')} Present</button><button class="btn sm tonly" id="tout">Student view</button>`:`<button class="btn sm tonly" id="tin">Teacher mode</button>`;
+ $('#tbtns').innerHTML=T?`<button class="btn sm tonly" id="nb" aria-expanded="${!$('#notes').hidden}">${ic('chat')} Notes</button><button class="btn sm tonly" id="fs">${ic('full')} Present</button>${RESETS[s.title]?`<button class="btn sm tonly" id="clr">${ic('reset')} Clear slide</button>`:''}<button class="btn sm tonly" id="tout">Student view</button>`:`<button class="btn sm tonly" id="tin">Teacher mode</button>`;
  if(T){$('#nb').onclick=()=>{const n=$('#notes');n.hidden=!n.hidden;upd()};
   $('#fs').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch(e){$('#fs').disabled=true;$('#fs').title='Full screen is not available here'}};
+  const cl=$('#clr');if(cl)cl.onclick=()=>{RESETS[s.title]();save();render()};
   $('#tout').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);T=false;render()}}
  else $('#tin').onclick=()=>{try{history.replaceState(null,'','#teacher')}catch(e){}T=true;render()}}
 function go(j){if(j<0||j>=SL.length||!canGo(j))return;S.sl=j;save();render();$('#main').focus({preventScroll:true});if(!document.documentElement.classList.contains('deck'))window.scrollTo(0,0)}
