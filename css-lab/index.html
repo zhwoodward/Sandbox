@@ -126,8 +126,10 @@ select{min-height:44px;width:100%;border:2px solid var(--edge);border-radius:12p
 .opt{display:flex;gap:14px;align-items:center;text-align:left;min-height:56px;padding:8px 14px;border-radius:14px;border:2px solid var(--edge);background:var(--paper);cursor:pointer;font-weight:600;font-size:19px}
 .opt b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid var(--edge);font:400 14px Bungee,sans-serif}
 .opt[aria-pressed=true]{background:var(--soft);outline:3px solid var(--edge)}
-.opt img.qrb{width:72px;height:72px;flex:none;image-rendering:pixelated;background:#fff;border-radius:4px}
-.opt.tq{min-height:84px;padding:6px 14px 6px 6px}
+.opt img.qrb{width:64px;height:64px;flex:none;image-rendering:pixelated;background:#fff;border-radius:4px}
+.opt.tq{min-height:74px;padding:5px 14px 5px 5px;cursor:default}
+.opt.right{outline:4px solid var(--ok);background:var(--code)}
+.rtag{margin-left:auto;flex:none;font-style:normal;font-weight:800;font-size:16px;color:var(--ok);display:inline-flex;gap:6px;align-items:center}
 .pollq{font-size:26px!important;line-height:1.2!important;margin-bottom:16px!important}
 .qr{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .qr img{width:100%;max-width:240px;image-rendering:pixelated;border:3px solid var(--edge);border-radius:12px;background:#fff}
@@ -607,12 +609,13 @@ const isWhite=c=>c[0]>=250&&c[1]>=250&&c[2]>=250;
 
 /* quiz / poll */
 function quiz(box,Q,get,set,after){
- const order=shuffle(Q.opts.map((_,i)=>i),Q.id);
+ const order=shuffle(Q.opts.map((_,i)=>i),Q.id);let shown=false;
  const draw=()=>{const a=get();
-  box.innerHTML=`<h3>${Q.q}</h3><div class="opts" role="group" aria-label="Answer choices">${order.map((i,k)=>`<button class="opt${T?' tq':''}" data-i="${i}" aria-pressed="${a===i}">${T?`<img class="qrb" src="${QR}" alt="Engageli poll tag, option ${'ABCD'[k]}">`:`<b>${'ABCD'[k]}</b>`}<span>${Q.opts[i]}</span></button>`).join('')}</div>${a==null?'':fb(a===Q.ans,Q.fb[a])}${T?`<div class="row" style="margin-top:12px"><button class="btn sm" data-cp>${ic('copy')} Copy poll for Engageli</button><button class="btn sm" data-rv>${ic('eye')} Reveal answer</button></div>`:''}`;
-  $$('.opt',box).forEach(b=>b.onclick=()=>{set(+b.dataset.i);save();draw();after&&after();upd()});
-  const cp=$('[data-cp]',box);if(cp)cp.onclick=()=>{const t=document.createElement('div');t.innerHTML=Q.q+'\n'+order.map((i,k)=>'ABCD'[k]+') '+Q.opts[i]).join('\n');copy(t.textContent,cp)};
-  const rv=$('[data-rv]',box);if(rv)rv.onclick=()=>{set(Q.ans);save();draw();after&&after();upd()}};
+  if(T){box.innerHTML=`<h3>${Q.q}</h3><div class="opts" role="list" aria-label="Answer choices">${order.map((i,k)=>`<div class="opt tq${shown&&i===Q.ans?' right':''}" role="listitem"><img class="qrb" src="${QR}" alt="Engageli poll tag, option ${'ABCD'[k]}"><span>${Q.opts[i]}</span>${shown&&i===Q.ans?`<em class="rtag">${ic('check')} Answer</em>`:''}</div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn sm" data-cp>${ic('copy')} Copy poll text</button><button class="btn sm" data-rv aria-pressed="${shown}">${ic('eye')} ${shown?'Hide answer':'Reveal answer'}</button></div>`;
+   $('[data-rv]',box).onclick=()=>{shown=!shown;if(shown&&get()!==Q.ans){set(Q.ans);save();after&&after();upd()}draw()}}
+  else{box.innerHTML=`<h3>${Q.q}</h3><div class="opts" role="group" aria-label="Answer choices">${order.map((i,k)=>`<button class="opt" data-i="${i}" aria-pressed="${a===i}"><b>${'ABCD'[k]}</b><span>${Q.opts[i]}</span></button>`).join('')}</div>${a==null?'':fb(a===Q.ans,Q.fb[a])}`;
+   $$('.opt',box).forEach(b=>b.onclick=()=>{set(+b.dataset.i);save();draw();after&&after();upd()})}
+  const cp=$('[data-cp]',box);if(cp)cp.onclick=()=>{const t=document.createElement('div');t.innerHTML=Q.q+'\n'+order.map((i,k)=>'ABCD'[k]+') '+Q.opts[i]).join('\n');copy(t.textContent,cp)}};
  draw()}
 
 function award(k){if(S.m[k])return;S.m[k]=1;save();upd()}
