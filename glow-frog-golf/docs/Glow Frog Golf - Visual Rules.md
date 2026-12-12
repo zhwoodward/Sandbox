@@ -202,3 +202,14 @@ Rules:
 - **Mine / TNT blast:** a white flash, a ground shockwave ring, a fireball that cools from yellow to red into light smoke, flying debris and a scorch mark. The frog is blasted higher, longer and farther than other launchers.
 - **Frog vs. plants:** small plants (cacti, shrubs) only cover the frog when it is well behind them; a frog at or just behind a plant's base is drawn in front, so it is never hidden in a cactus.
 - **Desert-only:** the Gila Monster Slide (a beaded pink-orange and black Gila lying with its chin on a boulder, a cream chute with glowing amber rails down its back), and scorpions, which glow cyan under the UV moon the way real scorpions do under blacklight.
+
+### First-pass world sheets (December 12, 2026)
+
+Each new world fills the palette slots in `THEMES` and draws its border and bed props from a small kit (`drawKit`). These are first passes, to be refined like the desert.
+
+- **Pirate Cove:** sandy rough, deep-sea felt outside, wooden plateaus with planks (ships and docks), palms, barrels and treasure chests. Item spots are spinning gold coins. Cannons sit on a dashed gold pad and point at where they fire.
+- **Black Sand Beach:** black-sand rough, an ocean down the left side, glowing orange lava pools with drifting dark crust and bubbles, lava rocks with glowing cracks, palms.
+- **Mushroom Forest:** autumn-brown rough, pine trees (for palms), giant red and orange mushrooms, leaf piles.
+- **Polar Point:** snow-blue rough, white snow plateaus, pale-blue ice patches with shine streaks and cracks, snowy pines, ice crystals, snow mounds.
+- **Emerald Cliffs (Cliffs of Moher):** green fields, cliff edges drop to a dark sea with a grey cliff face, stone castle ruins (plateaus with battlements), oaks, sheep, towers and stone walls.
+- **Deep Space (hidden):** black starfield, nebula glows, shaded planets (bands and rings on some), pink-rimmed bumpers that flash when hit. The cup's planet has a pink rim. No border props.

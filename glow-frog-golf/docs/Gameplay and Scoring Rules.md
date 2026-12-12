@@ -140,8 +140,11 @@ Each world after Tiki Island has a boss frog with one signature power that bends
 | --- | --- | --- | --- |
 | Tiki Island | King Kahuna | none | Live |
 | Dune Desert | Sheriff Sandy | Sand traps don't affect it: no −30, no stop, no quarter-power shot out. Its shot planning knows this. | Live |
-| Polar Point | Frostbite | Grips the ice where players slide further | Planned |
-| Black Sand Beach | Ember | Lava burns players (penalty) and bounces them out; the boss swims through it like water | Planned |
+| Polar Point | Frostbite | Lands on ice patches like normal ground (no slide) | Live |
+| Black Sand Beach | Ember | Swims through lava like water (no burn, no bounce) | Live |
+| Mushroom Forest | Old Morel | Not decided yet | — |
+| Emerald Cliffs | Fergus | Not decided yet | — |
+| Pirate Cove | Cap’n Croak | none | — |
 
 Rounds now play the holes of the world you picked. Dune Desert's round is four holes: Dusty Gulch, Minefield Wash, Mesa Climb and Gila Run.
 
@@ -159,3 +162,14 @@ Arm a power-up from the bolt button (bottom-left during play). Its icon rides on
 - **Item spots** (coconuts on Tiki, money bags in the desert): about 25% chance of a power-up (rocket 40%, clock 40%, crazy 20%), 45% coins (5–25), otherwise points as before. The computer only takes points.
 - **Shop:** the Shop tab on the frog screen, reached from the world map. You can't buy during play.
 - Dizzy and an armed power-up clear at the start of each hole.
+
+## World mechanics (added December 12, 2026)
+
+Every world now has its own four-hole round, plus a hidden space round.
+
+- **Pirate Cove · cannons.** Land on a cannon (+100): it loads the frog, then fires it across the hole to a set landing spot. Ship decks and docks are raised wooden plateaus in the water. Item spots are gold coins.
+- **Black Sand Beach · lava.** The ocean runs down the left side. Touch lava: −30 (same as sand) and the frog is bounced a short way (90–140) in a random direction; it keeps bouncing, −30 each touch, until it lands on ground. A big pool takes several bounces. After six bounces the bounces lean toward the nearest shore so it can't go on forever. Ember swims lava like water.
+- **Mushroom Forest.** Giant bounce mushrooms (1.7× size and hit area) and pine stands that block like palm trunks.
+- **Polar Point · ice patches.** Land on ice and the frog stops hopping and slides on at 62% of its landing speed, losing only 170 a second, until it stops or runs off the ice (where it stops quickly). Rings on the ice score only where the frog comes to rest. Bubbles pop as you slide through them. Frostbite lands on ice like normal ground.
+- **Emerald Cliffs (Cliffs of Moher) · cliff edges.** Land past an edge and the frog falls to the sea, then goes back to where that shot was taken. The shot still counts. Castle ruins (plateaus with battlements) are scattered on the clifftops.
+- **Deep Space (hidden).** Reached by hopping off the world map's island and swimming north. Once you launch you never stop until you land on a planet; the speed is set by the target distance (240–800). The rail and bumpers bounce you without slowing you (+10 per bumper). The cup is on a small planet that's hard to reach by accident. A flight that hasn't landed after 30 seconds goes back to where the shot was taken. The aim line shows the start of the flight. No boss.

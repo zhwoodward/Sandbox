@@ -9,4 +9,4 @@ Open `index.html` in a browser to play locally. For hosting, upload the whole `g
 - `manifest.webmanifest`: installable web app metadata
 - `docs/`: design rules (levels, visuals, gameplay and scoring) and design notes
 
-The build stamp is `const BUILD` in `game.js`. Playable worlds so far are Tiki Island and Dune Desert; the other worlds on the map are placeholders. All gameplay art is drawn in JavaScript; there are no external image or library dependencies.
+The build stamp is `const BUILD` in `game.js`. Every world on the map has a four-hole round, and there's a hidden space round (swim north off the island). All gameplay art is drawn in JavaScript; there are no external image or library dependencies.

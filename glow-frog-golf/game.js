@@ -4,6 +4,21 @@ document.addEventListener('contextmenu',e=>{if(e.target.id!=='settings-code')e.p
 let PLAY_ZOOM=.4;try{const z=parseFloat(localStorage.getItem('glow-frog-zoom'));if(z>=.3&&z<=1.2)PLAY_ZOOM=z}catch(e){}
 const W=1200,H=2340,R=5.25,MAX_PULL=85;
 const levelOneCourse=[{x:47,y:181},{x:352,y:181},{x:367,y:225},{x:352,y:342},{x:285,y:392},{x:342,y:453},{x:353,y:667},{x:318,y:697},{x:66,y:697},{x:44,y:662},{x:46,y:504},{x:107,y:454},{x:49,y:406},{x:37,y:277}].map(({x,y})=>({x:x*3,y:y*3}));
+// Compact hole builder for the newer worlds: [x,y] pairs for points, every hazard list optional.
+function mkHole(o){
+  const P=a=>a.map(([x,y])=>({x,y})),S=a=>a&&a.map(pts=>({points:pts}));
+  const L={fill:true,hawks:[],whirls:[],crocs:[],beds:[],barriers:[],...o};
+  L.course=P(o.course);L.start={x:o.start[0],y:o.start[1]};L.hole={x:o.hole[0],y:o.hole[1]};
+  L.targets=(o.targets||[]).map(([x,y,g])=>g?{x,y,gold:true}:{x,y});
+  L.mines=(o.mines||[]).map(([x,y])=>({x,y}));L.sands=S(o.sands||[]);L.lavas=S(o.lavas);L.ices=S(o.ices);L.chasms=S(o.chasms);
+  L.puddles=(o.puddles||[]).map(w=>Array.isArray(w)?{points:w}:w);
+  L.drums=(o.drums||[]).map(([x,y,angle])=>({x,y,angle}));L.leaves=(o.leaves||[]).map(([x,y,angle])=>({x,y,angle}));
+  L.nets=(o.nets||[]).map(([x,y])=>({x,y,r:34}));L.snakes=(o.snakes||[]).map(([x,y])=>({x,y,rx:62,ry:44}));
+  L.cannons=(o.cannons||[]).map(([x,y,tx,ty])=>({x,y,tx,ty}));
+  if(o.plateaus)L.plateaus=o.plateaus.map(([h,points])=>({h,points}));
+  if(o.route&&!o.fair){const rt=o.route;L.fair={pools:rt.map(([x,y,w])=>[x,y,w||220,(w||220)*.65,0]),paths:rt.slice(1).map((q,i)=>[[rt[i][0],rt[i][1],150],[q[0],q[1],150]])}}
+  delete L.route;return L;
+}
 const levels=[
   // Hole 1 · Tiki Shores — an S-shaped hole. Hook right around a big pond (or cut across it, with a
   // drum → bounce pad → ring combo onto its island), get forced left by a rock arc, then hook right through
@@ -253,6 +268,206 @@ const levels=[
    leaves:[],hawks:[],whirls:[],crocs:[],beds:[],barriers:[],
    extras:{purples:[],coconuts:[],shrooms:[],swarms:[[1300,2450,5],[2050,2450,5],[2800,1500,5]],
      thorns:[[700,2120],[1000,2110],[1300,2110],[1600,2100],[1900,2080],[800,2700],[1200,2720],[1600,2700],[2050,2720]]}},
+  // ===== Pirate Cove =====
+  // Ship's Deck: the cup is on the deck of a ship moored in the cove. Land on the cannon by the east beach and it
+  // fires you across the hole right onto the deck.
+  mkHole({name:'Ship’s Deck',par:6,world:'pirates',theme:'pirates',
+   course:[[300,4000],[200,3500],[250,2900],[200,2300],[250,1700],[220,1100],[350,600],[700,300],[1200,220],[1700,260],[2100,500],[2300,1000],[2250,1600],[2300,2200],[2200,2800],[2050,3400],[1700,3900],[1000,4050]],
+   start:[1100,3750],hole:[1350,960],route:[[1100,3750],[700,3000],[1200,2300],[1350,1600],[1350,960,160]],
+   plateaus:[[1,[[1000,960],[1120,890],[1500,880],[1700,960],[1500,1050],[1120,1040]]]],
+   puddles:[{points:[[700,650],[1100,560],[1700,580],[1950,800],[1950,1150],[1750,1350],[1300,1420],[850,1350],[650,1050]],isles:[[[1000,960],[1120,890],[1500,880],[1700,960],[1500,1050],[1120,1040]]]}],
+   cannons:[[1900,2700,1250,965],[450,2150,1750,1750]],
+   targets:[[700,3000],[1650,2400],[400,1200,1],[1500,450]],sands:[[[1000,2650],[1150,2600],[1250,2700],[1080,2760]]],
+   snakes:[[1900,3300]],mines:[[400,2600],[1650,1900]],drums:[[1500,3200,-1.8]]}),
+  // Skull Rock: a lagoon with a two-step skull rock on its island (gold ring on top). Cannons on both shores.
+  mkHole({name:'Skull Rock',par:6,world:'pirates',theme:'pirates',
+   course:[[250,3950],[150,3300],[250,2600],[150,1900],[300,1200],[500,600],[900,300],[1500,250],[2000,450],[2300,950],[2250,1700],[2350,2400],[2200,3100],[1900,3700],[1300,4000]],
+   start:[1200,3700],hole:[1250,700],
+   fair:{pools:[[1200,3700,220,140,0],[450,2400,200,140,0],[2000,2500,200,140,0],[700,1400,220,140,0],[1800,1400,220,140,0],[1250,700,250,170,0]],
+     paths:[[[1200,3650,150],[450,2400,130],[700,1400,150],[1250,700,160]],[[1200,3650,150],[2000,2500,130],[1800,1400,150],[1250,700,160]]]},
+   plateaus:[[1,[[1050,2550],[1150,2350],[1400,2330],[1550,2500],[1450,2700],[1200,2720]]],[2,[[1180,2530],[1240,2430],[1370,2420],[1430,2520],[1350,2620],[1240,2620]]]],
+   puddles:[{points:[[600,2700],[800,2200],[1200,1900],[1700,1950],[1950,2300],[1900,2800],[1500,3050],[1000,3050]],isles:[[[1050,2550],[1150,2350],[1400,2330],[1550,2500],[1450,2700],[1200,2720]]]}],
+   cannons:[[400,3200,700,1500],[2050,3250,1750,1250]],
+   targets:[[450,2400],[2000,2500],[1300,2520,1],[900,1000]],sands:[[[1050,850],[1150,800],[1180,900],[1060,940]],[[1400,560],[1520,540],[1540,630],[1420,650]]],
+   snakes:[[300,1800]],drums:[[1800,1550,-2.2]],mines:[[1600,3500],[700,1900]]}),
+  // Plank Walk: a long cove crossed on docks. Cannons on the docks fire you on toward the green.
+  mkHole({name:'Plank Walk',par:7,world:'pirates',theme:'pirates',
+   course:[[200,2500],[250,1900],[300,1300],[250,700],[500,350],[1200,300],[2000,350],[2800,300],[3300,600],[3350,1300],[3300,2000],[3100,2550],[2400,2650],[1600,2600],[900,2650]],
+   start:[500,2300],hole:[3000,700],
+   fair:{pools:[[500,2300,220,140,0],[1300,2400,220,130,0],[2200,2400,220,130,0],[3000,1800,220,140,0],[1500,500,220,120,0],[3000,700,250,170,0]],
+     paths:[[[500,2300,150],[1300,2400,130],[2200,2400,130],[3000,1800,150],[3000,700,160]],[[500,2250,150],[450,1200,130],[1500,500,130],[2400,480,120],[3000,700,160]]]},
+   plateaus:[[1,[[1000,1500],[1350,1450],[1380,1560],[1020,1610]]],[1,[[1650,1200],[2000,1150],[2030,1270],[1670,1310]]],[1,[[2250,1600],[2550,1560],[2570,1680],[2270,1710]]]],
+   puddles:[{points:[[700,2000],[700,900],[1200,700],[2000,750],[2700,900],[2800,1500],[2700,2050],[1900,2150],[1200,2150]],
+     isles:[[[1000,1500],[1350,1450],[1380,1560],[1020,1610]],[[1650,1200],[2000,1150],[2030,1270],[1670,1310]],[[2250,1600],[2550,1560],[2570,1680],[2270,1710]]]}],
+   cannons:[[1200,1530,2950,1350],[2400,1640,3050,900]],
+   targets:[[1840,1230,1],[1300,2400],[2200,2400],[1500,500]],sands:[[[2800,800],[2950,750],[2980,850],[2820,880]]],
+   snakes:[[2900,2300]],mines:[[900,500],[2400,450]],drums:[[3150,1600,-1.8]]}),
+  // Treasure Island: the cup is on a little island in the sea. Two ships with cannons on deck can fire you there.
+  mkHole({name:'Treasure Island',par:7,world:'pirates',theme:'pirates',
+   course:[[300,4000],[200,3400],[300,2800],[200,2200],[300,1500],[250,800],[600,350],[1250,250],[1900,350],[2250,800],[2200,1500],[2300,2200],[2200,2800],[2300,3400],[2000,3950],[1200,4100]],
+   start:[1250,3800],hole:[1260,920],
+   fair:{pools:[[1250,3800,220,140,0],[1250,2900,240,150,0],[400,1800,160,140,0],[2100,1800,160,140,0],[1260,920,200,140,0],[1250,380,200,90,0]],
+     paths:[[[1250,3750,150],[1250,2900,140]],[[1250,2900,140],[400,1800,120],[400,900,110]],[[1250,2900,140],[2100,1800,120],[2100,900,110]]]},
+   plateaus:[[1,[[700,2050],[800,1980],[1050,1990],[1100,2060],[1000,2120],[780,2120]]],[1,[[1450,2000],[1520,1950],[1780,1960],[1830,2030],[1750,2100],[1500,2100]]]],
+   puddles:[{points:[[500,2300],[600,1500],[600,700],[1000,450],[1500,450],[1900,700],[1950,1500],[2000,2300],[1600,2600],[900,2600]],
+     isles:[[[1000,950],[1100,750],[1400,720],[1520,900],[1400,1100],[1100,1100]],[[700,2050],[800,1980],[1050,1990],[1100,2060],[1000,2120],[780,2120]],[[1450,2000],[1520,1950],[1780,1960],[1830,2030],[1750,2100],[1500,2100]]]}],
+   cannons:[[900,2050,1150,930],[1640,2030,1360,960]],
+   targets:[[400,1800],[2100,1800],[1250,380,1],[900,3100]],sands:[[[1150,3000],[1300,2950],[1330,3050],[1170,3090]]],
+   snakes:[[400,3000]],mines:[[1800,3200]]}),
+
+  // ===== Black Sand Beach: the ocean runs down the left side; lava pools burn and bounce you =====
+  mkHole({name:'Lava Flats',par:6,world:'blacksand',theme:'blacksand',
+   course:[[150,4000],[100,3000],[150,2000],[100,1000],[250,350],[900,200],[1600,250],[2200,500],[2350,1200],[2300,2000],[2400,2800],[2200,3500],[1800,4000],[1000,4100]],
+   start:[1400,3800],hole:[1500,700],route:[[1400,3800],[1900,3000],[1100,2300],[1900,1500],[1500,700,160]],
+   puddles:[[[190,3950],[140,3000],[190,2000],[140,1000],[290,390],[600,320],[560,800],[620,1500],[540,2200],[600,2900],[520,3500],[620,4000]]],
+   lavas:[[[900,3000],[1150,2850],[1450,2900],[1550,3100],[1350,3250],[1000,3220]],[[1500,2200],[1800,2050],[2100,2150],[2150,2400],[1850,2550],[1550,2450]],[[800,1500],[1100,1350],[1400,1400],[1450,1650],[1150,1800],[850,1750]]],
+   targets:[[1900,3000],[1100,2300],[1900,1500],[800,2600,1]],sands:[[[1700,800],[1850,760],[1880,860],[1720,900]]],
+   snakes:[[2100,3400]],mines:[[1300,2000]]}),
+  // Ember Run: a wide lava river cuts across the hole. Clear it in one hop, or bounce your way out.
+  mkHole({name:'Ember Run',par:7,world:'blacksand',theme:'blacksand',
+   course:[[200,4000],[120,3200],[200,2400],[120,1600],[250,800],[700,300],[1400,200],[2000,350],[2350,900],[2300,1700],[2400,2500],[2250,3300],[1900,3950],[1100,4100]],
+   start:[1400,3700],hole:[1100,650],route:[[1400,3700],[1500,3100],[1300,2000],[1000,1500],[1100,650,160]],
+   puddles:[[[240,3950],[160,3200],[240,2400],[160,1600],[290,820],[700,350],[760,800],[660,1600],[720,2400],[640,3200],[720,3950]]],
+   lavas:[[[740,2500],[1100,2300],[1600,2250],[2330,2050],[2330,2450],[1700,2600],[1200,2700],[780,2850]],[[1300,1300],[1600,1150],[1900,1250],[1850,1500],[1500,1600],[1250,1500]]],
+   targets:[[1500,3100],[1900,3400],[1300,2000],[2000,800,1]],sands:[[[1250,780],[1380,740],[1400,840],[1270,880]]],
+   snakes:[[900,1100]],mines:[[1800,1800]]}),
+  // Steam Vents: lava pools ring the green, with gaps to hop through; geysers on the way up.
+  mkHole({name:'Steam Vents',par:6,world:'blacksand',theme:'blacksand',
+   course:[[300,3900],[150,3200],[200,2400],[150,1600],[300,900],[700,400],[1300,250],[1900,350],[2300,800],[2250,1600],[2350,2400],[2200,3200],[1800,3850],[1100,4000]],
+   start:[1400,3650],hole:[1500,1000],route:[[1400,3650],[1800,2900],[1200,1900],[1350,1450],[1500,1000,170]],
+   puddles:[[[340,3850],[190,3200],[240,2400],[190,1600],[340,920],[700,450],[720,1100],[640,1800],[700,2500],[620,3200],[720,3850]]],
+   lavas:[[[1100,700],[1500,580],[1900,700],[1850,820],[1500,740],[1150,820]],[[1000,850],[1120,880],[1150,1250],[1020,1300],[920,1100]],[[1650,1300],[1900,1150],[2000,1250],[1800,1450],[1550,1420]],[[1000,2300],[1350,2150],[1700,2250],[1650,2500],[1300,2600],[1000,2500]]],
+   targets:[[1800,2900],[2000,2100],[900,2900],[1300,1600,1]],snakes:[[2000,3500]],mines:[[900,1700]]}),
+  // Caldera: the cup sits up on the crater rim, with four lava pools round its foot.
+  mkHole({name:'Caldera',par:7,world:'blacksand',theme:'blacksand',
+   course:[[300,4000],[150,3200],[200,2400],[150,1500],[300,700],[800,300],[1500,200],[2100,400],[2400,1000],[2300,1800],[2400,2600],[2200,3400],[1800,3950],[1100,4100]],
+   start:[1400,3750],hole:[1380,1270],route:[[1400,3750],[1900,3000],[1300,2400],[1700,1900],[1380,1270,120]],
+   puddles:[[[340,3950],[190,3200],[240,2400],[190,1500],[340,720],[800,350],[800,800],[700,1500],[760,2300],[680,3200],[760,3950]]],
+   plateaus:[[1,[[1100,1200],[1300,1050],[1550,1100],[1650,1300],[1500,1480],[1250,1480]]]],
+   lavas:[[[950,1000],[1200,850],[1350,960],[1080,1150],[930,1170]],[[1420,950],[1650,860],[1820,1050],[1700,1200],[1580,1060]],[[1690,1330],[1850,1300],[1880,1550],[1650,1650],[1530,1520]],[[1000,1320],[1180,1400],[1260,1530],[1050,1650],[900,1500]],[[1000,2900],[1300,2800],[1450,3000],[1250,3150],[1000,3100]]],
+   targets:[[1900,3000],[1300,2400],[2100,1300,1],[1000,2100]],snakes:[[2100,3500]],mines:[[2000,2300]]}),
+
+  // ===== Mushroom Forest: giant bounce mushrooms and stands of pine trees =====
+  mkHole({name:'Toadstool Trail',par:6,world:'mushroom',theme:'mushroom',
+   course:[[300,4000],[200,3300],[300,2600],[200,1900],[300,1200],[500,600],[1000,300],[1600,280],[2100,550],[2300,1100],[2200,1800],[2300,2500],[2150,3200],[1800,3850],[1100,4050]],
+   start:[1200,3750],hole:[1250,700],route:[[1200,3750],[700,2900],[1300,2200],[1800,1500],[1250,700,160]],
+   beds:[{points:[[900,3300],[1150,3250],[1250,3400],[1050,3500],[880,3450]],palms:[[980,3360],[1100,3400],[1040,3320]]},{points:[[1500,2600],[1800,2550],[1900,2750],[1650,2850],[1480,2750]],palms:[[1600,2650],[1720,2700],[1780,2620]]},
+     {points:[[600,1600],[900,1550],[1000,1750],[750,1850],[580,1750]],palms:[[700,1650],[820,1700],[760,1600]]},{points:[[1500,1000],[1750,950],[1850,1100],[1600,1200],[1480,1120]],palms:[[1600,1050],[1720,1080]]}],
+   targets:[[700,2900],[1300,2200],[1800,1500],[400,1300,1]],sands:[[[1100,850],[1220,820],[1240,910],[1120,940]]],snakes:[[2000,3300]],nets:[[1900,2200]]}),
+  // Pine Hollow: rows of pines with gaps to thread; a gold ring hides in the middle gap.
+  mkHole({name:'Pine Hollow',par:6,world:'mushroom',theme:'mushroom',
+   course:[[250,3950],[150,3200],[250,2500],[150,1800],[300,1100],[600,500],[1200,250],[1800,300],[2250,700],[2300,1400],[2200,2100],[2350,2800],[2100,3500],[1600,3950]],
+   start:[1000,3700],hole:[1700,700],route:[[1000,3700],[600,2800],[1200,2000],[1900,1500],[1700,700,160]],
+   beds:[{points:[[200,2400],[900,2300],[950,2420],[250,2550]],palms:[[350,2440],[500,2410],[650,2390],[800,2370]]},{points:[[1400,2350],[2250,2250],[2280,2380],[1450,2470]],palms:[[1550,2400],[1750,2370],[1950,2340],[2150,2310]]},
+     {points:[[600,1500],[1500,1400],[1520,1520],[620,1620]],palms:[[750,1540],[950,1510],[1150,1490],[1350,1460]]}],
+   targets:[[600,2800],[1200,2000],[1900,1500],[1180,2400,1]],sands:[[[1550,850],[1680,820],[1700,920],[1570,950]]],snakes:[[400,1900]],drums:[[2000,3200,-2]]}),
+  // Spore Bounce: a forest pond ringed with giant mushrooms; chain the bounces round it.
+  mkHole({name:'Spore Bounce',par:6,world:'mushroom',theme:'mushroom',
+   course:[[300,3900],[200,3200],[300,2500],[200,1800],[350,1100],[600,550],[1100,300],[1700,300],[2150,600],[2300,1200],[2200,1900],[2300,2600],[2150,3300],[1700,3900],[1100,4000]],
+   start:[1200,3700],hole:[1200,650],route:[[1200,3700],[1250,3200],[400,2300],[1200,1300],[1200,650,160]],
+   puddles:[[[700,2300],[1000,2000],[1500,2000],[1800,2250],[1700,2600],[1250,2750],[850,2650]]],
+   extras:{purples:[[1700,1400,5]],shrooms:[[600,2900],[1700,3000],[500,2000],[1950,2000],[1200,1600],[800,1200],[1600,1000]],swarms:[[1200,3000,5],[1300,1700,5]],thorns:[[400,1500],[2000,1600]],geysers:[]},
+   targets:[[1250,3200],[400,2300],[2000,2400],[1200,1300,1]],sands:[[[1050,800],[1170,770],[1190,860],[1070,890]]],snakes:[[2050,3400]]}),
+  // Fairy Ring: a long dogleg past purple mushroom rings to a mossy hill; the cup is on top.
+  mkHole({name:'Fairy Ring',par:7,world:'mushroom',theme:'mushroom',
+   course:[[200,2600],[300,2100],[700,1950],[1300,2000],[1900,1950],[2300,1700],[2350,1200],[2300,700],[2600,350],[3100,300],[3350,700],[3350,1300],[3250,1900],[3300,2500],[3000,2950],[2300,3050],[1500,3000],[800,3050],[350,2950]],
+   start:[450,2550],hole:[3000,780],route:[[450,2550],[1200,2500],[2000,2500],[2800,2000],[2900,1400],[3000,780,170]],
+   plateaus:[[1,[[2750,950],[2800,650],[3000,520],[3200,620],[3250,900],[3050,1050],[2850,1060]]]],
+   beds:[{points:[[1300,2150],[1700,2120],[1720,2250],[1320,2280]],palms:[[1400,2200],[1550,2190],[1650,2180]]},{points:[[1500,2800],[1900,2760],[1920,2900],[1520,2930]],palms:[[1600,2850],[1800,2830]]},{points:[[2500,1200],[2700,1150],[2720,1350],[2520,1400]],palms:[[2600,1250],[2630,1340]]}],
+   extras:{purples:[[1200,2500,6],[2400,2600,5]],shrooms:[[800,2400],[1900,2400],[2900,2500],[3150,1600]],swarms:[[2000,2500,5],[2900,1400,4]],thorns:[[600,2850],[2600,2900]],geysers:[]},
+   targets:[[1600,2550],[2800,2000],[3200,1300,1]],snakes:[[700,2200]],nets:[[2300,2900]]}),
+
+  // ===== Polar Point: ice patches slide you on (no bouncing). They're covered in rings, but hard to stop on =====
+  mkHole({name:'Ice Shelf',par:6,world:'polar',theme:'polar',
+   course:[[300,4000],[200,3300],[300,2600],[200,1900],[300,1200],[500,600],[1000,300],[1600,280],[2100,550],[2300,1100],[2200,1800],[2300,2500],[2150,3200],[1800,3850],[1100,4050]],
+   start:[1200,3750],hole:[1300,700],route:[[1200,3750],[1700,3300],[1000,2500],[1600,1500],[1300,700,160]],
+   ices:[[[700,3000],[1100,2850],[1500,2900],[1600,3100],[1300,3250],[850,3200]],[[1300,2100],[1700,1950],[2050,2050],[2000,2300],[1600,2400],[1300,2300]],[[500,1500],[900,1350],[1200,1450],[1150,1700],[800,1750],[520,1700]]],
+   targets:[[1100,3050],[1400,2990,1],[1650,2180,1],[1880,2150],[850,1550],[650,1630,1]],sands:[[[1150,850],[1270,820],[1290,910],[1170,940]]],mines:[[1800,2700]],nets:[[600,2400]]}),
+  // Slip Slide: a long ice runway points straight at the green. Ride it if you dare.
+  mkHole({name:'Slip Slide',par:6,world:'polar',theme:'polar',
+   course:[[250,3950],[150,3200],[250,2500],[150,1800],[300,1100],[600,500],[1200,250],[1800,300],[2250,700],[2300,1400],[2200,2100],[2350,2800],[2100,3500],[1600,3950]],
+   start:[1100,3700],hole:[1200,600],route:[[1100,3700],[500,2900],[600,1900],[900,1100],[1200,600,160]],
+   ices:[[[950,3200],[1100,2200],[1250,1400],[1450,1450],[1300,2250],[1150,3250]],[[1600,2600],[1950,2500],[2150,2700],[1900,2900],[1600,2850]]],
+   targets:[[1100,2900],[1190,2400,1],[1300,1800,1],[1880,2700,1],[500,2000]],sands:[[[1350,750],[1470,720],[1490,810],[1370,840]]],mines:[[400,1400],[1900,1600]]}),
+  // Glacier Steps: the cup is up on a two-step ice shelf; slick patches lie round its foot.
+  mkHole({name:'Glacier Steps',par:6,world:'polar',theme:'polar',
+   course:[[300,3950],[200,3200],[300,2500],[200,1800],[350,1100],[600,550],[1100,300],[1700,300],[2150,600],[2300,1200],[2200,1900],[2300,2600],[2150,3300],[1700,3900],[1100,4000]],
+   start:[1200,3700],hole:[1250,1100],route:[[1200,3700],[1600,3000],[1200,2300],[1250,1700],[1250,1100,140]],
+   plateaus:[[1,[[650,1700],[600,1250],[750,850],[1250,650],[1750,850],[1900,1250],[1800,1700],[1250,1850]]],[2,[[900,1300],[950,1000],[1250,850],[1550,1000],[1600,1300],[1250,1450]]]],
+   ices:[[[700,2700],[1100,2550],[1400,2600],[1500,2850],[1100,2950],[750,2900]],[[1500,2050],[1850,1950],[2100,2100],[1900,2300],[1550,2250]],[[400,1900],[620,1850],[650,2150],[420,2250]]],
+   targets:[[1050,2750],[1300,2700,1],[1800,2120],[520,2050,1],[820,1400]],mines:[[1900,3200]],nets:[[500,3100]]}),
+  // Frozen Lake: the whole middle of the hole is ice. Skirt the shore, or slide across for the rings.
+  mkHole({name:'Frozen Lake',par:7,world:'polar',theme:'polar',
+   course:[[250,4000],[150,3200],[250,2400],[150,1600],[300,900],[700,350],[1300,220],[1900,300],[2300,700],[2350,1500],[2250,2300],[2350,3100],[2050,3800],[1300,4100]],
+   start:[1250,3800],hole:[1250,600],
+   fair:{pools:[[1250,3800,220,140,0],[330,2800,150,180,0],[350,1600,150,180,0],[2150,2800,150,180,0],[2150,1600,150,180,0],[1250,600,250,170,0]],
+     paths:[[[1250,3750,150],[330,2800,120],[350,1600,120],[800,900,130],[1250,600,160]],[[1250,3750,150],[2150,2800,120],[2150,1600,120],[1700,900,130],[1250,600,160]]]},
+   ices:[[[500,2900],[600,2100],[700,1400],[1200,1150],[1800,1300],[2000,2000],[1900,2800],[1300,3100]]],
+   targets:[[900,2500],[1300,2000,1],[1600,2600],[1100,1600],[1700,1700,1]],sands:[[[1400,700],[1520,670],[1540,760],[1420,790]]],mines:[[2150,2200]],nets:[[2150,1100]]}),
+
+  // ===== Emerald Cliffs (Cliffs of Moher): castle ruins scattered on the clifftops. Land past a cliff edge and you
+  // fall to the sea, back to where you took the shot =====
+  mkHole({name:'Sea Cliffs',par:6,world:'cliffs',theme:'cliffs',
+   course:[[150,4000],[100,3000],[150,2000],[100,1000],[250,350],[900,200],[1600,250],[2200,500],[2350,1200],[2300,2000],[2400,2800],[2200,3500],[1800,4000],[1000,4100]],
+   start:[1500,3800],hole:[1200,700],route:[[1500,3800],[1900,3000],[1300,2300],[1700,1500],[1200,700,160]],
+   chasms:[[[130,3950],[90,3000],[130,2000],[90,1000],[240,370],[650,300],[600,700],[750,1100],[600,1500],[780,2000],[650,2500],[820,3000],[680,3500],[750,3950]]],
+   beds:[{points:[[1700,2500],[1950,2450],[2000,2650],[1750,2700]],palms:[[1800,2550],[1900,2600]]}],
+   plateaus:[[1,[[1500,2000],[1850,2000],[1850,2300],[1500,2300]]],[2,[[1600,2080],[1750,2080],[1750,2220],[1600,2220]]]],
+   targets:[[1900,3000],[1300,2300],[1700,1500],[950,1800,1],[1675,2150,1]],sands:[[[1350,850],[1470,820],[1490,910],[1370,940]]],snakes:[[2100,3400]],nets:[[2000,1000]]}),
+  // Gap Jumper: a gorge cuts across the hole. Jump it, or take the narrow land bridge on the east side.
+  mkHole({name:'Gap Jumper',par:6,world:'cliffs',theme:'cliffs',
+   course:[[300,4000],[200,3300],[300,2600],[200,1900],[300,1200],[500,600],[1000,300],[1600,280],[2100,550],[2300,1100],[2200,1800],[2300,2500],[2150,3200],[1800,3850],[1100,4050]],
+   start:[1100,3700],hole:[1100,700],
+   fair:{pools:[[1100,3700,220,140,0],[800,3100,220,140,0],[2120,2500,110,160,0],[1300,2000,220,140,0],[1000,1300,220,140,0],[1100,700,250,170,0]],
+     paths:[[[1100,3650,150],[800,3100,140],[1300,2000,140],[1000,1300,140],[1100,700,160]],[[800,3100,130],[1900,3000,120],[2120,2500,100],[1800,2000,120],[1300,2000,130]]]},
+   chasms:[[[150,2500],[600,2350],[1100,2400],[1600,2300],[2000,2350],[2000,2650],[1500,2700],[1000,2750],[500,2800],[150,2850]],[[1300,1500],[1700,1400],[2000,1500],[1900,1700],[1500,1750],[1250,1650]]],
+   plateaus:[[1,[[400,1900],[750,1900],[750,2150],[400,2150]]],[1,[[1500,900],[1850,900],[1850,1150],[1500,1150]]]],
+   targets:[[800,3100],[2130,2500,1],[1300,2000],[700,1200],[575,2025,1]],sands:[[[950,850],[1070,820],[1090,910],[970,940]]],snakes:[[400,1700]]}),
+  // Sheep Meadow: sea inlets bite into a sheep field from both sides. Gold rings sit right by the drops.
+  mkHole({name:'Sheep Meadow',par:6,world:'cliffs',theme:'cliffs',
+   course:[[250,3950],[150,3200],[250,2500],[150,1800],[300,1100],[600,500],[1200,250],[1800,300],[2250,700],[2300,1400],[2200,2100],[2350,2800],[2100,3500],[1600,3950]],
+   start:[1100,3700],hole:[1500,650],route:[[1100,3700],[1300,2900],[900,2250],[1500,1600],[1500,650,160]],
+   chasms:[[[160,3000],[700,2850],[900,2950],[650,3150],[170,3300]],[[2300,2200],[1700,2050],[1500,2150],[1750,2350],[2300,2450]],[[200,1600],[800,1450],[1000,1550],[700,1750],[200,1800]]],
+   beds:[{points:[[1600,3000],[1900,2950],[1950,3150],[1650,3200]],palms:[[1700,3050],[1830,3100]]}],
+   plateaus:[[1,[[1700,1650],[2050,1650],[2050,1900],[1700,1900]]],[2,[[1800,1720],[1950,1720],[1950,1830],[1800,1830]]],[1,[[500,2300],[800,2300],[800,2550],[500,2550]]]],
+   targets:[[1300,2900],[900,2250],[1500,1600],[1000,3010,1],[1400,2260,1]],sands:[[[1650,800],[1770,770],[1790,860],[1670,890]]],nets:[[2000,1300]],snakes:[[500,1000]]}),
+  // Tower Point: the cup is on a castle tower out on a headland, with sheer drops on three sides. Only the neck is safe.
+  mkHole({name:'Tower Point',par:7,world:'cliffs',theme:'cliffs',
+   course:[[300,4000],[200,3300],[300,2600],[200,1900],[300,1200],[500,600],[1000,300],[1600,280],[2100,550],[2300,1100],[2200,1800],[2300,2500],[2150,3200],[1800,3850],[1100,4050]],
+   start:[1250,3750],hole:[1250,810],route:[[1250,3750],[800,3000],[1500,2300],[1250,1700],[1250,810,130]],
+   plateaus:[[1,[[1130,700],[1370,700],[1370,920],[1130,920]]],[1,[[1600,2900],[2000,2900],[2000,3200],[1600,3200]]]],
+   chasms:[[[400,1450],[400,550],[750,380],[1750,380],[2100,600],[2100,1450],[1420,1450],[1450,1000],[1420,650],[1250,560],[1080,650],[1050,1000],[1080,1450]]],
+   targets:[[800,3000],[1500,2300],[1250,1700],[1330,1000,1]],sands:[[[1100,1950],[1220,1920],[1240,2010],[1120,2040]]],mines:[[1900,2700]],snakes:[[500,2300]],nets:[[2000,2000]]}),
+
+  // ===== Deep Space (hidden): once you launch you never stop until you land on a planet =====
+  mkHole({name:'Moon Hop',par:5,world:'space',theme:'space',space:true,fill:false,
+   course:[[300,200],[1700,200],[1900,400],[1900,2700],[1700,2900],[300,2900],[100,2700],[100,400]],
+   start:[1000,2552],hole:[330,380],
+   planets:[{x:1000,y:2700,r:140,color:'#3dffb0',dark:'#0d4a3a'},{x:500,y:2000,r:110,color:'#ff7a1a',dark:'#5a1a06'},{x:1500,y:1750,r:150,color:'#7b5cff',dark:'#24125a',bands:true},{x:850,y:1150,r:100,color:'#7fdcff',dark:'#103a5a'},{x:1450,y:700,r:90,color:'#ff4fa8',dark:'#5a0a34'},{x:330,y:380,r:44,cup:true,color:'#ffd23f',dark:'#6a4a06'}],
+   bumpers:[{x:620,y:420,r:30},{x:560,y:680,r:30},{x:330,y:760,r:28},{x:1200,y:2250,r:26},{x:600,y:1500,r:24},{x:1150,y:1450,r:26}],
+   nebula:[[700,1400,700,'rgba(123,92,255,.20)'],[1500,600,600,'rgba(255,79,168,.12)']],
+   extras:{orbs:[[1000,2350,1],[1000,2200,1],[700,1800,2],[1250,1150,2],[1300,1900,3],[450,1150,4]],swarms:[],shrooms:[],thorns:[],purples:[],coconuts:[],geysers:[]}}),
+  mkHole({name:'Pinball Nebula',par:6,world:'space',theme:'space',space:true,fill:false,
+   course:[[300,200],[1700,200],[1900,400],[1900,2700],[1700,2900],[300,2900],[100,2700],[100,400]],
+   start:[400,2632],hole:[1830,1400],
+   planets:[{x:400,y:2750,r:110,color:'#b6ff3b',dark:'#2a4a06'},{x:1500,y:2400,r:120,color:'#7fdcff',dark:'#103a5a'},{x:400,y:1300,r:130,color:'#ff4fa8',dark:'#5a0a34',bands:true},{x:1300,y:450,r:120,color:'#ff7a1a',dark:'#5a1a06'},{x:1830,y:1400,r:42,cup:true,color:'#ffd23f',dark:'#6a4a06'}],
+   bumpers:[{x:900,y:1900,r:34},{x:1150,y:1700,r:34},{x:900,y:1500,r:34},{x:1150,y:1300,r:34},{x:900,y:1100,r:34},{x:1650,y:1200,r:28},{x:1650,y:1600,r:28},{x:1500,y:1400,r:24},{x:700,y:700,r:30},{x:1700,y:2000,r:26}],
+   nebula:[[1000,1500,800,'rgba(255,79,168,.14)'],[400,600,500,'rgba(61,255,176,.10)']],
+   extras:{orbs:[[1025,1800,2],[1025,1400,3],[1025,1000,2],[700,2300,1],[1300,2100,1],[700,400,4]],swarms:[],shrooms:[],thorns:[],purples:[],coconuts:[],geysers:[]}}),
+  mkHole({name:'Ringed Giant',par:6,world:'space',theme:'space',space:true,fill:false,
+   course:[[300,200],[1700,200],[1900,400],[1900,2700],[1700,2900],[300,2900],[100,2700],[100,400]],
+   start:[1000,2617],hole:[1000,330],
+   planets:[{x:1000,y:2750,r:120,color:'#7fdcff',dark:'#103a5a'},{x:1000,y:1400,r:280,color:'#ffb347',dark:'#6a2a06',bands:true,ring:true},{x:350,y:2100,r:90,color:'#b6ff3b',dark:'#2a4a06'},{x:1650,y:2100,r:90,color:'#ff4fa8',dark:'#5a0a34'},{x:350,y:700,r:80,color:'#7b5cff',dark:'#24125a'},{x:1650,y:700,r:80,color:'#3dffb0',dark:'#0d4a3a'},{x:1000,y:330,r:42,cup:true,color:'#ffd23f',dark:'#6a4a06'}],
+   bumpers:[{x:800,y:430,r:30},{x:1200,y:430,r:30},{x:1000,y:560,r:28},{x:500,y:1400,r:26},{x:1500,y:1400,r:26}],
+   nebula:[[1000,1400,900,'rgba(255,180,70,.10)']],
+   extras:{orbs:[[600,1900,2],[1400,1900,2],[350,1400,3],[1650,1400,3],[1000,900,4]],swarms:[],shrooms:[],thorns:[],purples:[],coconuts:[],geysers:[]}}),
+  mkHole({name:'Far Side',par:7,world:'space',theme:'space',space:true,fill:false,
+   course:[[300,200],[1500,200],[1700,400],[1700,3600],[1500,3800],[300,3800],[100,3600],[100,400]],
+   start:[900,3532],hole:[1560,350],
+   planets:[{x:900,y:3650,r:110,color:'#3dffb0',dark:'#0d4a3a'},{x:400,y:2900,r:120,color:'#ff7a1a',dark:'#5a1a06'},{x:1350,y:2500,r:130,color:'#7b5cff',dark:'#24125a',bands:true},{x:500,y:1700,r:110,color:'#7fdcff',dark:'#103a5a'},{x:1300,y:1300,r:100,color:'#ff4fa8',dark:'#5a0a34'},{x:600,y:600,r:110,color:'#b6ff3b',dark:'#2a4a06',ring:true},{x:1560,y:350,r:40,cup:true,color:'#ffd23f',dark:'#6a4a06'}],
+   bumpers:[{x:1150,y:700,r:28},{x:1250,y:760,r:28},{x:1350,y:820,r:28},{x:1450,y:880,r:28},{x:1600,y:900,r:28},{x:900,y:2100,r:30},{x:900,y:3000,r:26},{x:1000,y:1000,r:24}],
+   nebula:[[900,2000,900,'rgba(123,92,255,.16)'],[1300,500,500,'rgba(255,210,63,.10)']],
+   extras:{orbs:[[900,3300,1],[900,2700,2],[900,1700,2],[1500,1700,3],[300,1100,3],[1100,450,4]],swarms:[],shrooms:[],thorns:[],purples:[],coconuts:[],geysers:[]}}),
 ];
 // ===== World map: the start screen is a small ocean with one island per world =====
 // Each island is an isle in one big ocean, so the frog's own flight, landing and swimming work on it unchanged.
@@ -272,13 +487,17 @@ const WORLDS=[
    deco:[[-220,-60,'tower',1],[240,-40,'rock',.9],[-170,110,'rock',.7],[220,120,'tuft',1],[40,-170,'tuft',1],[-40,160,'tuft',.8]]},
   {id:'pirates',name:'Pirate Cove',blurb:'Buried treasure, a moored ship and a skull rock.',c:[1380,420],wt:-90000,r:[640,400],top:'#423016',rim:'#9a7740',accent:'#ffd23f',
    deco:[[-290,-30,'palm',1],[270,-50,'skullrock',1.2],[-170,110,'chest',1],[200,110,'xmark',1],[-60,-160,'palm',.8]]}];
+// Hidden: hop off the island and swim north to reach it. Not on the map, so it has no island or unlock.
+const SPACE_WORLD={id:'space',name:'Deep Space',blurb:'No brakes out here: once you launch you fly until you land on a planet. Bumpers bounce you around.',accent:'#b07bff'};
+const anyWorld=id=>WORLDS.find(w=>w.id===id)||(id==='space'?SPACE_WORLD:null);
+const SPACE_Y=-1150;
 for(const w of WORLDS){w.gate={x:w.c[0],y:w.c[1]-60};w.spawn={x:w.c[0]+(w.c[0]<1250?150:w.c[0]>1250?-150:0),y:w.c[1]+150}}
 // One big island: each world is a region of it; the ground colours blend into each other at the borders.
 // The island's shoreline; it stands up out of the ocean as one plateau (cliff edges all round).
 const MAP_ISLAND=[[1250,40],[1800,80],[2300,330],[2500,800],[2560,1400],[2520,1900],[2560,2400],[2380,2900],[2000,3330],[1500,3520],[1000,3520],[560,3330],[220,2950],[60,2450],[110,1900],[40,1400],[90,800],[330,300],[760,70]];
 const MAP_LEVEL={name:'World Map',map:true,par:0,
   plateaus:[(()=>{const ys=MAP_ISLAND.map(p=>p[1]),cy=(Math.min(...ys)+Math.max(...ys))/2;return{points:MAP_ISLAND.map(([x,y])=>[x,cy+(y-cy)/.8]),h:1}})()],
-  course:[{x:-500,y:-450},{x:3100,y:-450},{x:3100,y:4000},{x:-500,y:4000}],
+  course:[{x:-500,y:-1350},{x:3100,y:-1350},{x:3100,y:4000},{x:-500,y:4000}],
   start:{...WORLDS[0].spawn},hole:{x:-99999,y:-99999},
   // Boulders for scenery: the frog bounces off them, but there's nothing to score on the map.
   puddles:[{points:[[-3000,-3000],[6500,-3000],[6500,7500],[-3000,7500]],isles:[],_pads:[],ocean:true}],
@@ -418,7 +637,8 @@ function sandAt(p){return sands.findIndex(s=>shapeContains(s,p))}
 // ----- Boss powers: every world's boss (not Tiki's) bends one rule of its world in its own favour. -----
 const BOSS_POWERS={
   desert:{text:'sand traps don’t slow Sheriff Sandy down',sandImmune:true},
-  // planned: polar (boss grips the ice, you slide), blacksand (lava burns and bounces you; the boss swims it like water)
+  blacksand:{text:'Ember swims through lava like water',lavaSwim:true},
+  polar:{text:'Frostbite lands on ice without sliding',iceGrip:true},
 };
 const bossPower=id=>(BOSS_POWERS[id]||{}).text||'';
 // Is the frog taking this shot a boss using a power? Only in a round of that boss's own world.
@@ -699,7 +919,7 @@ function triggerSand(){
 let pendingLaunch=null;const LAUNCH_BEAT=1.1;
 function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;if(mode==='map'&&!override){const l=Math.hypot(v.x,v.y)||1;mapAim={ux:v.x/l,uy:v.y/l,r:maxRange()*.6}}pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;if(mode!=='map')cineHold=1}
 function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
-function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed,boost:useBoost()};hint.textContent='Hop, hop, hop…';}
+function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;shotFrom={...frog};lavaHops=0;lastCannon=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed,boost:useBoost()};hint.textContent='Hop, hop, hop…';if(isSpace())startDrift(v);}
 // While aiming, the frog turns to face where it's aimed (slingshot tongue, target, or the computer's pick), spinning
 // smoothly the short way round rather than snapping.
 let faceAngle=0;
@@ -735,29 +955,32 @@ function update(dt){
     }
   }else if(eventFlight){
     const blast=eventFlight;
-    if(blast.wait>0){blast.wait=Math.max(0,blast.wait-dt);if(blast.kind==='scorp')scorpHold(blast)}else{
+    if(blast.wait>0){blast.wait=Math.max(0,blast.wait-dt);if(blast.kind==='scorp')scorpHold(blast);if(blast.kind==='cannon'&&blast.wait<=0)fireCannon(blast)}else{
     const steps=Math.max(1,Math.ceil(dt*100)),step=dt/steps;
     for(let i=0;i<steps;i++){
       frog.x+=blast.vel.x*step;frog.y+=blast.vel.y*step;
       climbCap=99;if(blast.kind!=='hawk')collision(frog,blast.vel);
     }
     blast.time=Math.min(blast.duration,blast.time+dt);
-    if(blast.kind==='devil')devilUpdate(blast);
+    if(blast.kind==='ice')iceStep(blast,dt);
+    else if(blast.kind==='fall')blast.height=-240*(blast.time/blast.duration)**2;
+    else if(blast.kind==='devil')devilUpdate(blast);
     else if(blast.kind==='gila')gilaUpdate(blast);
     else if(blast.kind==='geyser'){blast.height=geyserHeight(blast);if(!blast.tossT&&blast.time>=blast.duration-GEYSER_FALL)geyserToss(blast);
       // +10 for every full second up on the water.
       while(blast.secs<Math.floor(Math.min(blast.time,blast.hold+.35))){blast.secs++;awardPoints(10,'+10 geyser',frog.x,frog.y-liftShown-blast.height*settings.frogSize-30);const tg=pointTags[pointTags.length-1];if(tg)tg._l=1;SFX.coin(false)}
     }else
-    blast.height=(blast.kind==='hawk'?300:blast.kind==='pad'?45:blast.kind==='whirl'?120:blast.kind==='croc'?140:blast.kind==='mine'?360:blast.kind==='drum'?180:blast.kind==='net'?170:blast.kind==='snack'?50:blast.kind==='purple'?55:blast.kind==='climb'?60:150)*Math.sin(Math.PI*blast.time/blast.duration);
+    blast.height=(blast.kind==='hawk'?300:blast.kind==='pad'?45:blast.kind==='whirl'?120:blast.kind==='croc'?140:blast.kind==='mine'?360:blast.kind==='drum'?180:blast.kind==='net'?170:blast.kind==='snack'?50:blast.kind==='purple'?55:blast.kind==='lava'?55:blast.kind==='cannon'?340:blast.kind==='climb'?60:150)*Math.sin(Math.PI*blast.time/blast.duration);
     if(blast.time>=blast.duration){
       eventFlight=null;
       if(blast.kind==='snack')SFX.buzzOff();flightBase=0;settleTerrain();
-      if(inCup()){moving=false;win()}
+      if(blast.kind==='fall'){frog={...blast.from};moving=false;hint.textContent='Drag back anywhere, then release to jump.'}
+      else if(inCup()){moving=false;win()}
       else{
         const landingWater=waterAt(frog);
         if(landingWater<0)SFX.land(sandAt(frog)>=0,1);
         if(landingWater>=0)landOnWater(blast.vel,landingWater);
-        else if(!triggerSand()&&!triggerThorns()&&!triggerGeyser()&&!triggerDevil()&&!triggerGila()&&!triggerScorpion()&&!triggerPurple()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
+        else if(!triggerFall()&&!triggerLava(blast.vel)&&!triggerIce(blast.vel)&&!triggerCannon()&&!triggerSand()&&!triggerThorns()&&!triggerGeyser()&&!triggerDevil()&&!triggerGila()&&!triggerScorpion()&&!triggerPurple()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
       }
     }
     }
@@ -779,7 +1002,8 @@ function update(dt){
           const dur=.5;swim=null;SFX.launch();haptic();
           eventFlight={kind:'climb',wait:.05,time:0,duration:dur,vel:{x:(nx-frog.x)/Math.hypot(nx-frog.x,ny-frog.y)*80/dur,y:(ny-frog.y)/Math.hypot(nx-frog.x,ny-frog.y)*80/dur},height:0,spin:0};
           hint.textContent='Back on the island!';
-        }else if(inside(nx,ny)){frog.x=nx;frog.y=ny}else{swim.dx=-swim.dx;swim.dy=-swim.dy}}
+        }else if(levelIndex===MAP_INDEX&&ny<SPACE_Y){enterSpace()}
+        else if(inside(nx,ny)){frog.x=nx;frog.y=ny}else{swim.dx=-swim.dx;swim.dy=-swim.dy}}
     }else{
       // Breaststroke: continuous glide, with a faster push and slower tucked recovery.
       const steps=Math.max(1,Math.ceil(dt*100)),step=dt/steps;
@@ -789,10 +1013,11 @@ function update(dt){
         const extension=swimExtension(swim.time),speed=105+255*extension;
         frog.x+=swim.dx*speed*step;frog.y+=swim.dy*speed*step;
         if(tryCroc(swim.dx,swim.dy)||tryWhirl())break;
-        if(waterAt(frog)!==swim.index){swim.phase='shore';swim.time=.18;break}
+        if((swim.lava?lavaAt(frog):waterAt(frog))!==swim.index){swim.phase='shore';swim.time=.18;break}
         if(completedStroke)awardPoints(10,'+10 stroke');
       }
     }
+  }else if(drift){driftStep(dt)
   }else if(shot){
     if(shot.landed){
       shot.pause-=dt;
@@ -829,7 +1054,7 @@ function update(dt){
           const landingWater=waterAt(frog);
           if(landingWater<0)SFX.land(sandAt(frog)>=0,hop);
           if(landingWater>=0)landOnWater(shot.vel,landingWater);
-          else if(triggerSand()||triggerThorns()||triggerGeyser()||triggerDevil()||triggerGila()||triggerScorpion()||triggerPurple()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
+          else if(triggerFall()||triggerLava(shot.vel)||triggerIce(shot.vel)||triggerCannon()||triggerSand()||triggerThorns()||triggerGeyser()||triggerDevil()||triggerGila()||triggerScorpion()||triggerPurple()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
             // A course event replaces this hop before ordinary bounce resolution.
           }else{
           for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:hop===0?'#b6ff3b':'#ff4fa8'});
@@ -851,7 +1076,7 @@ function update(dt){
   particles=particles.filter(p=>p.life>0);
   for(const tag of pointTags){tag.life-=dt;tag.y-=dt*25}pointTags=pointTags.filter(tag=>tag.life>0);
   // Cinematic framing: when something happens to the frog, the camera moves in; it eases back out a beat after things settle.
-  const cine=!exploring&&mode!=='title'&&mode!=='map'&&!!(pendingLaunch||shot||eventFlight||swim||snakeAttack||whirlTrip);
+  const cine=!exploring&&mode!=='title'&&mode!=='map'&&!!(pendingLaunch||shot||eventFlight||swim||snakeAttack||whirlTrip||drift);
   cineHold=cine?.9:Math.max(0,cineHold-dt);
   aimFrameNow=aimFrame();
   if(!exploring){const want=cineHold>0?Math.max(CINE_ZOOM,CINE_ABS/zoom):1,old=view.s;camBoost+=(want-camBoost)*(1-Math.exp(-dt*(want>camBoost?5:1.8)));
@@ -871,7 +1096,7 @@ function reset(){
   if(typeof tgt!=='undefined'){tgt=null;tgtPhase='aim';tap=null}
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
   combo=0;frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
-  shot=null;swim=null;eventFlight=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];explosions=[];
+  shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];explosions=[];
   Object.assign(view,cameraTarget());
   hint.textContent=exploring?'Drag to explore · pinch to zoom.':'Drag back anywhere, then release to jump.';
 }
@@ -938,7 +1163,7 @@ function totemSpots(L){
   if(L.totems)return L._totems=L.totems.map(([x,y])=>({x,y}));
   // Auto: three spots spread along the hole, alternating sides of the straight line, away from hazards.
   const sx=L.start.x,sy=L.start.y,hx=L.hole.x,hy=L.hole.y,dx=hx-sx,dy=hy-sy,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,out=[];
-  const ok=(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>90&&waterAt({x,y})<0&&sandAt({x,y})<0&&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+50});
+  const ok=(x,y)=>inside(x,y)&&!newHazardAt(x,y)&&iceAt({x,y})<0&&edgeDistance(course,x,y)>90&&waterAt({x,y})<0&&sandAt({x,y})<0&&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+50});
   const b=bounds();[[.22,1],[.5,-1],[.76,1]].forEach(([t,side])=>{let best=null,bv=-1;
     for(let y=b.minY;y<b.maxY;y+=50)for(let x=b.minX;x<b.maxX;x+=50){const px=x-sx,py=y-sy,along=(px*ux+py*uy)/len,perp=(px*-uy+py*ux)*side;if(Math.abs(along-t)>.1||!ok(x,y))continue;const v=Math.min(perp,420)-Math.abs(along-t)*400;if(v>bv){bv=v;best={x,y}}}
     out.push(best||{x:sx+dx*t,y:sy+dy*t})});
@@ -1007,7 +1232,7 @@ function stashPlayer(p){p.frog={...frog};p.heading=heading;p.strokes=strokes;p.p
 function loadPlayer(i){
   turnIdx=i;const p=players[i];
   frog={...p.frog};heading=p.heading||0;strokes=p.strokes;points=p.points;combo=0;
-  shot=null;swim=null;eventFlight=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
+  shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
   tgt=null;tgtPhase='aim';tap=null;cpu=null;cpuAim=null;wasMoving=false;lastSeen=null;pendingLaunch=null;
   strokesEl.textContent=strokes;$('points').textContent=points;setSkin(p.skin);updateHud();
 }
@@ -1049,6 +1274,7 @@ function turnStep(dt){
 const CPU_METER={easy:{perfect:.3,spread:.4,ang:.015},normal:{perfect:.5,spread:.22,ang:.007},hard:{perfect:.72,spread:.12,ang:.003}};
 const CPU_LEVELS={easy:{ang:.09,pow:.13,pick:2},normal:{ang:.035,pow:.05,pick:1},hard:{ang:.012,pow:.02,pick:1}};
 function previewShot(p,ang){
+  if(isSpace()){const sp=spaceSpeed(p),s=spaceSim(frog,{x:Math.cos(ang)*sp,y:Math.sin(ang)*sp});return{lands:[s.end],trace:s.trace,end:s.end,cup:s.cup,lost:s.lost}}
   const speed=settings.flightSpeed,mag=shotMag(p),pull=Math.pow(p,1/2.2),maxPhase=pull<=.2?0:pull<.5?1:2,save={...frog},capSave=climbCap;climbCap=elevAt(frog)+2;
   let vel={x:Math.cos(ang)*mag*speed,y:Math.sin(ang)*mag*speed},dur=(.25+.45*Math.sqrt(p))/speed;const lands=[],trace=[];
   try{for(let ph=0;ph<=maxPhase;ph++){const r=simulate(vel,dur,true);trace.push(...r.points);lands.push(r.p);frog={...r.p};climbCap=elevAt(frog)+1;vel={x:r.vel.x*(ph===0?.4/speed:.34),y:r.vel.y*(ph===0?.4/speed:.34)};dur=ph===0?.38:.27}}finally{frog=save;climbCap=capSave}
@@ -1064,7 +1290,8 @@ function navField(goal){
   for(const q of barriers){const L2=Math.hypot(q.b.x-q.a.x,q.b.y-q.a.y),n=Math.max(1,Math.ceil(L2/(C/2)));for(let k=0;k<=n;k++)stamp(q.a.x+(q.b.x-q.a.x)*k/n,q.a.y+(q.b.y-q.a.y)*k/n,q.r+30)}
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const k=j*W+i,x=x0+i*C,y=y0+j*C;let c=1;
     if(blockedCell[k]||!inCourse(x,y)||railDist(x,y)<10)c=0;
-    else if(waterAt({x,y})>=0)c=3;cost[k]=c}
+    else if(chasmAt({x,y})>=0)c=0;
+    else if(waterAt({x,y})>=0||lavaAt({x,y})>=0)c=3;cost[k]=c}
   const heap=[],push=(d,k)=>{heap.push([d,k]);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}},pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
   const gi=Math.max(0,Math.min(W-1,Math.round((goal.x-x0)/C))),gj=Math.max(0,Math.min(H-1,Math.round((goal.y-y0)/C)));dist[gj*W+gi]=0;push(0,gj*W+gi);
   const nb=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
@@ -1082,6 +1309,9 @@ function rateShot(r,goal,p){
   if(open&&(r.lands.some(q=>Math.hypot(q.x-hole.x,q.y-hole.y)<cupR)||Math.hypot(r.end.x-hole.x,r.end.y-hole.y)<LIP-4))v+=3000;
   if(open&&!lit.every(Boolean))v+=0;
   for(const q of r.lands)if(waterAt(q)>=0){v-=260;break}
+  if(r.cup)v+=3000;if(r.lost)v-=4000;
+  for(const q of r.lands){if(chasmAt(q)>=0){v-=2500;break}if(lavaAt(q)>=0&&!bossHas('lavaSwim')){v-=300;break}}
+  for(const c of LV().cannons||[])if(r.lands.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<30))v+=nd(r.end.x,r.end.y)-nd(c.tx,c.ty);
   // Whirlpools carry you to the other end: judge the shot from where you'd pop out.
   for(const w of whirls)for(const [a,b] of [[w.a,w.b],[w.b,w.a]]){const near=Math.min(...r.trace.map(q=>Math.hypot(q.x-a.x,q.y-a.y)));if(near<30){v+=nd(r.end.x,r.end.y)-nd(b.x,b.y);break}if(near<90){v-=200;break}}
   if(p.visits)for(const q of p.visits)if(Math.hypot(r.end.x-q.x,r.end.y-q.y)<90)v-=350;
@@ -1183,7 +1413,7 @@ function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:myS
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
   // Only the holes of the land you're in: the world you opened, or the one you're standing in on the map.
-  const wid=mode==='map'&&mapIsland>=0?WORLDS[mapIsland].id:selectedWorld,w=WORLDS.find(x=>x.id===wid)||WORLDS[0];
+  const wid=selectedWorld==='space'?'space':mode==='map'&&mapIsland>=0?WORLDS[mapIsland].id:selectedWorld,w=anyWorld(wid)||WORLDS[0];
   let own=levels.map((L,i)=>i).filter(i=>!levels[i].map&&(levels[i].world||'tiki')===w.id);
   if(!own.some(i=>!levels[i].sandbox))own=levels.map((L,i)=>i).filter(i=>!levels[i].map&&!levels[i].world);
   $('practice-world').textContent=w.name;let n=0;
@@ -1326,7 +1556,7 @@ function extrasFor(L){
     const b=bounds(),free=(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>80;L._extrasPre=[...(L.extras.shrooms||[]).map(([x,y])=>({x,y})),...(L.extras.thorns||[]).map(([x,y])=>({x,y})),...(L.extras.swarms||[]).map(([x,y])=>({x,y}))];
     return L._extras={purples:(L.extras.purples||[]).map(([cx,cy,n])=>purpleRing(cx,cy,n)),bugs,shrooms:(L.extras.shrooms||[]).map(([x,y])=>({x,y,hitAt:-9})),thorns:(L.extras.thorns||[]).map(([x,y])=>({x,y,seed:r()*9})),orbs:makeOrbs(L,r,b,free),coconuts:makeCoconuts(L,r,b,free),geysers:makeGeysers(L,r,b)}}
   const r=rng(9001+levelIndex*77),b=bounds(),md=meadow(),onFair=(x,y)=>md?md.at(x,y)<-10:true;
-  const free=(x,y,pad)=>inside(x,y)&&edgeDistance(course,x,y)>pad&&waterAt({x,y})<0&&sandAt({x,y})<0&&Math.hypot(x-L.hole.x,y-L.hole.y)>140&&Math.hypot(x-L.start.x,y-L.start.y)>160&&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+30});
+  const free=(x,y,pad)=>inside(x,y)&&!newHazardAt(x,y)&&edgeDistance(course,x,y)>pad&&waterAt({x,y})<0&&sandAt({x,y})<0&&Math.hypot(x-L.hole.x,y-L.hole.y)>140&&Math.hypot(x-L.start.x,y-L.start.y)>160&&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+30});
   const pick=(n,test,minGap,list)=>{const out=[];for(let k=0;k<n*80&&out.length<n;k++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(!test(x,y)||[...list,...out].some(o=>Math.hypot(o.x-x,o.y-y)<minGap))continue;out.push({x,y})}return out};
   const area=(b.maxX-b.minX)*(b.maxY-b.minY)/1e6;
   const swarmCentres=pick(Math.round(area*1.6),(x,y)=>free(x,y,70)&&onFair(x,y),260,[]);
@@ -1334,7 +1564,7 @@ function extrasFor(L){
   const shrooms=pick(Math.round(area*1.3),(x,y)=>free(x,y,60)&&(md?md.at(x,y)<20:true),230,swarmCentres).map(p=>({...p,hitAt:-9}));
   const thorns=pick(Math.round(area*1.1),(x,y)=>free(x,y,60)&&(md?!onFair(x,y)&&md.at(x,y)<160:true),240,[...swarmCentres,...shrooms]).map(p=>({...p,seed:r()*9}));
   L._extrasPre=[...shrooms,...thorns,...swarmCentres];L._thornsPre=thorns;
-  const orbs=makeOrbs(L,r,b,(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>70&&Math.hypot(x-L.start.x,y-L.start.y)>150),coconuts=makeCoconuts(L,r,b,(x,y)=>free(x,y,90)&&onFair(x,y));
+  const orbs=makeOrbs(L,r,b,(x,y)=>inside(x,y)&&!newHazardAt(x,y)&&edgeDistance(course,x,y)>70&&Math.hypot(x-L.start.x,y-L.start.y)>150),coconuts=makeCoconuts(L,r,b,(x,y)=>free(x,y,90)&&onFair(x,y));
   const purples=pick(2,(x,y)=>free(x,y,150)&&onFair(x,y),500,[...swarmCentres,...shrooms]).map(c=>purpleRing(c.x,c.y,3+Math.floor(r()*5)));
   const geysers=makeGeysers(L,r,b);
   const out={bugs,shrooms,thorns,orbs,coconuts,purples,geysers},T=THEMES[L.theme];if(T&&T.noExtras)for(const k of T.noExtras)out[k]=[];
@@ -1441,7 +1671,7 @@ function drawDevilFront(){
 }
 let lastShroom=null;
 function triggerShroom(){
-  const s=extras().shrooms.find(m=>m!==lastShroom&&Math.hypot(frog.x-m.x,frog.y-(m.y))<30+6*settings.frogSize);if(!s)return false;
+  const s=extras().shrooms.find(m=>m!==lastShroom&&Math.hypot(frog.x-m.x,frog.y-(m.y))<(30+6*settings.frogSize)*((theme()||{}).shroomScale||1));if(!s)return false;
   lastShroom=s;s.hitAt=clock;awardPoints(50,'+50 boing',s.x,s.y-30);haptic();
   const ang=heading-Math.PI/2,duration=.6,distance=190;
   eventFlight={kind:'shroom',wait:.1,time:0,duration,vel:{x:Math.cos(ang)*distance/duration,y:Math.sin(ang)*distance/duration},height:0,spin:0};
@@ -1482,7 +1712,7 @@ function drawExtrasGround(){
       circle(x+Math.cos(a)*l*.6,y+Math.sin(a)*l*OVAL*.6-l*.7,1.8,PAL.pink,4)}
     ctx.restore()}
   for(const g of ex.geysers||[]){if(!onScreen(r,g.x,g.y,60))continue;onGround(g.x,g.y,()=>drawVent(g))}
-  for(const s of ex.shrooms){if(!onScreen(r,s.x,s.y,60))continue;drawShroom(s,1,PAL.pink,'#8a2e66','#5e1f47','#ffe3f2')}
+  for(const s of ex.shrooms){if(!onScreen(r,s.x,s.y,60))continue;drawShroom(s,(theme()||{}).shroomScale||1,PAL.pink,'#8a2e66','#5e1f47','#ffe3f2')}
   for(const g of ex.purples)for(const m of g.members){if(!onScreen(r,m.x,m.y,50))continue;drawShroom(m,.72,'#9b7bff','#4b2f9a','#33206e','#e6dcff')}
 }
 // A geyser is a small lava-rock crater (like a Hawaiian spout): a squat cone with a rim, glowing water in the mouth,
@@ -1616,7 +1846,7 @@ function makeOrbs(L,r,b,free){
 function makeGeysers(L,r,b){
   if(L.extras&&L.extras.geysers)return L.extras.geysers.map(([x,y])=>({x,y,hitAt:-9,ph:r()*6}));
   const area=(b.maxX-b.minX)*(b.maxY-b.minY)/1e6,want=Math.max(2,Math.min(4,Math.round(area*.5))),others=[...(L._extrasPre||[]),...targets,...drums,...nets,...mines,...leaves];
-  const ok=(x,y)=>inside(x,y)&&edgeDistance(course,x,y)>90&&waterAt({x,y})<0&&sandAt({x,y})<0&&Math.hypot(x-L.hole.x,y-L.hole.y)>220&&Math.hypot(x-L.start.x,y-L.start.y)>220
+  const ok=(x,y)=>inside(x,y)&&!newHazardAt(x,y)&&iceAt({x,y})<0&&edgeDistance(course,x,y)>90&&waterAt({x,y})<0&&sandAt({x,y})<0&&Math.hypot(x-L.hole.x,y-L.hole.y)>220&&Math.hypot(x-L.start.x,y-L.start.y)>220
     &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+40})&&others.every(o=>Math.hypot(o.x-x,o.y-y)>95);
   const out=[],centres=[];
   for(let t=0;t<900&&centres.length<want;t++){const x=b.minX+r()*(b.maxX-b.minX),y=b.minY+r()*(b.maxY-b.minY);if(!ok(x,y)||centres.some(c=>Math.hypot(c.x-x,c.y-y)<600))continue;
@@ -1682,7 +1912,8 @@ function drawCoconuts(){
 function drawCoconutTops(){
   const r=viewRect(80);
   for(const c of extras().coconuts){if(!onScreen(r,c.x,c.y,80))continue;ctx.save();ctx.translate(c.x,c.y-liftAt(c.x,c.y));
-    const BAG=(theme()||{}).mystery==='bag';
+    const BAG=(theme()||{}).mystery==='bag',COIN=(theme()||{}).mystery==='coin';
+    if(!c.cracked&&COIN){const y=-30+Math.sin(clock*2.2+c.x)*3;ctx.save();ctx.translate(0,y);ctx.scale(Math.cos(clock*2+c.x)*.35+.65,1);drawGoldCoin(0);ctx.restore();ctx.font='700 13px Fredoka, system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#3a1a06';ctx.strokeText('?',0,y-24);ctx.fillStyle='#fff6dc';ctx.fillText('?',0,y-24)}else
     if(!c.cracked&&BAG){const y=-30+Math.sin(clock*2.2+c.x)*3;drawMoneyBag(y);ctx.font='700 13px Fredoka, system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#3a1a06';ctx.strokeText('?',0,y-28);ctx.fillStyle='#fff6dc';ctx.fillText('?',0,y-28)}
     else if(!c.cracked){const b=Math.sin(clock*2.2+c.x)*3,y=-30+b;
       ctx.beginPath();ctx.ellipse(0,y,14,13,0,0,Math.PI*2);ctx.fillStyle='#6b3f22';ctx.fill();ctx.lineWidth=2.2;ctx.strokeStyle=PAL.orange;ctx.shadowColor=PAL.orange;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
@@ -1702,7 +1933,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-08 · 43';
+const BUILD='2026-12-12 · 44';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -1857,6 +2088,7 @@ function drawPlateaus(){
     ctx.beginPath();plateauSilhouette(pl);ctx.fillStyle=(PT?PT.wall:'#261A48');ctx.fill();
     ctx.save();ctx.beginPath();pl.foot.forEach((q,i)=>i?ctx.lineTo(q.x,q.y-top):ctx.moveTo(q.x,q.y-top));ctx.closePath();
     ctx.fillStyle=(PT?PT.top:'#163029');ctx.fill();ctx.clip();ctx.strokeStyle=(PT?PT.rim:'#35544B');ctx.lineWidth=4;ctx.stroke();ctx.restore();
+    if(PT)drawPlateauDetail(pl,top,PT);
   }
 }
 // Hide whatever is drawn in fn() where a plateau stands in front of it (the thing is at ground level behind it).
@@ -2159,7 +2391,38 @@ const THEMES={
     ring:{outer:'#0b6f7a',inner:'#c8176a',goldOuter:'#1f7a14',goldInner:'#7a3a06',center:'#3a1a06',fill:'rgba(255,255,255,.28)',pool:'rgba(11,111,122,.06)',outline:'rgba(60,30,6,.55)'},
     noExtras:['shrooms','purples','geysers'],mystery:'bag',thorn:{base:'#2f7a2a',spine:'#ffe9a8',tip:'#ff7a1a',pool:'rgba(47,122,42,.10)'},
     pad:{fill:'rgba(120,64,18,.55)',ring:'#7a3a06',dash:'#3a1a06',hole:'rgba(60,30,6,.4)',pool:'rgba(122,58,6,.06)'},
-    net:{bed:'#3a2410',rope:'#f0cf8e',pool:'rgba(122,58,6,.06)'},launchers:'western',noWater:true},
+    net:{bed:'#3a2410',rope:'#f0cf8e',pool:'rgba(122,58,6,.06)'},launchers:'western',noWater:true},  // Pirate Cove: moonlit beach. Sandy rough, deep-sea felt outside, wooden decks (plateaus) with planks.
+  pirates:{rough:'#5a4524',tint:'rgba(255,225,150,.10)',cupPool:'rgba(255,79,168,.06)',spill:'255,210,63',
+    carpet:{base:'#0c1a33',motifs:'tiki',dim:'rgba(4,10,24,.72)'},dimTo:[12,26,51],
+    sand:{lip:'#a07a3a',fill:'#e8cf8a',marks:'rgba(120,80,20,.2)',ripples:'rgba(150,110,40,.3)'},
+    plateau:{wall:'#3a200c',top:'#8a5a2c',rim:'#ffd23f',planks:true},bed:{top:'#3a2c14',side:'#22180a'},
+    noExtras:['shrooms','purples','geysers'],mystery:'coin',kit:{tree:'palm',plants:['barrel','chest','tuft','greyrock','fern','fern']}},
+  // Black Sand Beach: black sand rough, lava glow, pink surf on the ocean side.
+  blacksand:{rough:'#1c1a22',tint:'rgba(255,140,100,.07)',cupPool:'rgba(255,79,168,.07)',spill:'255,106,58',
+    carpet:{base:'#1a0a12',motifs:'tiki',dim:'rgba(12,4,8,.78)'},dimTo:[26,10,18],
+    sand:{lip:'#3a3646',fill:'#4e4a5a',marks:'rgba(0,0,0,.25)',ripples:'rgba(255,255,255,.08)'},
+    plateau:{wall:'#0e0c12',top:'#2a2632',rim:'#ff6a3a'},bed:{top:'#141218',side:'#08070a'},rockRim:['#ff6a3a','#ffb347','#ff4fa8'],
+    noExtras:['shrooms','purples'],kit:{tree:'palm',plants:['lavarock','blackrock','fern','blackrock']}},
+  // Mushroom Forest: autumn floor, pine trees, and giant bounce mushrooms.
+  mushroom:{rough:'#3a2410',tint:'rgba(255,180,90,.08)',cupPool:'rgba(255,79,168,.06)',spill:'255,138,61',
+    carpet:{base:'#1a0e06',motifs:'tiki',dim:'rgba(14,7,2,.78)'},dimTo:[26,14,6],
+    plateau:{wall:'#3a2412',top:'#5a3a1a',rim:'#ff8a3d'},bed:{top:'#22140a',side:'#140a04'},rockRim:['#ff8a3d','#ffd23f','#8cff3a'],
+    noExtras:['geysers'],shroomScale:1.7,kit:{tree:'pine',plants:['bigshroom','bush','leaves','tuft','pine'],bed:['bigshroom','leaves','bush','tuft']}},
+  // Polar Point: snow rough, ice patches, snowy pines.
+  polar:{rough:'#56748f',tint:'rgba(230,248,255,.16)',cupPool:'rgba(255,79,168,.06)',spill:'159,232,255',
+    carpet:{base:'#0a1830',motifs:'tiki',dim:'rgba(6,14,30,.72)'},dimTo:[10,24,48],
+    sand:{lip:'#a8c4d8',fill:'#f4fbff',marks:'rgba(80,120,160,.18)',ripples:'rgba(120,160,200,.25)'},
+    plateau:{wall:'#5a7a98',top:'#e8f6ff',rim:'#9fe8ff'},bed:{top:'#c8e0f0',side:'#7a98b0'},rockRim:['#9fe8ff','#ffffff','#b07bff'],
+    noExtras:['shrooms','purples','geysers','thorns'],kit:{tree:'snowpine',plants:['icecrystal','snowmound','snowmound','snowpine'],bed:['snowmound','icecrystal']}},
+  // Emerald Cliffs (Cliffs of Moher): green fields on sea cliffs, sheep, grey rock and scattered castle ruins (plateaus with battlements).
+  cliffs:{rough:'#1f4a28',tint:'rgba(190,255,160,.08)',cupPool:'rgba(255,79,168,.06)',spill:'141,255,122',
+    carpet:{base:'#06141c',motifs:'tiki',dim:'rgba(2,10,14,.75)'},dimTo:[6,20,28],
+    plateau:{wall:'#4a4658',top:'#6e6a7c',rim:'#8dff7a',crenel:true},bed:{top:'#173a1e',side:'#0c200f'},rockRim:['#8dff7a','#c8ffe9','#ffd23f'],
+    noExtras:['shrooms','purples','geysers'],kit:{tree:'oak',plants:['tuft','greyrock','sheep','gbush','tuft','tower','wall'],bed:['gbush','tuft','sheep']}},
+  // Space (hidden): black arena, planets and bumpers. No border props.
+  space:{rough:'#07061a',tint:'rgba(120,100,255,.04)',cupPool:'rgba(255,79,168,.10)',spill:'123,92,255',
+    carpet:{base:'#000000',motifs:'tiki',dim:'rgba(0,0,0,.9)'},dimTo:[0,0,0],noDecor:true,
+    noExtras:['shrooms','purples','geysers','thorns','bugs','coconuts']},
 };
 const theme=()=>THEMES[(levels[levelIndex]||{}).theme]||null;
 // World rule: desert holes have no water patches, unless a hole is marked as an oasis.
@@ -2191,7 +2454,8 @@ function makeCarpet(){
   try{carpetPattern.setTransform(new DOMMatrix().scale(1/S))}catch(e){}
 }
 function drawBackground(){
-  if(levels[levelIndex].map){drawOcean();return}
+  if(levels[levelIndex].map){drawOcean();drawNorthStars();return}
+  if(isSpace()){drawSpaceSky();return}
   if(!carpetPattern||carpetFor!==theme())makeCarpet();
   const r=viewRect(20);
   ctx.fillStyle=carpetPattern;ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
@@ -2223,6 +2487,7 @@ function railField(){
 const railDist=(x,y)=>railField().dist(x,y),inCourse=(x,y)=>railField().inside(x,y);
 function borderDecor(){
   if(course._decor)return course._decor;
+  if(theme()&&theme().noDecor)return course._decor=[];
   const r=rng(levelIndex*977+13),b=bounds(),M=720,G=40,grid=new Map(),out=[];
   const W=b.maxX-b.minX+2*M,H=b.maxY-b.minY+2*M,tries=Math.round(W*H/1500);
   for(let i=0;i<tries;i++){
@@ -2241,8 +2506,9 @@ function borderDecor(){
     if(clash)continue;
     const desert=(theme()&&theme().carpet.motifs==='western');
     const roll=r(),kindBase=kind0==='palm'&&!inCourse(x,y-170*size)&&!inCourse(x+60*size,y-150*size)&&!inCourse(x-60*size,y-150*size)?'palm':d<260&&roll<.035?'torch':d<260&&roll<.06?'tiki':roll<.1?'rock':PLANTS[Math.floor(r()*PLANTS.length)];
-    const kind=!desert?kindBase:kindBase==='palm'?'saguaro':kindBase==='torch'?'torch':kindBase==='tiki'?'skull':kindBase==='rock'?'boulder':DESERT_PLANTS[Math.floor(r()*DESERT_PLANTS.length)];
-    const p={x,y,rad,size,kind,desert:desert&&kind!=='torch'||undefined,seed:r(),flip:r()<.5?-1:1,front:above&&(inCourse(x,y-50*size)||d<rad+14),dim:Math.round(Math.min(.9,Math.pow(Math.max(0,(d-50)/420),.8)*.9)*20)/20};
+    const KT=theme()&&theme().kit;
+    const kind=KT?(kindBase==='palm'?(KT.tree==='palm'?'palm':KT.tree):KT.plants[Math.floor(r()*KT.plants.length)]):!desert?kindBase:kindBase==='palm'?'saguaro':kindBase==='torch'?'torch':kindBase==='tiki'?'skull':kindBase==='rock'?'boulder':DESERT_PLANTS[Math.floor(r()*DESERT_PLANTS.length)];
+    const p={x,y,rad,size,kind,kit:KT&&kind!=='palm'||undefined,desert:desert&&kind!=='torch'||undefined,seed:r(),flip:r()<.5?-1:1,front:above&&(inCourse(x,y-50*size)||d<rad+14),dim:Math.round(Math.min(.9,Math.pow(Math.max(0,(d-50)/420),.8)*.9)*20)/20};
     out.push(p);const key=gx+','+gy;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(p);
   }
   const torches=out.filter(p=>p.kind==='torch');
@@ -2303,6 +2569,7 @@ function drawPlant(p){
   if(p.rot){ctx.translate(0,26);ctx.rotate(p.rot*p.flip);ctx.translate(0,-26)}
   const sway=Math.sin(clock*1.3+p.seed*9)*.035;ctx.rotate(sway);
   if(p.desert){drawDesertPlant(p);ctx.restore();return}
+  if(p.kit){drawKit(p.kind,p.seed);ctx.restore();return}
   switch(p.kind){
     case 'fan':baseLeaves();ctx.fillStyle=C(PAL.leafLime);for(let i=0;i<7;i++)at(0,22,-1.15+i*.38,()=>{ctx.beginPath();ctx.moveTo(-2,0);ctx.lineTo(-7,-40);ctx.quadraticCurveTo(0,-46,7,-40);ctx.lineTo(2,0);ctx.fill()});line([{x:0,y:26},{x:0,y:6}],PAL.leafLime,3);break;
     case 'spike':baseLeaves();at(-6,24,-.45,()=>leaf(34,9,PAL.leafLime,'#e4ff9a'));at(6,24,.45,()=>leaf(34,9,PAL.leafLime,'#e4ff9a'));at(0,26,0,()=>leaf(56,11,PAL.mint,PAL.mintHi));break;
@@ -2508,11 +2775,12 @@ function mergeBeds(beds){
 function islands(){
   if(course._isl)return course._isl;
   const L=levels[levelIndex],r=rng(levelIndex*313+5),out=[],trunks=[];
+  if(L.space){course._trunks=[];return course._isl=[]}
   const objects=[...mines.map(m=>[m,26]),...drums.map(d=>[d,34]),...leaves.map(l=>[l,46]),...nets.map(n=>[n,n.r+8]),...snakes.map(s=>[s,Math.max(s.rx,s.ry)+6]),...targets.map(t=>[t,46]),...hawks.map(h=>[h,34]),[hole,70],[start,50]];
   const polys=[...puddles,...sands].map(p=>p._polygon||(p._polygon=shapePoints(p)));
   const clear=(x,y,pad)=>inCourse(x,y)&&railDist(x,y)>22&&!objects.some(([o,rad])=>Math.hypot(o.x-x,o.y-y)<rad+pad)
-    &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+pad})&&waterAt({x,y})<0&&sandAt({x,y})<0&&!polys.some(w=>edgeDistance(w,x,y)<pad*.7&&!isleShapes(w).some(i=>inPolygon(x,y,i)));
-  const authored=[...(L.beds||[]),...borderSections(r)],fill=!L.beds||L.fill?autoBeds(r,objects,polys,authored):[];
+    &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+pad})&&waterAt({x,y})<0&&sandAt({x,y})<0&&!newHazardAt(x,y)&&iceAt({x,y})<0&&!polys.some(w=>edgeDistance(w,x,y)<pad*.7&&!isleShapes(w).some(i=>inPolygon(x,y,i)));
+  const authored=[...(L.beds||[]),...borderSections(r).filter(b=>!b.points.some(([x,y])=>newHazardAt(x,y)||iceAt({x,y})>=0))],fill=!L.beds||L.fill?autoBeds(r,objects,polys,authored):[];
   for(const bed of mergeBeds([...authored,...fill].map(b=>({pts:shapePoints({points:b.points}),palms:b.palms||[]})))){
     const pts=bed.pts,bb=polyBox(pts),area=polyArea(pts),items=[],tip=r()<.65?PAL.mint:PAL.violet;
     const depth=(x,y)=>edgeDistance(pts,x,y);
@@ -2660,6 +2928,7 @@ function drawDesertItem(it){
 }
 function drawIslandItem(it,isl,fade){
   if(theme()&&theme().carpet.motifs==='western'){drawDesertItem(it);return}
+  if(theme()&&theme().kit){drawKitItem(it);return}
   if(it.type==='leaf')bushLeaf(it,isl.tip);
   else if(it.type==='monstera')monstera(it,isl.tip);
   else if(it.type==='banana')banana(it,isl.tip);
@@ -3360,12 +3629,13 @@ function drawLeapingFrog(extension=1){
 }
 function drawFrog(){
   if(whirlTrip&&whirlTrip.phase!=='in')return;
+  if(frogIsActive()&&eventFlight&&eventFlight.kind==='cannon'&&eventFlight.wait>0)return;
   const L=frogIsActive()?liftShown:liftAt(frog.x,frog.y),e=Math.round(L/LIFT);
   behindPlateaus(frog.x,frog.y,e,()=>{ctx.save();ctx.translate(0,-L);drawFrogBody();ctx.restore()});
 }
 let drawingOther=false;const frogIsActive=()=>!drawingOther;
 function drawFrogBody(){
-  const h=eventFlight?.height||shot?.height||0;ctx.save();ctx.translate(frog.x,frog.y);const dip=won?Math.max(0,Math.min(1,(winTime-.2)/.55)):0;const wm=whirlTrip?.phase==='in'?1-.85*Math.min(1,whirlTrip.t/1.6):1;ctx.scale(settings.frogSize*(1-dip)*wm,settings.frogSize*(1-dip)*wm);ctx.translate(-frog.x,-frog.y);
+  const h=eventFlight?.height||shot?.height||0;ctx.save();ctx.translate(frog.x,frog.y);const dip=won?Math.max(0,Math.min(1,(winTime-.2)/.55)):0;const wm=(whirlTrip?.phase==='in'?1-.85*Math.min(1,whirlTrip.t/1.6):1)*(frogIsActive()&&eventFlight?.kind==='fall'?1-.8*eventFlight.time/eventFlight.duration:1);ctx.scale(settings.frogSize*(1-dip)*wm,settings.frogSize*(1-dip)*wm);ctx.translate(-frog.x,-frog.y);
   const sh=Math.max(.35,1-h/260);ctx.beginPath();ctx.ellipse(frog.x+2,frog.y+4,11*sh,11*sh*OVAL,0,0,Math.PI*2);ctx.fillStyle=`rgba(4,2,12,${.6*sh+.15})`;ctx.fill();
   ctx.save();ctx.translate(frog.x+devilFrogOffset()/settings.frogSize,frog.y-h+dip*12);
   if(h>0){const g=eventFlight?.kind==='devil'?1+Math.min(h,90)/240:1+h/240;ctx.scale(g,g)}
@@ -3412,7 +3682,7 @@ function mapSnapshot(){
     const saveCtx=ctx,saveView={...view};
     ctx=g;Object.assign(view,{s:k,x:-(b.minX-M)*k,y:-(b.minY-M)*k,w,h});
     g.fillStyle=PAL.void;g.fillRect(0,0,w,h);g.save();g.translate(view.x,view.y);g.scale(k,k);
-    drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawHole();
+    drawBackground();drawBorder();drawCourse();drawChasms();drawSpace();drawWater();drawLava();drawWhirls();drawCrocs();drawSand();drawIce();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawHole();
     const fy=frog.y;frog.y=-1e9;drawPalms(true);frog.y=fy;
     g.restore();ctx=saveCtx;Object.assign(view,saveView);
     return course._snap={c,x:b.minX-M,y:b.minY-M,w:w/k,h:h/k};
@@ -3466,7 +3736,282 @@ function drawPointers(){
   }
 }
 function liftFx(){for(const a of [particles,pointTags])for(const p of a){if(p._l)continue;p._l=1;const atFrog=Math.abs(p.x-frog.x)<2&&p.y-frog.y<10&&frog.y-p.y<120;p.y-=atFrog?liftShown:liftAt(p.x,p.y)}}
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawWater();drawWhirls();drawCrocs();drawSand();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+// ===== New worlds (Dec 2026): lava, ice, cliffs, cannons, space =====
+// Each hole lists its own hazards; a hole without them behaves exactly as before.
+const LV=()=>levels[levelIndex]||{};
+const isSpace=()=>!!LV().space;
+const shapeIdx=(list,p)=>(list||[]).findIndex(s=>shapeContains(s,p));
+const lavaAt=p=>shapeIdx(LV().lavas,p),iceAt=p=>shapeIdx(LV().ices,p),chasmAt=p=>shapeIdx(LV().chasms,p);
+const newHazardAt=(x,y)=>lavaAt({x,y})>=0||chasmAt({x,y})>=0||(LV().planets||[]).some(q=>Math.hypot(x-q.x,y-q.y)<q.r+40);
+let shotFrom=null,lavaHops=0,lastCannon=null,drift=null;
+// The penalty for each lava touch: same as sand (Zach, Dec 12 2026).
+const LAVA_HIT=30;
+
+// ----- Black Sand Beach: lava pools. Touch lava and it burns you and bounces you a short way in a random
+// direction; it keeps bouncing you until you land on ground, so a big pool takes several bounces to get out of.
+// The boss (Ember) swims through lava as if it were water.
+function triggerLava(vel){
+  const i=lavaAt(frog);if(i<0)return false;
+  if(bossHas('lavaSwim')){const v=vel&&Math.hypot(vel.x,vel.y)>1?vel:{x:Math.cos(heading-Math.PI/2),y:Math.sin(heading-Math.PI/2)};startSwimming(v,i);swim.lava=true;hint.textContent=`${active().name} swims through the lava`;return true}
+  lavaHops++;awardPoints(-LAVA_HIT,`−${LAVA_HIT} lava`);haptic(true);SFX.ouch();combo=0;
+  let a=Math.random()*Math.PI*2;
+  // After many bounces, nudge toward the nearest shore so it can never go on forever.
+  if(lavaHops>6){const pts=LV().lavas[i]._polygon;let best=null,bd=1e9;for(const q of pts){const d=Math.hypot(q.x-frog.x,q.y-frog.y);if(d<bd){bd=d;best=q}}if(best)a=Math.atan2(best.y-frog.y,best.x-frog.x)+(Math.random()-.5)*.8}
+  const dist=90+Math.random()*50,dur=.45;heading=a+Math.PI/2;
+  eventFlight={kind:'lava',wait:.06,time:0,duration:dur,vel:{x:Math.cos(a)*dist/dur,y:Math.sin(a)*dist/dur},height:0,spin:0};
+  shot=null;moving=true;hint.textContent='Hot! Hot! Hot!';
+  for(let k=0;k<12;k++){const b=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y,vx:Math.cos(b)*90,vy:Math.sin(b)*60-30,life:.6,color:k%2?'#ffb347':'#ff4a1a'})}
+  return true;
+}
+function drawLava(){
+  const L=LV();if(!L.lavas)return;const r=viewRect(80);
+  for(const s of L.lavas){const pts=s._polygon||(s._polygon=shapePoints(s)),b=s._box||(s._box=polyBox(pts));if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY>r.b)continue;
+    ctx.save();tracePolygon(pts);ctx.strokeStyle='rgba(255,90,30,.22)';ctx.lineWidth=40;ctx.stroke();ctx.fillStyle='#2a0a06';ctx.fill();ctx.clip();
+    const g=ctx.createRadialGradient((b.minX+b.maxX)/2,(b.minY+b.maxY)/2,10,(b.minX+b.maxX)/2,(b.minY+b.maxY)/2,Math.max(b.maxX-b.minX,b.maxY-b.minY)*.6);
+    g.addColorStop(0,'#ffcf4a');g.addColorStop(.45,'#ff6a1a');g.addColorStop(1,'#a8200a');ctx.fillStyle=g;ctx.fillRect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY);
+    // Dark crust plates drifting slowly over the glow.
+    const rr=rng(Math.round(b.minX*3+b.minY));for(let k=0;k<Math.round((b.maxX-b.minX)*(b.maxY-b.minY)/9000);k++){const x=b.minX+rr()*(b.maxX-b.minX)+Math.sin(clock*.3+k)*6,y=b.minY+rr()*(b.maxY-b.minY),w=18+rr()*30;
+      ctx.beginPath();ctx.ellipse(x,y,w,w*.5,rr()*3,0,Math.PI*2);ctx.fillStyle='rgba(40,8,4,.55)';ctx.fill()}
+    for(let k=0;k<6;k++){const t=(clock*.6+k*.37+b.minX*.001)%1,x=b.minX+((k*97+b.minY)%1000)/1000*(b.maxX-b.minX),y=b.minY+((k*61+b.minX)%1000)/1000*(b.maxY-b.minY);
+      ctx.beginPath();ctx.arc(x,y,3+t*9,0,Math.PI*2);ctx.strokeStyle=`rgba(255,240,170,${.8*(1-t)})`;ctx.lineWidth=2;ctx.stroke()}
+    ctx.restore();tracePolygon(pts);ctx.strokeStyle='#ff9a3a';ctx.lineWidth=4;ctx.shadowColor='#ff6a1a';ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;
+    tracePolygon(pts);ctx.strokeStyle='#1a1418';ctx.lineWidth=2;ctx.stroke()}
+}
+
+// ----- Polar Point: ice patches. Land on ice and the frog stops hopping and slides on, slowing only a little,
+// until it runs off the ice (where it stops quickly) or finally comes to rest. The boss (Frostbite) grips the ice.
+const ICE_ENTRY=.62,ICE_DRAG=170,GROUND_DRAG=1500;
+function triggerIce(vel){
+  if(iceAt(frog)<0||bossHas('iceGrip')||!vel)return false;
+  const sp=Math.hypot(vel.x,vel.y);if(sp<60)return false;
+  eventFlight={kind:'ice',slide:true,time:0,duration:1,vel:{x:vel.x*ICE_ENTRY,y:vel.y*ICE_ENTRY},height:0,spin:0};
+  shot=null;moving=true;hint.textContent='Wheee! Sliding on the ice…';SFX.whoosh();
+  return true;
+}
+// Called each frame for a slide, after the frog has moved: slow down, and say when it has stopped.
+function iceStep(b,dt){
+  const sp=Math.hypot(b.vel.x,b.vel.y),drag=(iceAt(frog)>=0?ICE_DRAG:GROUND_DRAG)*dt,k=sp>drag?(sp-drag)/sp:0;
+  b.vel.x*=k;b.vel.y*=k;b.height=0;b.time=0;
+  if(iceAt(frog)>=0&&Math.random()<dt*30)particles.push({x:frog.x,y:frog.y+3,vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*20,life:.35,color:'rgba(230,250,255,.8)'});
+  // A slow slide over the cup drops in.
+  if(sp*k<10||(sp<160&&Math.hypot(frog.x-hole.x,frog.y-hole.y)<19*settings.cupSize+3*settings.frogSize)){b.vel.x=b.vel.y=0;b.time=b.duration}
+}
+function drawIce(){
+  const L=LV();if(!L.ices)return;const r=viewRect(80);
+  for(const s of L.ices){const pts=s._polygon||(s._polygon=shapePoints(s)),b=s._box||(s._box=polyBox(pts));if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY>r.b)continue;
+    ctx.save();tracePolygon(pts);ctx.fillStyle='rgba(200,240,255,.55)';ctx.fill();ctx.clip();
+    ctx.fillStyle='rgba(120,200,255,.25)';ctx.fillRect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY);
+    // Shine streaks and hairline cracks.
+    const rr=rng(Math.round(b.minX*7+b.minY*3));ctx.lineCap='round';
+    for(let k=0;k<Math.round((b.maxX-b.minX)/45);k++){const x=b.minX+rr()*(b.maxX-b.minX),y=b.minY+rr()*(b.maxY-b.minY),l=30+rr()*70;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+l,y-l*.35);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3;ctx.stroke()}
+    for(let k=0;k<Math.round((b.maxX-b.minX)/70);k++){let x=b.minX+rr()*(b.maxX-b.minX),y=b.minY+rr()*(b.maxY-b.minY);ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<4;j++){x+=(rr()-.5)*60;y+=(rr()-.5)*30;ctx.lineTo(x,y)}ctx.strokeStyle='rgba(60,130,190,.35)';ctx.lineWidth=1.2;ctx.stroke()}
+    ctx.restore();tracePolygon(pts);ctx.strokeStyle='#e8fbff';ctx.lineWidth=4;ctx.shadowColor='#9fe8ff';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0}
+}
+
+// ----- Emerald Cliffs: chasms are sheer drops to the sea. Land in one and the frog falls; it goes back to
+// where that shot was taken from (the shot still counts).
+function triggerFall(){
+  if(chasmAt(frog)<0)return false;
+  eventFlight={kind:'fall',time:0,duration:1,vel:{x:0,y:0},height:0,spin:0,from:{...(shotFrom||start)}};
+  shot=null;moving=true;haptic(true);SFX.whoosh();hint.textContent='Over the edge!';toast('Over the edge! Back to your last spot');
+  return true;
+}
+function drawChasms(){
+  const L=LV();if(!L.chasms)return;const r=viewRect(80);
+  for(const s of L.chasms){const pts=s._polygon||(s._polygon=shapePoints(s)),b=s._box||(s._box=polyBox(pts));if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY>r.b)continue;
+    ctx.save();tracePolygon(pts);ctx.fillStyle='#06141c';ctx.fill();ctx.clip();
+    // The sea far below, then the cliff face hanging down from the near (top) edge.
+    const g=ctx.createLinearGradient(0,b.minY,0,b.maxY);g.addColorStop(0,'#04090e');g.addColorStop(1,'#0b3a4a');ctx.fillStyle=g;ctx.fillRect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY);
+    const rr=rng(Math.round(b.minX+b.minY*5));for(let k=0;k<Math.round((b.maxX-b.minX)*(b.maxY-b.minY)/5000);k++){const x=b.minX+rr()*(b.maxX-b.minX)+Math.sin(clock+k)*8,y=b.minY+rr()*(b.maxY-b.minY);ctx.fillStyle='rgba(140,230,255,.18)';ctx.fillRect(x-10,y,20,2)}
+    ctx.save();ctx.translate(0,70);tracePolygon(pts);ctx.restore();ctx.rect(b.minX-200,b.minY-200,b.maxX-b.minX+400,b.maxY-b.minY+400);ctx.fillStyle='#3a3d44';ctx.fill('evenodd');
+    ctx.save();ctx.translate(0,70);tracePolygon(pts);ctx.restore();ctx.strokeStyle='rgba(200,255,240,.35)';ctx.lineWidth=3;ctx.stroke();
+    ctx.restore();tracePolygon(pts);ctx.strokeStyle='#8dff7a';ctx.lineWidth=3;ctx.shadowColor='#8dff7a';ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0}
+}
+
+// ----- Pirate Cove: cannons. Land on one and it loads the frog and fires it across the hole to its target spot.
+function triggerCannon(){
+  const c=(LV().cannons||[]).find(c=>c!==lastCannon&&Math.hypot(frog.x-c.x,frog.y-c.y)<34);if(!c)return false;
+  lastCannon=c;frog.x=c.x;frog.y=c.y;awardPoints(100,'+100 cannon',c.x,c.y-40);haptic(true);
+  const dur=1.6;heading=Math.atan2(c.ty-c.y,c.tx-c.x)+Math.PI/2;
+  eventFlight={kind:'cannon',wait:.7,time:0,duration:dur,vel:{x:(c.tx-c.x)/dur,y:(c.ty-c.y)/dur},height:0,spin:Math.PI*4/dur,c};
+  shot=null;moving=true;hint.textContent='Loaded into the cannon…';
+  return true;
+}
+function fireCannon(b){
+  const c=b.c;c.firedAt=clock;SFX.boom();haptic(true);hint.textContent='BOOM!';
+  const a=Math.atan2(c.ty-c.y,c.tx-c.x);for(let k=0;k<18;k++){const s=(Math.random()-.5)*.9;particles.push({x:c.x+Math.cos(a)*40,y:c.y+Math.sin(a)*40-20,vx:Math.cos(a+s)*(120+Math.random()*120),vy:Math.sin(a+s)*(120+Math.random()*120),life:.7,color:k%3?'rgba(220,220,230,.8)':'#ffb347'})}
+}
+function drawCannons(){
+  const r=viewRect(80);
+  for(const c of LV().cannons||[]){if(!onScreen(r,c.x,c.y,80))continue;const a=Math.atan2(c.ty-c.y,c.tx-c.x),rec=Math.max(0,1-(clock-(c.firedAt??-9))/.4),L=liftAt(c.x,c.y);
+    ctx.save();ctx.translate(c.x,c.y-L);
+    ctx.beginPath();ctx.ellipse(0,0,36,36*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(255,210,63,.10)';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='rgba(255,210,63,.55)';ctx.setLineDash([5,6]);ctx.stroke();ctx.setLineDash([]);
+    // Carriage, wheels, then the barrel pointing at its target.
+    ctx.fillStyle='#5a3416';ctx.fillRect(-20,-12,40,14);for(const s of [-1,1]){circle(s*16,2,9,'#3a2010');circle(s*16,2,4,'#ffd23f')}
+    ctx.save();ctx.translate(0,-14);ctx.scale(1,Math.abs(Math.sin(a))*.45+.55);ctx.rotate(a);ctx.translate(-rec*8,0);
+    ctx.beginPath();ctx.roundRect(-16,-10,52,20,8);ctx.fillStyle='#2a2a34';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#ffd23f';ctx.stroke();
+    ctx.fillStyle='#4a4a58';ctx.fillRect(0,-10,5,20);ctx.fillRect(22,-10,5,20);circle(36,0,6,'#050310');ctx.restore();
+    if(rec>0){circle(Math.cos(a)*50,-14+Math.sin(a)*30,22*rec+6,`rgba(255,200,90,${rec*.7})`,20)}
+    ctx.restore()}
+}
+
+// ----- Space (hidden): launch and you never stop until you land on a planet. Bumpers bounce you on; the rail
+// keeps you in. The cup sits on a small planet tucked somewhere hard to reach by accident.
+const SPACE_MIN=240,SPACE_SPAN=560,SPACE_LOST=30;
+function spaceSpeed(p){return SPACE_MIN+SPACE_SPAN*Math.max(0,Math.min(1,p))}
+function planetUnder(p,pad=0){return (LV().planets||[]).find(q=>Math.hypot(p.x-q.x,p.y-q.y)<q.r+R+pad)}
+// One step of space flight; returns the planet landed on, if any.
+function spaceMove(p,v,step,home){
+  p.x+=v.x*step;p.y+=v.y*step;const sp=Math.hypot(v.x,v.y);
+  collision(p,v);const s2=Math.hypot(v.x,v.y)||1;v.x*=sp/s2;v.y*=sp/s2;
+  for(const b of LV().bumpers||[]){const dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy),min=b.r+R;if(d>=min)continue;const n={x:dx/(d||1),y:dy/(d||1)};p.x=b.x+n.x*(min+.3);p.y=b.y+n.y*(min+.3);
+    const dot=v.x*n.x+v.y*n.y;if(dot<0){v.x-=2*dot*n.x;v.y-=2*dot*n.y;const k=Math.min(1.12,(SPACE_MIN+SPACE_SPAN*1.1)/Math.max(1,sp));v.x*=k;v.y*=k;return{bump:b}}}
+  for(const q of LV().planets||[]){if(q===home)continue;const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d<q.r+R){const n={x:dx/(d||1),y:dy/(d||1)};p.x=q.x+n.x*(q.r+R+1);p.y=q.y+n.y*(q.r+R+1);return{planet:q}}}
+  return null;
+}
+// Fly a shot without showing it (the CPU's judgement, and the aim line).
+function spaceSim(from,vel,maxT=SPACE_LOST,maxLen=Infinity){
+  const p={...from},v={...vel},home=planetUnder(from,4),trace=[{...p}],dt=1/90;let len=0,t=0,hit=null,bumps=0;
+  if(home){const n={x:p.x-home.x,y:p.y-home.y},l=Math.hypot(n.x,n.y)||1,dot=(v.x*n.x+v.y*n.y)/l;if(dot<0){v.x-=2*dot*n.x/l;v.y-=2*dot*n.y/l}}
+  let away=!home;simulating=true;try{
+  for(;t<maxT&&len<maxLen;t+=dt){const ox=p.x,oy=p.y,r=spaceMove(p,v,dt,away?null:home);len+=Math.hypot(p.x-ox,p.y-oy);if(!away&&Math.hypot(p.x-home.x,p.y-home.y)>home.r+R+3)away=true;
+    if((Math.round(t/dt))%3===0)trace.push({...p});if(r&&r.bump)bumps++;if(r&&r.planet){hit=r.planet;break}}}finally{simulating=false}
+  trace.push({...p});return{end:p,trace,planet:hit,cup:!!(hit&&hit.cup),lost:!hit&&t>=maxT,bumps};
+}
+function startDrift(v){
+  const sp=spaceSpeed(v.p),l=Math.hypot(v.x,v.y)||1,vel={x:v.x/l*sp,y:v.y/l*sp},home=planetUnder(frog,4);
+  if(home){const n={x:frog.x-home.x,y:frog.y-home.y},nl=Math.hypot(n.x,n.y)||1,dot=(vel.x*n.x+vel.y*n.y)/nl;if(dot<0){vel.x-=2*dot*n.x/nl;vel.y-=2*dot*n.y/nl}}
+  drift={vel,t:0,home,away:!home};shot=null;moving=true;hint.textContent='No brakes in space…';
+}
+function driftStep(dt){
+  const d=drift,steps=Math.max(1,Math.ceil(dt*120)),step=dt/steps;d.t+=dt;
+  for(let i=0;i<steps;i++){const r=spaceMove(frog,d.vel,step,d.away?null:d.home);if(!d.away&&Math.hypot(frog.x-d.home.x,frog.y-d.home.y)>d.home.r+R+3)d.away=true;
+    if(r&&r.bump){r.bump.hitAt=clock;SFX.boing(false);awardPoints(10,'+10 bumper',r.bump.x,r.bump.y-r.bump.r-10);haptic()}
+    if(r&&r.planet){drift=null;landPlanet(r.planet);return}}
+  heading=Math.atan2(d.vel.y,d.vel.x)+Math.PI/2;
+  if(Math.random()<dt*40)particles.push({x:frog.x,y:frog.y,vx:-d.vel.x*.1+(Math.random()-.5)*20,vy:-d.vel.y*.1+(Math.random()-.5)*20,life:.5,color:'rgba(180,160,255,.7)'});
+  if(d.t>SPACE_LOST){drift=null;frog={...(shotFrom||start)};moving=false;toast('Lost in space! Back to your last spot');hint.textContent='Drag back anywhere, then release to jump.'}
+}
+function landPlanet(q){
+  SFX.land(false,0);haptic(true);q.hitAt=clock;
+  for(let k=0;k<12;k++){const a=k*Math.PI/6;particles.push({x:frog.x,y:frog.y,vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:.5,color:q.color||'#b6ff3b'})}
+  if(q.cup){hole={x:q.x,y:q.y};moving=false;win();return}
+  moving=false;scoreLanding();hint.textContent='Drag back anywhere, then release to jump.';
+}
+function drawSpaceSky(){
+  // Stars on the black felt outside the arena.
+  const r=viewRect(20);ctx.fillStyle='#03020a';ctx.fillRect(r.l,r.t,r.r-r.l,r.b-r.t);
+  const S=600,x0=Math.floor(r.l/S),y0=Math.floor(r.t/S);
+  for(let gx=x0;gx<=Math.floor(r.r/S);gx++)for(let gy=y0;gy<=Math.floor(r.b/S);gy++){const rr=rng(gx*7919+gy*104729+3);for(let k=0;k<26;k++){const x=gx*S+rr()*S,y=gy*S+rr()*S,s=rr(),tw=.5+.5*Math.sin(clock*(1+s*2)+k);ctx.fillStyle=`rgba(${s<.2?'255,200,240':s<.4?'190,220,255':'255,255,255'},${.25+.6*tw*s})`;ctx.fillRect(x,y,1+s*2.2,1+s*2.2)}}
+}
+function drawSpace(){
+  const L=LV();if(!L.space)return;const r=viewRect(120);
+  ctx.save();tracePolygon(course);ctx.clip();
+  // Nebula glow and stars inside the arena.
+  for(const [x,y,rad,c] of L.nebula||[]){const g=ctx.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-rad,y-rad,rad*2,rad*2)}
+  const b=bounds(),rr=rng(levelIndex*31+5);for(let k=0;k<420;k++){const x=b.minX+rr()*(b.maxX-b.minX),y=b.minY+rr()*(b.maxY-b.minY),s=rr();if(!onScreen(r,x,y))continue;ctx.fillStyle=`rgba(255,255,255,${.2+.6*s*(.6+.4*Math.sin(clock*2+k))})`;ctx.fillRect(x,y,1+s*2,1+s*2)}
+  ctx.restore();
+  for(const q of L.planets||[]){if(!onScreen(r,q.x,q.y,q.r+60))continue;drawPlanet(q)}
+  for(const bm of L.bumpers||[]){if(!onScreen(r,bm.x,bm.y,bm.r+30))continue;const t=clock-(bm.hitAt??-9),pop=t<.25?1+.25*Math.sin(t/.25*Math.PI):1,R2=bm.r*pop;
+    circle(bm.x,bm.y,R2+10,'rgba(255,79,168,.15)');circle(bm.x,bm.y,R2,'#2a0f3a');ctx.beginPath();ctx.arc(bm.x,bm.y,R2-3,0,Math.PI*2);ctx.lineWidth=5;ctx.strokeStyle=t<.25?'#ffffff':'#ff4fa8';ctx.shadowColor='#ff4fa8';ctx.shadowBlur=16;ctx.stroke();ctx.shadowBlur=0;
+    circle(bm.x,bm.y,R2*.42,'#ffd23f',8);circle(bm.x-R2*.15,bm.y-R2*.15,R2*.12,'#fff6c8')}
+}
+function drawPlanet(q){
+  const c=q.color||'#7b5cff',c2=q.dark||'#2a1a5a';
+  circle(q.x,q.y,q.r+16,q.cup?'rgba(255,79,168,.14)':'rgba(140,120,255,.08)');
+  const g=ctx.createRadialGradient(q.x-q.r*.35,q.y-q.r*.4,q.r*.1,q.x,q.y,q.r);g.addColorStop(0,q.light||'#ffffff');g.addColorStop(.25,c);g.addColorStop(1,c2);
+  ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.clip();const rr=rng(Math.round(q.x*3+q.y));
+  if(q.bands){for(let k=-3;k<=3;k++){ctx.fillStyle=k%2?'rgba(255,255,255,.10)':'rgba(0,0,0,.12)';ctx.fillRect(q.x-q.r,q.y+k*q.r*.28-q.r*.07,q.r*2,q.r*.14)}}
+  else for(let k=0;k<Math.round(q.r/14);k++){const a=rr()*Math.PI*2,d=rr()*q.r*.8,cr=4+rr()*q.r*.18;circle(q.x+Math.cos(a)*d,q.y+Math.sin(a)*d,cr,'rgba(0,0,0,.18)');circle(q.x+Math.cos(a)*d-cr*.2,q.y+Math.sin(a)*d-cr*.2,cr*.7,'rgba(255,255,255,.06)')}
+  ctx.restore();
+  ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.lineWidth=2.5;ctx.strokeStyle=q.cup?'#ff4fa8':(q.rim||'#c8ffe9');ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0;
+  if(q.ring){ctx.save();ctx.translate(q.x,q.y);ctx.rotate(-.35);ctx.scale(1,.3);ctx.beginPath();ctx.arc(0,0,q.r*1.6,Math.PI*.02,Math.PI*.98);ctx.lineWidth=7;ctx.strokeStyle='rgba(255,210,120,.8)';ctx.stroke();ctx.restore()}
+}
+// The aim line in space: a dotted path along the start of the flight (up to the first bounce or so).
+function drawSpaceAim(k){
+  const dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);if(D<4)return;
+  let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;if(firstHop(m)<D)lo=m;else hi=m}
+  const sp=spaceSpeed((lo+hi)/2),key=[Math.round(tgt.x),Math.round(tgt.y),Math.round(frog.x),Math.round(frog.y)].join();
+  if(!drawSpaceAim.c||drawSpaceAim.c.key!==key)drawSpaceAim.c={key,r:spaceSim(frog,{x:dx/D*sp,y:dy/D*sp},6,260+sp*.9)};
+  const tr=drawSpaceAim.c.r.trace;ctx.save();ctx.setLineDash([2*k,9*k]);ctx.lineCap='round';ctx.lineWidth=4*k;ctx.strokeStyle=tgtPhase==='meter'?PAL.lime:PAL.cream;ctx.globalAlpha=.85;
+  ctx.beginPath();tr.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();ctx.restore();
+  ctx.font=`700 ${14*k}px Fredoka, system-ui`;ctx.textAlign='center';ctx.fillStyle=PAL.cream;ctx.fillText(`speed ${Math.round(sp/10)}`,tgt.x,tgt.y-30*k);
+}
+
+// ----- Pirate coins (the item spots), pine trees and other world props -----
+function drawGoldCoin(y){
+  ctx.beginPath();ctx.ellipse(0,y,14,14,0,0,Math.PI*2);ctx.fillStyle='#ffd23f';ctx.fill();ctx.lineWidth=2.4;ctx.strokeStyle='#a8720a';ctx.shadowColor='#ffd23f';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
+  ctx.beginPath();ctx.ellipse(0,y,9.5,9.5,0,0,Math.PI*2);ctx.strokeStyle='#c4900c';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.font='800 12px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#8a5a06';ctx.fillText('☠',0,y+4);
+}
+// World props: drawn upright with the base at y=26, like the border plants. Flat fills, one UV rim.
+function drawKit(kind,seed=0){
+  switch(kind){
+    case 'pine':case 'snowpine':{const snow=kind==='snowpine';shadowAt(4,26,26);ctx.fillStyle=C('#4a2a14');ctx.fillRect(-5,-6,10,32);
+      for(let i=0;i<4;i++){const w=46-i*10,y=-6-i*32;ctx.beginPath();ctx.moveTo(-w,y);ctx.lineTo(0,y-52);ctx.lineTo(w,y);ctx.closePath();ctx.fillStyle=C(i%2?'#1f6a3a':'#185a30');ctx.fill();
+        if(snow){ctx.beginPath();ctx.moveTo(-w*.55,y-22);ctx.lineTo(0,y-52);ctx.lineTo(w*.55,y-22);ctx.quadraticCurveTo(0,y-14,-w*.55,y-22);ctx.fillStyle=C('#f4fbff');ctx.fill()}}
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(-40,-8);ctx.lineTo(0,-150)},C(snow?'#9fe8ff':'#8cff3a'),1.6);break}
+    case 'oak':{shadowAt(4,26,30);ctx.fillStyle=C('#4a2e16');ctx.beginPath();ctx.moveTo(-7,26);ctx.lineTo(-5,-40);ctx.lineTo(5,-40);ctx.lineTo(8,26);ctx.fill();
+      for(const [x,y,r,c] of [[-26,-60,30,'#1f6a32'],[24,-64,32,'#237a3a'],[0,-92,36,'#2a8a44'],[-4,-56,28,'#1a5a2c']])circle(x,y,r,C(c));
+      uvRim(()=>{ctx.beginPath();ctx.arc(0,-92,36,Math.PI*1.1,Math.PI*1.7)},C('#8dff7a'),1.6);break}
+    case 'bigshroom':{shadowAt(4,26,26);ctx.fillStyle=C('#f2e2c8');ctx.beginPath();ctx.moveTo(-9,26);ctx.quadraticCurveTo(-6,-10,-7,-30);ctx.lineTo(7,-30);ctx.quadraticCurveTo(6,-10,9,26);ctx.fill();
+      ctx.beginPath();ctx.ellipse(0,-34,38,24,0,Math.PI,0);ctx.closePath();ctx.fillStyle=C(seed<.5?'#d8402a':'#ff8a3d');ctx.fill();
+      for(const [x,y,r] of [[-18,-42,5],[2,-50,6],[18,-40,4],[-6,-38,3.5]])circle(x,y,r,C('#fff1d6'));
+      uvRim(()=>{ctx.beginPath();ctx.ellipse(0,-34,38,24,0,Math.PI*1.1,Math.PI*1.6)},C('#ffb347'),1.5);break}
+    case 'leaves':{for(let i=0;i<9;i++){const a=i*2.4+seed*6,d=6+((i*7)%5)*4;ctx.save();ctx.translate(Math.cos(a)*d*1.6,18+Math.sin(a)*d*.6);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,0,8,4,0,0,Math.PI*2);ctx.fillStyle=C(['#ff8a3d','#d8402a','#ffd23f','#b8601a'][i%4]);ctx.fill();ctx.restore()}break}
+    case 'bush':{for(const [x,y,r,c] of [[-12,10,15,'#7a3a1a'],[10,6,17,'#a8501e'],[-2,16,14,'#5a2a12'],[14,16,12,'#c86a24']])circle(x,y,r,C(c));uvRim(()=>{ctx.beginPath();ctx.arc(10,6,17,Math.PI*1.1,Math.PI*1.7)},C('#ff8a3d'),1.3);break}
+    case 'gbush':{for(const [x,y,r,c] of [[-12,10,15,'#1f6a32'],[10,6,17,'#2a8a44'],[-2,16,14,'#185a2a'],[14,16,12,'#237a3a']])circle(x,y,r,C(c));uvRim(()=>{ctx.beginPath();ctx.arc(10,6,17,Math.PI*1.1,Math.PI*1.7)},C('#8dff7a'),1.3);break}
+    case 'tuft':{ctx.lineCap='round';for(let i=0;i<9;i++){const a=(i-4)*.17,L=22+((i*7)%5)*5;ctx.beginPath();ctx.moveTo(0,26);ctx.quadraticCurveTo(a*30,26-L*.6,a*58,26-L);ctx.strokeStyle=C(i%3?'#3a9a3a':'#5aba4a');ctx.lineWidth=2.4;ctx.stroke()}break}
+    case 'greyrock':case 'blackrock':case 'lavarock':{const dark=kind==='greyrock'?'#3a3d48':'#121016',light=kind==='greyrock'?'#7a7e8c':'#2e2a36';
+      ctx.beginPath();ctx.moveTo(-30,24);ctx.lineTo(-26,4);ctx.lineTo(-10,-14);ctx.lineTo(12,-12);ctx.lineTo(28,6);ctx.lineTo(30,24);ctx.closePath();ctx.fillStyle=C(dark);ctx.fill();
+      ctx.beginPath();ctx.moveTo(-26,4);ctx.lineTo(-10,-14);ctx.lineTo(12,-12);ctx.lineTo(2,4);ctx.closePath();ctx.fillStyle=C(light);ctx.fill();
+      if(kind==='lavarock'){ctx.beginPath();ctx.moveTo(-18,18);ctx.lineTo(-6,6);ctx.lineTo(4,14);ctx.lineTo(16,2);ctx.strokeStyle='#ff6a1a';ctx.lineWidth=2.4;ctx.shadowColor='#ff6a1a';ctx.shadowBlur=10;ctx.stroke();ctx.shadowBlur=0}
+      else uvRim(()=>{ctx.beginPath();ctx.moveTo(-24,2);ctx.lineTo(-10,-12);ctx.lineTo(10,-10)},C(kind==='greyrock'?'#8dff7a':'#ff6a3a'),1.4);break}
+    case 'fern':{for(const [a,c,l] of [[-.55,'#1f8a4a',40],[.1,'#2aa65a',54],[.6,'#177a3a',42]]){ctx.save();ctx.translate(0,26);ctx.rotate(a);ctx.strokeStyle=C(c);ctx.fillStyle=C(c);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(6,-l*.5,0,-l);ctx.stroke();for(let y=-8;y>-l+6;y-=7)for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*6,y,6,3,s*.5,0,Math.PI*2);ctx.fill()}ctx.restore()}break}
+    case 'icecrystal':{shadowAt(3,26,18);for(const [x,h,w,a] of [[0,70,12,0],[-14,44,9,-.3],[14,50,9,.28]]){ctx.save();ctx.translate(x,26);ctx.rotate(a);ctx.beginPath();ctx.moveTo(-w,0);ctx.lineTo(-w*.8,-h*.8);ctx.lineTo(0,-h);ctx.lineTo(w*.8,-h*.8);ctx.lineTo(w,0);ctx.closePath();ctx.fillStyle=C('#bfeaff');ctx.fill();ctx.fillStyle=C('#8fd0f0');ctx.fillRect(0,-h*.8,w*.8,h*.8);ctx.restore()}
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(-10,20);ctx.lineTo(-9,-30);ctx.lineTo(0,-44)},C('#9fe8ff'),1.5);break}
+    case 'snowmound':{ctx.beginPath();ctx.ellipse(0,18,32,14,0,Math.PI,0);ctx.ellipse(0,18,32,6,0,0,Math.PI);ctx.fillStyle=C('#eef8ff');ctx.fill();ctx.beginPath();ctx.ellipse(8,14,14,6,0,Math.PI,0);ctx.fillStyle=C('#ffffff');ctx.fill();break}
+    case 'sheep':{shadowAt(2,26,20);ctx.fillStyle=C('#2a2a30');ctx.fillRect(-12,12,4,14);ctx.fillRect(8,12,4,14);for(const [x,y,r] of [[-10,4,11],[4,2,12],[14,6,9],[-2,-6,10],[-14,-2,8]])circle(x,y,r,C('#f4f2ea'));
+      ctx.beginPath();ctx.ellipse(22,0,7,9,.3,0,Math.PI*2);ctx.fillStyle=C('#2a2a30');ctx.fill();circle(24,-2,1.6,'#ffffff');break}
+    case 'barrel':{ctx.beginPath();ctx.roundRect(-16,-14,32,40,6);ctx.fillStyle=C('#7a4a1a');ctx.fill();ctx.fillStyle=C('#5a3410');ctx.fillRect(4,-14,12,40);ctx.fillStyle=C('#ffd23f');ctx.fillRect(-16,-6,32,3);ctx.fillRect(-16,16,32,3);ctx.beginPath();ctx.ellipse(0,-14,16,5,0,0,Math.PI*2);ctx.fillStyle=C('#9a5a24');ctx.fill();break}
+    case 'chest':{ctx.fillStyle=C('#6a3a14');ctx.fillRect(-20,0,40,24);ctx.beginPath();ctx.moveTo(-20,0);ctx.quadraticCurveTo(0,-20,20,0);ctx.closePath();ctx.fillStyle=C('#8a4e1c');ctx.fill();ctx.fillStyle=C('#ffd23f');ctx.fillRect(-2,-4,4,12);ctx.fillRect(-20,10,40,2.5);
+      for(let i=0;i<4;i++)circle(-12+i*8,-4-((i*5)%3),2.6,'#ffd23f',6);break}
+    case 'tower':{shadowAt(4,26,26);ctx.fillStyle=C('#4a4658');ctx.fillRect(-18,-90,36,116);ctx.fillStyle=C('#3a3648');ctx.fillRect(6,-90,12,116);for(let i=0;i<4;i++){ctx.fillStyle=C('#4a4658');ctx.fillRect(-22+i*12,-104,8,14)}
+      ctx.fillStyle=C('#120c22');ctx.beginPath();ctx.roundRect(-5,-70,10,18,5);ctx.fill();ctx.fillStyle=C('#ffd23f');ctx.fillRect(-3,-66,6,10);
+      ctx.strokeStyle=C('#6a6678');ctx.lineWidth=1;for(let y=-80;y<20;y+=14){ctx.beginPath();ctx.moveTo(-18,y);ctx.lineTo(18,y);ctx.stroke()}
+      line([{x:0,y:-104},{x:0,y:-140}],'#2a2632',3);ctx.beginPath();ctx.moveTo(0,-140);ctx.lineTo(26,-132);ctx.lineTo(0,-124);ctx.fillStyle=C(seed<.5?'#c8b8ff':'#ff4fa8');ctx.fill();
+      uvRim(()=>{ctx.beginPath();ctx.moveTo(-18,20);ctx.lineTo(-18,-90)},C('#c8b8ff'),1.6);break}
+    case 'banner':{line([{x:0,y:26},{x:0,y:-50}],'#3a2a1a',4);ctx.beginPath();ctx.moveTo(2,-48);ctx.lineTo(28,-48);ctx.lineTo(28,-14);ctx.lineTo(15,-22);ctx.lineTo(2,-14);ctx.closePath();ctx.fillStyle=C(seed<.5?'#7b5cff':'#ff4fa8');ctx.fill();circle(15,-36,4,'#ffd23f',6);break}
+    case 'wall':{ctx.fillStyle=C('#4a4658');ctx.fillRect(-30,-4,60,30);for(let i=0;i<4;i++)ctx.fillRect(-30+i*17,-14,10,10);ctx.strokeStyle=C('#6a6678');ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-30,10);ctx.lineTo(30,10);ctx.stroke();break}
+  }
+}
+function drawKitItem(it){
+  const KT=theme().kit;
+  if(it.type==='palm'){ctx.save();ctx.translate(it.x,it.y);if(KT.tree==='palm')drawPalm(it.H,it.lean,it.seed,1);else{const s=it.H/170;ctx.scale(s,s);ctx.translate(0,-26);drawKit(KT.tree,it.seed)}ctx.restore();return}
+  const keep={leaf:.12,blades:.2,fern:.35,banana:.45,monstera:.5,shroom:.4}[it.type]||0;if(((it.seed||0)*9.73+(it.x||0)*.013)%1>keep)return;
+  const kinds=KT.bed||KT.plants,kind=kinds[Math.floor(((it.seed||0)*7.31)%1*kinds.length)],s=(it.s||1)*.75;
+  ctx.save();ctx.translate(it.x,it.y-(it.lift||0)-26*s);ctx.scale(s*(it.flip||1),s);drawKit(kind,it.seed||0);ctx.restore();
+}
+// Castles: battlements along the rim of every plateau. Pirate decks: planks.
+function drawPlateauDetail(pl,top,PT){
+  if(PT.planks){ctx.save();ctx.beginPath();pl.foot.forEach((q,i)=>i?ctx.lineTo(q.x,q.y-top):ctx.moveTo(q.x,q.y-top));ctx.closePath();ctx.clip();const b=pl.box;ctx.strokeStyle='rgba(40,20,6,.45)';ctx.lineWidth=2;
+    for(let y=b.minY-top;y<b.maxY;y+=22){ctx.beginPath();ctx.moveTo(b.minX,y);ctx.lineTo(b.maxX,y);ctx.stroke()}ctx.restore()}
+  if(PT.crenel){const f=pl.foot;let acc=0;for(let i=0;i<f.length;i++){const a=f[i],b=f[(i+1)%f.length],l=Math.hypot(b.x-a.x,b.y-a.y);acc+=l;if(acc<34)continue;acc=0;ctx.fillStyle=PT.wall;ctx.fillRect(a.x-7,a.y-top-14,14,14);ctx.fillStyle=PT.rim;ctx.fillRect(a.x-7,a.y-top-14,14,2.5)}}
+}
+// Far north of the island the sea fades into stars: keep swimming and you reach space.
+function drawNorthStars(){
+  const r=viewRect(20);if(r.t>-450)return;const S=500;
+  for(let gx=Math.floor(r.l/S);gx<=Math.floor(r.r/S);gx++)for(let gy=Math.floor(r.t/S);gy<=Math.floor(Math.min(r.b,-450)/S);gy++){const rr=rng(gx*7919+gy*104729+11);
+    for(let k=0;k<22;k++){const x=gx*S+rr()*S,y=gy*S+rr()*S,s=rr();if(y>-450)continue;const a=Math.min(1,(-450-y)/650);ctx.fillStyle=`rgba(255,255,255,${a*(.25+.6*s*(.6+.4*Math.sin(clock*2+k)))})`;ctx.fillRect(x,y,1.5+s*2,1.5+s*2)}}
+  const g=ctx.createLinearGradient(0,-500,0,SPACE_Y-100);g.addColorStop(0,'rgba(10,4,30,0)');g.addColorStop(1,'rgba(10,4,30,.75)');ctx.fillStyle=g;ctx.fillRect(r.l,Math.max(r.t,SPACE_Y-400),r.r-r.l,-500-Math.max(r.t,SPACE_Y-400));
+}
+function enterSpace(){
+  frog.y=SPACE_Y+200;swim.dy=Math.abs(swim.dy)||1;haptic(true);SFX.whoosh();toast('You swam right off the edge of the world…');
+  selectedWorld='space';setTimeout(()=>{if(mode==='map')openWorld(SPACE_WORLD)},800);
+}
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawChasms();drawSpace();drawWater();drawLava();drawWhirls();drawCrocs();drawSand();drawIce();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawCannons();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 // Testing: wipe progress (frogs, unlocks, saved round, best scores, map spot) but keep settings. Tap twice to confirm.
 {const b=document.getElementById('reset-progress');let armed=0;if(b)b.addEventListener('click',()=>{
   if(Date.now()-armed>3000){armed=Date.now();b.textContent='Tap again to reset everything';return}
@@ -3490,7 +4035,7 @@ function showTitle(){
   mode='map';mapCupWorld=null;gatePending=false;won=false;winFrom=null;round=load(ROUND_KEY,null);closeScreens();menuPanel.classList.add('hidden');
   attract=null;exploring=false;body.classList.remove('on-title','map-played');body.classList.add('on-map');$('title-screen').classList.remove('hidden');
   if(round)setRoundWorld(round.world);const live=round&&round.hole<roundHoles.length;$('continue-round').classList.toggle('hidden',!live);
-  if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`${(WORLDS.find(w=>w.id===(round.world||'tiki'))||WORLDS[0]).name} · hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
+  if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`${(anyWorld(round.world||'tiki')||WORLDS[0]).name} · hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
   const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best} points</b>`:'';
   mapZones();if(!MAP_LEVEL.fair){const gs=WORLDS.map(w=>w.gate);MAP_LEVEL.fair={pools:gs.map((g,i)=>[g.x,g.y+30,190+(i*53%70),150+(i*37%50),(i%3-1)*.25]),paths:gs.slice(1).map((g,i)=>{const p=gs[i],mx=(p.x+g.x)/2+(i%2?120:-120),my=(p.y+g.y)/2;return[[p.x,p.y+40,120],[mx,my,90+(i*29%50)],[g.x,g.y+40,120]]})}}
   const at=Math.max(0,Math.min(WORLDS.length-1,load(MAP_AT_KEY,0)|0));mapIsland=at;MAP_LEVEL.start={...WORLDS[at].spawn};
@@ -3516,12 +4061,12 @@ function mapCupOut(){const w=mapCupWorld;won=false;winTime=0;winFrom=null;mapCup
   frog={x:w.gate.x,y:w.gate.y+75};heading=Math.PI;SFX.launch();for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:'#b6ff3b'})}
 function openWorld(w){
   const n=WORLDS.indexOf(w),live=round&&round.hole<roundHoles.length;
-  $('world-eyebrow').textContent=`WORLD ${n+1}`;$('world-name').textContent=w.name;$('world-name').style.color=w.accent;$('world-blurb').textContent=w.blurb;
+  $('world-eyebrow').textContent=n<0?'HIDDEN WORLD':`WORLD ${n+1}`;$('world-name').textContent=w.name;$('world-name').style.color=w.accent;$('world-blurb').textContent=w.blurb;
   const own=levels.map((L,i)=>L.world===w.id?i:-1).filter(i=>i>=0);
-  $('world-note').textContent=w.id==='tiki'?'':own.length?`Early build: ${own.length} hole so far. Boss power: ${bossPower(w.id)||'none'}.`:'Placeholder world: for now it plays the Tiki Island holes.';
+  $('world-note').textContent=w.id==='tiki'?'':own.length?`${own.length} holes.`+(bossOf(w.id)?` Boss power: ${bossPower(w.id)||'none yet'}.`:''):'Placeholder world: for now it plays the Tiki Island holes.';
   $('world-continue').classList.toggle('hidden',!live||(round.world||'tiki')!==w.id);if(live)$('world-continue-sub').textContent=$('continue-sub').textContent;
-  selectedWorld=w.id;$('world-boss').innerHTML=(()=>{const b=bossOf(w.id),got=ownedFrogs().includes(b.id);return `${frogFace(b.skin)}<div><b>Boss: ${b.name}</b><span>${got?'In your collection':'Beat them to win their frog'}</span></div>`})();
-  {const n=worldHoles(w.id).length||4;$('world-play').innerHTML=`Play ${n} hole${n>1?'s':''}<span class="sub-label">Solo or vs ${bossOf(w.id).name}</span>`}
+  selectedWorld=w.id;$('world-boss').innerHTML=(()=>{const b=bossOf(w.id);if(!b)return `<div><b>No boss out here</b><span>Just you, the stars and the bumpers</span></div>`;const got=ownedFrogs().includes(b.id);return `${frogFace(b.skin)}<div><b>Boss: ${b.name}</b><span>${got?'In your collection':'Beat them to win their frog'}</span></div>`})();
+  {const n=worldHoles(w.id).length||4;$('world-play').innerHTML=`Play ${n} hole${n>1?'s':''}<span class="sub-label">Solo or vs ${bossOf(w.id)?bossOf(w.id).name:'the computer'}</span>`}
   $('world-play').onclick=showSetup;$('world-continue').onclick=continueRound;$('world-practice').onclick=showPractice;
   openScreen('world-screen');
 }
