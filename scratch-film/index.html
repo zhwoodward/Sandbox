@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scratch Film</title>
 <meta name="claude:search" content="A first-day animation lesson where each student draws squiggles on a long digital film strip, scratch-on-film style. Students learn frames and frame rate, try a practice strip, then draw their own; the teacher view joins every strip into one class film and plays a premiere with a countdown leader and generated music, and can export the film as a video. Pause buttons on every preview and a reduce-flashing mode. Looks like a screenprint poster around a black film strip with sprocket holes.">
+<script>/* shows a startup error on screen, so problems inside other sites' frames can be reported */
+window.__sfErr=[];window.addEventListener('error',function(e){window.__sfErr.push(String(e.message||e)+(e.lineno?' (line '+e.lineno+')':''));if(window.__sfBooted)return;var b=document.getElementById('sfErr');if(!b){b=document.createElement('pre');b.id='sfErr';b.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#3b1d1d;color:#ffd9d9;border:2px solid #ff8a8a;border-radius:10px;padding:10px;font:13px/1.4 monospace;white-space:pre-wrap;max-height:40vh;overflow:auto';(document.body||document.documentElement).appendChild(b)}b.textContent='Scratch Film could not start. Send this to support:\n'+window.__sfErr.join('\n')});
+setTimeout(function(){if(!window.__sfRouted&&!window.__sfErr.length){window.__sfErr.push(window.__sfBooted?'Started, but no screen opened (location callback never ran).':'The app script never finished loading (file may be cut off when pasted).');window.dispatchEvent(new ErrorEvent('error',{message:window.__sfErr.pop()}))}},6000);</script>
+<script>window.SF_API='https://script.google.com/macros/s/AKfycbyKkp-jlo5Mwo5xYwbly8PzNP8qVAbOiXMkAm4YUc5yx_V2jlaeAdNakElSZwluVCIa/exec';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
@@ -524,7 +528,6 @@ body.calm .ring{animation:none}@media (prefers-reduced-motion:reduce){.ring{anim
 </div>
 
 <div id="tour" hidden><div class="tring"></div><div class="tbub" role="dialog" aria-modal="false" aria-labelledby="tourTitle"><div class="tnum small" id="tourNum"></div><b id="tourTitle"></b><p id="tourText"></p><div class="row tbtns"><button class="btn ghost" id="tourSkip">Skip tour</button><button class="btn" id="tourBack">Back</button><button class="btn pri" id="tourNext">Next</button></div></div></div>
-<script>window.SF_API='https://script.google.com/macros/s/AKfycbyKkp-jlo5Mwo5xYwbly8PzNP8qVAbOiXMkAm4YUc5yx_V2jlaeAdNakElSZwluVCIa/exec';</script>
 <script>
 {
 const SW=400,FH=300,N=36,FPS=12,INK_MAX=40000,NEED=18;
@@ -1104,7 +1107,7 @@ $('#tvExit').onclick=exitTV;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#theater').style.display==='block')exitTV()});
 
 /* ---------- routing ---------- */
-function route(isT){$('#student').hidden=isT;$('#teacher').hidden=!isT;$('#toTeacher').parentElement.hidden=isT;
+function route(isT){window.__sfRouted=true;$('#student').hidden=isT;$('#teacher').hidden=!isT;$('#toTeacher').parentElement.hidden=isT;
  $('#subline').textContent=isT?'Collect the strips, check them, then roll the premiere.':'Draw right on the film. Make one class movie together.';
  clearInterval(poll);
  if(isT){if(LIVE&&!key){$('#gate').hidden=false;$('#board').hidden=true}else{$('#gate').hidden=true;$('#board').hidden=false;loadClasses().then(load)}poll=setInterval(()=>{if(!$('#board').hidden&&$('#theater').style.display!=='block')load()},5000)}
@@ -1149,6 +1152,7 @@ renderSlide();
 const takeLink=c=>{c=normCode(c);if(c.length===4&&c!==st.code)linkCode=c};
 if(GAS&&google.script.url)google.script.url.getLocation(l=>{const q=l.parameter||{};takeLink(q.c);route(q.view==='teacher')});
 else{const hr=()=>{const h=location.hash;if(h.startsWith('#c='))takeLink(h.slice(3));route(h==='#teacher')};hr();addEventListener('hashchange',hr)}
+window.__sfBooted=true;
 }
 </script>
 </body>
