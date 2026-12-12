@@ -668,7 +668,7 @@ function demo(a,d){const cls=demoClasses(),def=cls[0].code,mine=store.get('sf-de
  if(a==='newFilm'){store.set('sf-demo-survey',store.get('sf-demo-survey',[]).filter(x=>x.code!==d.code));store.set('sf-demo',mine.filter(x=>x.code!==d.code));store.set('sf-demo-roster',ros.filter(x=>x.code!==d.code));return{film:'Demo film'}}
  return{ok:true}}
 function call(action,data={}){return new Promise((res,rej)=>{
- if(API&&!GAS)return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},data))}).then(r=>r.json()).then(j=>{if(j&&j.error)rej(new Error(j.error));else res(j)}).catch(e=>rej(new Error('Could not reach the class server')));
+ if(API&&!GAS)return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},data))}).then(r=>r.json()).then(j=>{if(j&&j.error)rej(new Error(j.error));else res(j)}).catch(e=>rej(new Error('Could not reach the class server. Check the script is deployed as a new version with doPost, access Anyone.')));
  if(!GAS)return setTimeout(()=>{try{res(demo(action,JSON.parse(JSON.stringify(data))))}catch(e){rej(e)}},150);
  google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e&&e.message?e:new Error(String(e)))).api(Object.assign({action},data))})}
 
@@ -922,7 +922,7 @@ function renderGrid(){const vis=strips.filter(s=>!s.hidden);$('#sN').textContent
   const hb=d.querySelector('.hb');hb.textContent=s.hidden?'Show in premiere':'Hide from premiere';
   player(d.querySelector('canvas'),()=>s.strokes,N,false);
   hb.onclick=async()=>{s.hidden=!s.hidden;renderGrid();renderRoster();try{await call('hide',{key,id:s.id,hidden:s.hidden})}catch(e){toast('Could not save that change.')}};g.appendChild(d)})}
-$('#unlock').onclick=async()=>{key=$('#key').value.trim();try{await call('checkKey',{key});try{sessionStorage.setItem('sf-key',key)}catch(e){}$('#gate').hidden=true;$('#board').hidden=false;loadClasses().then(load)}catch(e){$('#gateMsg').textContent='That key did not work.'}};
+$('#unlock').onclick=async()=>{key=$('#key').value.trim();try{await call('checkKey',{key});try{sessionStorage.setItem('sf-key',key)}catch(e){}$('#gate').hidden=true;$('#board').hidden=false;loadClasses().then(load)}catch(e){const m=String(e&&e.message||e);$('#gateMsg').textContent=/teacher key/i.test(m)?'That key did not work.':'Problem: '+m}};
 $('#refresh').onclick=load;
 $('#cls').onchange=e=>{tcode=e.target.value;store.set('sf-tclass',tcode);renderJoin();strips=[];roster=[];renderGrid();renderRoster();load()};
 $('#renCls').onclick=()=>{const row=$('#renClsRow');row.hidden=!row.hidden;$('#newClsRow').hidden=true;if(!row.hidden){const c=classes.find(x=>x.code===tcode);$('#renClsName').value=c?c.name:'';$('#renClsName').select()}};
