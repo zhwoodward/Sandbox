@@ -171,6 +171,9 @@ body.calm .ring{animation:none}@media (prefers-reduced-motion:reduce){.ring{anim
 .lobbyJoin{background:var(--accent);color:var(--on);border:3px solid var(--edge);border-radius:20px;box-shadow:4px 4px 0 var(--edge);padding:20px;text-align:center}
 .lobbyJoin p{margin:0;font-weight:700}.lobbyJoin .bigcode{display:block;font:400 clamp(56px,6vw,88px)/1.1 Bungee,sans-serif;color:var(--on);text-shadow:4px 4px 0 var(--ink);margin:8px 0 14px;letter-spacing:.06em}
 .lobbyJoin .btn{min-height:40px;font-size:15px}
+.setup{margin-top:18px;border-top:2px solid var(--edge);padding-top:12px}.setupHead{display:flex;justify-content:space-between;align-items:center}.setupList{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.setupList li{position:relative;padding:8px 10px 8px 38px;border:2px solid var(--edge);border-radius:12px;background:var(--sand);font-size:15px}.setupList li>b{display:block}.setupList li span{display:block;color:var(--muted);font-size:14px;margin-top:2px}.setupList li code{background:var(--paper);padding:0 4px;border-radius:4px}
+.setupList li::before{content:"";position:absolute;left:10px;top:10px;width:18px;height:18px;border-radius:50%;border:2px solid var(--edge)}.setupList li.ok::before{background:var(--mint)}.setupList li.bad::before{background:#ff8a8a}.setupList li.opt::before{background:var(--paper);border-style:dashed;border-color:var(--muted)}.setupList li.wait::before{background:var(--paper)}
 .lobbySet{margin-top:18px;border-top:2px solid var(--edge);padding-top:12px}.lobbySet summary{cursor:pointer;font-weight:700;color:var(--muted)}.lobbySet[open] summary{margin-bottom:10px}
 .setRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0}
 @media(max-width:600px){.ssRoster{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:820px){.lobby{grid-template-columns:minmax(0,1fr)}.lobbyTop #ssOpen{margin-left:0!important}}
@@ -427,6 +430,8 @@ body.calm .ring{animation:none}@media (prefers-reduced-motion:reduce){.ring{anim
    <label class="lbl" for="key">Teacher key</label>
    <input type="password" id="key" autocomplete="off">
    <div class="row" style="margin-top:12px"><button class="btn pri" id="unlock">Open</button><span class="small" id="gateMsg"></span></div>
+   <div class="setup" id="setup"><div class="setupHead"><b>Setup check</b><button class="linkb" id="setupRe" type="button">Check again</button></div><ul class="setupList" id="setupList"><li class="wait">Checking...</li></ul>
+    <div id="setupLocal" hidden><p class="small" style="margin:10px 0 6px">Can't fix it before class? Run Scratch Film on <b>one computer</b>: students take turns drawing and sending on this device, and the premiere and video export still work. Nothing is saved to your Sheet.</p><button class="btn" id="goLocal" type="button">Use one-computer mode</button></div></div>
   </section>
   <div id="board" hidden>
    <section class="card lobbyCard" id="classCard" style="margin-bottom:22px">
@@ -453,7 +458,9 @@ body.calm .ring{animation:none}@media (prefers-reduced-motion:reduce){.ring{anim
     <details class="lobbySet"><summary>Class settings</summary>
      <div class="setRow"><label class="lbl" for="maxF" style="margin:0">Films per student</label><select id="maxF" style="width:auto"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
      <div class="setRow"><label class="toggle" style="margin:0"><input type="checkbox" id="etOn"> Include Engageli tags on questions</label><button class="btn" id="etOpen" aria-expanded="false" aria-controls="etPanel" style="min-height:36px;padding:4px 12px;font-size:14px">Change tags</button></div>
-    <div id="etPanel" hidden>
+          <div class="setRow" id="musRow"><span class="lbl" style="margin:0">Music tracks</span><span class="small" id="musState">Checking...</span><label class="btn" id="musAddL" style="min-height:36px;padding:4px 12px;font-size:14px">Add tracks<input type="file" id="musAdd" accept="audio/mpeg,.mp3" multiple hidden></label></div>
+      <p class="small muted" id="musHelp" style="margin:0 0 8px">One time: pick the 3 MP3 files from your Scratch Film download (swing-has-swung, strollin-cat, jolly-good). They're saved in a "Scratch Film music" folder in your Google Drive.</p>
+<div id="etPanel" hidden>
      <b>Engageli action tags for the slideshow questions</b>
      <p class="small muted" style="margin:4px 0 0">The Engageli single choice poll tag is built in, so the slides are ready to go. To use different tags, make a multiple choice Tag Poll in your Engageli class portal, use Copy or Download on each tag and put them here in order. On each question slide, the tags replace A, B, C and D. Engageli reads them left to right, then top to bottom, which matches the 2 by 2 grid. Paste works too: copy a tag, then press Ctrl+V (Cmd+V) while this panel is open to fill the next empty slot.</p>
      <div class="etGrid" id="etGrid"></div>
@@ -537,7 +544,7 @@ const SIZES=[5,11,22];
 const PROMPTS=['Your Monday-morning mood','What your laugh looks like','Your favorite song as squiggles','Something only you would draw','A sound you love, drawn as lines','How a sneeze feels','Your energy right after lunch'];
 const $=s=>document.querySelector(s);
 const GAS=typeof google!=='undefined'&&google.script&&google.script.run;
-const API=(()=>{try{return new URLSearchParams(location.search).get('api')||window.SF_API||''}catch(e){return window.SF_API||''}})(),LIVE=!!(GAS||API);
+const API=(()=>{try{return new URLSearchParams(location.search).get('api')||window.SF_API||''}catch(e){return window.SF_API||''}})(),SERVER=!!(GAS||API),LOCAL=SERVER&&(()=>{try{return localStorage.getItem('sf-local')==='1'}catch(e){return false}})(),LIVE=SERVER&&!LOCAL;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const toast=(m)=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -671,8 +678,8 @@ function demo(a,d){const cls=demoClasses(),def=cls[0].code,mine=store.get('sf-de
  if(a==='newFilm'){store.set('sf-demo-survey',store.get('sf-demo-survey',[]).filter(x=>x.code!==d.code));store.set('sf-demo',mine.filter(x=>x.code!==d.code));store.set('sf-demo-roster',ros.filter(x=>x.code!==d.code));return{film:'Demo film'}}
  return{ok:true}}
 function call(action,data={}){return new Promise((res,rej)=>{
- if(API&&!GAS)return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},data))}).then(r=>r.json()).then(j=>{if(j&&j.error)rej(new Error(j.error));else res(j)}).catch(e=>rej(new Error('Could not reach the class server. Check the script is deployed as a new version with doPost, access Anyone.')));
- if(!GAS)return setTimeout(()=>{try{res(demo(action,JSON.parse(JSON.stringify(data))))}catch(e){rej(e)}},150);
+ if(LIVE&&API&&!GAS)return fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action},data))}).then(r=>r.json()).then(j=>{if(j&&j.error)rej(new Error(j.error));else res(j)}).catch(e=>rej(new Error('Could not reach the class server. Check the script is deployed as a new version with doPost, access Anyone.')));
+ if(!LIVE)return setTimeout(()=>{try{res(demo(action,JSON.parse(JSON.stringify(data))))}catch(e){rej(e)}},150);
  google.script.run.withSuccessHandler(res).withFailureHandler(e=>rej(e&&e.message?e:new Error(String(e)))).api(Object.assign({action},data))})}
 
 /* ---------- student state ---------- */
@@ -896,9 +903,9 @@ let key='',strips=[];
 try{key=sessionStorage.getItem('sf-key')||''}catch(e){}
 function parse(s){if(Array.isArray(s.strokes))return s;try{return Object.assign({},s,{strokes:JSON.parse(s.strokes||'[]')})}catch(e){return Object.assign({},s,{strokes:[]})}}
 let classes=[],tcode=store.get('sf-tclass','');
-const joinLink=c=>GAS?(joinBase?joinBase+'?c='+c:''):location.href.split('#')[0]+'#c='+c;let joinBase='',musicBase='';const musicSrc=v=>GAS?(musicBase?musicBase.replace(/\/?$/,'/')+v+'.mp3':''):'music/'+v+'.mp3';
-function musicOpts(){const sel=$('#music');[...sel.options].forEach(o=>{if(['swing-has-swung','strollin-cat','jolly-good'].includes(o.value)){o.hidden=o.disabled=!musicSrc(o.value)}});if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled){sel.value='none';sel.dispatchEvent(new Event('change'))}}
-async function loadClasses(){try{const r=await call('classes',{key});classes=r.classes||[];if(r.url)joinBase=r.url;if(GAS){musicBase=r.music||'';musicOpts()}if(!classes.find(c=>c.code===tcode))tcode=(classes[0]||{}).code||'';store.set('sf-tclass',tcode);
+const joinLink=c=>GAS?(joinBase?joinBase+'?c='+c:''):location.href.split('#')[0]+'#c='+c;let joinBase='',musicBase='';const musicSrc=v=>SERVER&&!LOCAL?(musicBase?musicBase.replace(/\/?$/,'/')+v+'.mp3':(musicURL[v]||'')):'music/'+v+'.mp3';
+function musicOpts(){const sel=$('#music');[...sel.options].forEach(o=>{if(['swing-has-swung','strollin-cat','jolly-good'].includes(o.value)){o.disabled=!(musicBase||driveTracks.includes(o.value)||!LIVE);o.hidden=false;o.textContent=o.textContent.replace(/ \(add in Class settings\)$/,'')+(o.disabled?' (add in Class settings)':'')}});if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled){sel.value='none';sel.dispatchEvent(new Event('change'))}}
+async function loadClasses(){try{const r=await call('classes',{key});classes=r.classes||[];if(r.url&&GAS)joinBase=r.url;if(LIVE){musicBase=r.music||'';driveTracks=r.tracks||[];musRender();loadTrack($('#music').value)}if(!classes.find(c=>c.code===tcode))tcode=(classes[0]||{}).code||'';store.set('sf-tclass',tcode);
  $('#cls').innerHTML=classes.map(c=>`<option value="${c.code}" ${c.code===tcode?'selected':''}>${esc(c.name)} (${c.code})</option>`).join('');renderJoin()}catch(e){toast('Could not load classes: '+(e.message||e))}}
 const esc=t=>String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 function renderJoin(){$('#jCode').textContent=tcode||'----';$('#maxF').value=String(((classes.find(c=>c.code===tcode)||{}).max)||3);$('#jLink').value=tcode?joinLink(tcode):'';$('#tvCode').textContent=tcode;$('#tvLink').textContent=tcode?joinLink(tcode):'';$('#jTry').hidden=LIVE;$('#jDemo').hidden=LIVE}
@@ -989,7 +996,7 @@ const ssFit=()=>{const W=innerWidth,H=innerHeight,w=Math.min(W-16,(H-16)*16/9);$
 let ssIdle=0;const ssPoke=()=>{const c=$('#ssCtl');c.classList.remove('hide');$('#ss').classList.remove('nocur');clearTimeout(ssIdle);ssIdle=setTimeout(()=>{if(!c.matches(':hover,:focus-within')){c.classList.add('hide');$('#ss').classList.add('nocur')}},2500)};
 $('#ss').addEventListener('mousemove',ssPoke);$('#ss').addEventListener('touchstart',ssPoke,{passive:true});
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
-const ssFs=on=>{const el=$('#ss');try{if(on&&!fsEl())(el.requestFullscreen||el.webkitRequestFullscreen).call(el).catch?.(()=>{});else if(!on&&fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}};
+const ssFs=on=>{const el=$('#ss');try{if(on&&!fsEl()){if(document.fullscreenEnabled===false&&!document.webkitFullscreenEnabled){fsFail();return}(el.requestFullscreen||el.webkitRequestFullscreen).call(el).catch?.(fsFail)}else if(!on&&fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){fsFail()}};
 document.addEventListener('fullscreenchange',()=>{setTimeout(ssFit,50)});
 $('#ssFs').onclick=()=>ssFs(!fsEl());
 const ssClose=()=>{ssFs(false);clearTimeout(ssIdle);$('#ss').hidden=true;document.body.style.overflow='';$('#ssIn').innerHTML='';$('#ssOpen').focus()};
@@ -1047,7 +1054,7 @@ function premiere(rec){
  const vis=strips.filter(s=>!s.hidden);if(!vis.length){toast('No strips to show yet.');return}
  const mime=rec?pickMime():null;if(rec&&!mime){toast('This browser cannot record video. Try Chrome or Safari.');return}
  const list=$('#order').value==='shuffle'?shuffle(vis):vis.slice().sort((a,b)=>new Date(a.t)-new Date(b.t));
- const th=$('#theater');th.style.display='block';if(!rec){try{th.requestFullscreen&&th.requestFullscreen().catch(()=>{})}catch(e){}}
+ const th=$('#theater');th.style.display='block';if(!rec){try{if(document.fullscreenEnabled===false||!th.requestFullscreen)fsFail();else th.requestFullscreen().catch(fsFail)}catch(e){fsFail()}}
  const TRACKS={'swing-has-swung':'Swing Has Swung','strollin-cat':"Strollin' Cat",'jolly-good':'Jolly Good'};
  const SP=$('#calmP').checked?2:1,LEAD=36,END=60,F=list.length*N*SP,TOTAL=LEAD+F+END;
  const credits=$('#credits').checked?list.map(s=>(s.nick||'').trim()).filter(Boolean):[];
@@ -1107,7 +1114,29 @@ $('#tvExit').onclick=exitTV;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#theater').style.display==='block')exitTV()});
 
 /* ---------- routing ---------- */
-function route(isT){window.__sfRouted=true;$('#student').hidden=isT;$('#teacher').hidden=!isT;$('#toTeacher').parentElement.hidden=isT;
+/* ---------- setup check ---------- */
+const TRACKN={'swing-has-swung':'Swing Has Swung','strollin-cat':"Strollin' Cat",'jolly-good':'Jolly Good'};
+let driveTracks=[];const musicURL={};
+async function setupCheck(){const L=$('#setupList');if(!SERVER||LOCAL){$('#setup').hidden=true;return}$('#setup').hidden=false;L.innerHTML='<li class="wait">Checking...</li>';$('#setupLocal').hidden=true;
+ const row=(ok,t,fix)=>`<li class="${ok===true?'ok':ok===false?'bad':'opt'}"><b>${t}</b>${fix?`<span>${fix}</span>`:''}</li>`;let h;
+ try{h=await call('health')}catch(e){L.innerHTML=row(false,"Can't reach the class server",'In Apps Script: Deploy &gt; Manage deployments &gt; pencil &gt; Version: New version &gt; Deploy. "Who has access" must be <b>Anyone</b>. If your district blocks that, use one-computer mode below.');$('#setupLocal').hidden=false;return}
+ driveTracks=h.tracks||[];
+ L.innerHTML=row(true,'Class server is running')+(h.keySet?row(true,'Teacher key is set'):row(false,'Teacher key not set yet','In Apps Script, open Code.gs and change <code>CHANGE-ME</code> on line 5 to your own key. Save, then Deploy &gt; Manage deployments &gt; pencil &gt; New version &gt; Deploy.'))
+  +(h.sheet?row(true,'Your Sheet is saving'):row(false,'Your Sheet is not saving',esc(h.sheetErr||'')+' Make sure the script was opened from the Sheet (Extensions &gt; Apps Script).'))
+  +(h.musicBase||driveTracks.length===3?row(true,'Music tracks ready'):row('opt',`Music: ${driveTracks.length} of 3 tracks added (optional)`,'Open the teacher view, then Class settings &gt; Music tracks &gt; Add tracks.'));
+ if(!h.keySet||!h.sheet)$('#setupLocal').hidden=false;return h}
+$('#setupRe').onclick=setupCheck;$('#music').addEventListener('change',e=>loadTrack(e.target.value));
+$('#goLocal').onclick=()=>{try{localStorage.setItem('sf-local','1')}catch(e){}location.reload()};
+function musRender(){const n=driveTracks.length;$('#musRow').hidden=$('#musHelp').hidden=!LIVE||!!musicBase;if(!LIVE)return;$('#musState').textContent=n===3?'All 3 added':`${n} of 3 added`;$('#musAddL').firstChild.textContent=n===3?'Replace':'Add tracks';musicOpts()}
+async function loadTrack(v){if(!LIVE||musicBase||musicURL[v]||!driveTracks.includes(v))return;try{const r=await call('musicGet',{key,track:v});const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);musicURL[v]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}catch(e){toast('Could not load the music: '+(e.message||e))}}
+$('#musAdd').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;const st0=$('#musState');let done=0;
+ for(const f of files){const nm=f.name.toLowerCase(),track=nm.includes('swing')?'swing-has-swung':nm.includes('stroll')?'strollin-cat':nm.includes('jolly')?'jolly-good':'';if(!track){toast(`Skipped ${f.name}: the name should match one of the 3 tracks.`);continue}
+  try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(f)});const CH=2000000,n=Math.ceil(b64.length/CH),uid='m'+Date.now().toString(36);
+   for(let i=0;i<n;i++){st0.textContent=`Uploading ${TRACKN[track]} ${Math.round(i/n*100)}%...`;await call('musicChunk',{key,uid,i,data:b64.slice(i*CH,(i+1)*CH)})}
+   const r=await call('musicDone',{key,uid,n,track});driveTracks=r.tracks||driveTracks;delete musicURL[track];done++}catch(err){toast('Upload failed: '+(err.message||err))}}
+ musRender();if(done)toast(`${done} track${done>1?'s':''} saved to your Drive.`);loadTrack($('#music').value)};
+let fsTip=0;const fsFail=()=>{if(fsTip++)return;toast('Full screen is blocked here. Press F11 (Ctrl+Cmd+F on a Mac) for full screen.')};
+function route(isT){window.__sfRouted=true;if(isT&&SERVER)setupCheck();$('#student').hidden=isT;$('#teacher').hidden=!isT;$('#toTeacher').parentElement.hidden=isT;
  $('#subline').textContent=isT?'Collect the strips, check them, then roll the premiere.':'Draw right on the film. Make one class movie together.';
  clearInterval(poll);
  if(isT){if(LIVE&&!key){$('#gate').hidden=false;$('#board').hidden=true}else{$('#gate').hidden=true;$('#board').hidden=false;loadClasses().then(load)}poll=setInterval(()=>{if(!$('#board').hidden&&$('#theater').style.display!=='block')load()},5000)}
@@ -1137,7 +1166,7 @@ $('#calmP').onchange=()=>renderGrid();
 setPrefs();
 $('#reset').onclick=()=>{const b=$('#reset');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again: erases your strip and progress';setTimeout(()=>{delete b.dataset.sure;b.textContent='Start over'},3000);return}
  try{['sf-v1','sf-qorder','sf-demo','sf-demo-hid','sf-demo-roster','sf-demo-survey'].forEach(k=>localStorage.removeItem(k))}catch(e){}location.hash='';location.reload()};
-$('#demoNote').hidden=LIVE;
+$('#demoNote').hidden=LIVE;if(LOCAL){$('#demoNote').innerHTML='One-computer mode: everything stays on this computer. Students take turns drawing and sending here. <button class="linkb" id="leaveLocal" type="button">Go back to class mode</button>';$('#leaveLocal').onclick=()=>{try{localStorage.removeItem('sf-local')}catch(e){}location.reload()}}
 const TTS='speechSynthesis' in window;
 function sayText(k){if(k==='learn'){const s=SLIDES[st.slide];return s.h+'. '+s.p.join(' ')}
  const q=!$('#quiz').hidden;if(!q)return $('#tTitle').textContent+'. '+$('#tIntro').textContent+' '+$('#pIntroFull h3').textContent+'. '+[...document.querySelectorAll('#pIntroFull p')].map(x=>x.textContent).join(' ');
@@ -1150,7 +1179,7 @@ document.querySelectorAll('.say').forEach(b=>{b.hidden=!TTS;b.onclick=()=>{const
 /* theme locked (Zach, v0.34): purple accent, charcoal outlines */
 renderSlide();
 const takeLink=c=>{c=normCode(c);if(c.length===4&&c!==st.code)linkCode=c};
-if(GAS&&google.script.url)google.script.url.getLocation(l=>{const q=l.parameter||{};takeLink(q.c);route(q.view==='teacher')});
+if(GAS){let routed=false;const go=(c,t)=>{if(routed)return;routed=true;takeLink(c);route(t)};try{google.script.url.getLocation(l=>{const q=(l&&l.parameter)||{};go(q.c,q.view==='teacher')})}catch(e){}setTimeout(()=>go('',false),2500)}
 else{const hr=()=>{const h=location.hash;if(h.startsWith('#c='))takeLink(h.slice(3));route(h==='#teacher')};hr();addEventListener('hashchange',hr)}
 window.__sfBooted=true;
 }
