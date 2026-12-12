@@ -1,7 +1,32 @@
 [
-  {"path": "glow-frog-golf/", "name": "Glow Frog Golf", "note": "Glow-in-the-dark frog mini-golf · Tiki Island and Dune Desert"},
-  {"path": "test-bench/", "name": "PWA Test Bench", "note": "Checks which app features work here"},
-  {"path": "table-xray/", "name": "Table X-Ray", "note": "HTML tables lesson · live code, X-ray view, practice challenges"},
-  {"path": "css-lab/", "name": "CSS Lab", "note": "Intro CSS lesson · interactive slide deck, live CSS preview, client makeover"},
-  {"path": "script-speedrun/", "name": "Script Speedrun", "note": "News script builder for Canvas · teacher guide, SCORM download, optional dashboard"}
+  {
+    "path": "glow-frog-golf/",
+    "name": "Glow Frog Golf",
+    "note": "Glow-in-the-dark frog mini-golf · Tiki Island and Dune Desert"
+  },
+  {
+    "path": "test-bench/",
+    "name": "PWA Test Bench",
+    "note": "Checks which app features work here"
+  },
+  {
+    "path": "table-xray/",
+    "name": "Table X-Ray",
+    "note": "HTML tables lesson · live code, X-ray view, practice challenges"
+  },
+  {
+    "path": "css-lab/",
+    "name": "CSS Lab",
+    "note": "Intro CSS lesson · interactive slide deck, live CSS preview, client makeover"
+  },
+  {
+    "path": "script-speedrun/",
+    "name": "Script Speedrun",
+    "note": "News script builder for Canvas · teacher guide, SCORM download, optional dashboard"
+  },
+  {
+    "path": "scratch-film/",
+    "name": "Scratch Film",
+    "note": "Draw on a film strip, splice a class film · needs a Google Apps Script backend (?api=)"
+  }
 ]
