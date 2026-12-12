@@ -5,6 +5,6 @@ https://zhwoodward.github.io/Sandbox/
 
 - `index.html` — launcher that lists the projects in `projects.json`
 - `sw.js` — network-first service worker: always the latest build online, last-opened copy offline
-- One folder per project, e.g. `test-bench/`
+- One folder per project, e.g. `css-lab/`
 
 To add a project: create a folder with its own `index.html`, then add an entry to `projects.json`.

@@ -5,11 +5,6 @@
     "note": "Glow-in-the-dark frog mini-golf · Tiki Island and Dune Desert"
   },
   {
-    "path": "test-bench/",
-    "name": "PWA Test Bench",
-    "note": "Checks which app features work here"
-  },
-  {
     "path": "table-xray/",
     "name": "Table X-Ray",
     "note": "HTML tables lesson · live code, X-ray view, practice challenges"
