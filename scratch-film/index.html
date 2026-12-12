@@ -653,7 +653,7 @@ const normCode=v=>(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
 function demoClasses(){let c=store.get('sf-demo-classes',null);if(!c||!c.length){c=[{code:newCode([]),name:'Class 1',t:Date.now()}];store.set('sf-demo-classes',c)}return c}
 const demoSurvey=()=>[{rating:5,think:['Fun','Creative'],thinkTxt:'I liked seeing everyone\'s in the movie',hard:['Nothing was hard'],more:'Yes'},{rating:4,think:['Interesting'],hard:['Moving along the strip'],hardTxt:'scrolling on my phone',more:'Maybe'},{rating:3,think:['Relaxing','Too short'],hard:['Thinking of what to draw'],more:'Yes'},{rating:5,think:['Fun'],hard:['Nothing was hard'],more:'Yes'}].map((x,i)=>Object.assign({id:'ws'+i,thinkTxt:'',hardTxt:''},x));
 function demo(a,d){const cls=demoClasses(),def=cls[0].code,mine=store.get('sf-demo',[]).map(x=>x.code?x:Object.assign(x,{code:def})),hid=store.get('sf-demo-hid',{}),ros=store.get('sf-demo-roster',[]),fail=m=>{throw new Error(m)};
- const sample=code=>code===def;
+ const sample=code=>false;
  if(a==='classes')return{classes:cls};
  if(a==='renameClass'){const c=cls.find(x=>x.code===d.code);if(!c)fail('code');c.name=(d.name||'').trim().slice(0,30)||c.name;store.set('sf-demo-classes',cls);return c}
  if(a==='newClass'){const c={code:newCode(cls.map(x=>x.code)),name:(d.name||'').trim().slice(0,30)||'Class '+(cls.length+1),t:Date.now()};cls.push(c);store.set('sf-demo-classes',cls);return c}
