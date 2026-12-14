@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<base target="_top">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ACE · Vodcast workshop</title><meta name="description" content="A guided production workshop for finishing your ACE vodcast.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiB2aWV3Qm94PSIwIDAgNTAgNTAiPjxyZWN0IHdpZHRoPSI1MCIgaGVpZ2h0PSI1MCIgcng9IjE0IiBmaWxsPSIjNTliOTlkIj48L3JlY3Q+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNSA1KSI+PGNpcmNsZSBjeD0iMTMiIGN5PSIxNCIgcj0iMTAiIGZpbGw9IiNmMjQ1MmUiPjwvY2lyY2xlPjxyZWN0IHg9IjIwIiB5PSI0IiB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHJ4PSI0IiBmaWxsPSIjMjY0N2Q5IiB0cmFuc2Zvcm09InJvdGF0ZSgxMiAyOCAxMikiPjwvcmVjdD48cGF0aCBkPSJNNiAzNiAxNiAyMGwxMCAxNnoiIGZpbGw9IiNmZmMyMWEiPjwvcGF0aD48Y2lyY2xlIGN4PSIzMSIgY3k9IjMwIiByPSI3IiBmaWxsPSIjZmZmZmZmIj48L2NpcmNsZT48L2c+PC9zdmc+"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ACE — generated from tokens.json */
+:root, [data-theme="light"] {
+  --teal: #59b99d; /* ACE class color. The constant on every ACE page: primary buttons, progress fills, class panels. Put ink text on it (7.5:1), never white (2.4:1 fails). */
+  --teal-press: #3a8f76; /* The hard 4px shadow under teal buttons and clips, so they look pressable. Decoration only, never text. */
+  --teal-ink: #1d6e58; /* Teal as text: links, 'correct' feedback, saved status. 6.1:1 on bg, 5.5:1 on teal-tint (light). */
+  --teal-tint: #eaf6f1; /* Soft teal ground for direction cards, stage pills, script boxes. Ink and teal-ink text both pass on it. */
+  --red: #f2452e; /* Primary red: Journalism unit color, number badges, ON AIR. Ink text on it (4.8:1). White only at 19px bold or larger (3.7:1). */
+  --red-press: #b52d1b; /* Hard shadow under red buttons. Decoration only. */
+  --red-ink: #c4321f; /* Red as text: wrong-answer marks, 'still to do' warnings. Pair with an X icon so meaning never rides on color alone. */
+  --blue: #2647d9; /* Primary blue: Graphic design unit color, tip-callout icons, cut-paper shapes. White text on it (7.0:1). In dark theme use it as a fill only; blue-ink for text. */
+  --blue-ink: #2647d9; /* Blue as text or an outline on the page background, both themes. */
+  --yellow: #ffc21a; /* Primary yellow: Animation unit color, highlighter marks, Finished-early dashes, tags. Ink text only (11:1). */
+  --plum: #8e44d6; /* Film and theater unit color (velvet curtain). White text on it (5.3:1). Proposed Dec 2026, pending Zach's pick. */
+  --plum-ink: #8e44d6; /* Plum as text or outline on the page background, both themes. */
+  --bg: #ffffff; /* Page background. White space is part of the look: keep pages mostly white. */
+  --surf: #f3f3f0; /* Quiet card ground: sidebars, notes, review cards. */
+  --surf2: #e8e8e3; /* Neutral tag ground, empty meter track, hover on surf. */
+  --line: #d9d9d3; /* Hairlines, idle chip and answer borders, the soft 4px under picker cards. Decorative (1.4:1), so never the only boundary of a text field you must find; inputs use 2px line plus a label. */
+  --ink: #16171c; /* All body text and headings. Also the text on teal, yellow and red fills (fixed dark there, see on-fill). */
+  --soft: #5b5d66; /* Secondary text: captions, 'last saved', helper lines. 6.6:1 on bg, 5.9:1 on surf. */
+  --on-fill: #16171c; /* Text on teal, yellow and red fills in BOTH themes. Fills don't flip in dark mode, so this doesn't either. */
+  --on-deep: #ffffff; /* Text on blue and plum fills, both themes. */
+  --hint-bg: #fff6d6; /* Lightbulb hint callout ground after a wrong answer. Ink text. */
+  --tip-bg: #eef1fd; /* Tip callout ground, with a blue icon tile. Ink text. */
+  --unit-animation: var(--yellow); /* Q1 Animation secondary color. */
+  --unit-journalism: var(--red); /* Q2 Journalism secondary color ('on air' red). Set Dec 2026. */
+  --unit-design: var(--blue); /* Q3 Graphic design secondary color (ACE Studio). Inside ACE Studio, phase color still rotates red, blue, yellow. */
+  --unit-film: var(--plum); /* Q4 Film and theater secondary color. */
+  --press-teal: 0 4px 0 #3a8f76; /* Under teal primary buttons. Hard, never blurred. */
+  --press-red: 0 4px 0 #b52d1b; /* Under red buttons. */
+  --lift: 0 4px 0 #d9d9d3; /* Under picker cards at rest. */
+  --picked: 4px 4px 0 #16171c; /* Hard ink offset on the selected card or chip. */
+}
+[data-theme="dark"] {
+  --teal: #59b99d;
+  --teal-press: #3a8f76;
+  --teal-ink: #7fd8bd;
+  --teal-tint: #18302a;
+  --red: #f2452e;
+  --red-press: #b52d1b;
+  --red-ink: #ff8a78;
+  --blue: #2647d9;
+  --blue-ink: #8ea2ff;
+  --yellow: #ffc21a;
+  --plum: #8e44d6;
+  --plum-ink: #c79bff;
+  --bg: #111216;
+  --surf: #1c1e25;
+  --surf2: #272a33;
+  --line: #343743;
+  --ink: #f4f3ef;
+  --soft: #b4b6bf;
+  --on-fill: #16171c;
+  --on-deep: #ffffff;
+  --hint-bg: #3a3214;
+  --tip-bg: #1c2550;
+  --unit-animation: var(--yellow);
+  --unit-journalism: var(--red);
+  --unit-design: var(--blue);
+  --unit-film: var(--plum);
+  --lift: 0 4px 0 #343743;
+  --picked: 4px 4px 0 #f4f3ef;
+}
+:root {
+  --space-1: 4px; /* Icon-to-text nudge. */
+  --space-2: 8px; /* Gap between chips and stacked answers. */
+  --space-3: 12px; /* Gap inside pills and tags; between cards in a grid on phones. */
+  --space-4: 16px; /* Card inner padding on phones; page side margin minimum. */
+  --space-5: 24px; /* Card inner padding on laptops; gap between cards. */
+  --space-6: 32px; /* Between sections inside a screen. */
+  --space-7: 48px; /* Between bands of a page. Be generous: white space is the look. */
+  --radius-sm: 14px; /* Answer rows, inputs' inner items, small icon tiles. */
+  --radius-md: 20px; /* Callouts, chips grids, picker cards, inputs (18 to 20px). */
+  --radius-lg: 28px; /* Main step cards and dashboard cards. */
+  --radius-xl: 32px; /* Hero panels, posters, dialogs. */
+  --radius-pill: 999px; /* Buttons, tags, chips, progress bars, stage pills. If it's tappable and one line, it's a pill. */
+  --font-display: "Bagel Fat One", Outfit, system-ui, sans-serif;
+  --font-body: Outfit, system-ui, sans-serif;
+  --text-display-xl: 400 52px/1.05 var(--font-display); /* Page title on a lesson's first screen. Scale down to 34px on phones (clamp(34px,5vw,52px)). */
+  --text-display-l: 400 34px/1.08 var(--font-display); /* Section titles. 26px on phones. */
+  --text-display-m: 400 22px/1.1 var(--font-display); /* Card titles, step names, the ACE wordmark in a top bar (22 to 24px). */
+  --text-body: 400 17px/1.55 var(--font-body); /* All reading text. Never below 16px for anything a student must read. */
+  --text-body-strong: 600 17px/1.55 var(--font-body); /* Direction lines, choice labels. */
+  --text-button: 700 17px/1.2 var(--font-body); /* Primary button labels. */
+  --text-small: 500 15px/1.45 var(--font-body); /* Captions, chips, helper text. */
+  --text-label: 700 14px/1.3 var(--font-body); /* Tags, badges, eyebrow labels. Sentence case by default; caps only for tiny eyebrows. */
+}
+.display-xl {
+  font-family: var(--font-display);
+  font-size: 52px;
+  line-height: 1.05;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.display-l {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.display-m {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.1;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.button {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--font-body);min-height:100vh}
+h1,h2,h3{font-family:var(--font-display);font-weight:400;line-height:1.08;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,58px)}h2{font-size:clamp(28px,3vw,37px)}h3{font-size:23px}
+p{margin:9px 0 0}a{color:var(--teal-ink);font-weight:650}button,input,textarea,select{font:inherit;color:inherit}
+button,a,input,textarea,select{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--blue)}
+button{cursor:pointer;border:0}button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:999px;font-weight:700;background:var(--teal);color:var(--on-fill);box-shadow:var(--press-teal);text-decoration:none;text-align:center;border:2px solid transparent;line-height:1.2}.btn:hover{filter:brightness(.96)}.btn:active{transform:translateY(2px);box-shadow:none}.btn.secondary{background:var(--bg);border-color:var(--line);box-shadow:none;color:var(--ink)}.btn.small{min-height:40px;padding:8px 14px;font-size:15px}.btn.red{background:var(--red);box-shadow:var(--press-red)}
+.top{border-bottom:2px solid var(--line);background:var(--bg)}.bar{max-width:1280px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,3vw)}.brand{display:flex;gap:10px;align-items:center;white-space:nowrap}.brand img{width:36px;height:36px}.brand>span:first-of-type{font-family:var(--font-display);font-size:26px}.unit{font-size:14px;font-weight:700;background:var(--red);color:var(--on-fill);border-radius:999px;padding:5px 12px}.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.save{font-size:14px;color:var(--teal-ink);font-weight:600}.wrap{max-width:1240px;margin:0 auto;padding:32px max(18px,3vw) 56px}.hero{display:grid;grid-template-columns:1.12fr .88fr;align-items:center;background:var(--teal-tint);padding:32px 36px;border-radius:32px;gap:24px}.hero img{width:100%;max-height:330px;object-fit:contain}.hero .lead{font-size:20px;max-width:590px}.hero.compact{padding:24px 30px;grid-template-columns:1fr 280px}.hero.compact img{height:182px}.eyebrow{font-size:14px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;margin:0 0 9px}.muted{color:var(--soft)}.pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border-radius:999px;padding:5px 11px;background:var(--surf);font-size:14px;font-weight:700}.pill.teal{background:var(--teal);color:var(--on-fill)}.pill.red{background:var(--red);color:var(--on-fill)}.pill.done{background:var(--teal-tint);color:var(--teal-ink)}.section{margin-top:32px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.path{border:2px solid var(--line);border-radius:28px;text-align:left;background:var(--bg);padding:18px;box-shadow:var(--lift);display:flex;flex-direction:column;min-height:220px;gap:10px;position:relative}.path:hover{border-color:var(--ink);transform:translateY(-2px)}.path.active{border:3px solid var(--ink);box-shadow:var(--picked)}.path svg{height:90px;width:100%;background:var(--teal-tint);border-radius:18px}.path p{font-size:16px;margin:0;color:var(--soft)}.path .path-state{margin-top:auto;color:var(--teal-ink);font-weight:700;font-size:14px}.step-label{display:flex;gap:8px;align-items:center}.number{display:inline-grid;place-items:center;background:var(--red);color:var(--on-fill);border-radius:50%;width:29px;height:29px;font-family:var(--font-display);font-size:18px;flex-shrink:0}
+.panel{background:var(--bg);border:2px solid var(--line);border-radius:28px;padding:26px}.panel.tint{background:var(--teal-tint);border-color:transparent}.panel p{max-width:78ch}.entry{display:grid;grid-template-columns:1.05fr .95fr;gap:26px;margin-top:22px}.entry .panel{padding:30px}.entry .panel:first-child{box-shadow:5px 5px 0 var(--teal)}.field{display:block;margin:18px 0 0;font-weight:650}.field input,.field select,.field textarea{width:100%;display:block;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:var(--bg);margin-top:6px;font-weight:400}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.stack{display:flex;flex-direction:column;gap:12px}.note{border-radius:20px;background:var(--hint-bg);padding:14px 17px;margin-top:18px}.note p{margin:0}.subtle{font-size:15px;color:var(--soft)}.teacher-card{background:var(--surf);border:0}.teacher-card .row{margin-top:20px}.entry .btn{margin-top:20px}.route{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:21px 0 24px}.stage{border:2px solid var(--line);border-radius:999px;background:var(--bg);padding:10px 12px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;font-weight:700;min-height:47px}.stage.active{background:var(--red);color:var(--on-fill);border-color:var(--ink)}.stage.done{background:var(--teal-tint);border-color:var(--teal);color:var(--teal-ink)}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}.panel h2+ p{margin-top:10px}.action-panel{display:flex;flex-direction:column;gap:14px;position:sticky;top:18px;background:var(--teal-tint);border-color:transparent}.action-panel .btn{width:100%}.action-panel h3{font-size:25px}.direction{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:20px}.direction article{position:relative;border:2px solid var(--line);border-radius:20px;padding:14px;background:var(--bg);font-weight:600}.direction svg{width:100%;height:100px;background:var(--teal-tint);border-radius:13px}.direction .number{position:absolute;top:-7px;left:-4px}.direction article p{line-height:1.3}.resource{display:block;border:2px solid var(--line);border-radius:20px;padding:17px;background:var(--bg);margin-top:11px}.resource h3{font-family:var(--font-body);font-weight:700;font-size:18px}.resource p{font-size:16px}.resource .btn{margin-top:12px}.checkrow{display:flex;align-items:flex-start;gap:11px;background:var(--bg);border:2px solid var(--line);border-radius:13px;padding:12px;font-size:16px;font-weight:550;cursor:pointer}.checkrow input{accent-color:var(--teal-ink);width:20px;height:20px;flex-shrink:0;margin:3px 0 0}.checkrow:has(input:checked){border-color:var(--teal);background:var(--bg)}.meter{height:11px;background:var(--surf2);border-radius:999px;overflow:hidden}.meter span{height:100%;display:block;background:var(--teal);border-radius:999px;transition:width .2s}.action-panel .meter{background:var(--bg)}.block{margin-top:24px;padding-top:23px;border-top:2px solid var(--line)}.link-box{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.telebox{background:#16171c;color:white;border-radius:20px;min-height:180px;height:225px;overflow:auto;padding:28px;font-size:28px;line-height:1.65;white-space:pre-wrap;margin:12px 0;scroll-behavior:auto;border:4px solid var(--teal)}.telebox:empty:before{content:'Paste your spoken script above to practice.';color:#aaa;font-size:22px}.timeline-demo{background:#16171c;color:#fff;border-radius:20px;padding:16px;margin-top:16px}.preview-screen{width:min(100%,460px);aspect-ratio:16/9;margin:auto;background:#2647d9;border-radius:14px;display:grid;place-items:center;position:relative;overflow:hidden}.preview-screen svg{height:100%;width:100%;display:block}.preview-screen .onair{position:absolute;top:10px;right:10px;background:var(--red);color:var(--on-fill);padding:4px 9px;border-radius:999px;font-size:14px;font-weight:700}.preview-caption{text-align:center;margin:9px auto 14px;font-weight:600;font-size:15px;min-height:24px}.timeline{position:relative;display:grid;gap:7px;padding:7px 0}.track{display:grid;grid-template-columns:63px 1fr;align-items:center;gap:7px;font-size:13px;font-weight:700}.lane{background:#353740;height:40px;display:flex;border-radius:8px;overflow:hidden;position:relative;align-items:stretch}.clip{border-radius:7px;padding:5px 8px;display:grid;place-items:center;color:#16171c;font-size:14px;text-align:center;overflow:hidden;line-height:1.15}.clip.ar{background:var(--teal);width:100%}.clip.br{background:var(--yellow);width:34%;margin-left:34%}.clip.audio{background:var(--blue);color:#fff;width:100%}.playhead{position:absolute;top:0;bottom:0;width:3px;background:var(--red);pointer-events:none;left:calc(70px + (100% - 70px)*var(--pos));z-index:2}.playhead:before{content:'';position:absolute;width:11px;height:8px;background:var(--red);left:-4px;top:0}.scrub{width:100%;accent-color:var(--teal);margin:10px 0}.quiz{border:2px solid var(--line);border-radius:20px;padding:16px;margin-top:16px}.answers{display:grid;gap:8px;margin-top:12px}.answer{background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:left;font-weight:600}.answer.correct{background:var(--teal-tint);border-color:var(--teal-ink)}.answer.wrong{background:var(--hint-bg);border-color:var(--red);text-decoration:line-through}.feedback{margin-top:9px;font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}.tabs .active{background:var(--ink);color:var(--bg);border-color:var(--ink)}.teacher-top{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px;flex-wrap:wrap}.class-box{display:flex;flex-direction:column;gap:7px}.class-box select,.filters select{border:2px solid var(--line);border-radius:999px;padding:10px 14px;background:var(--bg);font-weight:600}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}.stat{padding:18px;background:var(--teal-tint);border-radius:22px}.stat strong{font-family:var(--font-display);display:block;font-size:40px;line-height:1.1}.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0}.filters input{padding:10px 15px;border-radius:999px;border:2px solid var(--line);background:var(--bg);min-width:150px;flex:1}.student-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.student-card{border:2px solid var(--line);border-radius:24px;padding:19px;display:flex;flex-direction:column;gap:10px}.student-card h3{font-family:var(--font-body);font-weight:700;font-size:20px}.student-card .avatar{display:grid;place-items:center;width:45px;height:45px;background:var(--teal-tint);border-radius:50%;font-weight:700}.student-card .row{flex-wrap:nowrap}.student-card .dots{display:flex;gap:5px}.student-card .dots span{width:22%;height:8px;background:var(--surf2);border-radius:999px}.student-card .dots span.on{background:var(--teal)}.student-card .dots span.now{background:var(--red)}.slide-shell{border:2px solid var(--line);border-radius:30px;padding:16px;background:var(--surf);display:flex;flex-direction:column;gap:15px}.slide{background:var(--teal-tint);border-radius:24px;min-height:440px;aspect-ratio:16/9;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:20px;padding:clamp(24px,4vw,58px)}.slide h1{font-size:clamp(38px,5.3vw,68px)}.slide p,.slide li{font-size:clamp(19px,2.1vw,28px)}.slide li{margin:8px 0}.slide ul{padding-left:26px}.slide img{width:100%;max-height:380px}.slide-visual{display:grid;gap:12px}.slide-visual .slide-piece{display:flex;align-items:center;gap:14px;background:var(--bg);border-radius:20px;padding:12px 16px;border:2px solid var(--line);font-size:20px;font-weight:700}.slide-piece svg{height:58px;width:82px}.slide-foot{display:flex;align-items:center;gap:10px;justify-content:space-between}.slide-shell:fullscreen,.slide-shell.fake-full{background:#16171c;padding:22px;justify-content:center}.slide-shell:fullscreen .slide,.slide-shell.fake-full .slide{aspect-ratio:auto;flex:1;max-height:calc(100vh - 95px);min-height:0}.slide-shell:fullscreen .slide-foot,.slide-shell.fake-full .slide-foot{color:#fff}.slide-shell.fake-full{position:fixed;inset:0;z-index:100}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.empty{background:var(--surf);border-radius:22px;padding:30px;text-align:center}.dialog{position:fixed;inset:0;background:#16171c88;display:grid;place-items:center;padding:16px;z-index:99}.dialog>.panel{max-width:510px;width:100%;box-shadow:var(--picked)}.dialog .row{margin-top:18px}#toast{position:fixed;bottom:20px;right:20px;background:#16171c;color:white;border-radius:999px;padding:12px 20px;z-index:120;display:none;max-width:min(90vw,420px)}#toast.visible{display:block}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.workspace{grid-template-columns:1fr}.action-panel{position:static}.student-grid{grid-template-columns:repeat(2,1fr)}.hero{padding:24px}.hero.compact{grid-template-columns:1fr 180px}.hero.compact img{height:140px}.slide{min-height:330px}.slide-visual .slide-piece{font-size:17px;padding:9px}.slide-piece svg{width:58px}.brand .unit{display:none}}
+@media(max-width:620px){.wrap{padding-top:18px}.bar{align-items:flex-start}.top-actions .save{display:none}.top-actions{gap:5px}.top-actions .btn{font-size:13px;padding:8px 10px;min-height:38px}.hero,.hero.compact{grid-template-columns:1fr;padding:23px;gap:12px}.hero img{height:180px}.hero.compact img{display:none}.hero .lead{font-size:17px}.entry,.settings-grid{grid-template-columns:1fr}.entry .panel,.panel{padding:20px}.cards{gap:10px}.path{padding:13px;min-height:200px;gap:7px}.path svg{height:67px}.path h3{font-size:20px}.path p{font-size:15px}.route{grid-template-columns:repeat(2,1fr)}.route .stage{font-size:14px}.direction{grid-template-columns:1fr;gap:13px}.direction article{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:10px}.direction svg{height:70px}.direction p{margin:0}.stats{grid-template-columns:repeat(2,1fr)}.student-grid{grid-template-columns:1fr}.slide{grid-template-columns:1fr;aspect-ratio:auto;padding:25px;min-height:0;gap:16px}.slide h1{font-size:34px}.slide p,.slide li{font-size:19px}.slide img{max-height:175px}.slide-visual .slide-piece{padding:8px}.slide-piece svg{height:38px}.slide-shell:fullscreen .slide,.slide-shell.fake-full .slide{overflow:auto;display:block}.slide-foot{flex-wrap:wrap}.slide-foot .row{gap:5px}.section{margin-top:25px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Guided workshop: one part at a time */
+@keyframes guidePulse{0%,100%{box-shadow:0 4px 0 var(--teal-press),0 0 0 0 rgba(89,185,157,.6)}50%{box-shadow:0 4px 0 var(--teal-press),0 0 0 9px rgba(89,185,157,.14)}}
+@keyframes outlinePulse{0%,100%{outline:2px solid rgba(89,185,157,.98);outline-offset:1px}50%{outline:2px solid rgba(89,185,157,.35);outline-offset:5px}}
+.guide:not(:disabled){animation:guidePulse 2.3s ease-in-out infinite}.cue-outline{animation:outlinePulse 2.4s ease-in-out infinite;outline:2px solid var(--teal);outline-offset:2px}
+.btn.selected{background:var(--ink);color:var(--bg);border-color:var(--ink);box-shadow:none}
+.lesson-shell{max-width:980px;margin:0 auto}.lesson-progress{margin-bottom:14px}.lesson-progress-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px;flex-wrap:wrap}.lesson-progress-track{display:flex;gap:6px}.lesson-progress-track button{flex:1;height:10px;padding:0;background:var(--surf2);border-radius:999px;box-shadow:none;border:0;opacity:1}.lesson-progress-track button.past{background:var(--teal)}.lesson-progress-track button.current{background:var(--red)}.lesson-progress-track button:disabled{cursor:default}.lesson-panel{padding:clamp(20px,3.3vw,36px)}.lesson-title{max-width:780px;margin-bottom:22px}.lesson-title p{font-size:18px;line-height:1.5;max-width:75ch}.lesson-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:29px;padding-top:20px;border-top:2px solid var(--line);flex-wrap:wrap}.lesson-footer>.btn{min-width:220px}.resource-grid,.setup-grid,.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.resource-grid .resource,.setup-grid .resource{margin:0;padding:22px;background:var(--teal-tint);border-color:transparent;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.resource-grid .resource h3,.setup-grid .resource h3{font-family:var(--font-display);font-weight:400;font-size:24px}.resource-grid .resource .btn,.setup-grid .resource .btn{margin-top:12px}.resource-grid .resource p,.setup-grid .resource p{font-size:17px}.editor-options{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 20px}.project-create svg{height:100px;width:100%;border-radius:14px;background:var(--bg)}.project-field .field{width:100%;margin-top:10px}.record-guide{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;align-items:center}.tutorial-frame{width:100%;aspect-ratio:16/9;background:var(--ink);border-radius:18px;overflow:hidden}.tutorial-frame iframe{width:100%;height:100%;border:0}.compare-card{border:2px solid var(--line);border-radius:20px;padding:14px}.compare-image{aspect-ratio:16/9;border-radius:14px;overflow:hidden;max-height:235px}.compare-image svg{display:block;width:100%;height:100%}.compare-card h3{margin-top:14px;font-size:26px}.compare-card p{margin-top:6px}.lesson-panel .timeline-demo{max-width:800px;margin:0 auto}.lesson-panel .preview-screen{width:min(100%,400px)}.lesson-panel .quiz{margin-top:15px}.check-head{display:flex;align-items:center;gap:20px;justify-content:space-between;margin:12px 0 20px;flex-wrap:wrap}.check-progress{min-width:170px;flex:1}.check-progress .meter{margin:0 0 6px}.visual-checks{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.visual-check{display:flex;flex-direction:column;gap:12px;border:2px solid var(--line);border-radius:20px;background:var(--bg);padding:13px;cursor:pointer}.visual-check:has(input:checked){background:var(--teal-tint);border-color:var(--teal)}.check-art{height:135px;background:var(--teal-tint);border-radius:13px;display:flex;align-items:center;justify-content:center;padding:12px}.check-art>svg{height:120px;width:100%}.visual-check-text{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:17px;line-height:1.35}.visual-check-text input{accent-color:var(--teal-ink);width:23px;height:23px;flex-shrink:0;margin:0}.trim-visual,.layer-visual{width:100%;display:grid;gap:9px;padding:8px;border-radius:10px;background:#16171c;color:white}.trim-visual>div{display:grid;gap:3px}.trim-visual span,.layer-visual span{font-size:12px;font-weight:700;color:#fff}.trim-track{display:flex;gap:3px;height:28px;align-items:stretch}.trim-track i,.layer-visual i{border-radius:5px;flex:1;font-size:12px;font-style:normal;font-weight:700;display:flex;justify-content:center;align-items:center;padding:3px;min-width:0;color:#16171c;text-align:center;overflow:hidden;white-space:nowrap}.bad-clip{background:var(--red);flex:.55!important}.good-clip{background:var(--teal)}.b-clip{background:var(--yellow)}.audio-clip{background:var(--blue);color:#fff!important}.layer-visual{gap:5px}.layer-visual>div{display:flex;gap:4px;height:27px;align-items:stretch}.layer-visual span{width:48px;align-self:center}.layer-visual .empty-clip{background:#30343b}.view-toggle{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}.table-wrap{overflow:auto;border:2px solid var(--line);border-radius:22px;background:var(--bg)}.progress-table{border-collapse:collapse;width:100%;min-width:760px;text-align:left;line-height:1.35}.progress-table th{padding:14px 16px;background:var(--teal-tint);font-size:15px;font-weight:700}.progress-table td{padding:14px 16px;vertical-align:middle;border-top:2px solid var(--line)}.progress-table th:nth-child(1){width:20%}.progress-table th:nth-child(2){width:52%}.progress-table td>.subtle{display:block;margin-top:4px}.progress-table tr:hover td{background:var(--surf)}.progress-segments{display:flex;gap:4px;margin-bottom:5px;align-items:center}.progress-segment{background:var(--surf2);color:var(--soft);border-radius:7px;flex:1;display:grid;place-items:center;min-height:32px;font-size:12px;font-weight:700;text-align:center;padding:4px 3px;line-height:1.15}.progress-segment.on{background:var(--teal);color:var(--on-fill)}.progress-segment.now{background:var(--red);color:var(--on-fill)}.progress-key{display:flex;gap:20px;flex-wrap:wrap;padding:15px 18px;border-top:2px solid var(--line);font-size:14px;color:var(--soft)}.progress-key span{display:flex;align-items:center;gap:7px}.progress-key i{display:block;width:26px;height:10px;border-radius:5px;background:var(--surf2)}.progress-key i.key-on{background:var(--teal)}.progress-key i.key-now{background:var(--red)}.help-pill{margin-top:6px;background:var(--hint-bg)}.slide li{margin:6px 0}.slide:has(.slide-visual) li{font-size:clamp(17px,1.9vw,26px)}
+@media(max-width:650px){.resource-grid,.setup-grid,.compare-grid,.record-guide{grid-template-columns:1fr}.visual-checks{grid-template-columns:1fr}.compare-image{max-height:180px}.lesson-footer{align-items:stretch;flex-direction:column}.lesson-footer .row{width:100%;justify-content:space-between}.lesson-footer>.btn{width:100%}.lesson-panel{padding:19px}.lesson-title p{font-size:16px}.editor-options .btn{min-height:44px}.check-head .btn{width:100%}.lesson-progress-head .subtle{font-size:13px}.progress-table th,.progress-table td{padding:12px}.slide:has(.slide-visual) li{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.guide:not(:disabled),.cue-outline{animation:none!important}.guide:not(:disabled){outline:3px solid var(--teal-ink);outline-offset:3px}}
+/* Keep next-action controls in view on typical school laptops. */
+.wrap:has(.lesson-shell){padding-top:20px}
+.wrap:has(.lesson-shell)>.section-head{margin-bottom:10px}
+.wrap:has(.lesson-shell)>.section-head h1{font-size:clamp(30px,3.6vw,43px)}
+.wrap:has(.lesson-shell)>.section-head .eyebrow{margin-bottom:5px}
+.wrap:has(.lesson-shell)>.section-head p{margin-top:4px}
+.wrap:has(.lesson-shell) .route{margin:14px 0 18px}
+.lesson-panel .compare-image{max-height:190px}
+.lesson-panel .compare-image svg{object-fit:cover}
+.lesson-footer{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:15px 0;margin-bottom:-12px;border-top:2px solid var(--line)}
+.lesson-footer .guide{margin-right:5px}
+@media(max-width:650px){.wrap:has(.lesson-shell){padding-top:15px}.lesson-footer{padding:10px 0;gap:7px}.lesson-footer .row .btn{font-size:14px;min-height:40px}.lesson-footer>.btn{min-height:44px;margin-right:0}.lesson-panel .compare-image{max-height:180px}}
+
+/* Full-screen presentation: fit a 16:9 slide canvas to the available display.
+   Scale the slide as a whole, including typography, spacing, and illustrations. */
+.slide-stage{width:100%;min-width:0}
+.slide-shell:is(:fullscreen,.fake-full){
+ display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;
+ width:100%;height:100%;padding:12px 18px;border:0;border-radius:0;
+ box-sizing:border-box;overflow:hidden;justify-content:stretch;
+}
+.slide-shell:is(:fullscreen,.fake-full) .slide-stage{position:relative;height:100%;min-height:0;overflow:hidden}
+.slide-shell:is(:fullscreen,.fake-full) .slide{
+ position:absolute;left:50%;top:50%;width:1144px;height:643.5px;
+ min-height:0;max-height:none;max-width:none;aspect-ratio:16/9;
+ box-sizing:border-box;transform:translate(-50%,-50%) scale(var(--slide-fit,1));transform-origin:center;
+ display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:20px;padding:54px;
+ flex:none;overflow:hidden;
+}
+.slide-shell:is(:fullscreen,.fake-full) .slide .eyebrow{font-size:14px}
+.slide-shell:is(:fullscreen,.fake-full) .slide h1{font-size:68px}
+.slide-shell:is(:fullscreen,.fake-full) .slide p,.slide-shell:is(:fullscreen,.fake-full) .slide li{font-size:28px}
+.slide-shell:is(:fullscreen,.fake-full) .slide:has(.slide-visual) li{font-size:26px}
+.slide-shell:is(:fullscreen,.fake-full) .slide img{width:100%;max-height:380px}
+.slide-shell:is(:fullscreen,.fake-full) .slide-visual .slide-piece{padding:12px 16px;font-size:20px}
+.slide-shell:is(:fullscreen,.fake-full) .slide-piece svg{height:58px;width:82px}
+.slide-shell:is(:fullscreen,.fake-full) .slide-foot{width:100%;align-self:end}
+@media(max-width:650px){
+ .slide-shell:is(:fullscreen,.fake-full){padding:6px;gap:8px}
+ .slide-shell:is(:fullscreen,.fake-full) .slide-foot{justify-content:center}
+}
+
+.sync-label{font-size:13px!important;min-height:36px!important;cursor:default;color:var(--teal-ink)!important}.sync-label.sync-error{color:var(--red-ink)!important;cursor:pointer;border-color:var(--red)!important}
+
+
+.progress-table{min-width:930px}.progress-table th:nth-child(1){width:19%}.progress-table th:nth-child(2){width:14%}.progress-table th:nth-child(3){width:40%}.progress-table th:nth-child(4){width:16%}.progress-table th:nth-child(5){width:11%}
+.progress-table .sort-header{display:flex;align-items:center;gap:6px;width:100%;padding:0;border:0;background:none;box-shadow:none;color:var(--ink);font:inherit;white-space:nowrap;text-align:left;cursor:pointer}.sort-header span{color:var(--soft);font-size:17px}.sort-header.sorted span{color:var(--teal-ink)}.sort-header:hover,.sort-header:focus-visible{text-decoration:underline}
+.period-chip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;white-space:nowrap;border:1px solid transparent;cursor:pointer;line-height:1.2;box-shadow:none;text-align:left}.period-chip small{font-size:10px;font-weight:600}.period-chip.period-tue{background:var(--teal-tint);color:var(--teal-ink)}.period-chip.period-mon{background:#FDE7E2;color:#8F3528}.period-chip:hover,.period-chip:focus-visible{border-color:currentColor}.dashboard-count{margin:-10px 0 12px}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="bar"><div class="brand"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iMTYwIiB2aWV3Qm94PSIwIDAgNDAgNDAiPjxjaXJjbGUgY3g9IjEzIiBjeT0iMTQiIHI9IjEwIiBmaWxsPSIjZjI0NTJlIj48L2NpcmNsZT48cmVjdCB4PSIyMCIgeT0iNCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjE2IiByeD0iNCIgZmlsbD0iIzI2NDdkOSIgdHJhbnNmb3JtPSJyb3RhdGUoMTIgMjggMTIpIj48L3JlY3Q+PHBhdGggZD0iTTYgMzYgMTYgMjBsMTAgMTZ6IiBmaWxsPSIjZmZjMjFhIj48L3BhdGg+PGNpcmNsZSBjeD0iMzEiIGN5PSIzMCIgcj0iNyIgZmlsbD0iIzU5Yjk5ZCI+PC9jaXJjbGU+PC9zdmc+" alt=""><span>ACE</span><span class="unit">Journalism · Vodcast</span></div><div id="topActions" class="top-actions"></div></div></header>
+<main id="app" class="wrap"></main>
+<div id="toast" role="status"></div>
+<script>
+const T='#59b99d',R='#f2452e',Y='#ffc21a',B='#2647d9',K='#15231e',W='#ffffff',G='#cfe7de';
+const sv=b=>`<svg viewBox="0 0 160 100" aria-hidden="true">${b}</svg>`;
+const blk=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c}"/>`;
+const lane2=`<rect x="10" y="40" width="140" height="52" rx="10" fill="${K}"/>`;
+const PIC={
+ script:sv(`<rect x="44" y="8" width="72" height="88" rx="8" fill="${W}" stroke="${K}" stroke-width="3"/>${[24,36,48,60,72].map((y,i)=>`<rect x="54" y="${y}" width="${i%2?40:52}" height="5" rx="2.5" fill="${i==0?R:G}"/>`).join('')}<g transform="rotate(35 128 60)"><rect x="122" y="20" width="12" height="62" rx="3" fill="${Y}"/><path d="M122 82h12l-6 12z" fill="${K}"/></g>`),
+ mark:sv(`<rect x="34" y="8" width="92" height="84" rx="8" fill="${W}" stroke="${K}" stroke-width="3"/>${[22,36,64,78].map(y=>`<rect x="46" y="${y}" width="56" height="5" rx="2.5" fill="${G}"/>`).join('')}<rect x="44" y="46" width="72" height="12" rx="4" fill="${Y}"/><text x="80" y="56" font-family="Outfit" font-size="10" font-weight="700" text-anchor="middle" fill="${K}">[B-roll: hallway]</text>`),
+ timer:sv(`<circle cx="80" cy="56" r="38" fill="${W}" stroke="${K}" stroke-width="4"/><rect x="72" y="6" width="16" height="10" rx="3" fill="${K}"/><path d="M80 56 L80 28 A28 28 0 0 1 104 66Z" fill="${T}"/><circle cx="80" cy="56" r="4" fill="${K}"/>`),
+ phone:sv(`<rect x="20" y="20" width="120" height="64" rx="12" fill="${K}"/><rect x="30" y="28" width="100" height="48" rx="6" fill="${B}"/><circle cx="80" cy="48" r="11" fill="${Y}"/><path d="M62 76 Q80 54 98 76Z" fill="${T}"/><circle cx="134" cy="52" r="3" fill="${W}"/>`),
+ light:sv(`<circle cx="36" cy="36" r="20" fill="${Y}"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="34" y="4" width="4" height="9" rx="2" fill="${Y}" transform="rotate(${i*45} 36 36)"/>`).join('')}<path d="M60 40 L96 30 L96 70 L60 60Z" fill="${Y}" opacity=".45"/><circle cx="118" cy="44" r="16" fill="${T}"/><path d="M92 96 Q118 52 144 96Z" fill="${B}"/>`),
+ mic:sv(`<rect x="62" y="6" width="36" height="54" rx="18" fill="${K}"/><rect x="70" y="14" width="20" height="36" rx="10" fill="${Y}"/><path d="M52 44 Q52 74 80 74 Q108 74 108 44" stroke="${K}" stroke-width="5" fill="none"/><rect x="77" y="74" width="6" height="14" fill="${K}"/><rect x="62" y="86" width="36" height="6" rx="3" fill="${K}"/><path d="M28 30 q-8 20 0 40 M40 38 q-4 12 0 24 M132 30 q8 20 0 40 M120 38 q4 12 0 24" stroke="${T}" stroke-width="4" fill="none" stroke-linecap="round"/>`),
+ clap:sv(`<rect x="28" y="40" width="104" height="52" rx="6" fill="${K}"/><g transform="rotate(-14 28 40)"><rect x="28" y="22" width="104" height="18" rx="4" fill="${W}" stroke="${K}" stroke-width="3"/>${[0,1,2,3].map(i=>`<path d="M${40+i*24} 23 l12 0 -10 16 -12 0z" fill="${K}"/>`).join('')}</g><text x="80" y="74" font-family="Outfit" font-size="14" font-weight="700" fill="${W}" text-anchor="middle">TAKE 2</text>`),
+ new:sv(`<rect x="22" y="14" width="116" height="72" rx="10" fill="${W}" stroke="${K}" stroke-width="3"/><circle cx="80" cy="50" r="22" fill="${T}"/><rect x="77" y="38" width="6" height="24" rx="3" fill="${K}"/><rect x="68" y="47" width="24" height="6" rx="3" fill="${K}"/>`),
+ wide:sv(`<rect x="14" y="18" width="104" height="60" rx="6" fill="${B}"/><rect x="126" y="18" width="22" height="40" rx="5" fill="${G}"/><text x="66" y="56" font-family="Outfit" font-size="22" font-weight="700" fill="${W}" text-anchor="middle">16:9</text><path d="M14 84 h104" stroke="${K}" stroke-width="3" stroke-linecap="round"/><path d="M131 32 l12 12 m0-12 l-12 12" stroke="${R}" stroke-width="4" stroke-linecap="round"/>`),
+ rename:sv(`<rect x="10" y="30" width="140" height="40" rx="10" fill="${W}" stroke="${K}" stroke-width="3"/><text x="80" y="56" font-family="Outfit" font-size="15" font-weight="700" fill="${K}" text-anchor="middle">Lastname_Vodcast</text><rect x="20" y="62" width="120" height="3" fill="${R}"/>`),
+ import:sv(`<path d="M80 6 v38" stroke="${R}" stroke-width="8" stroke-linecap="round"/><path d="M62 30 l18 20 18-20" stroke="${R}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="56" width="112" height="38" rx="10" fill="${K}"/>${blk(34,64,28,22,T)}${blk(66,64,28,22,T)}${blk(98,64,28,22,Y)}`),
+ folder:sv(`<path d="M20 26 h40 l10 10 h70 v52 a6 6 0 0 1 -6 6 h-108 a6 6 0 0 1 -6-6z" fill="${Y}"/><rect x="20" y="42" width="120" height="52" rx="6" fill="#ffd45e"/><text x="80" y="74" font-family="Outfit" font-size="14" font-weight="700" fill="${K}" text-anchor="middle">Downloads</text>`),
+ clips:sv(`<rect x="14" y="10" width="132" height="82" rx="10" fill="${K}"/>${[0,1,2].map(r=>[0,1,2].map(c=>blk(24+c*40,18+r*24,34,18,(r*3+c)%4==3?Y:T)).join('')).join('')}`),
+ drag:sv(`${lane2}${blk(20,52,50,28,T)}${blk(62,4,50,28,T)}<path d="M88 36 q4 14 4 14" stroke="${R}" stroke-width="5" stroke-linecap="round" fill="none" stroke-dasharray="2 8"/><path d="M84 46 l8 8 6-10" stroke="${R}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M108 18 l18 10 -8 3 5 10 -5 2 -5-10 -6 5z" fill="${W}" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/>`),
+ order:sv(`${lane2}${[0,1,2].map(i=>blk(18+i*43,52,40,28,T)+`<text x="${38+i*43}" y="71" font-family="Outfit" font-size="15" font-weight="700" fill="${K}" text-anchor="middle">${i+1}</text>`).join('')}<path d="M20 22 h120" stroke="${Y}" stroke-width="6" stroke-linecap="round"/>`),
+ trim:sv(`${lane2}<rect x="20" y="52" width="120" height="28" rx="6" fill="${G}"/>${blk(48,52,92,28,T)}<rect x="44" y="46" width="9" height="40" rx="4" fill="${Y}" stroke="${K}" stroke-width="2"/><path d="M24 40 h24 m-7 -7 l7 7 -7 7" stroke="${R}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text x="20" y="24" font-family="Outfit" font-size="12" font-weight="700" fill="${R}">dead air</text>`),
+ split:sv(`${lane2}${blk(20,52,120,28,T)}<rect x="78" y="44" width="4" height="44" fill="${R}"/><path d="M70 38 h20 l-10 10z" fill="${R}"/><g transform="translate(96 8) rotate(20)"><circle cx="6" cy="22" r="7" fill="none" stroke="${K}" stroke-width="4"/><circle cx="22" cy="22" r="7" fill="none" stroke="${K}" stroke-width="4"/><path d="M10 16 L26 -4 M18 16 L2 -4" stroke="${K}" stroke-width="4" stroke-linecap="round"/></g>`),
+ split2:sv(`${lane2}${blk(20,52,44,28,T)}${blk(67,52,30,28,R)}${blk(100,52,40,28,T)}<text x="82" y="71" font-family="Outfit" font-size="12" font-weight="700" fill="${W}" text-anchor="middle">oops</text><path d="M58 24 h48" stroke="${Y}" stroke-width="6" stroke-linecap="round"/><text x="82" y="16" font-family="Outfit" font-size="12" font-weight="700" fill="${K}" text-anchor="middle">2 splits</text>`),
+ del:sv(`${lane2}${blk(20,52,56,28,T)}${blk(80,52,60,28,T)}<path d="M78 48 v36" stroke="${Y}" stroke-width="3" stroke-dasharray="4 4"/><g transform="rotate(-12 80 20)">${blk(64,6,32,24,R)}</g><path d="M72 12 l16 14 m0-14 l-16 14" stroke="${W}" stroke-width="4" stroke-linecap="round"/>`),
+ broll:sv(`<rect x="10" y="14" width="140" height="78" rx="10" fill="${K}"/>${blk(50,22,54,24,Y)}<text x="77" y="39" font-family="Outfit" font-size="11" font-weight="700" fill="${K}" text-anchor="middle">B-roll</text>${blk(18,54,124,28,T)}<text x="80" y="73" font-family="Outfit" font-size="12" font-weight="700" fill="${K}" text-anchor="middle">A-roll (you talking)</text>`),
+ mute:sv(`<path d="M34 38 h18 l22 -18 v60 l-22 -18 h-18z" fill="${Y}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M92 36 l28 28 m0 -28 l-28 28" stroke="${R}" stroke-width="7" stroke-linecap="round"/>`),
+ music:sv(`<rect x="10" y="14" width="140" height="78" rx="10" fill="${K}"/>${blk(18,22,124,26,T)}${blk(18,56,124,28,B)}<path d="M26 70 ${Array.from({length:22},(_,i)=>`m5 ${i%2?-5:5} v${i%2?10:-10}`).join(' ')}" stroke="${W}" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".75"/><text x="80" y="39" font-family="Outfit" font-size="12" font-weight="700" fill="${K}" text-anchor="middle">your voice</text>`),
+ watch:sv(`<rect x="18" y="10" width="124" height="74" rx="10" fill="${B}"/><circle cx="80" cy="47" r="22" fill="${W}"/><path d="M73 35 l18 12 -18 12z" fill="${R}"/><rect x="18" y="88" width="124" height="6" rx="3" fill="${G}"/><rect x="18" y="88" width="50" height="6" rx="3" fill="${R}"/>`),
+ ear:sv(`<path d="M60 80 q-14 0 -14-14 q0-10 8-16 q-12-6-10-24 q4-20 28-20 q26 0 26 26 q0 14 -14 22 q-6 4 -6 12 q0 14 -18 14z" fill="${Y}" stroke="${K}" stroke-width="3"/><path d="M106 30 q10 16 0 32 M118 22 q16 24 0 48" stroke="${T}" stroke-width="5" fill="none" stroke-linecap="round"/>`),
+ check:sv(`<circle cx="80" cy="50" r="40" fill="${T}"/><path d="M60 50 l14 14 28-28" stroke="${K}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`),
+ exp:sv(`<rect x="14" y="14" width="96" height="62" rx="8" fill="${K}"/><rect x="22" y="22" width="80" height="46" rx="4" fill="${T}"/><path d="M84 46 h56" stroke="${R}" stroke-width="8" stroke-linecap="round"/><path d="M124 30 l16 16 -16 16" stroke="${R}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="42" y="80" width="40" height="8" rx="3" fill="${K}"/>`),
+ mp4:sv(`<path d="M50 6 h44 l22 22 v66 h-66z" fill="${W}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M94 6 v22 h22" fill="${G}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><rect x="40" y="50" width="62" height="26" rx="6" fill="${R}"/><text x="71" y="68" font-family="Outfit" font-size="15" font-weight="700" fill="${W}" text-anchor="middle">MP4</text><text x="83" y="90" font-family="Outfit" font-size="11" font-weight="700" fill="${K}" text-anchor="middle">1080p</text>`),
+ canvas:sv(`<rect x="14" y="10" width="132" height="82" rx="10" fill="${W}" stroke="${K}" stroke-width="3"/><rect x="14" y="10" width="132" height="18" rx="9" fill="${R}"/><rect x="26" y="40" width="70" height="7" rx="3" fill="${K}"/><rect x="26" y="54" width="54" height="5" rx="2.5" fill="${G}"/><rect x="86" y="66" width="50" height="18" rx="9" fill="${T}"/><text x="111" y="79" font-family="Outfit" font-size="9" font-weight="700" fill="${K}" text-anchor="middle">Start</text>`),
+ upload:sv(`<rect x="26" y="40" width="108" height="50" rx="10" fill="${T}"/><path d="M80 74 v-58" stroke="${R}" stroke-width="8" stroke-linecap="round"/><path d="M62 32 l18-18 18 18" stroke="${R}" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="80" y="86" font-family="Outfit" font-size="11" font-weight="700" fill="${K}" text-anchor="middle">File Upload</text>`),
+ done:sv(`<rect x="20" y="20" width="120" height="60" rx="30" fill="${T}"/><text x="80" y="57" font-family="Outfit" font-size="17" font-weight="700" fill="${K}" text-anchor="middle">Submitted</text><circle cx="132" cy="24" r="16" fill="${Y}"/><path d="M125 24 l5 5 9-9" stroke="${K}" stroke-width="4" fill="none" stroke-linecap="round"/>`)
+};
+
+/* ---------- editors ---------- */
+
+</script>
+<script>
+// GitHub hosting: paste the Apps Script web app URL (ends in /exec) between the quotes.
+window.VW_API=window.VW_API||'';
+</script>
+<script>
+(() => {
+'use strict';
+const STORE='ace-vodcast-fallback-v1',SESSION='ace-vodcast-school-session-v1';
+const GAS=typeof google!=='undefined'&&!!google.script?.run;
+// GitHub Pages (or any host): talk to the Apps Script web app by URL. Set window.VW_API, or add ?api=<exec URL>.
+const API=GAS?'':(()=>{try{const q=new URLSearchParams(location.search);if(q.get('local')==='1')localStorage.setItem('vw-local','1');if(q.get('local')==='0')localStorage.removeItem('vw-local');const u=q.get('api')||window.VW_API||'';return /^https:\/\/script\.google(usercontent)?\.com\//.test(u)?u:''}catch(e){return /^https:\/\/script\.google\.com\//.test(window.VW_API||'')?window.VW_API:''}})();
+const LOCAL_ONLY=!GAS&&!!API&&(()=>{try{return localStorage.getItem('vw-local')==='1'}catch(e){return false}})();
+const ONLINE=GAS||(!!API&&!LOCAL_ONLY);
+const requiredClasses=()=>[
+ ...Array.from({length:7},(_,i)=>({id:'p'+(i+1),name:'Period '+(i+1),schedule:'Tue / Fri'})),
+ ...Array.from({length:4},(_,i)=>({id:'mt'+(i+4),name:'Period '+(i+4),schedule:'Mon / Thu'}))
+];
+const requiredResources={script:'https://learn2.k12.com/courses/101939/assignments/6684081?module_item_id=35388382',original:'https://learn2.k12.com/courses/101939/assignments/6051056?module_item_id=33865677',record:'https://youtu.be/EZ9dLfI4SXc',template:'',submit:'https://learn2.k12.com/courses/101939/assignments/6051057'};
+const defaults=()=>({classes:requiredClasses(),active:'p1',students:[],session:null,resource:{...requiredResources},demo:false,dashboardView:'table',version:2});
+let db=defaults(), stored={};
+if(!ONLINE){try{db={...defaults(),...JSON.parse(localStorage.getItem(STORE)||'{}')}}catch(e){}}
+else {try{stored=JSON.parse(localStorage.getItem(SESSION)||'{}')}catch(e){}}
+const $=s=>document.querySelector(s), app=$('#app'), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let person=ONLINE?null:db.students.find(s=>s.id===db.session)||null, screen=person?'student':'home', teacherTab='slides', slideIndex=0, filter='all', search='', interval=null, teleTimer=null, telePlaying=false, timelineTimer=null, t=0, timelinePlaying=false, brollOn=true, qc={}, returnTo='student';
+let periodFilter=null, sortKey='status', sortDirection='asc';
+let studentCode=ONLINE?String(stored.code||''):'', teacherToken='', pending=null, saveInFlight=null, saveTimer=null, failures=0, syncState='Saved', refreshBusy=false, lastRefresh=0;
+function api(name,...args){return new Promise((resolve,reject)=>{
+ if(!ONLINE){reject(new Error('School tracker is not available in this local copy.'));return}
+ if(!GAS){
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:name,args})})
+   .then(r=>r.json()).then(j=>{if(j&&j.error)reject(new Error(j.error));else resolve(j?j.result:null)})
+   .catch(()=>reject(new Error('Could not reach the class tracker. Check your internet connection and try again.')));
+  return;
+ }
+ google.script.run.withSuccessHandler(resolve).withFailureHandler(err=>reject(new Error(err?.message||String(err))))[name](...args)
+})}
+function persistLocal(){
+ try {
+  if(ONLINE){
+   if(studentCode)localStorage.setItem(SESSION,JSON.stringify({code:studentCode,scriptText:person?.scriptText??stored.scriptText??'',revision:person?.revision,dirtyState:(pending||saveInFlight)&&person?snapshot():null}));
+   else localStorage.removeItem(SESSION);
+  }else localStorage.setItem(STORE,JSON.stringify(db));
+ }catch(e){}
+}
+const save=()=>persistLocal();
+function applyConfig(cfg){db.classes=cfg.classes;db.active=cfg.active;db.resource={...requiredResources,...cfg.resource}}
+function status(message){syncState=message;const el=$('#syncStatus');if(el){el.textContent=message;el.classList.toggle('sync-error',message.includes('Not synced'));el.dataset.action=message.includes('Not synced')?'retrySave':''}}
+function snapshot(){if(!person)return null;const {current,checks,completed,help,pages,quickChecks,projectURL,editor,view}=person;return JSON.parse(JSON.stringify({current,checks,completed,help,pages,quickChecks,projectURL,editor,view}))}
+function scheduleSave(){
+ if(!ONLINE||!person||!studentCode)return;
+ pending={code:studentCode,id:person.id,state:snapshot()};persistLocal();status('Saving to class tracker…');
+ clearTimeout(saveTimer);saveTimer=setTimeout(()=>flushSave(),500);
+}
+async function flushSave(){
+ clearTimeout(saveTimer);if(saveInFlight){const ok=await saveInFlight;return ok&&pending?flushSave():ok}
+ if(!pending)return true;
+ const job=pending;pending=null;const rev=person?.revision;
+ saveInFlight=(async()=>{
+  try{
+   const result=await api('saveStudent',job.code,job.state,rev);
+   if(person?.id===job.id){
+    if(result.conflict){
+     const text=person.scriptText;person={...result.student,scriptText:text};pending=null;
+     persistLocal();status('✓ Latest saved progress');toast('This session changed on another device. The latest saved progress was loaded.');
+     if(screen==='student')render();
+    }else person.revision=result.student.revision;
+   }
+   failures=0;status(pending?'Saving to class tracker…':'✓ Saved to class tracker');return true;
+  }catch(e){
+   if(person?.id===job.id&&!pending)pending=job;
+   failures++;status('Not synced · Retry');
+   if(failures<=3){clearTimeout(saveTimer);saveTimer=setTimeout(()=>flushSave(),Math.min(15000,3000*failures))}
+   return false;
+  }
+ })();
+ const ok=await saveInFlight;saveInFlight=null;persistLocal();
+ if(ok&&pending){clearTimeout(saveTimer);saveTimer=setTimeout(()=>flushSave(),50)}
+ return ok;
+}
+async function drainSaves(){
+ for(let i=0;i<8;i++){if(!pending&&!saveInFlight)return true;const ok=await flushSave();if(!ok)return false}
+ return !pending&&!saveInFlight;
+}
+function useStudent(result,code){
+ const local=stored.code===code?stored:{};
+ studentCode=code;person={...result,scriptText:local.scriptText||''};stored={code,scriptText:person.scriptText};
+ db.session=person.id;pending=null;failures=0;status('✓ Saved to class tracker');
+ if(local.dirtyState&&local.revision===result.revision){Object.assign(person,local.dirtyState,{updated:Date.now()});scheduleSave()}else if(local.dirtyState){toast('Latest saved class-tracker progress loaded from another session.')}
+ persistLocal();go('student');
+}
+async function boot(){
+ if(!ONLINE){render();return}
+ app.innerHTML='<section class="panel" style="max-width:600px;margin:40px auto"><h2>Opening the workshop…</h2><p>Connecting to your school class tracker.</p></section>';
+ try{
+  applyConfig(await api('getWorkshopConfig'));
+  if(studentCode){try{useStudent(await api('resumeStudent',studentCode),studentCode);return}catch(e){if(!e.message.includes('Invalid resume code'))throw e;studentCode='';stored={};persistLocal();toast('Your previous session could not be reopened. Use your resume code or start again.')}}
+  render();
+ }catch(e){app.innerHTML='<section class="panel"><h2>Could not connect to the class tracker.</h2><p>'+esc(e.message)+'</p><div class="row" style="margin-top:18px">'+btn('Try again','boot')+(GAS?'':btn('Use this device only','deviceOnly','secondary'))+'</div>'+(GAS?'':'<p class="subtle">Device only saves your progress in this browser. Your teacher will not see it, so tell them where you are in class.</p>')+'</section>'}
+}
+function showResumeCode(){
+ if(!ONLINE||!studentCode)return;
+ const dialog=document.createElement('div');dialog.className='dialog';
+ dialog.innerHTML='<section class="panel" role="dialog" aria-modal="true" aria-label="Private resume code"><div class="section-head"><h2>Your private resume code</h2><button class="btn secondary small" data-close>Close</button></div><p>Save this code somewhere private if you need to switch devices or browsers. Anyone with it can edit your workshop progress. Do not post it in chat.</p><label class="field">Resume code<input id="resumeValue" readonly value="'+esc(studentCode)+'" style="font-family:monospace;font-size:14px"></label><div class="row"><button class="btn" id="copyCode">Copy code</button></div><p class="subtle">The class tracker saves your steps and checklist. Your teleprompter text stays on this device.</p></section>';
+ document.body.append(dialog);dialog.querySelector('[data-close]').onclick=()=>dialog.remove();
+ dialog.querySelector('#copyCode').onclick=async()=>{const inp=dialog.querySelector('#resumeValue');try{await navigator.clipboard.writeText(inp.value);toast('Resume code copied.')}catch(e){inp.focus();inp.select();toast('Code selected. Copy it with Ctrl/Cmd+C.')}};
+ dialog.querySelector('#resumeValue').focus();
+}
+async function teacherAccess(){
+ if(!ONLINE)return;
+ if(teacherToken){go('teacher');classPicker();return}
+ const dialog=document.createElement('div');dialog.className='dialog';
+ dialog.innerHTML='<section class="panel" role="dialog" aria-modal="true" aria-label="Teacher sign in"><div class="section-head"><h2>Teacher mode</h2><button class="btn secondary small" data-close>Close</button></div><p>Sign in with your workshop access key. Student progress is private.</p><form id="teacherLogin"><label class="field">Teacher access key<input type="password" name="key" required autocomplete="current-password"></label><p class="subtle" id="loginError" role="status"></p><button class="btn guide" type="submit">Open teacher workspace</button></form></section>';
+ document.body.append(dialog);dialog.querySelector('[data-close]').onclick=()=>dialog.remove();
+ dialog.querySelector('form').onsubmit=async e=>{e.preventDefault();const submit=e.target.querySelector('button');submit.disabled=true;dialog.querySelector('#loginError').textContent='Signing in…';try{const res=await api('teacherLogin',new FormData(e.target).get('key'));teacherToken=res.token;applyConfig(res.config);periodFilter=null;db.students=[];dialog.remove();teacherTab='slides';go('teacher');classPicker()}catch(err){dialog.querySelector('#loginError').textContent=err.message;submit.disabled=false}};
+}
+async function commitConfig(){if(!ONLINE||!teacherToken)return false;try{applyConfig(await api('saveTeacherConfig',teacherToken,{classes:db.classes,active:db.active,resource:db.resource}));return true}catch(e){toast(e.message);try{applyConfig(await api('getWorkshopConfig'))}catch(err){}return false}}
+const stages=[
+ {id:'script',short:'Script',title:'Finish your script',state:'I’m still writing',desc:'Finish the spoken words before you record.',pic:'script',checks:['My hook introduces the topic.','My background and main points explain the story with evidence.','I have a closing and I know what to say out loud.','I turned in my script in Canvas.']},
+ {id:'record',short:'Record A-roll',title:'Record your A-roll',state:'My script is ready',desc:'Record your voice and video in one take.',pic:'mic',checks:['I checked my sound, lighting and framing.','I recorded the entire spoken script in one take.','I watched the recording and can hear my voice clearly.','My recording is in my video project.']},
+ {id:'edit',short:'Edit video',title:'Edit your vodcast',state:'My A-roll is recorded',desc:'Cut mistakes and add visuals over your narration.',pic:'broll',checks:['I trimmed silence from the beginning and end.','I split out mistakes and removed them so the narration flows.','I added relevant B-roll over my A-roll.','I watched the whole video and checked the sound.']},
+ {id:'export',short:'Export & submit',title:'Export and submit',state:'My video is finished',desc:'Download the MP4 and turn it in to Canvas.',pic:'mp4',checks:['I exported an MP4 video (not a presentation or project link).','I watched the exported file and checked the sound.','I uploaded the correct video file in Canvas.','Canvas confirms that my assignment was submitted.']}
+];
+const stageIdx=id=>stages.findIndex(x=>x.id===id);
+const classLabel=c=>c?(c.schedule?c.schedule+' · '+c.name:c.name):'Class';
+const cname=id=>classLabel(db.classes.find(c=>c.id===id));
+const icon=(name)=>PIC[name]||PIC.check;
+const btn=(label,act,cls='')=>'<button class="btn '+cls+'" data-action="'+act+'">'+label+'</button>';
+const safeURL=u=>{try{const x=new URL(u);return ['https:','http:'].includes(x.protocol)?x.href:''}catch{return ''}};
+function resource(key,title,desc,fallback='',fallbackText='Open resource'){
+ const url=safeURL(db.resource[key])||safeURL(fallback);
+ return '<div class="resource"><h3>'+title+'</h3><p>'+desc+'</p>'+(url?'<a class="btn secondary small" target="_blank" rel="noopener" href="'+esc(url)+'">'+(db.resource[key]?'Open '+title.toLowerCase():fallbackText)+'</a>':'<div class="note"><p>Open the matching resource in Canvas. Your teacher can add its direct link here.</p></div>')+'</div>';
+}
+function direction(items){return '<div class="direction">'+items.map(([pic,line],i)=>'<article><span class="number">'+(i+1)+'</span>'+icon(pic)+'<p>'+line+'</p></article>').join('')+'</div>'}
+function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('visible');clearTimeout(el._timeout);el._timeout=setTimeout(()=>el.classList.remove('visible'),2500)}
+function pauseTools(){clearInterval(teleTimer);clearInterval(timelineTimer);telePlaying=false;timelinePlaying=false}
+function go(next){pauseTools();screen=next;render();window.scrollTo({top:0,behavior:'instant'})}
+function update(){if(person){person.updated=Date.now();db.session=person.id;}persistLocal();scheduleSave()}
+async function startClass(id){db.active=id;periodFilter=id;if(ONLINE){await commitConfig();db.students=[]}else save();render()}
+function top(){
+ const teacherButton=ONLINE?btn('Teacher mode','teacher','small secondary'):'';
+ const saveLabel=ONLINE?'<button class="save sync-label btn small secondary" id="syncStatus" '+(syncState.includes('Not synced')?'data-action="retrySave"':'')+'>'+esc(syncState)+'</button>':'<span class="save">Saved on this device only</span>';
+ $('#topActions').innerHTML=screen==='student'?saveLabel+btn('My progress','choose','small secondary')+(ONLINE?btn('Resume code','resumeCode','small secondary'):'')+btn('Switch student','logout','small secondary')+teacherButton:
+ screen==='teacher'?'<span class="pill teal">Teacher mode</span>'+btn('Sign out of teacher mode','studentView','small secondary'):
+ '<span class="pill">'+(ONLINE?'Student workshop':'Offline workshop · device only')+'</span>'+(LOCAL_ONLY?btn('Connect to class tracker','reconnect','small secondary'):'')+teacherButton;
+}
+function render(){top();if(screen==='home')home();else if(screen==='student')student();else teacher()}
+function classOptions(id){const option=c=>'<option value="'+esc(c.id)+'" '+(c.id===id?'selected':'')+'>'+esc(classLabel(c))+'</option>';return ['Tue / Fri','Mon / Thu','Other classes'].map(group=>{const list=db.classes.filter(c=>(c.schedule||'Other classes')===group);return list.length?'<optgroup label="'+group+'">'+list.map(option).join('')+'</optgroup>':''}).join('')}
+function home(){
+ app.innerHTML='<section class="hero"><div><div class="eyebrow">Journalism · Final production week</div><h1>Finish your<br>vodcast.</h1><p class="lead">Pick up right where you left off. Get the help you need, then work on your own video.</p></div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgNDMwIj4KIDxjaXJjbGUgY3g9IjQ1NSIgY3k9Ijk1IiByPSI4MCIgZmlsbD0iI2YyNDUyZSIvPgogPHBhdGggZD0iTTAgNDMwIEwwIDMzMCBROTAgMjcwIDE5MCAzMzAgVDM4MCAzMzAgVDU2MCAzMDAgTDU2MCA0MzBaIiBmaWxsPSIjNTliOTlkIiBvcGFjaXR5PSIuMzUiLz4KIDxjaXJjbGUgY3g9IjcwIiBjeT0iODAiIHI9IjQ0IiBmaWxsPSIjZmZjMjFhIi8+CiA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMiAyODAgMjE1KSI+CiAgPHJlY3QgeD0iNTgiIHk9IjYyIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjMxOCIgcng9IjI2IiBmaWxsPSIjMTUyMzFlIi8+CiAgPHJlY3QgeD0iNDgiIHk9IjUyIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjMxOCIgcng9IjI2IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iNzAiIHk9Ijc0IiB3aWR0aD0iMjUwIiBoZWlnaHQ9IjE0MCIgcng9IjE0IiBmaWxsPSIjMjY0N2Q5Ii8+CiAgPGNpcmNsZSBjeD0iMTk1IiBjeT0iMTM4IiByPSIzMCIgZmlsbD0iI2ZmYzIxYSIvPgogIDxwYXRoIGQ9Ik0xNDAgMjE0IFExOTUgMTUwIDI1MCAyMTRaIiBmaWxsPSIjNTliOTlkIi8+CiAgPHJlY3QgeD0iMjQ0IiB5PSI4NiIgd2lkdGg9IjY0IiBoZWlnaHQ9IjIyIiByeD0iMTEiIGZpbGw9IiNmMjQ1MmUiLz4KICA8dGV4dCB4PSIyNzYiIHk9IjEwMiIgZm9udC1mYW1pbHk9Ik91dGZpdCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTUyMzFlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5PTiBBSVI8L3RleHQ+CiAgPHJlY3QgeD0iMzM2IiB5PSI3NCIgd2lkdGg9IjE0NCIgaGVpZ2h0PSI2MiIgcng9IjEyIiBmaWxsPSIjZWFmNmYxIi8+CiAgPHJlY3QgeD0iMzQ4IiB5PSI4NiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjM4IiByeD0iNiIgZmlsbD0iIzU5Yjk5ZCIvPjxyZWN0IHg9IjQxMCIgeT0iODYiIHdpZHRoPSI1OCIgaGVpZ2h0PSIzOCIgcng9IjYiIGZpbGw9IiNmZmMyMWEiLz4KICA8cmVjdCB4PSIzMzYiIHk9IjE0NiIgd2lkdGg9IjE0NCIgaGVpZ2h0PSI2OCIgcng9IjEyIiBmaWxsPSIjZWFmNmYxIi8+CiAgPHJlY3QgeD0iMzQ4IiB5PSIxNTgiIHdpZHRoPSI1OCIgaGVpZ2h0PSI0NCIgcng9IjYiIGZpbGw9IiMyNjQ3ZDkiLz48cmVjdCB4PSI0MTYiIHk9IjE1OCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjQ0IiByeD0iNiIgZmlsbD0iIzU5Yjk5ZCIvPgogIDxyZWN0IHg9IjcwIiB5PSIyMzIiIHdpZHRoPSI0MTAiIGhlaWdodD0iMTI4IiByeD0iMTQiIGZpbGw9IiMxNTIzMWUiLz4KICA8cmVjdCB4PSI4NiIgeT0iMjQ2IiB3aWR0aD0iNzAiIGhlaWdodD0iMjYiIHJ4PSI3IiBmaWxsPSIjZmZjMjFhIi8+PHJlY3QgeD0iMjUwIiB5PSIyNDYiIHdpZHRoPSI5NiIgaGVpZ2h0PSIyNiIgcng9IjciIGZpbGw9IiNmZmMyMWEiLz4KICA8cmVjdCB4PSI4NiIgeT0iMjgwIiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0iIzU5Yjk5ZCIvPjxyZWN0IHg9IjIwMCIgeT0iMjgwIiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0iIzU5Yjk5ZCIvPjxyZWN0IHg9IjMzMiIgeT0iMjgwIiB3aWR0aD0iMTMyIiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0iIzU5Yjk5ZCIvPgogIDxyZWN0IHg9Ijg2IiB5PSIzMjIiIHdpZHRoPSIzNzgiIGhlaWdodD0iMjYiIHJ4PSI3IiBmaWxsPSIjMjY0N2Q5Ii8+CiAgPHBhdGggZD0iTTk2IDMzNSBoOCBtNCAtNiB2MTIgbTYgLTkgdjYgbTYgLTEwIHYxNCBtNiAtOCB2NCBtNiAtMTAgdjE2IG02IC0xMiB2OCBtNiAtNCB2MiBtNiAtOSB2MTQgbTYgLTYgdjAgaDQwIG00IC02IHYxMiBtNiAtOSB2NiBtNiAtMTAgdjE0IG02IC04IHY0IG02IC0xMCB2MTYgbTYgLTEyIHY4IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIiBvcGFjaXR5PSIuNyIvPgogIDxyZWN0IHg9IjIzNiIgeT0iMjM2IiB3aWR0aD0iNCIgaGVpZ2h0PSIxMjAiIGZpbGw9IiNmMjQ1MmUiLz4KICA8cGF0aCBkPSJNMjI2IDIzMCBoMjQgbC0xMiAxNHoiIGZpbGw9IiNmMjQ1MmUiLz4KIDwvZz4KIDxnIHRyYW5zZm9ybT0icm90YXRlKDEwIDQ3MCAzODApIj48cmVjdCB4PSI0NDAiIHk9IjMyMCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjkyIiByeD0iMzIiIGZpbGw9IiMxNTIzMWUiLz48cmVjdCB4PSI0NTIiIHk9IjMzMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU2IiByeD0iMjAiIGZpbGw9IiNmZmMyMWEiLz48cmVjdCB4PSI0NjgiIHk9IjQxMCIgd2lkdGg9IjgiIGhlaWdodD0iMTgiIGZpbGw9IiMxNTIzMWUiLz48L2c+Cjwvc3ZnPg==" alt="Cut-paper video editor with reporter, timeline and microphone"></section><div class="entry"><section class="panel"><h2>Let’s get to work.</h2><p>'+(ONLINE?'Enter your name and choose your class.':'Use a first name or nickname. This fallback runs on your device only.')+'</p><form id="join"><label class="field">'+(ONLINE?'Your first and last name':'Your first name or nickname')+'<input name="name" placeholder="'+(ONLINE?'First and last name':'Nickname')+'" autocomplete="off" '+(ONLINE?'required':'')+' maxlength="80"></label><label class="field">Your class<select name="classId">'+classOptions(db.active)+'</select></label><p id="joinError" class="subtle" role="status"></p><button class="btn guide" type="submit">Start workshop</button></form>'+(ONLINE?'<div class="block"><details><summary><strong>Already started on another device?</strong></summary><form id="resumeForm"><label class="field">Private resume code<input name="code" autocomplete="off" spellcheck="false" required maxlength="70" placeholder="Paste the resume code"></label><p id="resumeError" class="subtle" role="status"></p><button class="btn secondary" type="submit">Resume my progress</button></form></details></div>':'<div class="note"><strong>Offline version:</strong> The teacher dashboard will not receive your progress. Submit your actual video in Canvas and let your teacher know you used the fallback.</div>')+'</section><section class="panel teacher-card"><h2>One project. Four steps.</h2><p>You don’t need to start over. Choose the step you’re on.</p><div class="stack" style="margin-top:18px">'+stages.map((s,i)=>'<div class="row"><span class="number">'+(i+1)+'</span><strong>'+s.title+'</strong></div>').join('')+'</div></section></div>';
+ $('#join').onsubmit=async e=>{
+  e.preventDefault();const f=new FormData(e.target),name=f.get('name').trim()||(!ONLINE?'Student':''),classId=f.get('classId');if(!name)return;
+  if(ONLINE){const b=e.target.querySelector('button');b.disabled=true;$('#joinError').textContent='Joining your class…';try{const res=await api('joinStudent',name,classId);useStudent(res.student,res.code);showResumeCode()}catch(err){$('#joinError').textContent=err.message;b.disabled=false}}
+  else{person=db.students.find(s=>s.classId===classId&&s.name.toLowerCase()===name.toLowerCase());if(!person){person={id:crypto.randomUUID?.()||String(Date.now()),name,classId,current:null,checks:{},completed:[],updated:Date.now(),help:false,scriptText:'',pages:{},quickChecks:{},projectURL:'',editor:'canva'};db.students.push(person)}db.session=person.id;update();go('student')}
+ };
+ if(ONLINE)$('#resumeForm').onsubmit=async e=>{e.preventDefault();const code=String(new FormData(e.target).get('code')).trim().toLowerCase(),b=e.target.querySelector('button');b.disabled=true;$('#resumeError').textContent='Opening saved progress…';try{useStudent(await api('resumeStudent',code),code)}catch(err){$('#resumeError').textContent=err.message;b.disabled=false}};
+}
+function chooser(){
+ const count=person.completed.length;
+ app.innerHTML='<section class="hero compact"><div><div class="eyebrow">'+esc(cname(person.classId))+' · Vodcast workshop</div><h1>'+ (person.current||count?'Jump back in.':'Where are you right now?')+'</h1><p class="lead">Hi '+esc(person.name.split(' ')[0])+'. Pick the step you are actually working on. Skip what you’ve already done.</p></div><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgNDMwIj4KIDxjaXJjbGUgY3g9IjQ1NSIgY3k9Ijk1IiByPSI4MCIgZmlsbD0iI2YyNDUyZSIvPgogPHBhdGggZD0iTTAgNDMwIEwwIDMzMCBROTAgMjcwIDE5MCAzMzAgVDM4MCAzMzAgVDU2MCAzMDAgTDU2MCA0MzBaIiBmaWxsPSIjNTliOTlkIiBvcGFjaXR5PSIuMzUiLz4KIDxjaXJjbGUgY3g9IjcwIiBjeT0iODAiIHI9IjQ0IiBmaWxsPSIjZmZjMjFhIi8+CiA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMiAyODAgMjE1KSI+CiAgPHJlY3QgeD0iNTgiIHk9IjYyIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjMxOCIgcng9IjI2IiBmaWxsPSIjMTUyMzFlIi8+CiAgPHJlY3QgeD0iNDgiIHk9IjUyIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjMxOCIgcng9IjI2IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iNzAiIHk9Ijc0IiB3aWR0aD0iMjUwIiBoZWlnaHQ9IjE0MCIgcng9IjE0IiBmaWxsPSIjMjY0N2Q5Ii8+CiAgPGNpcmNsZSBjeD0iMTk1IiBjeT0iMTM4IiByPSIzMCIgZmlsbD0iI2ZmYzIxYSIvPgogIDxwYXRoIGQ9Ik0xNDAgMjE0IFExOTUgMTUwIDI1MCAyMTRaIiBmaWxsPSIjNTliOTlkIi8+CiAgPHJlY3QgeD0iMjQ0IiB5PSI4NiIgd2lkdGg9IjY0IiBoZWlnaHQ9IjIyIiByeD0iMTEiIGZpbGw9IiNmMjQ1MmUiLz4KICA8dGV4dCB4PSIyNzYiIHk9IjEwMiIgZm9udC1mYW1pbHk9Ik91dGZpdCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTUyMzFlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5PTiBBSVI8L3RleHQ+CiAgPHJlY3QgeD0iMzM2IiB5PSI3NCIgd2lkdGg9IjE0NCIgaGVpZ2h0PSI2MiIgcng9IjEyIiBmaWxsPSIjZWFmNmYxIi8+CiAgPHJlY3QgeD0iMzQ4IiB5PSI4NiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjM4IiByeD0iNiIgZmlsbD0iIzU5Yjk5ZCIvPjxyZWN0IHg9IjQxMCIgeT0iODYiIHdpZHRoPSI1OCIgaGVpZ2h0PSIzOCIgcng9IjYiIGZpbGw9IiNmZmMyMWEiLz4KICA8cmVjdCB4PSIzMzYiIHk9IjE0NiIgd2lkdGg9IjE0NCIgaGVpZ2h0PSI2OCIgcng9IjEyIiBmaWxsPSIjZWFmNmYxIi8+CiAgPHJlY3QgeD0iMzQ4IiB5PSIxNTgiIHdpZHRoPSI1OCIgaGVpZ2h0PSI0NCIgcng9IjYiIGZpbGw9IiMyNjQ3ZDkiLz48cmVjdCB4PSI0MTYiIHk9IjE1OCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjQ0IiByeD0iNiIgZmlsbD0iIzU5Yjk5ZCIvPgogIDxyZWN0IHg9IjcwIiB5PSIyMzIiIHdpZHRoPSI0MTAiIGhlaWdodD0iMTI4IiByeD0iMTQiIGZpbGw9IiMxNTIzMWUiLz4KICA8cmVjdCB4PSI4NiIgeT0iMjQ2IiB3aWR0aD0iNzAiIGhlaWdodD0iMjYiIHJ4PSI3IiBmaWxsPSIjZmZjMjFhIi8+PHJlY3QgeD0iMjUwIiB5PSIyNDYiIHdpZHRoPSI5NiIgaGVpZ2h0PSIyNiIgcng9IjciIGZpbGw9IiNmZmMyMWEiLz4KICA8cmVjdCB4PSI4NiIgeT0iMjgwIiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0iIzU5Yjk5ZCIvPjxyZWN0IHg9IjIwMCIgeT0iMjgwIiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0iIzU5Yjk5ZCIvPjxyZWN0IHg9IjMzMiIgeT0iMjgwIiB3aWR0aD0iMTMyIiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0iIzU5Yjk5ZCIvPgogIDxyZWN0IHg9Ijg2IiB5PSIzMjIiIHdpZHRoPSIzNzgiIGhlaWdodD0iMjYiIHJ4PSI3IiBmaWxsPSIjMjY0N2Q5Ii8+CiAgPHBhdGggZD0iTTk2IDMzNSBoOCBtNCAtNiB2MTIgbTYgLTkgdjYgbTYgLTEwIHYxNCBtNiAtOCB2NCBtNiAtMTAgdjE2IG02IC0xMiB2OCBtNiAtNCB2MiBtNiAtOSB2MTQgbTYgLTYgdjAgaDQwIG00IC02IHYxMiBtNiAtOSB2NiBtNiAtMTAgdjE0IG02IC04IHY0IG02IC0xMCB2MTYgbTYgLTEyIHY4IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIiBvcGFjaXR5PSIuNyIvPgogIDxyZWN0IHg9IjIzNiIgeT0iMjM2IiB3aWR0aD0iNCIgaGVpZ2h0PSIxMjAiIGZpbGw9IiNmMjQ1MmUiLz4KICA8cGF0aCBkPSJNMjI2IDIzMCBoMjQgbC0xMiAxNHoiIGZpbGw9IiNmMjQ1MmUiLz4KIDwvZz4KIDxnIHRyYW5zZm9ybT0icm90YXRlKDEwIDQ3MCAzODApIj48cmVjdCB4PSI0NDAiIHk9IjMyMCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjkyIiByeD0iMzIiIGZpbGw9IiMxNTIzMWUiLz48cmVjdCB4PSI0NTIiIHk9IjMzMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU2IiByeD0iMjAiIGZpbGw9IiNmZmMyMWEiLz48cmVjdCB4PSI0NjgiIHk9IjQxMCIgd2lkdGg9IjgiIGhlaWdodD0iMTgiIGZpbGw9IiMxNTIzMWUiLz48L2c+Cjwvc3ZnPg==" alt=""></section><section class="section"><div class="section-head"><h2>Choose your next step</h2><span class="pill done">'+count+' of 4 checked off</span></div><div class="cards">'+stages.map((s,i)=>'<button class="path '+(person.current===s.id?'active':'')+'" data-action="stage:'+s.id+'">'+icon(s.pic)+'<div class="step-label"><span class="number">'+(i+1)+'</span><h3>'+s.title+'</h3></div><p><strong>'+s.state+'</strong></p><p>'+s.desc+'</p><span class="path-state">'+(person.completed.includes(s.id)?'✓ Checked off':person.current===s.id?'Jump back in':'Start here')+'</span></button>').join('')+'</div></section>'+(count===4?'<div class="note"><strong>All four steps are checked off.</strong> Make sure Canvas confirms your video was submitted.</div>':'');
+}
+function stageHeader(s,i){return '<div class="section-head"><div><div class="eyebrow">'+esc(cname(person.classId))+' · '+esc(person.name)+'</div><h1>'+s.title+'</h1><p class="muted">'+s.desc+'</p></div>'+btn('Choose another step','choose','secondary')+'</div><nav class="route" aria-label="Production steps">'+stages.map((item,j)=>'<button class="stage '+(j===i?'active':person.completed.includes(item.id)?'done':'')+'" data-action="stage:'+item.id+'" '+(j===i?'aria-current="step"':'')+'>'+ (person.completed.includes(item.id)?'✓ ':String(j+1)+'. ')+item.short+'</button>').join('')+'</nav>'}
+const pageNames={
+ script:['Choose your script route','Polish your script','Script checklist'],
+ record:['Set up your video project','Record your A-roll','Practice with a teleprompter','Recording checklist'],
+ edit:['A-roll and B-roll','See the timeline','Quick checks','Editing checklist'],
+ export:['Export your video','Watch your exported file','Turn it in','Submission checklist']
+};
+const pageOf=id=>Math.max(0,Math.min(pageNames[id].length-1,person.pages?.[id]||0));
+const projectURL=()=>{const url=safeURL(person?.projectURL);try{return url&&new URL(url).hostname.match(/(^|\.)canva\.com$/)&&new URL(url).pathname.startsWith('/design/')?url:''}catch{return ''}};
+const nextReady=(id,p)=>id==='record'&&p===0?person.editor==='other'||!!projectURL():id==='edit'&&p===2?[0,1].every(q=>person.quickChecks?.[q]):true;
+const ext=(url,label,cls='secondary')=>safeURL(url)?'<a class="btn '+cls+'" target="_blank" rel="noopener" href="'+esc(safeURL(url))+'">'+label+'</a>':'<span class="subtle">No resource link has been set.</span>';
+function tutorialEmbed(){try{const u=new URL(db.resource.record),id=u.hostname==='youtu.be'?u.pathname.slice(1):['www.youtube.com','youtube.com','m.youtube.com'].includes(u.hostname)?u.searchParams.get('v')||u.pathname.split('/').pop():'';return /^[A-Za-z0-9_-]{11}$/.test(id||'')?'https://www.youtube-nocookie.com/embed/'+id:''}catch{return ''}}
+function projectButton(){return person.editor==='other'?'<span class="pill">Using another video editor</span>':projectURL()?ext(projectURL(),'Open my Canva video','') :btn('Add my Canva project link','projectSetup','secondary')}
+function pageNav(id,p){const list=pageNames[id];return '<div class="lesson-progress"><div class="lesson-progress-head"><span class="pill red">Step '+(stageIdx(id)+1)+' · Part '+(p+1)+' of '+list.length+'</span><span class="subtle">'+esc(list[p])+'</span></div><div class="lesson-progress-track">'+list.map((n,i)=>'<button title="'+esc(n)+'" aria-label="'+esc(n)+'" class="'+(i<p?'past':i===p?'current':'')+'" '+(i>p?'disabled':'')+' data-action="lessonJump:'+i+'"></button>').join('')+'</div></div>'}
+function student(){
+ if(!person){go('home');return} if(!person.current||person.view==='choose'){chooser();return}
+ const s=stages[stageIdx(person.current)],i=stageIdx(s.id);person.pages??={};person.editor??='canva';person.quickChecks??={};const p=pageOf(s.id),last=p===pageNames[s.id].length-1, checks=person.checks[s.id]||[],n=checks.filter(Boolean).length;
+ const body=last?checklist(s,n,checks):lessonContent(s.id,p);
+ app.innerHTML=stageHeader(s,i)+'<div class="lesson-shell">'+pageNav(s.id,p)+'<section class="panel lesson-panel" id="stepContent">'+body+'<div class="lesson-footer"><div class="row">'+btn('Back','lessonBack','secondary')+btn(person.help?'✓ Help requested · cancel':'I need help','help','secondary')+'</div>'+(last?'<button class="btn '+(n===s.checks.length?'guide':'')+'" id="complete" data-action="complete" '+(n!==s.checks.length?'disabled':'')+'>'+(i===3?'I submitted to Canvas':'Finish step')+'</button>':'<button class="btn '+(nextReady(s.id,p)?'guide':'')+'" id="lessonNext" data-action="lessonNext" '+(nextReady(s.id,p)?'':'disabled')+'>Next: '+esc(pageNames[s.id][p+1])+'</button>')+'</div></section></div>';
+ document.querySelectorAll('[data-check]').forEach(el=>el.onchange=()=>{person.checks[s.id]??=[];person.checks[s.id][+el.dataset.check]=el.checked;if(!el.checked)person.completed=person.completed.filter(id=>id!==s.id);update();const done=person.checks[s.id].filter(Boolean).length;$('#count').textContent=done+' of '+s.checks.length+' complete';$('.meter span').style.width=100*done/s.checks.length+'%';$('#complete').disabled=done!==s.checks.length;$('#complete').classList.toggle('guide',done===s.checks.length);highlightNextCheck();});
+ if(last)highlightNextCheck();
+ if(s.id==='record'&&p===0)bindProjectSetup();
+ if(s.id==='record'&&p===2)bindTele();
+ if(s.id==='edit'&&p===1)bindTimeline();
+ if(s.id==='edit'&&p===2)highlightQuestion();
+}
+function highlightNextCheck(){document.querySelectorAll('.visual-check').forEach(el=>el.classList.remove('cue-outline'));const first=[...document.querySelectorAll('[data-check]')].find(e=>!e.checked);if(first)first.closest('.visual-check').classList.add('cue-outline')}
+function highlightQuestion(){document.querySelectorAll('.quiz').forEach(el=>el.classList.remove('cue-outline'));const next=[0,1].find(i=>!person.quickChecks[i]);if(next!==undefined)$('#quiz'+next)?.classList.add('cue-outline');const nextbtn=$('#lessonNext');if(nextbtn){nextbtn.disabled=next!==undefined;nextbtn.classList.toggle('guide',next===undefined)}}
+function projectDialog(){const dialog=document.createElement('div');dialog.className='dialog';dialog.innerHTML='<section class="panel" role="dialog" aria-modal="true" aria-label="Save Canva project"><div class="section-head"><h2>Save your Canva video</h2><button class="btn secondary small" id="closeProject">Close</button></div><p>Paste the URL from your Canva video editor to return here later.</p><label class="field">Canva project URL<input id="dialogURL" type="url" placeholder="https://www.canva.com/design/…" value="'+esc(person.projectURL||'')+'"></label><div class="row"><button class="btn" id="saveProject">Save link</button><button class="btn secondary" id="otherProject">Using another editor</button></div><p class="subtle" id="projectError"></p></section>';document.body.append(dialog);dialog.querySelector('#closeProject').onclick=()=>dialog.remove();dialog.querySelector('#otherProject').onclick=()=>{person.editor='other';update();dialog.remove();render()};dialog.querySelector('#saveProject').onclick=()=>{let before=person.projectURL;person.projectURL=dialog.querySelector('#dialogURL').value.trim();if(!projectURL()){person.projectURL=before;dialog.querySelector('#projectError').textContent='Paste a valid Canva design URL.';return}person.editor='canva';update();dialog.remove();render();toast('Canva project saved.')};dialog.querySelector('#dialogURL').focus()}
+function bindProjectSetup(){
+ const input=$('#canvaURL');if(!input)return;
+ input.addEventListener('input',()=>{person.projectURL=input.value.trim();update();const valid=!!projectURL();$('#urlStatus').textContent=valid?'✓ Video link added.':input.value?'Paste the Canva design URL (canva.com/design/…).':'Paste the link from your Canva video editor.';$('#lessonNext').disabled=!valid;$('#lessonNext').classList.toggle('guide',valid);$('.project-field').classList.toggle('cue-outline',!valid)});
+}
+function lessonContent(id,p){
+ if(id==='script'){
+  if(p===0)return '<div class="lesson-title"><h2>Which script route are you using?</h2><p>Choose the assignment that matches where you are. Don’t restart a script you already started.</p></div><div class="resource-grid">'+resource('script','Script Speedrun','Need to get a script started quickly? Complete the Speedrun SCORM in Canvas.')+resource('original','Original script assignment','Already working on the original template? Open the assignment to get the template and submit your script.')+'</div><div class="note">When you have your script ready, click Next.</div>';
+  return '<div class="lesson-title"><h2>Make your script ready to read</h2><p>Your words should sound like you are talking to an audience, not reading slides.</p></div>'+direction([['script','Finish your hook, background, main points and closing.'],['mark','Support your facts with evidence. Mark places for B-roll.'],['mic','Read your spoken words aloud. Revise awkward sentences.']])+'<div class="row" style="margin-top:24px">'+ext(db.resource.original,'Open script assignment')+'</div>';
+ }
+ if(id==='record'){
+  if(p===0){const other=person.editor==='other'; const saved=!!projectURL();return '<div class="lesson-title"><h2>Start with the right kind of project.</h2><p>Use a wide 16:9 video project, not a presentation. Save your project link so you can return to the exact same video.</p></div><div class="editor-options"><button class="btn '+(!other?'selected':'secondary')+'" data-action="editor:canva">I’m using Canva</button><button class="btn '+(other?'selected':'secondary')+'" data-action="editor:other">I’m using another editor</button></div>'+(other?'<div class="note">Open your own video editor. Create or open your 16:9 video project, then continue.</div>':'<div class="setup-grid"><div class="resource project-create">'+icon('clap')+'<h3>Open your video in Canva</h3><p>Already have a video project? Keep using it. If not, make a blank video.</p>'+ext(saved?projectURL():safeURL(db.resource.template)||'https://www.canva.com/create/videos/',saved?'Open my Canva video':db.resource.template?'Open blank video template':'Create a Canva video',saved?'secondary':'guide')+'</div><div class="resource project-field '+(saved?'':'cue-outline')+'"><h3>Paste your project link</h3><p>Copy the URL from the address bar of your open Canva video. Paste it here so we can open it again.</p><label class="field">Canva project URL<input id="canvaURL" type="url" value="'+esc(person.projectURL||'')+'" placeholder="https://www.canva.com/design/…" autocomplete="off"></label><p id="urlStatus" class="subtle">'+(saved?'✓ Video link added.':'Paste the link from your Canva video editor.')+'</p></div></div>')}
+  if(p===1)return '<div class="lesson-title"><h2>Record the whole story.</h2><p>Record your A-roll in one continuous take. If you make a mistake, pause, repeat the sentence, and keep going. You can cut those mistakes out later.</p></div><div class="record-guide"><div class="tutorial-frame">'+(tutorialEmbed()?'<iframe title="A-roll recording tutorial" src="'+tutorialEmbed()+'" loading="lazy" allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>':'<div style="display:grid;place-items:center;height:100%;color:white;text-align:center;padding:20px">Open the recording tutorial using the link.</div>')+'</div><div class="stack"><h3>Follow the recording tutorial</h3><p>Watch the walkthrough, then record in your own project.</p>'+ext(db.resource.record,'Open tutorial on YouTube')+projectButton()+'</div></div>';
+  return '<div class="lesson-title"><h2>Practice with a teleprompter</h2><p>Optional: paste only your spoken script. Remove headings, source notes, and B-roll directions. Read naturally and adjust the speed.</p></div><label class="field">Spoken script<textarea id="scriptText" rows="4" placeholder="Paste your spoken words here...">'+esc(person.scriptText)+'</textarea></label><div id="tele" class="telebox" tabindex="0">'+esc(person.scriptText)+'</div><div class="row"><button class="btn" id="telePlay">Start scrolling</button><button class="btn secondary" id="teleReset">Restart</button><label style="display:flex;align-items:center;gap:6px">Speed <input id="teleSpeed" type="range" min="1" max="8" value="3" aria-label="Teleprompter speed"></label></div><p class="subtle">This scrolls your words; it does not record. Skip this part if your script is already set up.</p>';
+ }
+ if(id==='edit'){
+  if(p===0)return '<div class="lesson-title"><h2>Make it a vodcast, not a slideshow.</h2><p>Your main recording tells the story. B-roll supports what you’re saying.</p></div><div class="compare-grid"><article class="compare-card"><div class="compare-image">'+reporter+'</div><h3>A-roll</h3><p>The main footage of you speaking. Your voice and story keep playing.</p></article><article class="compare-card"><div class="compare-image">'+sneaker+'</div><h3>B-roll</h3><p>Extra images or video that show what you are talking about.</p></article></div><div class="note"><strong>Key idea:</strong> Your audience should still hear your story while the B-roll is on screen. Don’t replace your narration with a slideshow.</div>';
+  if(p===1)return '<div class="lesson-title"><h2>See how the timeline works</h2><p>Play or scrub the example. The main recording continues underneath the B-roll. Try hiding and showing the B-roll.</p></div><div class="timeline-demo"><div class="preview-screen" id="previewScreen"></div><div class="preview-caption" id="previewCaption"></div><div class="timeline" id="timeline" style="--pos:0"><div class="track"><span>Visuals</span><div class="lane" id="bLane"><div class="clip br">Sneaker photo</div></div></div><div class="track"><span>Video</span><div class="lane"><div class="clip ar">Reporter · full take</div></div></div><div class="track"><span>Sound</span><div class="lane"><div class="clip audio">Narration continues</div></div></div><div class="playhead"></div></div><input class="scrub" id="scrub" type="range" min="0" max="15" value="0" step=".1" aria-label="Timeline playhead"><div class="row"><button class="btn small guide" id="timelinePlay">Play example</button><button class="btn small secondary" id="bToggle">Hide B-roll</button><span id="timecode">0:00 / 0:15</span></div><p class="subtle" style="color:#ddd">Interactive visual example · no recorded audio</p></div>';
+  return '<div class="lesson-title"><h2>Quick checks</h2><p>Get both answers right before moving on to your editing checklist.</p></div>'+quizHTML(0,'When a B-roll image appears, what should happen to the A-roll?',['Pause the narration until the image ends.','Keep the narration playing under the image.','Delete the part behind the image.'])+quizHTML(1,'Your narration explains what makes sneakers expensive. Which B-roll best supports the line?',['A close-up of sneaker materials.','A clip of the reporter reading the same line.','An unrelated city skyline.']);
+ }
+ if(p===0)return '<div class="lesson-title"><h2>Export one finished video file.</h2><p>In Canva, use Share, then Download, then MP4 Video. Most other editors call this Export.</p></div>'+direction([['exp','Open Share or Export. Choose Download.'],['mp4','Choose MP4 video. Export at 1080p if available.'],['folder','Find the exported video in Downloads and rename it.']])+'<div class="row" style="margin-top:24px">'+projectButton()+'</div>';
+ if(p===1)return '<div class="lesson-title"><h2>Watch it before you submit.</h2><p>Open the actual downloaded video. Make sure your audience can hear the story and see your visuals.</p></div>'+direction([['watch','Play the actual MP4 from start to finish.'],['ear','Check narration, visuals and sound.'],['check','Fix any issue and export again.']]);
+ return '<div class="lesson-title"><h2>Upload your video to Canvas.</h2><p>Submit the exported MP4 file, not a presentation or a link to your editor.</p></div>'+direction([['canvas','Open your final vodcast assignment.'],['upload','Choose File Upload and select your MP4.'],['done','Click Submit Assignment and check the confirmation.']])+'<div class="row" style="margin-top:24px">'+ext(db.resource.submit,'Open final vodcast assignment','guide')+'</div><div class="note">Having trouble uploading? Try exporting at 720p to reduce the size, or ask your teacher for help.</div>';
+}
+const answersCorrect=[1,0];
+function quizHTML(i,q,choices){const passed=!!person.quickChecks?.[i];return '<div class="quiz" id="quiz'+i+'"><h3>'+q+'</h3><div class="answers">'+choices.map((a,j)=>'<button class="answer '+(passed&&j===answersCorrect[i]?'correct':'')+'" data-action="quick:'+i+'-'+j+'">'+(passed&&j===answersCorrect[i]?'✓ ':'')+a+'</button>').join('')+'</div><div class="feedback" aria-live="polite">'+(passed?'Correct.':'')+'</div></div>'}
+function trimVisual(){return '<div class="trim-visual"><div><span>Before</span><div class="trim-track"><i class="bad-clip">Silence</i><i class="good-clip">Talking</i><i class="bad-clip">Silence</i></div></div><div><span>After</span><div class="trim-track"><i class="good-clip">Talking</i></div></div></div>'}
+function layerVisual(){return '<div class="layer-visual"><div><span>Visuals</span><i class="empty-clip"></i><i class="b-clip">B-roll</i><i class="empty-clip"></i></div><div><span>Video</span><i class="good-clip">A-roll</i></div><div><span>Audio</span><i class="audio-clip">Narration continues</i></div></div>'}
+function splitVisual(){return '<div class="trim-visual"><div><span>Before</span><div class="trim-track"><i class="good-clip">Good</i><i class="bad-clip">Mistake</i><i class="good-clip">Good</i></div></div><div><span>After</span><div class="trim-track"><i class="good-clip">Good</i><i class="good-clip">Good</i></div></div></div>'}
+const checkVisuals={script:['script','mark','mic','canvas'],record:['light','clap','watch','drag'],edit:['trim','split','layer','watch'],export:['mp4','watch','upload','done']};
+function checklist(s,n,checks){
+ const extra=s.id==='script'?ext(db.resource.original,'Open script assignment'):s.id==='export'?ext(db.resource.submit,'Open final vodcast assignment'):projectButton();
+ return '<div class="lesson-title"><h2>'+pageNames[s.id][pageNames[s.id].length-1]+'</h2><p>Work in your own project. Check each item only after you have actually finished it.</p></div><div class="check-head"><div class="check-progress"><div class="meter" aria-label="'+n+' of '+s.checks.length+' tasks"><span style="width:'+100*n/s.checks.length+'%"></span></div><div id="count" class="subtle">'+n+' of '+s.checks.length+' complete</div></div>'+extra+'</div><div class="visual-checks">'+s.checks.map((c,j)=>{const v=checkVisuals[s.id][j];return '<label class="visual-check"><div class="check-art" aria-hidden="true">'+(s.id==='edit'&&v==='trim'?trimVisual():s.id==='edit'&&v==='split'?splitVisual():v==='layer'?layerVisual():icon(v))+'</div><div class="visual-check-text"><input type="checkbox" data-check="'+j+'" '+(checks[j]?'checked':'')+'><span>'+c+'</span></div></label>'}).join('')+'</div>';
+}
+function movePage(index){if(!person)return;pauseTools();person.pages??={};person.pages[person.current]=Math.max(0,Math.min(pageNames[person.current].length-1,index));update();go('student')}
+function bindTele(){
+ const ta=$('#scriptText'),box=$('#tele'),p=$('#telePlay');ta.oninput=()=>{person.scriptText=ta.value;box.textContent=ta.value;persistLocal()}; p.onclick=()=>{if(telePlaying){clearInterval(teleTimer);telePlaying=false;p.textContent='Resume scrolling'}else{telePlaying=true;p.textContent='Pause';teleTimer=setInterval(()=>{box.scrollTop+=Number($('#teleSpeed').value);if(box.scrollTop+box.clientHeight>=box.scrollHeight-1){clearInterval(teleTimer);telePlaying=false;p.textContent='Start scrolling'}},65)}};$('#teleReset').onclick=()=>{clearInterval(teleTimer);telePlaying=false;box.scrollTop=0;p.textContent='Start scrolling'};
+}
+const reporter='<svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg"><rect width="480" height="270" fill="#2647d9"/><circle cx="396" cy="36" r="85" fill="#59b99d"/><circle cx="240" cy="103" r="54" fill="#ffc21a"/><path d="M114 270Q240 144 366 270" fill="#59b99d"/><rect x="221" y="183" width="38" height="64" rx="19" fill="#16171c"/><rect x="235" y="240" width="10" height="30" fill="#16171c"/></svg>';
+const sneaker='<svg viewBox="0 0 480 270" xmlns="http://www.w3.org/2000/svg"><rect width="480" height="270" fill="#ffc21a"/><circle cx="360" cy="75" r="75" fill="#f2452e"/><g transform="rotate(-8 240 135)"><path d="M76 158L160 142 195 70 231 76 265 121 350 154 398 174 401 204 79 204Q55 196 64 174Z" fill="#fff" stroke="#16171c" stroke-width="7"/><path d="M79 204H401V219H76Q53 214 55 198Z" fill="#59b99d" stroke="#16171c" stroke-width="5"/><path d="M199 105L243 102M194 122L253 119M188 140L268 136" stroke="#2647d9" stroke-width="7" stroke-linecap="round"/><path d="M310 163L369 178" stroke="#f2452e" stroke-width="10" stroke-linecap="round"/></g></svg>';
+function drawTimeline(){const b=brollOn&&t>=5&&t<10;$('#previewScreen').innerHTML=(b?sneaker:reporter)+'<span class="onair">'+(b?'B-ROLL':'A-ROLL')+'</span>';$('#previewCaption').textContent=t<5?'“Have you ever paid $180 for sneakers?”':t<10?'“Materials, branding and design affect the price.”':'“Next time you shop, check what you’re paying for.”';$('#timeline').style.setProperty('--pos',t/15);$('#scrub').value=t;$('#timecode').textContent='0:'+String(Math.floor(t)).padStart(2,'0')+' / 0:15';$('#bLane').style.opacity=brollOn?1:.25;$('#bToggle').textContent=brollOn?'Hide B-roll':'Show B-roll'}
+function bindTimeline(){t=0;brollOn=true;drawTimeline();const cueNext=()=>{$('#timelinePlay').classList.remove('guide');$('#lessonNext')?.classList.add('guide')};$('#lessonNext')?.classList.remove('guide');$('#scrub').oninput=e=>{cueNext();t=Number(e.target.value);drawTimeline()};$('#bToggle').onclick=()=>{brollOn=!brollOn;drawTimeline()};$('#timelinePlay').onclick=()=>{cueNext();if(timelinePlaying){clearInterval(timelineTimer);timelinePlaying=false;$('#timelinePlay').textContent='Play example'}else{if(t>=15)t=0;timelinePlaying=true;$('#timelinePlay').textContent='Pause';timelineTimer=setInterval(()=>{t=Math.min(15,t+.1);drawTimeline();if(t>=15){clearInterval(timelineTimer);timelinePlaying=false;$('#timelinePlay').textContent='Replay example'}},100)}}}
+function finalScreen(){
+ app.innerHTML='<section class="hero"><div><span class="pill teal">✓ Submitted</span><h1 style="margin-top:12px">That’s a wrap.</h1><p class="lead">You checked off the submission steps. Make sure your finished video appears in Canvas.</p><div class="row" style="margin-top:20px">'+btn('Review my progress','choose')+'</div></div><div style="max-width:320px;margin:auto;width:100%">'+icon('done')+'</div></section><div class="note"><strong>Finished early?</strong> Watch your video as an audience member. Note one thing that works and one thing you would improve next time.</div>';
+}
+function chooseStage(id){if(!person)return;pauseTools();person.current=id;person.view='work';update();go('student')}
+const mockNames=['Jordan M.','Sam R.','Avery L.','Taylor K.','Morgan D.','Casey P.','Riley S.','Jamie T.'];
+function demoStudents(){const selected=dashboardPeriod();return mockNames.map((name,i)=>({id:'demo'+i,name,classId:selected==='*'?(db.classes[i%db.classes.length]?.id||db.active):selected,current:['script','record','record','edit','edit','export','export',null][i],completed:[[],['script'],['script'],['script','record'],['script','record'],['script','record','edit'],stages.map(s=>s.id),[]][i],checks:{},help:i===1||i===4,updated:Date.now()-(i*3+1)*60000,demo:true}))}
+function classPicker(){const dialog=document.createElement('div');dialog.className='dialog';dialog.innerHTML='<section class="panel" role="dialog" aria-modal="true" aria-label="Class setup"><div class="section-head"><h2>Choose your class</h2><button class="btn secondary small" data-close>Close</button></div><p>Set the active class for this workshop. Students select their class when they join.</p><label class="field">Active class<select id="activeClass">'+classOptions(db.active)+'</select></label><label class="field">Add a class<input id="newClass" placeholder="e.g. Period 5"></label><div class="row"><button class="btn" id="addClass">Add class</button><button class="btn secondary" id="useClass">Use selected class</button></div><p class="subtle">Class names can be renamed in setup.</p></section>';document.body.append(dialog);dialog.querySelector('[data-close]').onclick=()=>dialog.remove();dialog.querySelector('#useClass').onclick=async()=>{const id=dialog.querySelector('#activeClass').value;dialog.remove();await startClass(id)};dialog.querySelector('#addClass').onclick=async()=>{const name=dialog.querySelector('#newClass').value.trim();if(!name)return;if(db.classes.some(c=>!c.schedule&&c.name.toLowerCase()===name.toLowerCase())){toast('That class already exists.');return}const id='c'+Date.now();db.classes.push({id,name});db.active=id;periodFilter=id;dialog.remove();if(await commitConfig()){db.students=[];render();toast('Class added.')}else render()};dialog.querySelector('#activeClass').focus();dialog.onclick=e=>{if(e.target===dialog)dialog.remove()}}
+function teacher(){
+ app.innerHTML='<div class="teacher-top"><div><div class="eyebrow">Teacher workspace</div><h1>Vodcast workshop</h1><p class="muted">Launch the lesson, set your class, and track production progress.</p></div><div class="class-box"><span class="subtle">Active class</span><div class="row"><select id="classSelect" aria-label="Active class">'+classOptions(db.active)+'</select>'+btn('Manage classes','classPicker','small secondary')+'</div></div></div><div class="tabs" role="navigation" aria-label="Teacher tools">'+[['slides','Launch slides'],['dashboard','Class dashboard'],['setup','Resource setup']].map(([id,label])=>btn(label,'tab:'+id,'secondary '+(teacherTab===id?'active':''))).join('')+'</div><div id="teacherContent"></div>';
+ $('#classSelect').onchange=e=>startClass(e.target.value);
+ if(teacherTab==='slides')slides();else if(teacherTab==='dashboard')dashboard();else settings();
+}
+const slideData=[
+ {title:'This is your final production week.',pre:'Today’s goal',p:'Move your vodcast toward the finish line. Everyone will work at the step they need today.',bullets:['Finish the script','Record your A-roll','Edit your video','Export and turn it in'],visual:'hero'},
+ {title:'Pick the step you’re on.',pre:'Choose your path',p:'Open the workshop. Enter your name, select your class, then choose your current step.',bullets:[],visual:'steps'},
+ {title:'Work, check it off, keep going.',pre:'How it works',p:'Use the walkthroughs and examples. Work on your own project, check off each task, and move to the next step when you’re ready.',bullets:['Ask for help if you’re stuck.','Your final video goes to Canvas.'],visual:'finish'},
+ {title:'Work time',pre:'Final production week',p:'Your goal: move your vodcast one step closer to being finished.',bullets:['Open the workshop link in chat.','Enter your name and choose your class.','Choose your current production step.','Follow the screens and check off your work.','Ask for help if you get stuck.'],visual:'steps'}
+];
+let slideFitObserver=null;
+function fitFullscreenSlide(){
+ const shell=$('#slideShell'),stage=shell?.querySelector('.slide-stage');
+ if(!stage || !(document.fullscreenElement===shell||shell.classList.contains('fake-full')))return;
+ const scale=Math.min(stage.clientWidth/1144,stage.clientHeight/643.5);
+ if(scale>0)stage.style.setProperty('--slide-fit',String(scale));
+}
+function slides(){const shell=document.createElement('section');shell.id='slideShell';shell.className='slide-shell';$('#teacherContent').append(shell);drawSlide()}
+function drawSlide(){const shell=$('#slideShell');if(!shell)return;const s=slideData[slideIndex];const visual=s.visual==='hero'?'<img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NjAgNDMwIj4KIDxjaXJjbGUgY3g9IjQ1NSIgY3k9Ijk1IiByPSI4MCIgZmlsbD0iI2YyNDUyZSIvPgogPHBhdGggZD0iTTAgNDMwIEwwIDMzMCBROTAgMjcwIDE5MCAzMzAgVDM4MCAzMzAgVDU2MCAzMDAgTDU2MCA0MzBaIiBmaWxsPSIjNTliOTlkIiBvcGFjaXR5PSIuMzUiLz4KIDxjaXJjbGUgY3g9IjcwIiBjeT0iODAiIHI9IjQ0IiBmaWxsPSIjZmZjMjFhIi8+CiA8ZyB0cmFuc2Zvcm09InJvdGF0ZSgtMiAyODAgMjE1KSI+CiAgPHJlY3QgeD0iNTgiIHk9IjYyIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjMxOCIgcng9IjI2IiBmaWxsPSIjMTUyMzFlIi8+CiAgPHJlY3QgeD0iNDgiIHk9IjUyIiB3aWR0aD0iNDUyIiBoZWlnaHQ9IjMxOCIgcng9IjI2IiBmaWxsPSIjZmZmIi8+CiAgPHJlY3QgeD0iNzAiIHk9Ijc0IiB3aWR0aD0iMjUwIiBoZWlnaHQ9IjE0MCIgcng9IjE0IiBmaWxsPSIjMjY0N2Q5Ii8+CiAgPGNpcmNsZSBjeD0iMTk1IiBjeT0iMTM4IiByPSIzMCIgZmlsbD0iI2ZmYzIxYSIvPgogIDxwYXRoIGQ9Ik0xNDAgMjE0IFExOTUgMTUwIDI1MCAyMTRaIiBmaWxsPSIjNTliOTlkIi8+CiAgPHJlY3QgeD0iMjQ0IiB5PSI4NiIgd2lkdGg9IjY0IiBoZWlnaHQ9IjIyIiByeD0iMTEiIGZpbGw9IiNmMjQ1MmUiLz4KICA8dGV4dCB4PSIyNzYiIHk9IjEwMiIgZm9udC1mYW1pbHk9Ik91dGZpdCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIiBmaWxsPSIjMTUyMzFlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5PTiBBSVI8L3RleHQ+CiAgPHJlY3QgeD0iMzM2IiB5PSI3NCIgd2lkdGg9IjE0NCIgaGVpZ2h0PSI2MiIgcng9IjEyIiBmaWxsPSIjZWFmNmYxIi8+CiAgPHJlY3QgeD0iMzQ4IiB5PSI4NiIgd2lkdGg9IjUyIiBoZWlnaHQ9IjM4IiByeD0iNiIgZmlsbD0iIzU5Yjk5ZCIvPjxyZWN0IHg9IjQxMCIgeT0iODYiIHdpZHRoPSI1OCIgaGVpZ2h0PSIzOCIgcng9IjYiIGZpbGw9IiNmZmMyMWEiLz4KICA8cmVjdCB4PSIzMzYiIHk9IjE0NiIgd2lkdGg9IjE0NCIgaGVpZ2h0PSI2OCIgcng9IjEyIiBmaWxsPSIjZWFmNmYxIi8+CiAgPHJlY3QgeD0iMzQ4IiB5PSIxNTgiIHdpZHRoPSI1OCIgaGVpZ2h0PSI0NCIgcng9IjYiIGZpbGw9IiMyNjQ3ZDkiLz48cmVjdCB4PSI0MTYiIHk9IjE1OCIgd2lkdGg9IjUyIiBoZWlnaHQ9IjQ0IiByeD0iNiIgZmlsbD0iIzU5Yjk5ZCIvPgogIDxyZWN0IHg9IjcwIiB5PSIyMzIiIHdpZHRoPSI0MTAiIGhlaWdodD0iMTI4IiByeD0iMTQiIGZpbGw9IiMxNTIzMWUiLz4KICA8cmVjdCB4PSI4NiIgeT0iMjQ2IiB3aWR0aD0iNzAiIGhlaWdodD0iMjYiIHJ4PSI3IiBmaWxsPSIjZmZjMjFhIi8+PHJlY3QgeD0iMjUwIiB5PSIyNDYiIHdpZHRoPSI5NiIgaGVpZ2h0PSIyNiIgcng9IjciIGZpbGw9IiNmZmMyMWEiLz4KICA8cmVjdCB4PSI4NiIgeT0iMjgwIiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0iIzU5Yjk5ZCIvPjxyZWN0IHg9IjIwMCIgeT0iMjgwIiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0iIzU5Yjk5ZCIvPjxyZWN0IHg9IjMzMiIgeT0iMjgwIiB3aWR0aD0iMTMyIiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0iIzU5Yjk5ZCIvPgogIDxyZWN0IHg9Ijg2IiB5PSIzMjIiIHdpZHRoPSIzNzgiIGhlaWdodD0iMjYiIHJ4PSI3IiBmaWxsPSIjMjY0N2Q5Ii8+CiAgPHBhdGggZD0iTTk2IDMzNSBoOCBtNCAtNiB2MTIgbTYgLTkgdjYgbTYgLTEwIHYxNCBtNiAtOCB2NCBtNiAtMTAgdjE2IG02IC0xMiB2OCBtNiAtNCB2MiBtNiAtOSB2MTQgbTYgLTYgdjAgaDQwIG00IC02IHYxMiBtNiAtOSB2NiBtNiAtMTAgdjE0IG02IC04IHY0IG02IC0xMCB2MTYgbTYgLTEyIHY4IiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIiBvcGFjaXR5PSIuNyIvPgogIDxyZWN0IHg9IjIzNiIgeT0iMjM2IiB3aWR0aD0iNCIgaGVpZ2h0PSIxMjAiIGZpbGw9IiNmMjQ1MmUiLz4KICA8cGF0aCBkPSJNMjI2IDIzMCBoMjQgbC0xMiAxNHoiIGZpbGw9IiNmMjQ1MmUiLz4KIDwvZz4KIDxnIHRyYW5zZm9ybT0icm90YXRlKDEwIDQ3MCAzODApIj48cmVjdCB4PSI0NDAiIHk9IjMyMCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjkyIiByeD0iMzIiIGZpbGw9IiMxNTIzMWUiLz48cmVjdCB4PSI0NTIiIHk9IjMzMCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU2IiByeD0iMjAiIGZpbGw9IiNmZmMyMWEiLz48cmVjdCB4PSI0NjgiIHk9IjQxMCIgd2lkdGg9IjgiIGhlaWdodD0iMTgiIGZpbGw9IiMxNTIzMWUiLz48L2c+Cjwvc3ZnPg==" alt="Video production illustration">':s.visual==='steps'?'<div class="slide-visual">'+stages.map(x=>'<div class="slide-piece">'+icon(x.pic)+x.title+'</div>').join('')+'</div>':'<div class="slide-visual">'+[['check','Check off your work'],['mic','Ask for help'],['done','Submit in Canvas']].map(([k,v])=>'<div class="slide-piece">'+icon(k)+v+'</div>').join('')+'</div>';
+ shell.innerHTML='<div class="slide-stage"><div class="slide"><div><div class="eyebrow">'+(slideIndex===slideData.length-1?esc(cname(db.active)):s.pre)+'</div><h1>'+s.title+'</h1><p>'+s.p+'</p>'+(s.bullets.length?'<ul>'+s.bullets.map(b=>'<li>'+ (b==='Enter your name and choose your class.'?'Enter your name. Select '+esc(cname(db.active))+'.':b)+'</li>').join('')+'</ul>':'')+'</div>'+visual+'</div></div><div class="slide-foot"><div class="row">'+btn('Previous','prev','small secondary')+'<span>'+ (slideIndex+1)+' / '+slideData.length+'</span>'+btn('Next','next','small secondary')+'</div><div class="row">'+btn(document.fullscreenElement||shell.classList.contains('fake-full')?'Exit full screen':'Full screen','fullscreen','small secondary')+btn('Class dashboard','tab:dashboard','small')+'</div></div>';
+ shell.querySelector('[data-action="prev"]').disabled=slideIndex===0;shell.querySelector('[data-action="next"]').disabled=slideIndex===slideData.length-1;
+ slideFitObserver?.disconnect();
+ fitFullscreenSlide();
+ if(typeof ResizeObserver!=='undefined'){slideFitObserver=new ResizeObserver(fitFullscreenSlide);slideFitObserver.observe(shell.querySelector('.slide-stage'))}
+ requestAnimationFrame(fitFullscreenSlide);
+}
+async function fullscreen(){const el=$('#slideShell');if(!el)return;if(document.fullscreenElement){await document.exitFullscreen();drawSlide();return}if(el.classList.contains('fake-full')){el.classList.remove('fake-full');drawSlide();return}try{await el.requestFullscreen()}catch{el.classList.add('fake-full')}drawSlide()}
+document.addEventListener('fullscreenchange',()=>{if($('#slideShell'))drawSlide()});
+window.addEventListener('resize',fitFullscreenSlide);
+document.addEventListener('keydown',e=>{if(screen==='teacher'&&teacherTab==='slides'&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){if(e.key==='ArrowRight'){slideIndex=Math.min(slideData.length-1,slideIndex+1);drawSlide()}if(e.key==='ArrowLeft'){slideIndex=Math.max(0,slideIndex-1);drawSlide()}if(e.key==='Escape'&&$('#slideShell')?.classList.contains('fake-full')){$('#slideShell').classList.remove('fake-full');drawSlide()}}});
+function dashboard(){
+ const rows=dashboardRows();const total=rows.length,done=rows.filter(s=>s.completed.includes('export')).length,need=rows.filter(s=>s.help).length;
+ $('#teacherContent').innerHTML='<div class="section-head"><div><h2>'+esc(dashboardPeriod()==='*'?'All periods':cname(dashboardPeriod()))+' · Progress</h2><p class="muted">See where students are and what remains.</p></div><div class="row"><label class="checkrow"><input type="checkbox" id="demoToggle" '+(db.demo?'checked':'')+'> Show sample students</label>'+btn('Refresh','refresh','small secondary')+'</div></div><div class="note"><strong>Class tracker:</strong> Auto-refreshes every 12 seconds. <span id="refreshStatus">Connecting…</span></div><div class="stats"><div class="stat"><strong>'+total+'</strong>Joined</div><div class="stat"><strong>'+rows.filter(s=>s.current&&!s.completed.includes('export')).length+'</strong>In progress</div><div class="stat"><strong>'+done+'</strong>Submitted (self-reported)</div><div class="stat"><strong>'+need+'</strong>Need help</div></div><div class="filters"><input id="search" placeholder="Find a student" value="'+esc(search)+'" aria-label="Find a student"><select id="periodFilter" aria-label="Filter by period"><option value="*">All periods</option>'+classOptions(dashboardPeriod())+'</select><select id="filter" aria-label="Filter by step"><option value="all">All statuses</option>'+stages.map(s=>'<option value="'+s.id+'">'+s.short+'</option>').join('')+'<option value="help">Needs help</option><option value="done">Submitted</option><option value="notstarted">Choosing a step</option></select>'+btn('Reset filters','resetDashboardFilters','small secondary')+'<div class="view-toggle" aria-label="Dashboard layout"><button class="btn small '+(db.dashboardView==='table'?'selected':'secondary')+'" data-action="dashboardView:table">Table</button><button class="btn small '+(db.dashboardView==='cards'?'selected':'secondary')+'" data-action="dashboardView:cards">Cards</button></div></div><p class="subtle dashboard-count" id="dashboardCount" aria-live="polite"></p><div id="studentGrid"></div>';
+ $('#periodFilter').value=dashboardPeriod();$('#periodFilter').onchange=e=>setDashboardPeriod(e.target.value);$('#filter').value=filter;$('#filter').onchange=e=>{filter=e.target.value;drawStudents(dashboardRows())};$('#search').oninput=e=>{search=e.target.value;drawStudents(dashboardRows())};$('#demoToggle').onchange=e=>{db.demo=e.target.checked;save();dashboard()};drawStudents(rows);refreshDashboard();
+}
+function dashboardPeriod(){return periodFilter==='*'||db.classes.some(c=>c.id===periodFilter)?periodFilter:db.active}
+function dashboardRows(){const selected=dashboardPeriod();return [...db.students.filter(s=>selected==='*'||s.classId===selected),...(db.demo?demoStudents():[])]}
+function setDashboardPeriod(id){
+ if(id!=='*'&&!db.classes.some(c=>c.id===id))return;
+ periodFilter=id;dashboard();
+}
+function periodChip(s){
+ const c=db.classes.find(c=>c.id===s.classId),schedule=c?.schedule||'';
+ return '<button type="button" class="pill period-chip '+(schedule==='Mon / Thu'?'period-mon':'period-tue')+'" data-action="periodFilter:'+esc(s.classId)+'" title="Filter to '+esc(classLabel(c))+'"><span>'+esc(c?.name||'Unknown period')+'</span>'+(schedule?'<small>'+esc(schedule)+'</small>':'')+'</button>';
+}
+function progressRank(s){
+ const n=s.checks?.[s.current]?.filter(Boolean).length||0;
+ return s.completed.includes('export')?100:Math.max(-1,stageIdx(s.current))*10+n;
+}
+function statusRank(s){return s.help?0:s.completed.includes('export')?6:s.current?stageIdx(s.current)+2:1}
+function compareName(a,b){return a.name.localeCompare(b.name,undefined,{sensitivity:'base',numeric:true})}
+function comparePeriod(a,b){
+ const ca=db.classes.find(c=>c.id===a.classId),cb=db.classes.find(c=>c.id===b.classId);
+ const name=(ca?.name||a.classId).localeCompare(cb?.name||b.classId,undefined,{sensitivity:'base',numeric:true});
+ if(name)return name;
+ const scheduleOrder={'Tue / Fri':0,'Mon / Thu':1};
+ return (scheduleOrder[ca?.schedule]??2)-(scheduleOrder[cb?.schedule]??2);
+}
+function compareStudents(a,b){
+ let n=0;
+ if(sortKey==='student')n=compareName(a,b);
+ else if(sortKey==='period')n=comparePeriod(a,b);
+ else if(sortKey==='progress')n=progressRank(a)-progressRank(b)||a.completed.length-b.completed.length;
+ else if(sortKey==='status')n=statusRank(a)-statusRank(b);
+ else if(sortKey==='activity')n=Number(a.updated||0)-Number(b.updated||0);
+ return n*(sortDirection==='asc'?1:-1)||compareName(a,b)||comparePeriod(a,b)||String(a.id).localeCompare(String(b.id));
+}
+function sortHeader(key,label){
+ const active=sortKey===key,arrow=active?(sortDirection==='asc'?'↑':'↓'):'↕';
+ return '<th scope="col" aria-sort="'+(active?(sortDirection==='asc'?'ascending':'descending'):'none')+'"><button type="button" class="sort-header'+(active?' sorted':'')+'" data-action="sortDashboard:'+key+'" aria-label="Sort by '+label+' '+(active?(sortDirection==='asc'?'descending':'ascending'):(key==='activity'?'descending':'ascending'))+'">'+label+' <span aria-hidden="true">'+arrow+'</span></button></th>';
+}
+function sortDashboard(key){
+ if(!['student','period','progress','status','activity'].includes(key))return;
+ if(sortKey===key)sortDirection=sortDirection==='asc'?'desc':'asc';
+ else{sortKey=key;sortDirection=key==='activity'?'desc':'asc'}
+ drawStudents(dashboardRows());
+ const button=document.querySelector('[data-action="sortDashboard:'+key+'"]');if(button)button.focus({preventScroll:true});
+}
+async function refreshDashboard(){
+ if(!ONLINE||!teacherToken||screen!=='teacher'||teacherTab!=='dashboard'||refreshBusy)return;
+ refreshBusy=true;const auth=teacherToken;
+ try{
+  const result=await api('getTeacherDashboard',auth,null);
+  if(teacherToken!==auth||screen!=='teacher'||teacherTab!=='dashboard')return;
+  db.students=result;lastRefresh=Date.now();const rows=dashboardRows();const stats=document.querySelectorAll('.stats .stat strong');
+  if(stats.length===4){stats[0].textContent=rows.length;stats[1].textContent=rows.filter(s=>s.current&&!s.completed.includes('export')).length;stats[2].textContent=rows.filter(s=>s.completed.includes('export')).length;stats[3].textContent=rows.filter(s=>s.help).length}
+  const status=$('#refreshStatus');if(status)status.textContent='Updated '+new Date(lastRefresh).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+'.';
+  if($('#studentGrid'))drawStudents(rows);
+ }catch(e){
+  const el=$('#refreshStatus');if(el)el.textContent='Refresh failed: '+e.message;
+  if(e.message.includes('session expired')){teacherToken='';db.students=[];toast('Teacher session expired. Sign in again.');go(person?'student':'home')}
+ }finally{refreshBusy=false}
+}
+setInterval(refreshDashboard,12000);
+function drawStudents(rows){
+ const matches=rows.filter(s=>s.name.toLowerCase().includes(search.trim().toLowerCase())&&(filter==='all'||filter==='help'&&s.help||filter==='done'&&s.completed.includes('export')||filter==='notstarted'&&!s.current||filter===s.current&&!s.completed.includes('export'))).sort(compareStudents);
+ const count=$('#dashboardCount');if(count)count.textContent='Showing '+matches.length+' of '+rows.length+' students';
+ const focusedSort=document.activeElement?.dataset?.action;
+ const container=$('#studentGrid');container.className=db.dashboardView==='table'?'table-wrap':'student-grid';
+ if(db.dashboardView==='table'){
+  container.innerHTML='<table class="progress-table"><thead><tr>'+sortHeader('student','Student')+sortHeader('period','Period')+sortHeader('progress','Production progress')+sortHeader('status','Status')+sortHeader('activity','Last activity')+'</tr></thead><tbody>'+matches.map(s=>{const done=s.completed.includes('export'),current=stages.find(x=>x.id===s.current),n=s.checks[s.current]?.filter(Boolean).length||0;return '<tr><td><strong>'+esc(s.name)+'</strong><span class="subtle">'+(s.demo?'Sample student':'School tracker')+'</span></td><td>'+periodChip(s)+'</td><td><div class="progress-segments">'+stages.map(x=>'<div class="progress-segment '+(s.completed.includes(x.id)?'on':s.current===x.id?'now':'')+'"><span title="'+esc(x.title)+'">'+(s.completed.includes(x.id)?'✓ ':'')+x.short+'</span></div>').join('')+'</div><span class="subtle">'+s.completed.length+' / 4 checked off'+(!s.demo&&current&&!done?' · '+n+' / '+current.checks.length+' current tasks':'')+'</span></td><td><span class="pill '+(done?'done':current?'red':'')+'">'+(done?'✓ Submitted':current?current.short:'Choosing a step')+'</span>'+(s.help?'<span class="pill help-pill">Needs help</span>':'')+'</td><td class="subtle">'+(Math.floor((Date.now()-s.updated)/60000)<1?'Just now':Math.floor((Date.now()-s.updated)/60000)+'m ago')+'</td></tr>'}).join('')+(matches.length?'':'<tr><td colspan="5">No students match.</td></tr>')+'</tbody></table><div class="progress-key"><span><i class="key-on"></i> Completed</span><span><i class="key-now"></i> Current</span><span><i></i> Not checked off</span></div>';if(focusedSort?.startsWith('sortDashboard:'))document.querySelector('[data-action="'+focusedSort+'"]')?.focus({preventScroll:true});return;
+ }
+ $('#studentGrid').innerHTML=matches.length?matches.map(s=>{const isDone=s.completed.includes('export'),stage=stages.find(x=>x.id===s.current),completed=stage?.checks?.length?s.checks[s.current]?.filter(Boolean).length||0:0;return '<article class="student-card"><div class="row"><span class="avatar">'+esc(s.name.split(' ').map(n=>n[0]).slice(0,2).join(''))+'</span><div style="flex:1"><h3>'+esc(s.name)+'</h3><span class="subtle">'+(s.demo?'Sample student':'School tracker')+'</span></div></div><div class="row" style="flex-wrap:wrap">'+periodChip(s)+'<span class="pill '+(isDone?'done':s.current?'red':'')+'">'+(isDone?'✓ Submitted':stage?.short||'Choosing a step')+'</span>'+(s.help?'<span class="pill" style="background:var(--hint-bg)">Needs help</span>':'')+'</div><div class="dots" aria-label="Progress">'+stages.map(x=>'<span class="'+(s.completed.includes(x.id)?'on':s.current===x.id?'now':'')+'"></span>').join('')+'</div><span class="subtle">'+(s.demo?'Demo progress':stage?completed+' / '+stage.checks.length+' checklist items':'No step selected')+' · '+(Math.floor((Date.now()-s.updated)/60000)<1?'Just now':Math.floor((Date.now()-s.updated)/60000)+'m ago')+'</span></article>'}).join(''):'<div class="empty" style="grid-column:1/-1"><h3>No students match.</h3><p>Students appear here after joining this class.</p></div>';
+}
+function settings(){
+ $('#teacherContent').innerHTML='<div class="settings-grid"><section class="panel"><h2>Resource links</h2><p>Set the real resources students will open in each step.</p><form id="resources">'+[['script','Script Speedrun (Canvas link)'],['original','Original script assignment (includes template)'],['record','Recording tutorial video'],['template','Blank Canva video template'],['submit','Final vodcast assignment']].map(([k,l])=>'<label class="field">'+l+'<input type="url" name="'+k+'" value="'+esc(db.resource[k])+'" placeholder="https://..."></label>').join('')+'<div class="note">Until you add a real template link, students can open Canva’s video creator instead. The provided script, tutorial and submission links are prefilled.</div><button class="btn" type="submit" style="margin-top:20px">Save resources</button></form></section><section class="panel"><h2>Class setup</h2><p>Rename your class periods or add more. Filter the dashboard by one class or view all periods together.</p><form id="rename">'+db.classes.map(c=>'<label class="field">'+esc(classLabel(c))+'<input name="'+esc(c.id)+'" required maxlength="50" value="'+esc(c.name)+'"></label>').join('')+'<div class="row" style="margin-top:20px"><button class="btn" type="submit">Save class names</button>'+btn('Add / switch class','classPicker','secondary')+'</div></form></section></div>';
+ $('#resources').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);for(const k of Object.keys(db.resource)){db.resource[k]=f.get(k).trim()}if(await commitConfig())toast('Resource links saved for all students.');render()};$('#rename').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const names=db.classes.map(c=>f.get(c.id).trim());if(names.some(n=>!n)||new Set(names.map((n,i)=>(db.classes[i].schedule||'Other')+'|'+n.toLowerCase())).size!==names.length){toast('Use a unique name for each class.');return}db.classes.forEach((c,i)=>c.name=names[i]);if(await commitConfig())toast('Class names saved.');render()};
+}
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-action]');if(!el||el.disabled)return;const [a,arg]=el.dataset.action.split(':');switch(a){
+ case 'teacher':await teacherAccess();break;
+ case 'boot':boot();break;
+ case 'deviceOnly':try{localStorage.setItem('vw-local','1')}catch(e){}location.reload();break;
+ case 'reconnect':try{localStorage.removeItem('vw-local')}catch(e){}location.reload();break;
+ case 'resumeCode':showResumeCode();break;
+ case 'retrySave':failures=0;flushSave();break;
+ case 'studentView':teacherToken='';db.students=[];go(person?'student':'home');break;
+ case 'logout':if(ONLINE&&!(await drainSaves())){toast('Progress is not synced yet. Retry before switching students.');break}db.session=null;studentCode='';stored={};person=null;pending=null;persistLocal();go('home');break;
+ case 'choose':if(person){person.view='choose';update();go('student')}break;
+ case 'stage':chooseStage(arg);break;
+ case 'lessonNext':if(nextReady(person.current,pageOf(person.current)))movePage(pageOf(person.current)+1);break;
+ case 'lessonBack':if(pageOf(person.current)>0)movePage(pageOf(person.current)-1);else{person.view='choose';update();go('student')}break;
+ case 'lessonJump':if(Number(arg)<=pageOf(person.current))movePage(Number(arg));break;
+ case 'editor':person.editor=arg;update();go('student');break;
+ case 'projectSetup':projectDialog();break;
+ case 'quick':{const [i,j]=arg.split('-').map(Number);const box=$('#quiz'+i);if(j===answersCorrect[i]){person.quickChecks[i]=true;update();box.outerHTML=quizHTML(i,i===0?'When a B-roll image appears, what should happen to the A-roll?':'Your narration explains what makes sneakers expensive. Which B-roll best supports the line?',i===0?['Pause the narration until the image ends.','Keep the narration playing under the image.','Delete the part behind the image.']:['A close-up of sneaker materials.','A clip of the reporter reading the same line.','An unrelated city skyline.']);highlightQuestion()}else{el.classList.add('wrong');box.querySelector('.feedback').textContent='Not quite. Think about how the visual supports the narration.'}break}
+ case 'periodFilter':setDashboardPeriod(arg);break;
+ case 'sortDashboard':sortDashboard(arg);break;
+ case 'resetDashboardFilters':periodFilter=db.active;search='';filter='all';dashboard();break;
+ case 'dashboardView':db.dashboardView=arg;save();dashboard();break;
+ case 'complete':{const i=stageIdx(person.current),s=stages[i];if((person.checks[s.id]||[]).filter(Boolean).length!==s.checks.length)return;if(!person.completed.includes(s.id))person.completed.push(s.id);person.help=false;update();pauseTools();if(i===3){person.view='choose';update();finalScreen();window.scrollTo(0,0)}else{toast('Step checked off. Next: '+stages[i+1].short);person.pages??={};person.pages[stages[i+1].id]=0;chooseStage(stages[i+1].id)}break}
+ case 'help':person.help=!person.help;update();el.textContent=person.help?'✓ Help requested · cancel':'I need help';toast(person.help?(ONLINE?'Help request queued for your teacher.':'Offline: tell your teacher directly in class or Canvas.'):'Help request cleared.');break;
+ case 'quiz':{const j=+arg;if(j===1){person.quiz=true;update();el.classList.add('correct');$('#feedback').textContent='Exactly. B-roll adds context without interrupting the story.'}else{el.classList.add('wrong');$('#feedback').textContent='Think about whether the audience still needs to hear your story.'}break}
+ case 'classPicker':classPicker();break;
+ case 'tab':if(document.fullscreenElement)await document.exitFullscreen();teacherTab=arg;render();break;
+ case 'prev':slideIndex=Math.max(0,slideIndex-1);drawSlide();break;
+ case 'next':slideIndex=Math.min(slideData.length-1,slideIndex+1);drawSlide();break;
+ case 'fullscreen':fullscreen();break;
+ case 'refresh':await refreshDashboard();break;
+ }});
+window.addEventListener('online',()=>{if(pending){failures=0;flushSave()}});
+window.addEventListener('pagehide',()=>persistLocal());
+boot();
+})();
+</script>
+</body></html>

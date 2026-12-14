@@ -23,5 +23,10 @@
     "path": "scratch-film/",
     "name": "Scratch Film",
     "note": "Draw on a film strip, splice a class film · needs a Google Apps Script backend (?api=)"
+  },
+  {
+    "path": "vodcast/",
+    "name": "Vodcast Workshop",
+    "note": "Journalism final production week · saves to the class Sheet tracker (Apps Script backend, ?api=)"
   }
 ]
