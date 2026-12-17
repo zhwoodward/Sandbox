@@ -3,7 +3,7 @@
  * Install in a NEW school-owned spreadsheet; run setupWorkshop once.
  * Never paste the teacher key or student data into the GitHub repository.
  */
-const VERSION = 'live-1.1.0';
+const VERSION = 'live-1.1.1';
 const PAGE = 'https://zhwoodward.github.io/Sandbox/vodcast-live/';
 const TAB = {sessions:'Live Sessions',students:'Live Students'};
 const HEAD = {
@@ -122,7 +122,7 @@ function patch_(req){return lock_(()=>{
  if('help' in v){need_(typeof v.help==='boolean','Invalid help request.');p.help=v.help}
  if('screen' in v){need_(['lobby','slides','work','exit'].includes(v.screen),'Invalid screen.');if(!p.report)p.screen=v.screen}
  if('slide' in v){need_(Number.isInteger(v.slide)&&v.slide>=0&&v.slide<6,'Invalid slide.');if(!p.report)p.slide=v.slide}
- if('answer' in v){const a=v.answer;need_(a&&QUIZZES.includes(a.index)&&Number.isInteger(a.choice)&&a.choice>=0&&a.choice<3,'Invalid answer.');need_(p.answers[a.index]===undefined||p.answers[a.index]===a.choice,'Your answer has already been recorded.');p.answers[a.index]=a.choice}
+ if('answer' in v){const a=v.answer;need_(a&&QUIZZES.includes(a.index)&&Number.isInteger(a.choice)&&a.choice>=0&&a.choice<3,'Invalid answer.');p.answers[a.index]=a.choice}
  if(JSON.stringify(p)!==before)persistStudent_(x);return {session:publicSession_(s),student:publicPerson_(p)}
 })}
 function resolveHelp_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');if(x.person.help){x.person.help=false;persistStudent_(x)}return {student:publicPerson_(x.person)}})}
