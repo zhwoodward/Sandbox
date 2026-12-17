@@ -1,5 +1,10 @@
 [
   {
+    "path": "pixel-pines/",
+    "name": "Pixel Pines",
+    "note": "CSS selectors lessons · style a tiny town with real CSS · teacher connects their own Apps Script"
+  },
+  {
     "path": "glow-frog-golf/",
     "name": "Glow Frog Golf",
     "note": "Glow-in-the-dark frog mini-golf · Tiki Island and Dune Desert"

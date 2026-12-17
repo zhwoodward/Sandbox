@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Pines: teacher setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,800..900,100,1&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f4ead2;--paper:#f9f3e6;--ink:#2b2220;--mg:#f6c234;--pk:#ee6aa7;--or:#f2872f;--sky:#3fb3e0;--grass:#4ea84a;--mut:#6d625a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif}
+header{border-bottom:3px solid var(--ink);background:var(--paper);display:flex;align-items:center;gap:14px;padding:14px 22px;position:relative;overflow:hidden}
+header .logo{font:900 26px/1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1;margin:0}
+header .sub{font-weight:800;font-size:14px;color:var(--mut)}
+header .stripe{position:absolute;right:0;top:0;bottom:0;width:180px;display:flex}
+header .stripe i{flex:1}
+main{max-width:860px;margin:0 auto;padding:28px 20px 60px}
+h1{font:900 clamp(32px,5vw,46px)/1.05 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1;margin:6px 0 10px}
+h2{font:900 26px/1.15 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100;margin:0 0 10px}
+.lede{font-size:19px;max-width:680px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--pk);padding:20px 22px;margin:22px 0}
+.kick{display:inline-block;background:var(--mg);border:2.5px solid var(--ink);border-radius:99px;padding:2px 12px;font-weight:800;font-size:13px}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding:4px 0 16px 52px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:36px;height:36px;border-radius:50%;background:var(--or);border:2.5px solid var(--ink);display:grid;place-items:center;font:900 18px Fraunces,serif}
+.steps b.t{display:block;font-size:19px}
+code,kbd{font:600 14px var(--mono);background:#fff;border:1.5px solid #d9ccb0;border-radius:6px;padding:1px 6px}
+pre{background:#1f2629;color:#f4ead2;border-radius:14px;padding:12px 14px;overflow:auto;font:13px/1.5 var(--mono);margin:8px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;font:800 16px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:99px;padding:9px 18px;box-shadow:3px 3px 0 var(--ink);text-decoration:none;cursor:pointer}
+.btn.go{background:var(--mg)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.note{border-left:5px solid var(--sky);background:#fff;border-radius:10px;padding:8px 12px;margin:10px 0;font-size:15.5px}
+.small{font-size:14.5px;color:var(--mut)}
+ul.tight{margin:6px 0;padding-left:1.2em}ul.tight li{margin:3px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}td{border-top:1.5px solid #e2d6bb;padding:6px 8px;vertical-align:top}td:first-child{font-weight:800;white-space:nowrap}
+#ok{color:var(--grass);font-weight:800}
+</style>
+</head>
+<body>
+<header><p class="logo">Pixel Pines</p><span class="sub">Teacher setup</span><span class="stripe" aria-hidden="true"><i style="background:var(--or)"></i><i style="background:var(--sky)"></i><i style="background:var(--mg)"></i><i style="background:var(--pk)"></i><i style="background:var(--grass)"></i></span></header>
+<main>
+<span class="kick">About 5 minutes, once</span>
+<h1>Set up Pixel Pines for your class</h1>
+<p class="lede">Pixel Pines teaches CSS selectors with a tiny town students style with real code. Two lessons: tag selectors, then class selectors. Students follow your screen live or work at their own pace on any device. No student accounts.</p>
+<div class="row"><a class="btn go" href="./#teacher">Open the teacher page</a><a class="btn" href="./?demo#teacher">Try the demo first</a></div>
+
+<div class="card">
+<h2>How it works</h2>
+<ul class="tight">
+<li>The lesson page lives here, on this site. Nothing to install.</li>
+<li>Your class data is saved in a <b>Google Sheet that you own</b>, through a small script you paste into it. No one else, including me, can see it.</li>
+<li>Students open your student link, type a 4-letter class code and their first name, and they're in.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Setup</h2>
+<ol class="steps">
+<li><b class="t">Make a Google Sheet</b>Make a new Google Sheet in your own Google account and name it <b>Pixel Pines</b>. Click <b>Extensions &gt; Apps Script</b>.</li>
+<li><b class="t">Paste the script</b>In <code>Code.gs</code>, delete everything and paste in the Pixel Pines script.
+ <div class="row"><button class="btn go" id="cp" type="button">Copy the script</button><a class="btn" href="Code.gs" download>Download Code.gs</a><span id="ok" hidden>Copied!</span></div></li>
+<li><b class="t">Set your teacher key</b>Near the top, change <code>CHANGE-ME</code> to a password only you will use:
+ <pre>const TEACHER_KEY = 'pine-room-7';</pre>Click <b>Save</b> (the disk icon).</li>
+<li><b class="t">Deploy it as a web app</b><b>Deploy &gt; New deployment</b>, click the gear, pick <b>Web app</b>.
+ <ul class="tight"><li>Execute as: <b>Me</b></li><li>Who has access: <b>Anyone</b> (students don't sign in)</li></ul>
+ Click <b>Deploy</b> and allow access. Google may say <b>"Google hasn't verified this app."</b> That's normal for a script you made yourself: click <b>Advanced &gt; Go to Pixel Pines (unsafe) &gt; Allow</b>. It only touches this one Sheet.
+ <div class="note">Copy the <b>Web app URL</b>. It starts with <code>https://script.google.com/macros/s/</code> and ends with <code>/exec</code>.</div></li>
+<li><b class="t">Connect</b>Open the <a href="./#teacher">teacher page</a>, paste the Web app URL, then type your teacher key. A setup check shows green when everything works. Your browser remembers both, so bookmark the teacher page.</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>In class</h2>
+<ol class="steps">
+<li><b class="t">Start a new session</b>One session per class period. Name it, pick <b>Lesson 1</b> or <b>Lesson 2</b>, and choose <b>Teach live</b> (screens follow yours) or <b>Self-paced</b>.</li>
+<li><b class="t">Open the lobby</b>Click <b>Copy student link</b> and post it (Canvas, Google Classroom, chat). Show the big code on screen. Names pop in under <b>Who's in</b>.</li>
+<li><b class="t">Start the lesson</b>Use <b>Present</b> to go full screen and keep every student on your screen. Later screens let students move on their own.</li>
+<li><b class="t">Next lesson, same class</b>Resume the same session and pick the next lesson in <b>Settings</b>. Students rejoin with the same code, and their town from last time comes with them.</li>
+</ol>
+<p class="small">Students who reload or switch devices rejoin on their own and get their work back. A student on a new device who types the same first name is asked if last time's town is theirs.</p>
+</div>
+
+<div class="card">
+<h2>If something goes wrong</h2>
+<table>
+<tr><td>"Can't reach the class server"</td><td>In Apps Script: <b>Deploy &gt; Manage deployments</b>. Check "Who has access" is <b>Anyone</b>. Some school districts block this setting for staff accounts. A personal Google account works.</td></tr>
+<tr><td>"That key didn't work"</td><td>Type it exactly, capital letters count. If you changed the key in the script, deploy a new version (below).</td></tr>
+<tr><td>Need to change something in the script</td><td><b>Deploy &gt; Manage deployments &gt;</b> pencil <b>&gt; Version: New version &gt; Deploy</b>. This keeps the same URL. A brand-new deployment gets a new URL, and you'd have to connect again.</td></tr>
+<tr><td>Wrong Sheet connected</td><td>On the teacher key screen, click <b>Use a different script</b>.</td></tr>
+<tr><td>No time to fix it</td><td>Run the demo on your computer: it works in one browser with sample students and saves nothing.</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>What's saved, and where</h2>
+<p>Only in your Sheet, in four tabs: <b>Classes</b> (codes and names you gave them), <b>Lesson</b> (which screen you're on), <b>Work</b> (each student's first name, answers and town code), and <b>Survey</b> (optional end-of-lesson answers, no names). You can delete old rows any time. Don't rename the tabs or reorder their columns.</p>
+<p class="small">Made by Woodward Interactive. Free to use with your students.</p>
+</div>
+</main>
+<script>
+document.getElementById('cp').onclick=async()=>{try{const t=await (await fetch('Code.gs',{cache:'no-store'})).text();await navigator.clipboard.writeText(t);const o=document.getElementById('ok');o.hidden=false;setTimeout(()=>o.hidden=true,2500)}catch(e){location.href='Code.gs'}};
+</script>
+</body>
+</html>
