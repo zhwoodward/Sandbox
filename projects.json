@@ -1,5 +1,10 @@
 [
   {
+    "path": "vodcast-live/",
+    "name": "Vodcast Live Workshop",
+    "note": "Teacher-led lesson · student goals, CFUs, production resources and exit tickets · connect Apps Script"
+  },
+  {
     "path": "pixel-pines/",
     "name": "Pixel Pines",
     "note": "CSS selectors lessons · style a tiny town with real CSS · teacher connects their own Apps Script"
