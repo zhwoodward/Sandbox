@@ -3,7 +3,7 @@
  * Install in a NEW school-owned spreadsheet; run setupWorkshop once.
  * Never paste the teacher key or student data into the GitHub repository.
  */
-const VERSION = 'live-1.1.2';
+const VERSION = 'live-1.1.3';
 const PAGE = 'https://zhwoodward.github.io/Sandbox/vodcast-live/';
 const TAB = {sessions:'Live Sessions',students:'Live Students'};
 const HEAD = {
@@ -72,7 +72,7 @@ function studentFrom_(r,row){let state;try{state=JSON.parse(String(r[17]||'{}'))
 function rowStudent_(x){
  const p=x.person,r=p.report||{};return [x.id,x.sessionId,x.code,sheetText_(p.name),sheetText_(p.goal),p.goalStage,p.resource||'',p.help?'Yes':'',p.answers[2]===undefined?'':String.fromCharCode(65+p.answers[2]),p.answers[4]===undefined?'':String.fromCharCode(65+p.answers[4]),sheetText_(p.project),r.outcome||'',sheetText_(r.text||''),r.fileId?'https://drive.google.com/open?id='+r.fileId:'',String(p.updated),x.digest,String(p.version),JSON.stringify(p)]
 }
-function publicPerson_(p){const {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version}=p;const r=p.report;return {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version,report:r?{outcome:r.outcome,text:r.text,at:r.at,proof:!!r.fileId,file:r.file||'',reaction:r.reaction||''}:null}}
+function publicPerson_(p){const {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version}=p;const r=p.report;return {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version,report:r?{outcome:r.outcome,text:r.text,at:r.at,proof:!!r.fileId,file:r.file||'',reaction:r.reaction||''}:null,survey:p.survey||null}}
 function saveStudentCache_(x){putJ_('student:'+x.digest,x)}
 function studentByToken_(sessionId,token,fresh=false){
  need_(uuidOK_(sessionId)&&tokenOK_(token),'Rejoin your class.');const digest=hash(token);const hint=getJ_('student:'+digest);
@@ -147,6 +147,16 @@ function submitExit_(req){
   })
  }finally{if(file&&!committed)try{file.setTrashed(true)}catch{}}
 }
+function submitSurvey_(req){return lock_(()=>{
+ const s=sessionById_(req.id,true),x=studentByToken_(s.id,req.resumeToken,true),p=x.person;
+ need_(p.report,'Submit your exit ticket first.');
+ if(p.survey)return {session:publicSession_(s),student:publicPerson_(p)};
+ const v=req.survey;need_(v&&typeof v==='object'&&!Array.isArray(v),'Choose your survey answers.');
+ need_([['ease',4],['helpful',4],['again',3]].every(([k,n])=>Number.isInteger(v[k])&&v[k]>=0&&v[k]<n),'Choose one answer for each survey question.');
+ need_(typeof v.comment==='string'&&v.comment.length<=500,'Keep feedback under 500 characters.');
+ p.survey={ease:v.ease,helpful:v.helpful,again:v.again,comment:clean_(v.comment,500),at:now()};
+ persistStudent_(x);return {session:publicSession_(s),student:publicPerson_(p)}
+})}
 function teacherProof_(req){const s=sessionById_(req.id);need_(uuidOK_(req.studentId),'Choose a student.');const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id&&x.person.report?.fileId,'No screenshot found.');const bytes=DriveApp.getFileById(x.person.report.fileId).getBlob().getBytes();need_(bytes.length<=MAX_IMAGE,'Screenshot is too large.');return {proof:'data:image/jpeg;base64,'+Utilities.base64Encode(bytes)}}
 function doGet(){return HtmlService.createHtmlOutput('<h2>ACE Vodcast Live server</h2><p>Open the <a href="'+PAGE+'#teacher" target="_top">teacher page</a> and connect this /exec URL.</p>').setTitle('ACE Vodcast Live API')}
 function doPost(e){let out;try{const raw=e?.postData?.contents||'{}';need_(raw.length<1000000,'Request is too large.');out=api_(JSON.parse(raw))}catch(err){out={error:String(err?.message||err).slice(0,300)}}return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON)}
@@ -166,6 +176,7 @@ function api_(r){
  case 'studentPoll':return studentPoll_(r);
  case 'studentPatch':return patch_(r);
  case 'submitExit':return submitExit_(r);
+ case 'submitSurvey':return submitSurvey_(r);
  default:throw new Error('Unknown action.');
  }
 }
