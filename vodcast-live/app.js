@@ -56,7 +56,7 @@ function resumeKey(code){return 'ace-live-vodcast-resume:'+endpoint+':'+String(c
 function readResume(code){try{const r=JSON.parse(safeGet(resumeKey(code))||'null');return r&&/^[0-9a-f]{64}$/i.test(r.token)&&r.id?r:null}catch{return null}}
 function writeResume(s,token){safeSet(resumeKey(s.code),JSON.stringify({id:s.id,token}))}
 function randomSecret(){return [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,'0')).join('')}
-function net(s='',error=false){netMessage=s;netError=error;const el=$('#netStatus');if(el){el.textContent=s||(route.role==='teacher'?'Connected':'Connected to class');el.classList.toggle('net-error',error);el.classList.toggle('net-pending',!!s&&!error)}}
+function net(s='',error=false){netMessage=s;netError=error;const el=$('#netStatus');if(el){el.textContent=s||(!endpoint?'Not connected':route.role==='teacher'?(teacherToken?'Connected':'Server configured'):(resumeToken?'Connected to class':'Server configured'));el.classList.toggle('net-error',error);el.classList.toggle('net-pending',!!s&&!error)}}
 async function call(action,args={},ms=22000){
  if(!endpoint)throw Error('Connect to your Apps Script web app first.');
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),ms);
