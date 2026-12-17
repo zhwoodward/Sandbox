@@ -3,7 +3,7 @@
  * Install in a NEW school-owned spreadsheet; run setupWorkshop once.
  * Never paste the teacher key or student data into the GitHub repository.
  */
-const VERSION = 'live-1.0.0';
+const VERSION = 'live-1.1.0';
 const PAGE = 'https://zhwoodward.github.io/Sandbox/vodcast-live/';
 const TAB = {sessions:'Live Sessions',students:'Live Students'};
 const HEAD = {
@@ -72,7 +72,7 @@ function studentFrom_(r,row){let state;try{state=JSON.parse(String(r[17]||'{}'))
 function rowStudent_(x){
  const p=x.person,r=p.report||{};return [x.id,x.sessionId,x.code,sheetText_(p.name),sheetText_(p.goal),p.goalStage,p.resource||'',p.help?'Yes':'',p.answers[2]===undefined?'':String.fromCharCode(65+p.answers[2]),p.answers[4]===undefined?'':String.fromCharCode(65+p.answers[4]),sheetText_(p.project),r.outcome||'',sheetText_(r.text||''),r.fileId?'https://drive.google.com/open?id='+r.fileId:'',String(p.updated),x.digest,String(p.version),JSON.stringify(p)]
 }
-function publicPerson_(p){const {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version}=p;const r=p.report;return {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version,report:r?{outcome:r.outcome,text:r.text,at:r.at,proof:!!r.fileId,file:r.file||''}:null}}
+function publicPerson_(p){const {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version}=p;const r=p.report;return {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version,report:r?{outcome:r.outcome,text:r.text,at:r.at,proof:!!r.fileId,file:r.file||'',reaction:r.reaction||''}:null}}
 function saveStudentCache_(x){putJ_('student:'+x.digest,x)}
 function studentByToken_(sessionId,token,fresh=false){
  need_(uuidOK_(sessionId)&&tokenOK_(token),'Rejoin your class.');const digest=hash(token);const hint=getJ_('student:'+digest);
@@ -126,6 +126,13 @@ function patch_(req){return lock_(()=>{
  if(JSON.stringify(p)!==before)persistStudent_(x);return {session:publicSession_(s),student:publicPerson_(p)}
 })}
 function resolveHelp_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');if(x.person.help){x.person.help=false;persistStudent_(x)}return {student:publicPerson_(x.person)}})}
+const EXIT_REACTIONS=['👍','👏','🎉','💚','⭐','💪','👀'];
+function teacherReact_(req){return lock_(()=>{
+ const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');need_(typeof req.reaction==='string'&&(req.reaction===''||EXIT_REACTIONS.includes(req.reaction)),'Choose a valid reaction.');
+ const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');need_(x.person.report,'The student has not submitted an exit ticket.');
+ if((x.person.report.reaction||'')!==req.reaction){x.person.report.reaction=req.reaction;persistStudent_(x)}
+ return {student:publicPerson_(x.person)}
+})}
 function jpeg_(proof){if(!proof)return null;need_(typeof proof==='string'&&proof.startsWith('data:image/jpeg;base64,'),'Attach a JPEG screenshot.');const b64=proof.slice(23);need_(b64.length<=Math.ceil(MAX_IMAGE/3)*4+8&&/^[A-Za-z0-9+/]+={0,2}$/.test(b64),'Screenshot is too large. Choose a smaller image.');const bytes=Utilities.base64Decode(b64);need_(bytes.length>=4&&bytes.length<=MAX_IMAGE&&(bytes[0]&255)===255&&(bytes[1]&255)===216&&(bytes[2]&255)===255,'Screenshot is not a valid JPEG.');return bytes}
 function submitExit_(req){
  const s=sessionById_(req.id),first=studentByToken_(s.id,req.resumeToken);if(first.person.report)return {session:publicSession_(s),student:publicPerson_(first.person)};
@@ -154,6 +161,7 @@ function api_(r){
  case 'setSession':teacher_(r.teacherToken);return setSession_(r);
  case 'resolveHelp':teacher_(r.teacherToken);return resolveHelp_(r);
  case 'teacherProof':teacher_(r.teacherToken);return teacherProof_(r);
+ case 'teacherReact':teacher_(r.teacherToken);return teacherReact_(r);
  case 'join':return join_(r);
  case 'studentPoll':return studentPoll_(r);
  case 'studentPatch':return patch_(r);
