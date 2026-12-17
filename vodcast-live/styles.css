@@ -62,3 +62,29 @@ input[type=range]{accent-color:var(--teal-dark);padding:0;border:0}
 .poll-submitted>.icon{color:var(--teal-dark);width:25px;height:25px}
 .poll-submitted p.small{font-size:14px;line-height:1.45}
 @media(max-width:600px){.poll-action .btn{width:100%}}
+
+/* Optional end-of-lesson feedback */
+.survey-card{margin-top:16px}
+.survey-card>h2{margin-bottom:8px}
+.survey-form{display:grid;gap:18px;margin-top:20px}
+.survey-form fieldset{border:0;padding:0;margin:0;min-width:0}
+.survey-form legend{font-weight:750;margin-bottom:9px}
+.survey-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.survey-option{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:10px 11px;font-weight:650;font-size:14px;line-height:1.25;margin:0;cursor:pointer;background:white;min-height:51px}
+.survey-option input{width:17px;height:17px;margin:0;flex:none}
+.survey-option:has(input:checked){border-color:var(--teal-dark);background:var(--tint)}
+.survey-option:hover{border-color:var(--teal-dark)}
+.survey-form textarea{font-size:15px}
+.survey-form .error:empty{display:none}
+.survey-thanks{background:var(--tint);border-color:#b9ddce}
+.survey-thanks .icon{color:var(--teal-dark);width:30px;height:30px}
+.survey-summary{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+.survey-big{font-size:34px;line-height:1.2;color:var(--teal-dark)}
+.survey-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch;margin-bottom:16px}
+.survey-chart{margin:0!important;padding:18px}
+.survey-chart h3{font:750 18px/1.3 var(--body);margin-bottom:16px}
+.survey-chart .response-bars{gap:12px}
+.survey-comments{display:grid;gap:10px;margin-top:15px}
+.survey-comments blockquote{margin:0;padding:12px 15px;border-left:4px solid var(--teal);border-radius:0 10px 10px 0;background:var(--paper);white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:900px){.survey-charts{grid-template-columns:1fr}}
+@media(max-width:480px){.survey-options{grid-template-columns:repeat(2,minmax(0,1fr))}.survey-option{padding:9px;font-size:13px}.survey-form .row .primary{flex:1}}
