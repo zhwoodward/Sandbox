@@ -5,7 +5,7 @@
 // 1. Change this to your own teacher key before you deploy.
 const TEACHER_KEY = 'CHANGE-ME';
 
-const VERSION = '1.1';
+const VERSION = '1.2';
 const CODE_CHARS = 'ABCDEFGHJKMNPQRTUVWXYZ2346789'; // no look-alikes (O/0, I/1, S/5)
 const MAX_WORK_CHARS = 45000;   // a Sheet cell holds 50,000 characters
 const SHEET_EVERY_MS = 30000;   // student work is copied to the Sheet at most this often (the cache is live)
@@ -56,6 +56,7 @@ function api(req) {
     case 'checkCode': return checkCode_(req.code);
     case 'join': return join_(req);
     case 'sync': return sync_(req);
+    case 'leave': return leave_(req);
     // teacher (key)
     case 'checkKey': checkKey_(req.key); return { ok: true, now: Date.now() };
     case 'classes': checkKey_(req.key); return classes_();
@@ -66,6 +67,7 @@ function api(req) {
     case 'newSession': checkKey_(req.key); return newSession_(req.code, req.state);
     case 'setState': checkKey_(req.key); return setState_(req.code, req.state);
     case 'class': checkKey_(req.key); return class_(req.code, Number(req.since) || 0);
+    case 'kick': checkKey_(req.key); return kick_(req.code, req.dev);
   }
   throw new Error('Unknown action');
 }
@@ -241,6 +243,7 @@ function join_(req) {
   const c = needClass_(req.code), dev = dev_(req.dev), name = plain_(clean_(req.name, 30));
   if (!dev) throw new Error('Missing device id');
   if (!name) throw new Error('Type your name');
+  unmarkGone_(c, dev);
   addToRoster_(c, dev, name);
   putJ_('P:' + c.code + ':' + c.session + ':' + dev, { t: Date.now(), sl: 0, n: name });
   const L = lesson_(c);
@@ -298,6 +301,7 @@ function sync_(req) {
   if (Number(req.session) !== c.session) return { stale: true, session: c.session, now: t };
   const name = plain_(clean_(req.name, 30)), sl = Math.max(0, Math.min(40, Number(req.sl) || 0));
   const pre = c.code + ':' + c.session + ':' + dev;
+  if (cache_().get('K:' + pre)) return { kicked: true, now: t };
   putJ_('P:' + pre, { t: t, sl: sl, n: name });
   if (req.work && typeof req.work === 'object') {
     const s = JSON.stringify(req.work);
@@ -325,14 +329,48 @@ function saveWorkRow_(c, dev, name, sl, s, t) {
     sh.appendRow(row);
   });
 }
+// ---------- leaving the class ----------
+// A student who taps "Leave this class", or whom the teacher removes, comes off the lobby list.
+// Their saved work stays in the Sheet. Joining again puts them back.
+function dropFromRoster_(c, dev) {
+  withLock_(function () {
+    const R = (getJ_(rosterKey_(c)) || rosterFromSheet_(c)).filter(function (x) { return x.d !== dev; });
+    putJ_(rosterKey_(c), R);
+    const X = getJ_('X:' + c.code + ':' + c.session) || [];
+    if (X.indexOf(dev) < 0) { X.push(dev); putJ_('X:' + c.code + ':' + c.session, X); }
+  });
+  cache_().remove('P:' + c.code + ':' + c.session + ':' + dev);
+}
+function unmarkGone_(c, dev) {
+  const pre = c.code + ':' + c.session + ':' + dev;
+  cache_().remove('K:' + pre);
+  const X = getJ_('X:' + c.code + ':' + c.session);
+  if (X && X.indexOf(dev) >= 0) withLock_(function () { const X2 = (getJ_('X:' + c.code + ':' + c.session) || []).filter(function (d) { return d !== dev; }); putJ_('X:' + c.code + ':' + c.session, X2); });
+}
+function leave_(req) {
+  const c = needClass_(req.code), dev = dev_(req.dev);
+  if (!dev) throw new Error('Missing device id');
+  if (Number(req.session) === c.session) dropFromRoster_(c, dev);
+  return { ok: true, now: Date.now() };
+}
+function kick_(code, devIn) {
+  const c = needClass_(code), dev = dev_(devIn);
+  if (!dev) throw new Error('Missing device id');
+  dropFromRoster_(c, dev);
+  cache_().put('K:' + c.code + ':' + c.session + ':' + dev, '1', HOURS6);
+  return { ok: true, now: Date.now() };
+}
+
 // If Google's cache dropped the class list, rebuild it from the Sheet.
 function rosterFromSheet_(c) {
   const sh = tab_('Work'), n = sh.getLastRow() - 1, R = [];
   if (n < 1) return R;
-  const r = sh.getRange(2, 1, n, 7).getValues();
+  const r = sh.getRange(2, 1, n, 7).getValues(), gone = {};
+  (getJ_('X:' + c.code + ':' + c.session) || []).forEach(function (d) { gone[d] = 1; });
   r.forEach(function (v) {
     if (String(v[0]) === c.code && Number(v[1]) === c.session) {
       const dev = String(v[2]);
+      if (gone[dev]) return;
       R.push({ d: dev, n: plain_(String(v[3])) });
       const pre = c.code + ':' + c.session + ':' + dev;
       if (!cache_().get('W:' + pre)) { try { putJ_('W:' + pre, { t: Number(v[4]) || 0, w: JSON.parse(String(v[6])) }); } catch (e) {} }

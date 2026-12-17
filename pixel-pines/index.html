@@ -488,6 +488,10 @@ html.gating .top .dots,html.gating .top .viewas>span,html.gating .top .seg2{visi
 .lbNames{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;min-height:160px}
 .lbName{display:inline-flex;align-items:center;gap:8px;font:800 clamp(16px,1.6vw,21px) Figtree,sans-serif;background:var(--sand);border:2px solid var(--edge);border-radius:999px;padding:6px 16px;box-shadow:3px 3px 0 var(--edge);animation:lbIn .35s cubic-bezier(.2,.9,.25,1.4) both}
 .lbName.on::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--gr);border:2px solid var(--edge)}
+.lbX{display:inline-grid;place-items:center;width:24px;height:24px;margin:0 -8px 0 0;padding:0;border:2px solid var(--edge);border-radius:50%;background:var(--paper);cursor:pointer;color:var(--ink)}
+.lbX .ic{width:14px;height:14px}.lbX:hover,.lbX:focus-visible{background:var(--no);color:#fff}
+.lbX.yes{width:auto;border-radius:999px;padding:0 10px;font:800 13px Figtree,sans-serif;background:var(--no);color:#fff}
+.lbName.rm{border-style:dashed}
 .lbName em{font-style:normal;font-size:12px;border:2px solid var(--edge);border-radius:999px;padding:0 6px;background:var(--paper)}
 @keyframes lbIn{from{transform:scale(.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.lbName{animation:none}}
@@ -1686,6 +1690,7 @@ function syncNow(){if(!LIVE||T||live.busy)return;live.busy=true;
  const sv=SURVEY&&M.sv&&M.sv.sent&&!M.sv.rec?{feel:M.sv.feel,fun:M.sv.fun,again:M.sv.again||'',note:M.sv.note}:null;
  call('sync',{code:live.code,session:live.session,dev:live.dev,name:live.name,sl:si(),v:live.v,work:send?M:null,imp,survey:sv}).then(r=>{live.busy=false;live.fails=0;netState(true);
   if(r.stale){M=freshPeriod(M,r.session);live.session=r.session;live.v=-1;ui.peek=null;store.set('pp-me-'+live.code,JSON.stringify(M));toast(ic('users')+' Your teacher started a new class period.');live.dirty=true;setTimeout(syncNow,50);return}
+  if(r.kicked){store.del('pp-join');LIVE=false;studentGate(live.code,'Your teacher took you out of this class. If that was a mistake, join again.');return}
   if(sv){M.sv.rec=true;store.set('pp-me-'+live.code,JSON.stringify(M))}
   if(r.state&&r.v!==live.v){live.v=r.v;applyLesson(normL(r.state))}
   if(live.dirty)setTimeout(syncNow,300)
@@ -1695,7 +1700,7 @@ function syncNow(){if(!LIVE||T||live.busy)return;live.busy=true;
 setInterval(()=>{if(LIVE&&!T&&!document.hidden)syncNow()},3000);
 function leaveMenu(){const m=$('#modal');m.hidden=false;m.className='modal';
  m.innerHTML=`<div class="card" style="max-width:440px" role="dialog" aria-label="Leave class"><h3 style="margin-top:0">${ic('users')} ${esc(live.name)} in ${esc(live.cname)}</h3><p>Not you, or the wrong class? Leave, then join again. Your work for this class stays saved.</p><div class="row"><button class="btn" id="lvx">Stay</button><button class="btn pri" id="lvy">Leave this class</button></div></div>`;
- $('#lvx',m).onclick=()=>{m.hidden=true;m.innerHTML=''};$('#lvy',m).onclick=()=>{store.del('pp-join');m.hidden=true;m.innerHTML='';LIVE=false;studentGate('')}}
+ $('#lvx',m).onclick=()=>{m.hidden=true;m.innerHTML=''};$('#lvy',m).onclick=()=>{if(SERVER&&live.code)call('leave',{code:live.code,session:live.session,dev:live.dev}).catch(()=>{});store.del('pp-join');m.hidden=true;m.innerHTML='';LIVE=false;studentGate('')}}
 
 /* ---------- teacher ---------- */
 function keyView(err){T=true;
@@ -1806,7 +1811,7 @@ function lobby(v){if(v==='setup')return settingsView(true);T=true;ui.lv='lobby';
  <div class="lobby lobbyBig"><div class="lobbyJoin" id="lbJoin"><p>Join at the student page with code</p><b class="bigcode">${esc(cs.code)}</b><div class="row" style="justify-content:center">${srv()?`<button class="btn" type="button" id="cp">${ic('copy')} Copy student link</button>`:''}<button class="btn" type="button" id="fsc">${ic('full')} Full screen</button></div></div>
  <div class="lobbyWho card"><div class="whoHead" style="margin-top:0"><h3>Who's in</h3><span class="spill" id="wn">0 joined</span></div><div class="lbNames" id="who"></div></div></div>
  <div class="lobbyGo"><p class="small muted" style="margin:0">${L.pace==='self'?'Students start as soon as they join and move at their own pace.':'Students wait on the title screen until you start. Anyone who joins late jumps in wherever the class is.'}</p>${srv()?`<button class="btn" type="button" id="ns">${ic('reset')} New class period</button>`:''}<button class="btn go bigbtn" type="button" id="st">${ic('play')} ${started?`Back to the lesson (screen ${SL_()[L.sl].n})`:'Start the lesson'}</button></div>
- ${srv()?`<p class="small muted" style="margin-top:14px">Students open <a href="${esc(studentLink())}" target="_blank" rel="noopener">the student link</a> (your web app link without ?view=teacher), then type the code and their first name.</p>`:`<p class="small muted" style="margin-top:14px">Demo: codes only work in this browser, and the names are made-up sample students. Use <b>View as student</b> to see what students see.</p>`}`,'wide');
+ ${srv()?`<p class="small muted" style="margin-top:14px">Students open <a href="${esc(studentLink())}" target="_blank" rel="noopener">the student link</a> (it has the code in it), then type and their first name.</p>`:`<p class="small muted" style="margin-top:14px">Demo: codes only work in this browser, and the names are made-up sample students. Use <b>View as student</b> to see what students see.</p>`}`,'wide');
  $('#lbSet',g).onclick=()=>settingsView(true);
  $('#lbHome',g).onclick=()=>homeView();
  $('#fsc',g).onclick=()=>{const j=$('#lbJoin',g);try{document.fullscreenElement?document.exitFullscreen():j.requestFullscreen()}catch(e){}};
@@ -1816,11 +1821,15 @@ function lobby(v){if(v==='setup')return settingsView(true);T=true;ui.lv='lobby';
   sure($('#ns',g),'new period',()=>newSession());whoList()}else demoWho()}
 /* demo lobby: sample names join one by one */
 let demoT=null;function demoWho(){clearInterval(demoT);const names=SAMPLES.map(x=>x.name).concat('You (test student)');let n=ui.demoIn||0;
- const draw=()=>{const w=$('#who');if(!w||!GATE){clearInterval(demoT);return}$('#wn').textContent=n+' joined';w.innerHTML=n?names.slice(0,n).map(x=>`<span class="lbName on">${esc(x)}</span>`).join(''):`<p class="small muted" style="margin:0">Waiting for students. Names pop up here as they join.</p>`};
- draw();if(n<names.length)demoT=setInterval(()=>{n=ui.demoIn=Math.min(names.length,n+1);draw();if(n>=names.length)clearInterval(demoT)},900)}
+ const draw=()=>{const w=$('#who');if(!w||!GATE){clearInterval(demoT);return}$('#wn').textContent=names.slice(0,n).filter(x=>!(ui.demoGone||{})[x]).length+' joined';const gone=ui.demoGone||(ui.demoGone={});w.innerHTML=n?names.slice(0,n).filter(x=>!gone[x]).map(x=>`<span class="lbName on">${esc(x)}<button class="lbX" type="button" data-dk="${esc(x)}" aria-label="Remove ${esc(x)}" title="Remove from this class">${ic('x')}</button></span>`).join(''):`<p class="small muted" style="margin:0">Waiting for students. Names pop up here as they join.</p>`};
+ $('#who').onclick=e=>{const b=e.target.closest('[data-dk]');if(b){ui.demoGone[b.dataset.dk]=1;draw();toast(ic('check')+' Removed')}};draw();if(n<names.length)demoT=setInterval(()=>{n=ui.demoIn=Math.min(names.length,n+1);draw();if(n>=names.length)clearInterval(demoT)},900)}
 function whoList(){const w=$('#who');if(!w)return;const t=now();
  $('#wn').textContent=live.roster.length+' joined';
- w.innerHTML=live.roster.length?live.roster.map((s,i)=>`<span class="lbName ${t-s.seen<15000?'on':''}" title="${t-s.seen<15000?'Here now':'Not seen lately'}">${esc(ui.anon?'Student '+(i+1):s.name)}${SL_()[s.sl]&&s.sl>0?`<em>${SL_()[s.sl].n}</em>`:''}</span>`).join(''):`<p class="small muted" style="margin:0">Waiting for students. Names pop up here as they join.</p>`}
+ w.innerHTML=live.roster.length?live.roster.map((s,i)=>{const nm=ui.anon?'Student '+(i+1):s.name;return`<span class="lbName ${t-s.seen<15000?'on':''}${ui.kick===s.id?' rm':''}" title="${t-s.seen<15000?'Here now':'Not seen lately'}">${esc(nm)}${SL_()[s.sl]&&s.sl>0?`<em>${SL_()[s.sl].n}</em>`:''}${ui.kick===s.id?`<button class="lbX yes" type="button" data-kick="${esc(s.id)}">Remove</button>`:`<button class="lbX" type="button" data-kick="${esc(s.id)}" aria-label="Remove ${esc(nm)}" title="Remove from this class">${ic('x')}</button>`}</span>`}).join(''):`<p class="small muted" style="margin:0">Waiting for students. Names pop up here as they join.</p>`;
+ w.onclick=e=>{const b=e.target.closest('[data-kick]');if(!b)return;const id=b.dataset.kick;
+  if(ui.kick!==id){ui.kick=id;clearTimeout(ui.kickT);ui.kickT=setTimeout(()=>{ui.kick=null;whoList()},4000);return whoList()}
+  ui.kick=null;live.roster=live.roster.filter(r=>r.id!==id);delete live.works[id];whoList();const lp=$('#lpn');if(lp)lp.textContent=live.roster.length;
+  call('kick',{key:live.key,code:live.code,dev:id}).then(()=>toast(ic('check')+' Removed')).catch(er=>toast(ic('info')+' '+esc(er.message)))}}
 function newSession(ch){const fresh=Object.assign(DEFL(),{pace:L.pace,eng:L.eng,ch:ch||L.ch||1});
  call('newSession',{key:live.key,code:live.code,state:fresh}).then(r=>{Object.assign(live,{session:r.session,v:r.v,works:{},roster:[],since:0});L=normL(r.state);ui.peek=null;render();lobby();toast(ic('users')+(ch?(ch===2?' Lesson 2 is ready':' Lesson 1 is ready'):' Ready for a new class period'))}).catch(e=>toast(ic('info')+' '+esc(e.message)))}
 /* teacher -> server: the lesson state, sent a moment after each change */
