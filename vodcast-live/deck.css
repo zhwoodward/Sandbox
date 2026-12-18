@@ -519,3 +519,15 @@ html.fluid .g-intro{margin-top:0}html.fluid .g-big{font-size:42px}html.fluid .g-
 @keyframes pp-in{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes pp-pulse{to{transform:scale(1.06) rotate(-1.5deg)}}
 @media (prefers-reduced-motion:reduce){.prize-pop,.pp-prize,.pp-burst{animation:none}}
+/* v14: game timer */
+.g-timer{position:relative;width:76px;height:76px;margin:-6px auto -2px}
+.g-timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.g-tr{fill:#0d1640aa;stroke:#ffffff33;stroke-width:7}
+.g-tf{fill:none;stroke:var(--yellow);stroke-width:7;stroke-linecap:round;stroke-dasharray:213.6;transition:stroke-dashoffset .25s linear,stroke .2s}
+.g-timer b{position:absolute;inset:0;display:grid;place-items:center;font:400 30px/1 var(--display);color:#fff7e6}
+.g-timer.low .g-tf{stroke:#f2452e}.g-timer.low b{color:#ffb4a8;animation:g-tick 1s ease-in-out infinite}
+@keyframes g-tick{50%{transform:scale(1.15)}}
+.g-tw{position:relative}.g-more{position:absolute;top:24px;left:calc(100% + 14px);white-space:nowrap;background:transparent;border:2px solid #fff7e6aa;color:#fff7e6;border-radius:999px;padding:6px 14px;font:800 14px var(--body,Outfit),sans-serif;cursor:pointer}.g-more:hover{background:#ffffff1f}
+.g-locked.late{background:#fff7e6}
+.g-orns{min-height:180px}
+@media (prefers-reduced-motion:reduce){.g-timer.low b{animation:none}}
