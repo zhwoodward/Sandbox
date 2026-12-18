@@ -561,3 +561,7 @@ html.fluid .g-intro{margin-top:0}html.fluid .g-big{font-size:42px}html.fluid .g-
 .exit-survey .survey-option.on{background:var(--teal);border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
 .exit-survey .survey-option:focus-within{outline:3px solid var(--blue,#2647d9);outline-offset:2px}
 .exit-survey .survey-option{position:relative}
+/* v18: three B-roll clips */
+.tl-tile.c,.tl-clip.c{background:#ffb4a8}.tl-tile.d,.tl-clip.d{background:#fff3c4}
+.tl-clip.c,.tl-clip.d{border-color:var(--ink)}
+.tl-view.b svg{border-radius:10px}
