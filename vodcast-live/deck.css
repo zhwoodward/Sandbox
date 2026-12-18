@@ -552,3 +552,12 @@ html.fluid .g-intro{margin-top:0}html.fluid .g-big{font-size:42px}html.fluid .g-
 .ccount small{font-size:14px;font-weight:600;opacity:.85}
 .s-choice.correct .ccount{background:#0f5a43}
 .s-choice .ccount+.cmark{margin-left:10px}
+/* v17: feedback inside exit ticket */
+.exit-survey{display:flex;flex-direction:column;gap:14px}.exit-survey fieldset{border:0;padding:0;margin:0}.exit-survey legend{font-weight:800;margin-bottom:8px}
+.exit-survey .survey-options{display:flex;flex-wrap:wrap;gap:8px}
+.exit-survey .survey-option{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:700;background:#fff}
+.exit-survey .survey-option input{position:absolute;opacity:0;pointer-events:none}
+.exit-survey .survey-option:hover{border-color:var(--ink)}
+.exit-survey .survey-option.on{background:var(--teal);border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+.exit-survey .survey-option:focus-within{outline:3px solid var(--blue,#2647d9);outline-offset:2px}
+.exit-survey .survey-option{position:relative}

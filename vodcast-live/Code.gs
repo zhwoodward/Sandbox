@@ -149,10 +149,12 @@ function submitExit_(req){
   if(bytes){need_(folderId,'Run setupWorkshop first.');file=DriveApp.getFolderById(folderId).createFile(Utilities.newBlob(bytes,'image/jpeg',s.code+'-'+first.id+'-'+req.request+'.jpg'))}
   return lock_(()=>{const latest=sessionById_(s.id,true),x=studentByToken_(s.id,req.resumeToken,true),p=x.person;if(p.report)return {session:publicSession_(latest),student:publicPerson_(p)};
     need_(exitOpen_(latest,p),'Wait for the exit ticket.');
-    p.report={outcome:req.outcome,text,at:now(),fileId:file?file.getId():'',file:bytes?'Screenshot.jpg':'',request:req.request};p.screen='receipt';p.help=false;persistStudent_(x);committed=true;return {session:publicSession_(latest),student:publicPerson_(p)}
+    p.report={outcome:req.outcome,text,at:now(),fileId:file?file.getId():'',file:bytes?'Screenshot.jpg':'',request:req.request};const sv=surveyFrom_(req.survey);if(sv&&!p.survey)p.survey=sv;p.screen='receipt';p.help=false;persistStudent_(x);committed=true;return {session:publicSession_(latest),student:publicPerson_(p)}
   })
  }finally{if(file&&!committed)try{file.setTrashed(true)}catch{}}
 }
+// Short feedback sent with the exit ticket: how (0-3), hard (list of 0-6), comment.
+function surveyFrom_(v){if(!v||typeof v!=='object'||Array.isArray(v))return null;const how=Number(v.how),hard=Array.isArray(v.hard)?[...new Set(v.hard.map(Number))].filter(i=>Number.isInteger(i)&&i>=0&&i<7):[];if(!Number.isInteger(how)||how<0||how>3)return null;return {how,hard,comment:clean_(String(v.comment||''),500),at:now()}}
 function submitSurvey_(req){return lock_(()=>{
  const s=sessionById_(req.id,true),x=studentByToken_(s.id,req.resumeToken,true),p=x.person;
  need_(p.report,'Submit your exit ticket first.');
