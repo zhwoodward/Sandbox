@@ -50,8 +50,8 @@ function rows_(kind){const sh=sheet_(kind),n=sh.getLastRow()-1;return n>0?sh.get
 function findRow_(kind,col,value){const sh=sheet_(kind),n=sh.getLastRow()-1;if(n<1)return 0;const hit=sh.getRange(2,col,n,1).createTextFinder(String(value)).matchEntireCell(true).findNext();return hit?hit.getRow():0}
 function readRow_(kind,row){return sheet_(kind).getRange(row,1,1,HEAD[kind].length).getValues()[0]}
 function sessionFrom_(r,row){return {id:String(r[0]),code:String(r[1]),className:plain_(r[2]),mode:String(r[3]),phase:String(r[4]),slide:Number(r[5])||0,version:Number(r[6])||0,created:Number(r[7]),updated:Number(r[8]),request:String(r[9]),reveal:revealList_(r[10]),row}}
-function sessionRow_(s){return [s.id,s.code,sheetText_(s.className),s.mode,s.phase,String(s.slide),String(s.version),String(s.created),String(s.updated),s.request,(s.reveal||[]).join(',')]}
-function revealList_(v){return [...new Set(String(v??'').split(/[,\s]+/).filter(Boolean).map(Number).filter(n=>QUIZZES.includes(n)))].sort()}
+function sessionRow_(s){return [s.id,s.code,sheetText_(s.className),s.mode,s.phase,String(s.slide),String(s.version),String(s.created),String(s.updated),s.request,(s.reveal||[]).map(n=>'Q'+n).join(' ')]}
+function revealList_(v){return [...new Set((String(v??'').match(/\d+/g)||[]).map(Number).filter(n=>QUIZZES.includes(n)))].sort()}
 function publicSession_(s){const {id,code,className,mode,phase,slide,version,created,updated}=s;return {id,code,className,mode,phase,slide,version,created,updated,reveal:s.reveal||[]}}
 function saveSessionCache_(s){putJ_('sess:'+s.id,s);putJ_('code:'+s.code,s.id)}
 function sessionById_(id,fresh=false){need_(uuidOK_(id),'Unknown session.');if(!fresh){const hit=getJ_('sess:'+id);if(hit&&hit.id===id)return hit;return lock_(()=>sessionById_(id,true))}
@@ -96,7 +96,7 @@ function setSession_(req){return lock_(()=>{
  const s=sessionById_(req.id,true);need_(Number(req.version)===s.version,'The session changed in another teacher tab. Refresh your session.');
  const phase=req.phase??s.phase,slide=req.slide??s.slide;
  need_(PHASES.includes(phase)&&Number.isInteger(slide)&&slide>=0&&slide<6,'Invalid lesson screen.');
- const reveal=Array.isArray(req.reveal)?revealList_(req.reveal.join(',')):(s.reveal||[]);
+ const reveal=Array.isArray(req.reveal)?revealList_(req.reveal.map(n=>'Q'+n).join(' ')):(s.reveal||[]);
  if(s.phase===phase&&s.slide===slide&&reveal.join()===(s.reveal||[]).join())return {session:publicSession_(s)};
  s.phase=phase;s.slide=slide;s.reveal=reveal;s.version++;s.updated=now();sheet_('sessions').getRange(s.row,1,1,HEAD.sessions.length).setValues([sessionRow_(s)]);SpreadsheetApp.flush();saveSessionCache_(s);return {session:publicSession_(s)}
 })}
