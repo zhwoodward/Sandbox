@@ -543,3 +543,12 @@ html.fluid .g-intro{margin-top:0}html.fluid .g-big{font-size:42px}html.fluid .g-
 .g-line{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
 .g-fast{font-size:18px;padding:4px 16px}.g-fast .g-crown{font-size:22px}
 .g-row{padding:6px 18px}.g-board{gap:6px}
+/* v16: already-submitted goal, poll counts */
+.wait-goals{grid-template-columns:repeat(5,1fr);gap:16px}
+@media (max-width:1100px){.wait-goals{grid-template-columns:repeat(3,1fr)}}
+.s-stagecard .s-badge.star{background:var(--yellow)}
+.dc-help summary{cursor:pointer;padding:4px 0}.dc-help[open] summary{margin-bottom:14px}.dc-help{margin-top:16px}
+.ccount{margin-left:auto;flex:none;display:inline-flex;align-items:baseline;gap:4px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 14px;font-size:22px;font-weight:800}
+.ccount small{font-size:14px;font-weight:600;opacity:.85}
+.s-choice.correct .ccount{background:#0f5a43}
+.s-choice .ccount+.cmark{margin-left:10px}

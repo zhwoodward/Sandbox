@@ -3,7 +3,7 @@
  * Install in a NEW school-owned spreadsheet; run setupWorkshop once.
  * Never paste the teacher key or student data into the GitHub repository.
  */
-const VERSION = 'live-1.3.0';
+const VERSION = 'live-1.3.1';
 const PAGE = 'https://zhwoodward.github.io/Sandbox/vodcast-live/';
 const TAB = {sessions:'Live Sessions',students:'Live Students'};
 const HEAD = {
@@ -138,15 +138,17 @@ function teacherReact_(req){return lock_(()=>{
  return {student:publicPerson_(x.person)}
 })}
 function jpeg_(proof){if(!proof)return null;need_(typeof proof==='string'&&proof.startsWith('data:image/jpeg;base64,'),'Attach a JPEG screenshot.');const b64=proof.slice(23);need_(b64.length<=Math.ceil(MAX_IMAGE/3)*4+8&&/^[A-Za-z0-9+/]+={0,2}$/.test(b64),'Screenshot is too large. Choose a smaller image.');const bytes=Utilities.base64Decode(b64);need_(bytes.length>=4&&bytes.length<=MAX_IMAGE&&(bytes[0]&255)===255&&(bytes[1]&255)===216&&(bytes[2]&255)===255,'Screenshot is not a valid JPEG.');return bytes}
+// Exit ticket is open for everyone once the teacher opens it, and early for students who finished all 4 submit checks.
+function exitOpen_(s,p){return s.mode==='self'||['exit','closed'].includes(s.phase)||(p.screen==='exit'&&((p.checks||{}).export||[]).length>=4)}
 function submitExit_(req){
  const s=sessionById_(req.id),first=studentByToken_(s.id,req.resumeToken);if(first.person.report)return {session:publicSession_(s),student:publicPerson_(first.person)};
- need_(first.person.goal,'Set your goal first.');need_(s.mode==='self'||['exit','closed'].includes(s.phase),'Wait for your teacher to open the exit ticket.');
+ need_(first.person.goal,'Set your goal first.');need_(exitOpen_(s,first.person),'Wait for your teacher to open the exit ticket.');
  need_(['yes','partial','no'].includes(req.outcome),'Choose how far you got.');const text=clean_(req.text,800);need_(text.length>0,'Enter your reflection.');need_(uuidOK_(req.request),'Invalid submission request.');
  const bytes=jpeg_(req.proof),folderId=prop().getProperty('ACE_LIVE_EVIDENCE_FOLDER');let file=null,committed=false;
  try{
   if(bytes){need_(folderId,'Run setupWorkshop first.');file=DriveApp.getFolderById(folderId).createFile(Utilities.newBlob(bytes,'image/jpeg',s.code+'-'+first.id+'-'+req.request+'.jpg'))}
   return lock_(()=>{const latest=sessionById_(s.id,true),x=studentByToken_(s.id,req.resumeToken,true),p=x.person;if(p.report)return {session:publicSession_(latest),student:publicPerson_(p)};
-    need_(latest.mode==='self'||['exit','closed'].includes(latest.phase),'Wait for the exit ticket.');
+    need_(exitOpen_(latest,p),'Wait for the exit ticket.');
     p.report={outcome:req.outcome,text,at:now(),fileId:file?file.getId():'',file:bytes?'Screenshot.jpg':'',request:req.request};p.screen='receipt';p.help=false;persistStudent_(x);committed=true;return {session:publicSession_(latest),student:publicPerson_(p)}
   })
  }finally{if(file&&!committed)try{file.setTrashed(true)}catch{}}
