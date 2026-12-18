@@ -3,7 +3,7 @@
  * Install in a NEW school-owned spreadsheet; run setupWorkshop once.
  * Never paste the teacher key or student data into the GitHub repository.
  */
-const VERSION = 'live-1.3.3';
+const VERSION = 'live-1.3.4';
 const PAGE = 'https://zhwoodward.github.io/Sandbox/vodcast-live/';
 const TAB = {sessions:'Live Sessions',students:'Live Students'};
 const HEAD = {
@@ -73,7 +73,7 @@ function studentFrom_(r,row){let state;try{state=JSON.parse(String(r[17]||'{}'))
 function rowStudent_(x){
  const p=x.person,r=p.report||{};return [x.id,x.sessionId,x.code,sheetText_(p.name),sheetText_(p.goal),p.goalStage,p.resource||'',p.help?'Yes':'',p.answers[2]===undefined?'':String.fromCharCode(65+p.answers[2]),p.answers[4]===undefined?'':String.fromCharCode(65+p.answers[4]),sheetText_(p.project),r.outcome||'',sheetText_(r.text||''),r.fileId?'https://drive.google.com/open?id='+r.fileId:'',String(p.updated),x.digest,String(p.version),JSON.stringify(p)]
 }
-function publicPerson_(p){const {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version}=p;const r=p.report;return {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version,report:r?{outcome:r.outcome,text:r.text,at:r.at,proof:!!r.fileId,file:r.file||'',reaction:r.reaction||''}:null,survey:p.survey||null,game:p.game||{}}}
+function publicPerson_(p){const {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version}=p;const r=p.report;return {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version,report:r?{outcome:r.outcome,text:r.text,at:r.at,proof:!!r.fileId,file:r.file||'',reaction:r.reaction||''}:null,survey:p.survey||null,game:p.game||{},sendTo:p.sendTo||null}}
 function saveStudentCache_(x){putJ_('student:'+x.digest,x)}
 function studentByToken_(sessionId,token,fresh=false){
  need_(uuidOK_(sessionId)&&tokenOK_(token),'Rejoin your class.');const digest=hash(token);const hint=getJ_('student:'+digest);
@@ -214,7 +214,7 @@ function gameView_(s,me){const g=s.game,list=roster_(s.id).map(p=>p.id===me.id?{
  return v}
 // Teacher moves a student: finished (all 4 submit checks + done screen), back to work, or pick a goal again.
 function moveStudent_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');const p=x.person,to=String(req.to);need_(!p.report,'This student already turned in an exit ticket.');
- if(to==='finished'){p.checks=p.checks||{};p.checks.export=[0,1,2,3];p.screen='exit';p.help=false}else if(to==='work'){p.screen='work'}else if(to==='goal'){p.goal='';p.goalStage=''}else need_(false,'Unknown move.');
+ if(to==='finished'){p.checks=p.checks||{};p.checks.export=[0,1,2,3];p.screen='exit';p.help=false}else if(to==='work'){p.screen='work'}else if(to==='goal'){p.goal='';p.goalStage=''}else if(/^page:(home|script|record|edit|export)$/.test(to)){const pg=to.slice(5);p.resource=pg==='home'?null:pg;p.screen='work';p.sendTo={page:pg,at:now()}}else need_(false,'Unknown move.');
  persistStudent_(x);return {student:publicPerson_(x.person)}})}
 // Teacher removes a student (e.g. a test row). The Sheet row stays, tagged 'removed:<session>', so nothing is lost.
 function removeStudent_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');
