@@ -531,3 +531,15 @@ html.fluid .g-intro{margin-top:0}html.fluid .g-big{font-size:42px}html.fluid .g-
 .g-locked.late{background:#fff7e6}
 .g-orns{min-height:180px}
 @media (prefers-reduced-motion:reduce){.g-timer.low b{animation:none}}
+/* v15: fastest crown, scrollable grading */
+.g-fast{display:inline-flex;align-items:center;gap:8px;background:var(--yellow);color:var(--ink);border:3px solid #0d1640;border-radius:999px;padding:6px 18px;font-size:20px;animation:pp-in .5s cubic-bezier(.2,1.6,.4,1) both}
+.g-crown{display:inline-block;animation:g-crown 1.4s ease-in-out infinite alternate}
+.g-fast .g-crown{font-size:26px}
+@keyframes g-crown{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-3px) rotate(8deg)}}
+.g-row.fast{background:#fff3c4;outline:3px solid var(--yellow)}
+.g-review{max-height:calc(100vh - 170px);overflow:hidden}
+.g-rlist{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+@media (prefers-reduced-motion:reduce){.g-crown,.g-fast{animation:none}}
+.g-line{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.g-fast{font-size:18px;padding:4px 16px}.g-fast .g-crown{font-size:22px}
+.g-row{padding:6px 18px}.g-board{gap:6px}
