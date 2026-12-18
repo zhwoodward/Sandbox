@@ -573,3 +573,7 @@ html.fluid .g-intro{margin-top:0}html.fluid .g-big{font-size:42px}html.fluid .g-
 .start-here{position:absolute;top:-16px;right:14px;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--ink);animation:start-bob 1s ease-in-out infinite alternate;z-index:2}
 @keyframes start-bob{to{transform:translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){.pick.selected.pulse,.start-here{animation:none}}
+/* v20: step badge on dashboard */
+.goal-cell{display:inline-flex;align-items:center;gap:10px}
+.step-badge{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--ink);font:800 14px/1 var(--body);color:var(--ink);background:#fff}
+.step-badge.s1{background:#f2452e}.step-badge.s2{background:#ffc21a}.step-badge.s3{background:#59b99d}.step-badge.s4{background:#2647d9;color:#fff}.step-badge.s5{background:#fff3c4}.step-badge.s6{background:#eee}
