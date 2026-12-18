@@ -565,3 +565,11 @@ html.fluid .g-intro{margin-top:0}html.fluid .g-big{font-size:42px}html.fluid .g-
 .tl-tile.c,.tl-clip.c{background:#ffb4a8}.tl-tile.d,.tl-clip.d{background:#fff3c4}
 .tl-clip.c,.tl-clip.d{border-color:var(--ink)}
 .tl-view.b svg{border-radius:10px}
+/* v19: heads-up popup + louder recommended card */
+.heads-pop .prize-wrap{width:min(220px,50vw)}
+@keyframes rec-pulse{0%{box-shadow:0 4px 0 var(--ink),0 0 0 0 rgba(255,194,26,.9);transform:scale(1)}50%{transform:scale(1.025)}70%{box-shadow:0 4px 0 var(--ink),0 0 0 22px rgba(255,194,26,0)}100%{box-shadow:0 4px 0 var(--ink),0 0 0 0 rgba(255,194,26,0);transform:scale(1)}}
+.pick.selected.pulse{position:relative;overflow:visible;border:3px solid var(--ink);background:#fffbe9;animation:rec-pulse 1.4s ease-out infinite}
+.pick.selected.pulse.rec-hot{animation:rec-pulse .9s ease-out infinite}
+.start-here{position:absolute;top:-16px;right:14px;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--ink);animation:start-bob 1s ease-in-out infinite alternate;z-index:2}
+@keyframes start-bob{to{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.pick.selected.pulse,.start-here{animation:none}}
