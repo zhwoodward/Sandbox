@@ -3,14 +3,14 @@
  * Install in a NEW school-owned spreadsheet; run setupWorkshop once.
  * Never paste the teacher key or student data into the GitHub repository.
  */
-const VERSION = 'live-1.2.0';
+const VERSION = 'live-1.3.0';
 const PAGE = 'https://zhwoodward.github.io/Sandbox/vodcast-live/';
 const TAB = {sessions:'Live Sessions',students:'Live Students'};
 const HEAD = {
- sessions:['Session ID','Join code','Class','Mode','Phase','Slide','Revision','Created','Updated','Create request','Revealed answers'],
+ sessions:['Session ID','Join code','Class','Mode','Phase','Slide','Revision','Created','Updated','Create request','Revealed answers','Warm-up game'],
  students:['Student ID','Session ID','Join code','Student name','Goal','Goal category','Selected resource','Help requested','CFU 1','CFU 2','Canva project','Exit result','Reflection','Evidence (private Drive link)','Updated','Private token hash','Revision','State JSON']
 };
-const STAGES=['script','record','edit','export'], PHASES=['lobby','slides','work','exit','closed'], QUIZZES=[2,4], MAX_IMAGE=600000;
+const STAGES=['script','record','edit','export'], PHASES=['lobby','game','slides','work','exit','closed'], QUIZZES=[2,4], MAX_IMAGE=600000;
 const CACHE_TTL=600, MAX_STUDENTS=180;
 const prop=()=>PropertiesService.getScriptProperties();
 const cache=()=>CacheService.getScriptCache();
@@ -34,7 +34,7 @@ function setupWorkshop(){
   const p=prop(),old=p.getProperty('ACE_LIVE_SHEET_ID');need_(!old||old===ss.getId(),'This script is already linked to a different Sheet.');
   Object.keys(TAB).forEach(k=>{
    let sh=ss.getSheetByName(TAB[k]);if(!sh)sh=ss.insertSheet(TAB[k]);
-   const h=HEAD[k];if(sh.getLastRow()>0){const found=sh.getRange(1,1,1,h.length).getValues()[0];need_(h.every((v,i)=>found[i]===v||(k==='sessions'&&i===10&&found[i]==='')),'Existing tab has a different layout: '+TAB[k]);if(k==='sessions'&&found[10]==='')sh.getRange(1,11).setValue(h[10])}
+   const h=HEAD[k];if(sh.getLastRow()>0){const found=sh.getRange(1,1,1,h.length).getValues()[0];need_(h.every((v,i)=>found[i]===v||(k==='sessions'&&i>=10&&found[i]==='')),'Existing tab has a different layout: '+TAB[k]);if(k==='sessions')for(let i=10;i<h.length;i++)if(found[i]==='')sh.getRange(1,i+1).setValue(h[i])}
    else{sh.getRange(1,1,1,h.length).setValues([h]).setFontWeight('bold');sh.setFrozenRows(1);sh.getRange(1,1,sh.getMaxRows(),h.length).setNumberFormat('@')}
   });
   p.setProperty('ACE_LIVE_SHEET_ID',ss.getId());
@@ -49,10 +49,10 @@ function sheet_(kind){const id=prop().getProperty('ACE_LIVE_SHEET_ID');need_(id,
 function rows_(kind){const sh=sheet_(kind),n=sh.getLastRow()-1;return n>0?sh.getRange(2,1,n,HEAD[kind].length).getValues():[]}
 function findRow_(kind,col,value){const sh=sheet_(kind),n=sh.getLastRow()-1;if(n<1)return 0;const hit=sh.getRange(2,col,n,1).createTextFinder(String(value)).matchEntireCell(true).findNext();return hit?hit.getRow():0}
 function readRow_(kind,row){return sheet_(kind).getRange(row,1,1,HEAD[kind].length).getValues()[0]}
-function sessionFrom_(r,row){return {id:String(r[0]),code:String(r[1]),className:plain_(r[2]),mode:String(r[3]),phase:String(r[4]),slide:Number(r[5])||0,version:Number(r[6])||0,created:Number(r[7]),updated:Number(r[8]),request:String(r[9]),reveal:revealList_(r[10]),row}}
-function sessionRow_(s){return [s.id,s.code,sheetText_(s.className),s.mode,s.phase,String(s.slide),String(s.version),String(s.created),String(s.updated),s.request,(s.reveal||[]).map(n=>'Q'+n).join(' ')]}
+function sessionFrom_(r,row){return {id:String(r[0]),code:String(r[1]),className:plain_(r[2]),mode:String(r[3]),phase:String(r[4]),slide:Number(r[5])||0,version:Number(r[6])||0,created:Number(r[7]),updated:Number(r[8]),request:String(r[9]),reveal:revealList_(r[10]),game:gameFrom_(r[11]),row}}
+function sessionRow_(s){return [s.id,s.code,sheetText_(s.className),s.mode,s.phase,String(s.slide),String(s.version),String(s.created),String(s.updated),s.request,(s.reveal||[]).map(n=>'Q'+n).join(' '),s.game?'Round '+(s.game.round+1)+' '+s.game.stage:'']}
 function revealList_(v){return [...new Set((String(v??'').match(/\d+/g)||[]).map(Number).filter(n=>QUIZZES.includes(n)))].sort()}
-function publicSession_(s){const {id,code,className,mode,phase,slide,version,created,updated}=s;return {id,code,className,mode,phase,slide,version,created,updated,reveal:s.reveal||[]}}
+function publicSession_(s){const {id,code,className,mode,phase,slide,version,created,updated}=s;return {id,code,className,mode,phase,slide,version,created,updated,reveal:s.reveal||[],game:gamePublic_(s.game)}}
 function saveSessionCache_(s){putJ_('sess:'+s.id,s);putJ_('code:'+s.code,s.id)}
 function sessionById_(id,fresh=false){need_(uuidOK_(id),'Unknown session.');if(!fresh){const hit=getJ_('sess:'+id);if(hit&&hit.id===id)return hit;return lock_(()=>sessionById_(id,true))}
  const hint=getJ_('sess:'+id);let row=hint?.row||0,r;if(row){r=readRow_('sessions',row);if(String(r[0])!==id)row=0}if(!row){row=findRow_('sessions',1,id);need_(row,'Unknown session.');r=readRow_('sessions',row)}const s=sessionFrom_(r,row);saveSessionCache_(s);return s}
@@ -67,13 +67,13 @@ function teacherLogin_(key){
  c.remove(fail);const payload=(now()+6*3600000)+'.'+rand();return {token:payload+'.'+sign_(payload),version:VERSION}
 }
 function teacher_(token){need_(typeof token==='string'&&token.length<240,'Teacher sign-in required.');const a=token.split('.');need_(a.length===3&&Number(a[0])>now()&&tokenOK_(a[1])&&equal(a[2],sign_(a[0]+'.'+a[1])),'Teacher sign-in expired.');return true}
-function emptyPerson_(name,id){return {id,name,goal:'',goalStage:'',answers:{},resource:null,checks:{},project:'',help:false,report:null,screen:'lobby',slide:0,started:now(),updated:now(),version:1}}
+function emptyPerson_(name,id){return {id,name,goal:'',goalStage:'',answers:{},resource:null,checks:{},project:'',help:false,report:null,game:{},screen:'lobby',slide:0,started:now(),updated:now(),version:1}}
 function studentFrom_(r,row){let state;try{state=JSON.parse(String(r[17]||'{}'))}catch{throw new Error('Student record is damaged. Contact your teacher.')}
  return {row,id:String(r[0]),sessionId:String(r[1]),code:String(r[2]),digest:String(r[15]),person:{...state,id:String(r[0]),name:plain_(r[3]),version:Number(r[16])||1,updated:Number(r[14])||0}}}
 function rowStudent_(x){
  const p=x.person,r=p.report||{};return [x.id,x.sessionId,x.code,sheetText_(p.name),sheetText_(p.goal),p.goalStage,p.resource||'',p.help?'Yes':'',p.answers[2]===undefined?'':String.fromCharCode(65+p.answers[2]),p.answers[4]===undefined?'':String.fromCharCode(65+p.answers[4]),sheetText_(p.project),r.outcome||'',sheetText_(r.text||''),r.fileId?'https://drive.google.com/open?id='+r.fileId:'',String(p.updated),x.digest,String(p.version),JSON.stringify(p)]
 }
-function publicPerson_(p){const {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version}=p;const r=p.report;return {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version,report:r?{outcome:r.outcome,text:r.text,at:r.at,proof:!!r.fileId,file:r.file||'',reaction:r.reaction||''}:null,survey:p.survey||null}}
+function publicPerson_(p){const {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version}=p;const r=p.report;return {id,name,goal,goalStage,answers,resource,checks,project,help,screen,slide,started,updated,version,report:r?{outcome:r.outcome,text:r.text,at:r.at,proof:!!r.fileId,file:r.file||'',reaction:r.reaction||''}:null,survey:p.survey||null,game:p.game||{}}}
 function saveStudentCache_(x){putJ_('student:'+x.digest,x)}
 function studentByToken_(sessionId,token,fresh=false){
  need_(uuidOK_(sessionId)&&tokenOK_(token),'Rejoin your class.');const digest=hash(token);const hint=getJ_('student:'+digest);
@@ -88,7 +88,7 @@ function persistStudent_(x){x.person.updated=now();x.person.version=(Number(x.pe
 function newSession_(req){return lock_(()=>{
  need_(uuidOK_(req.request),'Invalid create request.');const old=rows_('sessions').map((r,i)=>sessionFrom_(r,i+2)).find(s=>s.request===req.request);if(old)return {session:publicSession_(old)};
  const className=clean_(req.className,50);need_(className&&['live','self'].includes(req.mode),'Choose a class and lesson mode.');
- const t=now(),s={id:Utilities.getUuid(),code:makeCode_(),className,mode:req.mode,phase:'lobby',slide:0,version:1,created:t,updated:t,request:req.request,reveal:[]};
+ const t=now(),s={id:Utilities.getUuid(),code:makeCode_(),className,mode:req.mode,phase:'lobby',slide:0,version:1,created:t,updated:t,request:req.request,reveal:[],game:null};
  const sh=sheet_('sessions');sh.appendRow(sessionRow_(s));s.row=sh.getLastRow();SpreadsheetApp.flush();saveSessionCache_(s);putJ_('roster:'+s.id,[]);return {session:publicSession_(s)}
 })}
 function teacherList_(){return {sessions:rows_('sessions').map((r,i)=>sessionFrom_(r,i+2)).filter(s=>s.id).sort((a,b)=>b.updated-a.updated).slice(0,100).map(publicSession_)}}
@@ -96,9 +96,10 @@ function setSession_(req){return lock_(()=>{
  const s=sessionById_(req.id,true);need_(Number(req.version)===s.version,'The session changed in another teacher tab. Refresh your session.');
  const phase=req.phase??s.phase,slide=req.slide??s.slide;
  need_(PHASES.includes(phase)&&Number.isInteger(slide)&&slide>=0&&slide<6,'Invalid lesson screen.');
+ let game=s.game||null;if(req.game!==undefined){game=req.game===null?null:{round:Number(req.game.round),stage:String(req.game.stage)};need_(!game||(Number.isInteger(game.round)&&game.round>=0&&game.round<GAME.length&&['guess','reveal','final'].includes(game.stage)),'Invalid game step.')}
  const reveal=Array.isArray(req.reveal)?revealList_(req.reveal.map(n=>'Q'+n).join(' ')):(s.reveal||[]);
- if(s.phase===phase&&s.slide===slide&&reveal.join()===(s.reveal||[]).join())return {session:publicSession_(s)};
- s.phase=phase;s.slide=slide;s.reveal=reveal;s.version++;s.updated=now();sheet_('sessions').getRange(s.row,1,1,HEAD.sessions.length).setValues([sessionRow_(s)]);SpreadsheetApp.flush();saveSessionCache_(s);return {session:publicSession_(s)}
+ if(s.phase===phase&&s.slide===slide&&reveal.join()===(s.reveal||[]).join()&&JSON.stringify(game)===JSON.stringify(s.game||null))return {session:publicSession_(s)};
+ s.phase=phase;s.slide=slide;s.reveal=reveal;s.game=game;s.version++;s.updated=now();sheet_('sessions').getRange(s.row,1,1,HEAD.sessions.length).setValues([sessionRow_(s)]);SpreadsheetApp.flush();saveSessionCache_(s);return {session:publicSession_(s)}
 })}
 function teacherPoll_(req){const s=sessionById_(req.id),list=roster_(s.id),known=new Map(Array.isArray(req.known)?req.known.slice(0,MAX_STUDENTS).filter(a=>Array.isArray(a)&&a.length===2):[]);
  return {session:publicSession_(s),changed:list.filter(p=>known.get(p.id)!==p.version),removed:[...known.keys()].filter(id=>!list.some(p=>p.id===id)),count:list.length}
@@ -111,12 +112,12 @@ function join_(req){return lock_(()=>{
  const list=roster_(s.id,true);need_(list.length<MAX_STUDENTS,'This session is full. Ask your teacher for help.');
  const id=Utilities.getUuid(),x={id,sessionId:s.id,code:s.code,digest,person:emptyPerson_(name,id)},sh=sheet_('students');sh.appendRow(rowStudent_(x));x.row=sh.getLastRow();SpreadsheetApp.flush();saveStudentCache_(x);updateRoster_(x);return {session:publicSession_(s),student:publicPerson_(x.person)}
 })}
-function studentPoll_(req){const s=sessionById_(req.id),x=studentByToken_(s.id,req.resumeToken);return {session:Number(req.version)===s.version?null:publicSession_(s),student:Number(req.studentVersion)===x.person.version?null:publicPerson_(x.person)}}
+function studentPoll_(req){const s=sessionById_(req.id),x=studentByToken_(s.id,req.resumeToken);return {gameView:s.phase==='game'&&s.game?gameView_(s,x.person):null,session:Number(req.version)===s.version?null:publicSession_(s),student:Number(req.studentVersion)===x.person.version?null:publicPerson_(x.person)}}
 function validCanva_(v){const u=String(v||'').trim();need_(u.length<=1200&&/^https:\/\/(?:www\.)?canva\.com\/design\/[a-zA-Z0-9_-]+(?:[/?#][^\s<>"']*)?$/.test(u),'Paste a valid Canva design URL.');return u}
 function patch_(req){return lock_(()=>{
  const s=sessionById_(req.id,true),x=studentByToken_(s.id,req.resumeToken,true),p=x.person,before=JSON.stringify(p),v=req.patch;
  need_(v&&typeof v==='object'&&!Array.isArray(v)&&JSON.stringify(v).length<12000,'Invalid student update.');
- const allowed=['goal','goalStage','resource','checks','project','help','screen','slide','answer'];need_(Object.keys(v).every(k=>allowed.includes(k)),'Invalid student update.');
+ const allowed=['goal','goalStage','resource','checks','project','help','screen','slide','answer','guess'];need_(Object.keys(v).every(k=>allowed.includes(k)),'Invalid student update.');
  if('goal' in v||'goalStage' in v){need_(!p.report,'Your original goal is saved.');const goal=clean_(v.goal,180),stage=v.goalStage||'';need_(goal.length>=2&&(!stage||STAGES.includes(stage)),'Choose or type your goal.');need_(!p.goal||s.phase==='lobby','Your goal is already set.');p.goal=goal;p.goalStage=stage}
  if('resource' in v){need_(v.resource===null||STAGES.includes(v.resource),'Choose a valid resource.');p.resource=v.resource}
  if('checks' in v){need_(v.checks&&typeof v.checks==='object'&&!Array.isArray(v.checks),'Invalid checklist.');Object.keys(v.checks).forEach(k=>{need_(STAGES.includes(k)&&Array.isArray(v.checks[k])&&v.checks[k].every(i=>Number.isInteger(i)&&i>=0&&i<4),'Invalid checklist.');p.checks[k]=[...new Set(v.checks[k])]})}
@@ -125,6 +126,7 @@ function patch_(req){return lock_(()=>{
  if('screen' in v){need_(['lobby','slides','work','exit'].includes(v.screen),'Invalid screen.');if(!p.report)p.screen=v.screen}
  if('slide' in v){need_(Number.isInteger(v.slide)&&v.slide>=0&&v.slide<6,'Invalid slide.');if(!p.report)p.slide=v.slide}
  if('answer' in v){const a=v.answer;need_(a&&QUIZZES.includes(a.index)&&Number.isInteger(a.choice)&&a.choice>=0&&a.choice<3,'Invalid answer.');need_(p.answers[a.index]===undefined||p.answers[a.index]===a.choice,'Your answer is already locked in.');p.answers[a.index]=a.choice}
+ if('guess' in v){const g=v.guess||{},r=Number(g.round);need_(s.phase==='game'&&s.game&&s.game.stage==='guess'&&r===s.game.round,'This round is closed.');p.game=p.game||{};need_(!p.game[r],'Your answer is already locked in.');const skip=!!g.skip,text=skip?'':clean_(g.text,100);need_(skip||text.length>=1,'Type a movie title.');p.game[r]={t:text,skip,ok:!skip&&gameCorrect_(text,r),at:now()}}
  if(JSON.stringify(p)!==before)persistStudent_(x);return {session:publicSession_(s),student:publicPerson_(p)}
 })}
 function resolveHelp_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');if(x.person.help){x.person.help=false;persistStudent_(x)}return {student:publicPerson_(x.person)}})}
@@ -173,6 +175,7 @@ function api_(r){
  case 'setSession':teacher_(r.teacherToken);return setSession_(r);
  case 'resolveHelp':teacher_(r.teacherToken);return resolveHelp_(r);
  case 'teacherProof':teacher_(r.teacherToken);return teacherProof_(r);
+ case 'gameOverride':teacher_(r.teacherToken);return gameOverride_(r);
  case 'teacherReact':teacher_(r.teacherToken);return teacherReact_(r);
  case 'join':return join_(r);
  case 'studentPoll':return studentPoll_(r);
@@ -182,3 +185,25 @@ function api_(r){
  default:throw new Error('Unknown action.');
  }
 }
+
+/* ===== Warm-up game: Christmas movie emojis ===== */
+const GAME=[
+ {e:'🚂 🎅 🔔',t:'The Polar Express',a:['polar express','polar','polar train','polar expres']},
+ {e:'🌃 🧝',t:'Elf',a:['buddy the elf','buddy elf']},
+ {e:'🏡 👦 👮',t:'Home Alone',a:['home alone 1']},
+ {e:'🎶 🐸 🐷',t:'The Muppet Christmas Carol',a:['muppets christmas carol','muppet christmas carol','muppets christmas','muppet christmas','muppets xmas','muppet xmas','muppets','muppet carol']},
+ {e:'💀 🚫 🎅 🎃 🎄',t:'The Nightmare Before Christmas',a:['nightmare before xmas','nightmare before christmas','nightmare','nightmare christmas']},
+ {e:'👩‍🦰 👸 ❄️ ❄️ ❄️ ⛄ 💓',t:'Frozen',a:['disney frozen','frozen 1']},
+ {e:'😠 👦 🏠 😵 🎅',t:'The Santa Clause',a:['santa clause','santa claus','santa clause movie','santa clause 1']}
+];
+function gameFrom_(v){const m=String(v||'').match(/^Round (\d+) (guess|reveal|final)$/);return m?{round:Number(m[1])-1,stage:m[2]}:null}
+function gamePublic_(g){if(!g)return null;return {round:g.round,stage:g.stage,total:GAME.length,title:g.stage==='guess'?null:GAME[g.round].t}}
+function gameNorm_(s){return String(s||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/\bxmas\b/g,'christmas').replace(/\b(the|a|an|disney|movie|film)\b/g,'').replace(/\s+/g,'')}
+function gameDist_(a,b){const d=Array.from({length:a.length+1},(_,i)=>Array.from({length:b.length+1},(_,j)=>i===0?j:j===0?i:0));for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]?1:0));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+function gameCorrect_(text,r){const n=gameNorm_(text),q=GAME[r];if(!n||!q)return false;return [q.t,...q.a].some(v=>{const t=gameNorm_(v);if(n===t)return true;const limit=t.length<=3?0:t.length<=6?1:Math.min(6,Math.ceil(t.length*.3));return Math.abs(n.length-t.length)<=limit&&gameDist_(n,t)<=limit})}
+function gamePoints_(list,r){let rank=0;const out={};list.filter(p=>p.game&&p.game[r]).sort((a,b)=>a.game[r].at-b.game[r].at).forEach(p=>{out[p.id]=p.game[r].ok?Math.max(200,1000-100*rank++):100});return out}
+function gameScores_(list,g){const done=g.stage==='guess'?g.round:g.round+1,tot={};list.forEach(p=>tot[p.id]=0);for(let r=0;r<done;r++){const pts=gamePoints_(list,r);Object.keys(pts).forEach(k=>tot[k]=(tot[k]||0)+pts[k])}return list.map(p=>({id:p.id,name:p.name,score:tot[p.id]||0})).sort((a,b)=>b.score-a.score||a.name.localeCompare(b.name))}
+function gameView_(s,me){const g=s.game,list=roster_(s.id).map(p=>p.id===me.id?{...p,game:me.game||{}}:p),scores=gameScores_(list,g),mine=scores.find(p=>p.id===me.id),a=(me.game||{})[g.round];const v={score:mine?mine.score:0,answered:!!a};
+ if(g.stage!=='guess'){const pts=gamePoints_(list,g.round),round=list.filter(p=>p.game&&p.game[g.round]);v.mine=a?{text:a.t,skip:a.skip,ok:a.ok,points:pts[me.id]||0}:null;v.good=round.filter(p=>p.game[g.round].ok).length;v.count=round.length;v.board=scores.slice(0,5).map(p=>({name:p.name,score:p.score}));v.place=scores.findIndex(p=>p.id===me.id)+1}
+ return v}
+function gameOverride_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const r=Number(req.round);const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');const a=x.person.game&&x.person.game[r];need_(a&&!a.skip,'Nothing to change.');a.ok=!a.ok;persistStudent_(x);return {student:publicPerson_(x.person)}})}
