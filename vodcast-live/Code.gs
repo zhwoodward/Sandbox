@@ -3,7 +3,7 @@
  * Install in a NEW school-owned spreadsheet; run setupWorkshop once.
  * Never paste the teacher key or student data into the GitHub repository.
  */
-const VERSION = 'live-1.3.1';
+const VERSION = 'live-1.3.2';
 const PAGE = 'https://zhwoodward.github.io/Sandbox/vodcast-live/';
 const TAB = {sessions:'Live Sessions',students:'Live Students'};
 const HEAD = {
@@ -180,6 +180,7 @@ function api_(r){
  case 'resolveHelp':teacher_(r.teacherToken);return resolveHelp_(r);
  case 'teacherProof':teacher_(r.teacherToken);return teacherProof_(r);
  case 'gameOverride':teacher_(r.teacherToken);return gameOverride_(r);
+ case 'moveStudent':teacher_(r.teacherToken);return moveStudent_(r);
  case 'teacherReact':teacher_(r.teacherToken);return teacherReact_(r);
  case 'join':return join_(r);
  case 'studentPoll':return studentPoll_(r);
@@ -210,4 +211,8 @@ function gameScores_(list,g){const done=g.stage==='guess'?g.round:g.round+1,tot=
 function gameView_(s,me){const g=s.game,list=roster_(s.id).map(p=>p.id===me.id?{...p,game:me.game||{}}:p),scores=gameScores_(list,g),mine=scores.find(p=>p.id===me.id),a=(me.game||{})[g.round];const v={score:mine?mine.score:0,answered:!!a};
  if(g.stage!=='guess'){const pts=gamePoints_(list,g.round),round=list.filter(p=>p.game&&p.game[g.round]);v.mine=a?{text:a.t,skip:a.skip,ok:a.ok,points:pts[me.id]||0}:null;v.good=round.filter(p=>p.game[g.round].ok).length;v.count=round.length;v.board=scores.slice(0,5).map(p=>({name:p.name,score:p.score}));v.place=scores.findIndex(p=>p.id===me.id)+1}
  return v}
+// Teacher moves a student: finished (all 4 submit checks + done screen), back to work, or pick a goal again.
+function moveStudent_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');const p=x.person,to=String(req.to);need_(!p.report,'This student already turned in an exit ticket.');
+ if(to==='finished'){p.checks=p.checks||{};p.checks.export=[0,1,2,3];p.screen='exit';p.help=false}else if(to==='work'){p.screen='work'}else if(to==='goal'){p.goal='';p.goalStage=''}else need_(false,'Unknown move.');
+ persistStudent_(x);return {student:publicPerson_(x.person)}})}
 function gameOverride_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const r=Number(req.round);const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');const a=x.person.game&&x.person.game[r];need_(a&&!a.skip,'Nothing to change.');a.ok=!a.ok;persistStudent_(x);return {student:publicPerson_(x.person)}})}
