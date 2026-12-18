@@ -3,7 +3,7 @@
  * Install in a NEW school-owned spreadsheet; run setupWorkshop once.
  * Never paste the teacher key or student data into the GitHub repository.
  */
-const VERSION = 'live-1.3.2';
+const VERSION = 'live-1.3.3';
 const PAGE = 'https://zhwoodward.github.io/Sandbox/vodcast-live/';
 const TAB = {sessions:'Live Sessions',students:'Live Students'};
 const HEAD = {
@@ -181,6 +181,7 @@ function api_(r){
  case 'teacherProof':teacher_(r.teacherToken);return teacherProof_(r);
  case 'gameOverride':teacher_(r.teacherToken);return gameOverride_(r);
  case 'moveStudent':teacher_(r.teacherToken);return moveStudent_(r);
+ case 'removeStudent':teacher_(r.teacherToken);return removeStudent_(r);
  case 'teacherReact':teacher_(r.teacherToken);return teacherReact_(r);
  case 'join':return join_(r);
  case 'studentPoll':return studentPoll_(r);
@@ -215,4 +216,7 @@ function gameView_(s,me){const g=s.game,list=roster_(s.id).map(p=>p.id===me.id?{
 function moveStudent_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');const p=x.person,to=String(req.to);need_(!p.report,'This student already turned in an exit ticket.');
  if(to==='finished'){p.checks=p.checks||{};p.checks.export=[0,1,2,3];p.screen='exit';p.help=false}else if(to==='work'){p.screen='work'}else if(to==='goal'){p.goal='';p.goalStage=''}else need_(false,'Unknown move.');
  persistStudent_(x);return {student:publicPerson_(x.person)}})}
+// Teacher removes a student (e.g. a test row). The Sheet row stays, tagged 'removed:<session>', so nothing is lost.
+function removeStudent_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');
+ sheet_('students').getRange(i,2).setValue('removed:'+s.id);SpreadsheetApp.flush();drop_('student:'+x.digest);drop_('roster:'+s.id);return {removed:x.id}})}
 function gameOverride_(req){return lock_(()=>{const s=sessionById_(req.id,true);need_(uuidOK_(req.studentId),'Choose a student.');const r=Number(req.round);const i=findRow_('students',1,req.studentId);need_(i,'Student not found.');const x=studentFrom_(readRow_('students',i),i);need_(x.sessionId===s.id,'Student not in this session.');const a=x.person.game&&x.person.game[r];need_(a&&!a.skip,'Nothing to change.');a.ok=!a.ok;persistStudent_(x);return {student:publicPerson_(x.person)}})}
