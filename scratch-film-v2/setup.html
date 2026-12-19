@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scratch Film: teacher setup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,800..900,100,1&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f4ead2;--paper:#f9f3e6;--ink:#24292b;--mg:#f6c234;--pk:#ee6aa7;--or:#f2872f;--sky:#3fb4d6;--grass:#4fae4a;--tom:#ef5b45;--mut:#6d625a;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--gblue:#1a73e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 17px/1.55 Figtree,system-ui,sans-serif}
+header{border-bottom:3px solid var(--ink);background:var(--paper);display:flex;align-items:center;gap:14px;padding:14px 22px;position:relative;overflow:hidden}
+header .logo{font:900 26px/1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1;margin:0}
+header .sub{font-weight:800;font-size:14px;color:var(--mut)}
+header .stripe{position:absolute;right:0;top:0;bottom:0;width:160px;display:flex}header .stripe i{flex:1}
+main{max-width:820px;margin:0 auto;padding:22px 18px 70px}
+h1{font:900 clamp(30px,5vw,44px)/1.05 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1;margin:4px 0 10px}
+h2{font:900 clamp(24px,4vw,32px)/1.1 Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1;margin:0 0 8px}
+p{margin:0 0 12px}
+.lede{font-size:19px}
+.kick{display:inline-block;background:var(--mg);border:2.5px solid var(--ink);border-radius:99px;padding:2px 12px;font-weight:800;font-size:13px}
+/* progress */
+.prog{display:flex;gap:6px;margin:4px 0 18px;flex-wrap:wrap}
+.prog button{flex:1 1 0;min-width:64px;border:2.5px solid var(--ink);background:#fff;border-radius:99px;padding:6px 8px;font:800 13px Figtree,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog button.on{background:var(--mg)}.prog button.done{background:var(--grass);color:#fff}
+.prog button:disabled{opacity:.45;cursor:default}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--sky);padding:22px 22px 18px}
+.step[hidden]{display:none}
+.do{list-style:none;padding:0;margin:14px 0;counter-reset:d}
+.do>li{counter-increment:d;position:relative;padding:3px 0 14px 46px}
+.do>li::before{content:counter(d);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--or);border:2.5px solid var(--ink);display:grid;place-items:center;font:900 16px Fraunces,serif}
+b.ui{background:#fff;border:1.5px solid #cdbf9f;border-radius:6px;padding:0 6px;font-weight:800;white-space:nowrap}
+code{font:600 14px var(--mono);background:#fff;border:1.5px solid #d9ccb0;border-radius:6px;padding:1px 6px;word-break:break-all}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 16px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:99px;padding:10px 20px;box-shadow:3px 3px 0 var(--ink);text-decoration:none;cursor:pointer;min-height:46px}
+.btn.go{background:var(--mg)}.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.note{border-left:5px solid var(--sky);background:#fff;border-radius:10px;padding:9px 13px;margin:12px 0;font-size:15.5px}
+.note.warn{border-color:var(--or)}
+.small{font-size:14.5px;color:var(--mut)}
+details{background:#fff;border:2px solid #d9ccb0;border-radius:14px;padding:8px 14px;margin-top:12px}
+details summary{font-weight:800;cursor:pointer}
+details p:last-child{margin-bottom:4px}
+label.lbl{display:block;font-weight:800;margin:14px 0 6px}
+input[type=text],input[type=password],input[type=url]{width:100%;font:16px Figtree,sans-serif;padding:12px 14px;border:2.5px solid var(--ink);border-radius:14px;background:#fff}
+.checks{list-style:none;padding:0;margin:14px 0}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1.5px solid #e6dbc2}
+.checks li:first-child{border-top:0}
+.checks i{flex:none;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font:900 14px Figtree;font-style:normal;margin-top:1px}
+.checks li.ok i{background:var(--grass);color:#fff}.checks li.bad i{background:var(--tom);color:#fff}.checks li.wait i{background:#fff}
+.checks li span{display:block;font-size:15px;color:var(--mut)}
+/* mock Google screens */
+.mock{border:2px solid #c9c9c9;border-radius:12px;background:#fff;color:#202124;font:14px/1.4 Roboto,Arial,sans-serif;overflow:hidden;margin:12px 0;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.mock .bar{display:flex;gap:16px;align-items:center;padding:8px 12px;border-bottom:1px solid #e0e0e0;background:#f8f9fa;flex-wrap:wrap}
+.mock .menu span{padding:3px 6px;border-radius:4px}
+.mock .hl{outline:3px solid var(--or);outline-offset:2px;border-radius:4px;background:#fff4e5}
+.mock .drop{margin:0 12px 12px 140px;border:1px solid #dadce0;border-radius:6px;box-shadow:0 2px 8px rgba(0,0,0,.18);width:220px;padding:6px 0;background:#fff}
+.mock .drop div{padding:7px 14px}
+.mock .body{padding:14px 16px}
+.mock .gbtn{display:inline-block;background:var(--gblue);color:#fff;border-radius:4px;padding:7px 16px;font-weight:600}
+.mock .glink{color:var(--gblue);font-weight:600}
+.mock .field{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:8px 0}
+.mock .field b{font-weight:600}
+.mock .sel{border:1px solid #c6c6c6;border-radius:4px;padding:2px 8px;background:#fff}
+.mock .url{font:12.5px var(--mono);background:#f1f3f4;border-radius:4px;padding:6px 8px;word-break:break-all}
+.mock.cap{margin-bottom:4px}.mcap{font-size:13.5px;color:var(--mut);margin:0 0 12px}
+.ok{color:#2e7a57;font-weight:800}
+@media(max-width:600px){header .stripe{width:60px}header .sub{display:none}.prog{gap:4px}.prog button{padding:6px 4px}.mock .drop{margin-left:12px}.card{padding:18px 16px}.prog button{min-width:44px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><p class="logo">Scratch Film</p><span class="sub">Teacher setup</span><span class="stripe" aria-hidden="true"><i style="background:var(--or)"></i><i style="background:var(--sky)"></i><i style="background:var(--mg)"></i><i style="background:var(--pk)"></i><i style="background:var(--grass)"></i></span></header>
+<main>
+ <nav class="prog" id="prog" aria-label="Setup steps"></nav>
+
+ <!-- 0 welcome -->
+ <section class="card step" data-s="0" data-t="Start">
+  <span class="kick">About 5 minutes, once</span>
+  <h1>Set up your class server</h1>
+  <p class="lede">Scratch Film runs from this website. Your students' names and drawings are saved in a Google Sheet that you own. Let's make that Sheet and connect it.</p>
+  <p><b>You need:</b> a Google account (school or personal) and this computer.</p>
+  <div class="note">Nothing to install, and no code to edit. If you get stuck, every step has a "Something looks different?" box, and you can come back any time. This page remembers where you were.</div>
+  <div class="nav"><span></span><button class="btn go" data-next>Let's start</button></div>
+ </section>
+
+ <!-- 1 copy -->
+ <section class="card step" data-s="1" data-t="Copy" hidden>
+  <span class="kick">Step 1 of 4</span>
+  <h2>Make your copy of the Sheet</h2>
+  <ol class="do">
+   <li>Click <b>Make my copy</b>. A Google page opens in a new tab.<div class="row" style="margin-top:10px"><a class="btn go" id="copyBtn" target="_blank" rel="noopener">Make my copy</a></div><p class="small" id="copyMissing" hidden>The copy link comes with your purchase. Open the link in your download email, then come back here.</p></li>
+   <li>Click the blue <b class="ui">Make a copy</b> button. Google opens your own Sheet, named <b>Copy of Scratch Film</b>. You can rename it.</li>
+  </ol>
+  <div class="mock cap" aria-hidden="true"><div class="body"><b style="font-size:16px">Copy document</b><p style="margin:8px 0 12px">Would you like to make a copy of <b>Scratch Film</b>?</p><span class="gbtn hl">Make a copy</span></div></div>
+  <p class="mcap">What Google shows. Click the button outlined in orange.</p>
+  <details><summary>Something looks different?</summary><p><b>"You need access":</b> you're signed in to a different Google account. Click your picture at the top right of the Google page and switch accounts, or open the link in a window where you're signed in to the right one.</p><p><b>Your school blocks copying files from outside:</b> try a personal Google account. Student data still stays in whatever account you use.</p></details>
+  <div class="nav"><button class="btn" data-back>Back</button><button class="btn go" data-next>I have my copy</button></div>
+ </section>
+
+ <!-- 2 key -->
+ <section class="card step" data-s="2" data-t="Key" hidden>
+  <span class="kick">Step 2 of 4</span>
+  <h2>Pick your teacher key</h2>
+  <p>Your key is the password you type to open the teacher view. Students never need it.</p>
+  <ol class="do">
+   <li>In your copy, click the <b class="ui">Scratch Film</b> menu (next to <b>Help</b>) and choose <b class="ui">Set teacher key</b>.<div class="mock" aria-hidden="true"><div class="bar menu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Data</span><span>Tools</span><span>Extensions</span><span>Help</span><span class="hl"><b>Scratch Film</b></span></div><div class="drop" style="margin-left:auto;margin-right:12px"><div class="hl" style="margin:0 6px">Set teacher key</div><div>Setup help</div></div></div></li>
+   <li>The first time, Google asks you to allow the script. Click <b class="ui">Continue</b>, pick your account, and follow the next box if you see a warning.</li>
+   <li>Type your key and click <b class="ui">OK</b>.</li>
+  </ol>
+  <div class="note"><b>Good keys:</b> at least 8 characters, used only for Scratch Film. Three random words work well, like <code>pickle lamp river</code>. Don't reuse your Google, school or email password.</div>
+  <details open><summary>Seeing "Google hasn't verified this app"? That's expected.</summary>
+   <p>The script is yours, running only in your account, so Google hasn't reviewed it. Click <b>Advanced</b>, then <b>Go to Scratch Film (unsafe)</b>, then <b>Allow</b>.</p>
+   <div class="mock" aria-hidden="true"><div class="body"><b style="font-size:16px">Google hasn't verified this app</b><p style="margin:8px 0">The app is requesting access to sensitive info in your Google Account...</p><p style="margin:0 0 10px"><span class="glink hl">Advanced</span> &nbsp; <span class="gbtn" style="background:#fff;color:var(--gblue);border:1px solid #dadce0">Back to safety</span></p><p style="margin:0" class="glink"><span class="hl">Go to Scratch Film (unsafe)</span></p></div></div>
+   <p>It asks for your Sheets and Drive because it saves to this Sheet (and to a folder for exported videos). Nothing is sent to Woodward Interactive.</p>
+  </details>
+  <details><summary>Something looks different?</summary><p><b>No Scratch Film menu:</b> reload the Sheet and wait a few seconds. The menu appears after the Sheet finishes loading.</p><p><b>Your school blocks the "unsafe" link:</b> your district doesn't allow scripts you own. Use a personal Google account instead.</p></details>
+  <div class="nav"><button class="btn" data-back>Back</button><button class="btn go" data-next>My key is set</button></div>
+ </section>
+
+ <!-- 3 deploy -->
+ <section class="card step" data-s="3" data-t="Server" hidden>
+  <span class="kick">Step 3 of 4</span>
+  <h2>Turn on your class server</h2>
+  <p>This gives your Sheet a web address that the Scratch Film page can talk to.</p>
+  <ol class="do">
+   <li>In your Sheet, click <b class="ui">Extensions</b> &gt; <b class="ui">Apps Script</b>. A code page opens. You won't change anything there.</li>
+   <li>Click the blue <b class="ui">Deploy</b> button (top right) &gt; <b class="ui">New deployment</b>.</li>
+   <li>Click the gear next to "Select type" and pick <b class="ui">Web app</b>.</li>
+   <li>Set <b>Execute as: Me</b> and <b>Who has access: Anyone</b>. Then click <b class="ui">Deploy</b>.<div class="mock" aria-hidden="true"><div class="body"><b style="font-size:16px">New deployment</b><div class="field" style="margin-top:8px"><b>Select type</b><span>⚙ Web app</span></div><div class="field"><b>Execute as</b><span class="sel">Me</span></div><div class="field"><b>Who has access</b><span class="sel hl">Anyone</span></div><p style="margin:10px 0 0;text-align:right"><span class="gbtn">Deploy</span></p></div></div></li>
+   <li>Copy the <b>Web app URL</b>. It ends in <code>/exec</code>.<div class="mock" aria-hidden="true"><div class="body"><b>Web app</b><div class="url hl" style="margin-top:6px">https://script.google.com/macros/s/AKfy...xyz/exec</div><p style="margin:8px 0 0;text-align:right"><span class="glink">Copy</span> &nbsp; <span class="gbtn">Done</span></p></div></div></li>
+  </ol>
+  <details><summary>Something looks different?</summary><p><b>Google asks you to authorize again:</b> that's normal. Follow the same steps as before (Advanced, Go to Scratch Film, Allow).</p><p><b>"Anyone" isn't in the list:</b> your district limits who can use scripts. Pick the widest option you see, then try the check in the next step. If it fails, use a personal Google account.</p><p><b>You closed the box before copying:</b> Deploy &gt; Manage deployments shows the URL again.</p></details>
+  <div class="nav"><button class="btn" data-back>Back</button><button class="btn go" data-next>I copied the URL</button></div>
+ </section>
+
+ <!-- 4 connect -->
+ <section class="card step" data-s="4" data-t="Test" hidden>
+  <span class="kick">Step 4 of 4</span>
+  <h2>Connect and test</h2>
+  <p>Paste your URL and type your key. We'll check that everything works.</p>
+  <label class="lbl" for="url">Web app URL</label>
+  <input type="url" id="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+  <label class="lbl" for="key">Teacher key</label>
+  <input type="password" id="key" autocomplete="off">
+  <div class="row" style="margin-top:14px"><button class="btn go" id="check">Check my setup</button></div>
+  <ul class="checks" id="checks" hidden></ul>
+  <div class="nav"><button class="btn" data-back>Back</button><button class="btn go" id="toDone" data-next disabled>Finish</button></div>
+ </section>
+
+ <!-- 5 done -->
+ <section class="card step" data-s="5" data-t="Done" hidden>
+  <span class="kick" style="background:var(--grass);color:#fff">All set</span>
+  <h1>You're ready for class</h1>
+  <p class="lede">This computer is connected to your class server. Bookmark your teacher page so you can find it again.</p>
+  <div class="row"><a class="btn go" id="openT" href="./#teacher">Open my teacher view</a></div>
+  <p><b>In class:</b> click <b>Start a new session</b>, pick Teach live or Self-paced, and show the code. Students go to the Scratch Film page and type the code, or scan the QR code.</p>
+  <div class="note"><b>Another computer?</b> Open this setup page there and do step 4 again. Steps 1 to 3 are done for good.</div>
+  <details><summary>Save these steps for later</summary><p>Keep a copy of your Web app URL somewhere safe. To print these steps, use your browser's Print (Ctrl+P or Cmd+P).</p></details>
+ </section>
+</main>
+<script>
+(()=>{
+const COPY_URL=window.SF_COPY_URL||''; // the template's "Make a copy" link, set when the template exists
+const $=s=>document.querySelector(s),steps=[...document.querySelectorAll('.step')],K='sf-setup';
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S=Object.assign({at:0,reach:0,ok:false},store.get(K,{}));
+const prog=$('#prog');
+function go(i){i=Math.max(0,Math.min(steps.length-1,i));if(i===5&&!S.ok)i=4;S.at=i;S.reach=Math.max(S.reach,i);store.set(K,S);
+ steps.forEach((s,k)=>s.hidden=k!==i);
+ prog.innerHTML=steps.map((s,k)=>`<button type="button" data-go="${k}" class="${k===i?'on':k<S.reach||(k===4&&S.ok)?'done':''}" ${k>S.reach?'disabled':''} aria-current="${k===i?'step':'false'}">${s.dataset.t}</button>`).join('');
+ window.scrollTo({top:0});const h=steps[i].querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+prog.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)go(+b.dataset.go)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-next]')&&!e.target.closest('[data-next]').disabled)go(S.at+1);else if(e.target.closest('[data-back]'))go(S.at-1)});
+if(COPY_URL)$('#copyBtn').href=COPY_URL;else{$('#copyBtn').hidden=true;$('#copyMissing').hidden=false}
+// step 4: live check
+const URLRE=/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]{20,120}\/exec$/; // school accounts get /a/macros/<domain>/s/...
+try{$('#url').value=localStorage.getItem('sf-api')||''}catch(e){}
+const row=(cls,t,fix)=>`<li class="${cls}"><i>${cls==='ok'?'✓':cls==='bad'?'!':'…'}</i><div><b>${t}</b>${fix?`<span>${fix}</span>`:''}</div></li>`;
+const post=(u,o)=>fetch(u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
+$('#check').onclick=async()=>{const u=$('#url').value.trim(),k=$('#key').value,L=$('#checks'),b=$('#check');L.hidden=false;S.ok=false;$('#toDone').disabled=true;
+ if(!URLRE.test(u)){L.innerHTML=row('bad','That doesn\'t look like a Web app URL','It starts with https://script.google.com/macros/s/ and ends in /exec. Copy it again from Deploy &gt; Manage deployments.');return}
+ b.disabled=true;b.textContent='Checking...';L.innerHTML=row('wait','Reaching your class server...');
+ try{let h;try{h=await post(u,{action:'health'})}catch(e){L.innerHTML=row('bad',"Can't reach your class server",'In Apps Script: Deploy &gt; Manage deployments &gt; pencil &gt; set <b>Who has access: Anyone</b> &gt; Version: New version &gt; Deploy. Then check again.');return}
+  if(!h||!h.server){L.innerHTML=row('bad','That address answered, but not like Scratch Film','Make sure you deployed the Scratch Film copy, not another script.');return}
+  let out=row('ok','Your class server is running');
+  out+=h.sheet?row('ok','Your Sheet is saving'):row('bad','Your Sheet is not saving','Open Apps Script from your Sheet (Extensions &gt; Apps Script), deploy again, and check.');
+  if(!h.keySet){L.innerHTML=out+row('bad','No teacher key yet','In your Sheet: Scratch Film menu &gt; Set teacher key (step 2). No need to deploy again.');return}
+  if(!k){L.innerHTML=out+row('bad','Type your teacher key above','It\'s the key you set in step 2.');return}
+  try{await post(u,{action:'checkKey',key:k}).then(r=>{if(r&&r.error)throw new Error(r.error)})}catch(e){L.innerHTML=out+row('bad','That key didn\'t work','Type it exactly (capital letters count). Forgot it? Set a new one from the Scratch Film menu.');return}
+  out+=row('ok','Your teacher key works');
+  if(!h.sheet){L.innerHTML=out;return}
+  L.innerHTML=out+row('ok','All set! This computer is connected.');
+  try{localStorage.setItem('sf-api',u);sessionStorage.setItem('sf-key',k)}catch(e){}
+  S.ok=true;store.set(K,S);$('#toDone').disabled=false;$('#toDone').focus()}
+ finally{b.disabled=false;b.textContent='Check my setup'}};
+$('#toDone').disabled=!S.ok;
+go(S.at);
+})();
+</script>
+</body>
+</html>

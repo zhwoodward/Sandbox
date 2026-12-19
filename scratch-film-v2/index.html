@@ -868,7 +868,7 @@ body.stuV .wrap:has(#tmr:not([hidden])) #rail{margin-top:0}
    <h2>Teacher view</h2>
    <div id="apiRow" hidden><label class="lbl" for="apiUrl">Your class server address</label>
      <input type="url" id="apiUrl" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
-     <p class="small muted" style="margin:6px 0 12px">The Web app URL from your Apps Script (Deploy &gt; Manage deployments). Saved on this computer only.</p></div>
+     <p class="small muted" style="margin:6px 0 12px">The Web app URL from your Apps Script (Deploy &gt; Manage deployments). Saved on this computer only. First time? <a href="setup.html">Set up step by step</a> (about 5 minutes).</p></div>
    <label class="lbl" for="key">Teacher key</label>
    <input type="password" id="key" autocomplete="off">
    <div class="row" style="margin-top:12px"><button class="btn pri" id="unlock">Open</button><span class="small" id="gateMsg"></span></div>
@@ -1628,7 +1628,7 @@ function renderGrid(){const vis=strips.filter(s=>!s.hidden);$('#sN').textContent
   hb.onclick=async()=>{s.hidden=!s.hidden;renderGrid();renderRoster();try{await call('hide',{key,id:s.id,hidden:s.hidden})}catch(e){toast('Could not save that change.')}};g.appendChild(d)})}
 const ASKAPI=!!(RELAY&&!GAS&&!window.SF_API&&!URLQ.get('api'));$('#apiRow').hidden=!ASKAPI;if(ASKAPI)$('#apiUrl').value=API;
 $('#unlock').onclick=async()=>{key=$('#key').value.trim();
- if(ASKAPI){const u=$('#apiUrl').value.trim();if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]{20,120}\/exec$/.test(u)){$('#gateMsg').textContent='Paste the Web app URL that ends in /exec.';return}API=u;try{localStorage.setItem('sf-api',u)}catch(e){}setupCheck()}
+ if(ASKAPI){const u=$('#apiUrl').value.trim();if(!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+\/|macros\/)s\/[\w-]{20,120}\/exec$/.test(u)){$('#gateMsg').textContent='Paste the Web app URL that ends in /exec.';return}API=u;try{localStorage.setItem('sf-api',u)}catch(e){}setupCheck()}
  try{await call('checkKey',{key});try{sessionStorage.setItem('sf-key',key)}catch(e){}tScreen('home');loadClasses().then(renderHome)}catch(e){const m=String(e&&e.message||e);$('#gateMsg').textContent=/teacher key/i.test(m)?'That key did not work.':'Problem: '+m}};
 $('#refresh').onclick=load;
 /* ---------- sessions: start screen, settings, lobby, dashboard ---------- */
