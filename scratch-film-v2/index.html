@@ -1621,7 +1621,7 @@ const MODEN={live:'Teach live',self:'Self-paced'},PHN={lobby:'In the lobby',teac
 const fmtDate=t=>{try{return new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}catch(e){return''}};
 const TSCR=['gate','home','settings','lobbyS','board'],TSUB={gate:'Sign in to run a session.',home:'Start a session, get everyone in, then make the film together.',settings:'A few settings, then the lobby.',lobbyS:'Get everyone in. Names pop up as students join.',board:'Watch the strips come in, then roll the premiere.'};
 let tScr='gate';
-function tScreen(n){tScr=n;TSCR.forEach(x=>$('#'+x).hidden=x!==n);$('#setup').hidden=!(SERVER&&!LOCAL&&(n==='gate'||n==='home'));$('#subline').textContent=TSUB[n]||'';$('#toTeacher').parentElement.hidden=true;window.scrollTo({top:0});
+function tScreen(n){tScr=n;TSCR.forEach(x=>$('#'+x).hidden=x!==n);$('#setup').hidden=!(setupBad&&SERVER&&!LOCAL&&(n==='gate'||n==='home'));$('#subline').textContent=TSUB[n]||'';$('#toTeacher').parentElement.hidden=true;window.scrollTo({top:0});
  if(n==='home')renderHome();if(n==='lobbyS')renderLobby();if(n==='board')renderBoard();tmrRender()}
 function renderHome(){const box=$('#recent');$('#recentN').textContent=classes.length?(classes.length===1?'1 session':classes.length+' sessions'):'';
  box.innerHTML=classes.length?classes.map(c=>`<div class="rItem"><b>${esc(c.name)}</b><span class="rMeta"><span class="rCode">${esc(c.code)}</span><span>${MODEN[c.mode]||''}</span><span>${fmtDate(c.t)}</span><span class="ph ${c.phase==='ended'?'end':'on'}">${PHN[c.phase]||''}</span></span><button class="btn${c.phase==='ended'?'':' pri'}" type="button" data-open="${esc(c.code)}">${c.phase==='ended'?'View':'Resume'}</button></div>`).join(''):'<p class="muted small" style="margin:0">No sessions yet. Start one above.</p>'}
@@ -1889,15 +1889,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#theater').style
 /* ---------- routing ---------- */
 /* ---------- setup check ---------- */
 const TRACKN={'swing-has-swung':'Swing Has Swung','strollin-cat':"Strollin' Cat",'jolly-good':'Jolly Good'};
-let driveTracks=[];const musicURL={};
-async function setupCheck(){const L=$('#setupList');if(!SERVER||LOCAL||(!GAS&&!API)){$('#setup').hidden=true;return}L.innerHTML='<li class="wait">Checking...</li>';$('#setupLocal').hidden=true;
+let driveTracks=[],setupBad=false;const musicURL={};const setupShow=bad=>{setupBad=bad;$('#setup').hidden=!(bad&&(tScr==='gate'||tScr==='home'))};
+async function setupCheck(){const L=$('#setupList');if(!SERVER||LOCAL||(!GAS&&!API)){$('#setup').hidden=true;return}L.innerHTML='<li class="wait">Checking...</li>';$('#setupLocal').hidden=true;setupShow(false);
  const row=(ok,t,fix)=>`<li class="${ok===true?'ok':ok===false?'bad':'opt'}"><b>${t}</b>${fix?`<span>${fix}</span>`:''}</li>`;let h;
- try{h=await call('health')}catch(e){if(/unknown action/i.test(e.message||'')){L.innerHTML=row(true,'Class server is running')+row(false,'Class server needs an update','Paste the newest Code.gs into Apps Script, then Deploy &gt; Manage deployments &gt; pencil &gt; New version &gt; Deploy. Everything else still works.');return}L.innerHTML=row(false,"Can't reach the class server",'In Apps Script: Deploy &gt; Manage deployments &gt; pencil &gt; Version: New version &gt; Deploy. "Who has access" must be <b>Anyone</b>. If your district blocks that, use one-computer mode below.');$('#setupLocal').hidden=false;return}
+ try{h=await call('health')}catch(e){if(/unknown action/i.test(e.message||'')){L.innerHTML=row(true,'Class server is running')+row(false,'Class server needs an update','Paste the newest Code.gs into Apps Script, then Deploy &gt; Manage deployments &gt; pencil &gt; New version &gt; Deploy. Everything else still works.');setupShow(true);return}L.innerHTML=row(false,"Can't reach the class server",'In Apps Script: Deploy &gt; Manage deployments &gt; pencil &gt; Version: New version &gt; Deploy. "Who has access" must be <b>Anyone</b>. If your district blocks that, use one-computer mode below.');$('#setupLocal').hidden=false;setupShow(true);return}
  driveTracks=h.tracks||[];
  L.innerHTML=row(true,'Class server is running')+(h.keySet?row(true,'Teacher key is set'):row(false,'Teacher key not set yet','Open your Scratch Film Sheet and use the menu <b>Scratch Film &gt; Set teacher key</b>. It works right away, with no new deployment. (No menu? Reload the Sheet.)'))
   +(h.sheet?row(true,'Your Sheet is saving'):row(false,'Your Sheet is not saving',esc(h.sheetErr||'')+' Make sure the script was opened from the Sheet (Extensions &gt; Apps Script).'))
   +(h.musicBase||driveTracks.length===3?row(true,'Music tracks ready'):row('opt',`Music: ${driveTracks.length} of 3 tracks added (optional)`,'Open a session dashboard, then Premiere &gt; Music &gt; Add tracks.'));
- if(!h.keySet||!h.sheet)$('#setupLocal').hidden=false;return h}
+ if(!h.keySet||!h.sheet)$('#setupLocal').hidden=false;setupShow(!h.keySet||!h.sheet);return h}
 $('#setupRe').onclick=setupCheck;$('#music').addEventListener('change',e=>loadTrack(e.target.value));
 $('#goLocal').onclick=()=>{try{localStorage.setItem('sf-local','1')}catch(e){}location.reload()};
 function musRender(){const n=driveTracks.length;$('#musRow').hidden=$('#musHelp').hidden=!LIVE||!!musicBase;if(!LIVE)return;$('#musState').textContent=n===3?'All 3 added':`${n} of 3 added`;$('#musAddL').firstChild.textContent=n===3?'Replace':'Add tracks';musicOpts()}
