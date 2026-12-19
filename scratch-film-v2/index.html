@@ -391,7 +391,7 @@ input[type=text],input[type=password],select{background:var(--paper);border-radi
 .lobbyJoin,.ssCodeBox{background:#f2872f var(--ht) 0 0/1400px 1400px;border-width:3px;border-radius:24px;box-shadow:6px 6px 0 var(--sky)}
 .lobbyJoin .bigcode,#ssCode{color:var(--ink);text-shadow:4px 4px 0 var(--mg)}
 #joinTV{background:#f2872f var(--ht) 0 0/1400px 1400px}#joinTV .jc{text-shadow:6px 6px 0 var(--mg)}
-.qrBox{display:block;margin:0 auto;background:#fff;border:3px solid var(--edge);border-radius:16px;padding:8px;line-height:0;box-shadow:4px 4px 0 var(--ink)}.qrBox svg{display:block;width:100%;height:auto}.qrBox:empty{display:none}.qrCap{font-size:14px;font-weight:700;margin:6px 0 12px!important}.lobbyJoin .qrBox{width:clamp(110px,min(12vw,20vh),190px)}#joinTV .qrBox{width:clamp(150px,26vh,300px);margin-bottom:10px}.dJoinL .qrBox{width:clamp(130px,14vw,220px);margin:4px 0 0}
+.qrBox{display:block;margin:0 auto;background:#fff;border:3px solid var(--edge);border-radius:16px;padding:8px;line-height:0;box-shadow:4px 4px 0 var(--ink)}.qrBox svg{display:block;width:100%;height:auto}.qrBox:empty{display:none}.fchips{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.fchip{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;border:2px solid var(--edge);font:800 13px/1 system-ui,sans-serif;color:var(--ink)}.fchip.wip{background:var(--mg,#f6c234)}.fchip.ok{background:#4fae4a;color:#fff}.doodle{width:100%;margin-top:16px;text-align:left}.ddHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.ddP{font-size:20px;font-weight:800;margin:6px 0 10px!important}.doodle canvas{display:block;width:100%;aspect-ratio:4/3;max-height:52vh;background:#0d0f10;border:3px solid var(--edge);border-radius:16px;touch-action:none;cursor:crosshair}.ddRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.ddCols{display:flex;gap:6px;flex:1 1 auto;flex-wrap:wrap}.ddC{width:32px;height:32px;border-radius:50%;border:3px solid var(--edge);background:var(--c);padding:0;cursor:pointer}.ddC.on{box-shadow:0 0 0 3px var(--paper,#fff),0 0 0 6px var(--edge)}.ddRow .btn{min-height:38px;font-size:14px;padding:4px 12px}.dTrio.one{grid-template-columns:minmax(0,1fr);width:min(100%,calc(var(--u)*40));margin-left:auto;margin-right:auto}.dTrio.one .dTile:not(.on){display:none}body.live #slides .tNav{display:none!important}body.live #slides .three>div{transition:opacity .3s}body.live #slides .three:has(.lvOn)>div:not(.lvOn){opacity:.35}.qrCap{font-size:14px;font-weight:700;margin:6px 0 12px!important}.lobbyJoin .qrBox{width:clamp(110px,min(12vw,20vh),190px)}#joinTV .qrBox{width:clamp(150px,26vh,300px);margin-bottom:10px}.dJoinL .qrBox{width:clamp(130px,14vw,220px);margin:4px 0 0}
 .mode[aria-checked=true]{background:#f2872f var(--ht) 0 0/1400px 1400px}
 .mode{background:var(--sand);border-radius:24px}.mIco{background:var(--paper)}
 .mode[aria-checked=true]::after{background-color:var(--ink)}
@@ -916,7 +916,7 @@ body.stuV .wrap:has(#tmr:not([hidden])) #rail{margin-top:0}
 
   <!-- lobby -->
   <section id="lobbyS" hidden>
-   <div class="sessBar"><div class="sessName"><span class="kick" id="lbMode">Teach live</span><h2 id="lbName">Session</h2></div><button class="btn" type="button" data-asstu>View as student</button><button class="btn" type="button" id="lbSet">Settings</button><button class="btn" type="button" id="lbHome">All sessions</button></div>
+   <div class="sessBar"><div class="sessName"><span class="kick" id="lbMode">Teach live</span><h2 id="lbName">Session</h2></div><button class="btn" type="button" id="lbCopy"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>Copy student link</button><button class="btn" type="button" id="lbSet">Settings</button><button class="btn" type="button" id="lbHome">All sessions</button></div>
    <div class="lobby lobbyBig">
     <div class="lobbyJoin">
      <p>Join at the student page with code</p>
@@ -941,7 +941,9 @@ body.stuV .wrap:has(#tmr:not([hidden])) #rail{margin-top:0}
     <button class="btn pri" type="button" id="ssOpen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/></svg><span id="ssOpenT">Present</span></button>
     <button class="btn" type="button" data-asstu>View as student</button>
     <button class="btn" type="button" id="bSet">Settings</button>
-    <button class="btn" type="button" id="bEnd">End session</button></div>
+    <button class="btn" type="button" id="bEnd">End session</button>
+    <button class="btn pri" type="button" id="bReopen" hidden>Reopen session</button>
+    <button class="btn" type="button" id="bHome">All sessions</button></div>
    <p class="small muted" id="bPhase" style="margin:-8px 0 16px"></p>
    <section class="card" style="margin-bottom:22px">
     <div class="whoHead" style="margin-top:0"><h3>Who's in</h3><span class="pill" id="rCount">0 joined · 0 sent</span></div>
@@ -1160,8 +1162,8 @@ const CODECH='ABCDEFGHJKMNPQRTUVWXYZ2346789',newCode=have=>{let c;do{c=Array.fro
 const normCode=v=>(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
 function demoClasses(){const c=store.get('sf-demo-classes',[]);return Array.isArray(c)?c:[]}
 /* a session: {code,name,t,max,mode:'live'|'self',survey,et,phase:'lobby'|'teach'|'practice'|'draw'|'open'|'ended',slide,rev:{},timer:{end,dur}|null} */
-const sessOut=c=>({code:c.code,name:c.name,t:c.t,max:c.max||3,mode:c.mode||'self',survey:c.survey!==false,et:!!c.et,phase:c.phase||(c.mode==='live'?'lobby':'open'),slide:c.slide||0,rev:c.rev||{},timer:c.timer||null});
-const SESS_KEYS=['name','max','mode','survey','et','phase','slide','rev','timer'];
+const sessOut=c=>({code:c.code,name:c.name,t:c.t,max:c.max||3,mode:c.mode||'self',survey:c.survey!==false,et:!!c.et,phase:c.phase||(c.mode==='live'?'lobby':'open'),slide:c.slide||0,step:c.step||0,rev:c.rev||{},timer:c.timer||null});
+const SESS_KEYS=['name','max','mode','survey','et','phase','slide','step','rev','timer'];
 const demoSurvey=()=>[{rating:5,think:['Fun','Creative'],thinkTxt:'I liked seeing everyone\'s in the movie',hard:['Nothing was hard'],more:'Yes'},{rating:4,think:['Interesting'],hard:['Moving along the strip'],hardTxt:'scrolling on my phone',more:'Maybe'},{rating:3,think:['Relaxing','Too short'],hard:['Thinking of what to draw'],more:'Yes'},{rating:5,think:['Fun'],hard:['Nothing was hard'],more:'Yes'}].map((x,i)=>Object.assign({id:'ws'+i,thinkTxt:'',hardTxt:''},x));
 function demo(a,d){const cls=demoClasses(),def=(cls[0]||{}).code||'',mine=store.get('sf-demo',[]).map(x=>x.code?x:Object.assign(x,{code:def})),hid=store.get('sf-demo-hid',{}),ros=store.get('sf-demo-roster',[]),fail=m=>{throw new Error(m)};
  const sample=code=>false;
@@ -1225,9 +1227,9 @@ const relay=(()=>{if(!RELAY)return null;const db=RELAY.db.replace(/\/+$/,''),K=R
    es.addEventListener('cancel',bail);es.onerror=()=>{errs++;if(es.readyState===2||(!opened&&errs>=2)||errs>=4)bail()};
    return()=>{try{es.close()}catch(e){}}}
  }})();
-const rkBy={};
+const rkBy={},pendSess={};
 const relaySess=(rec,code)=>{const tm=rec.timer&&rec.timer.dur&&rec.timer.start?{dur:rec.timer.dur,end:rec.timer.start+rec.timer.dur}:null;
- return{code,name:rec.name||'',t:rec.t||0,max:rec.max||3,mode:rec.mode||'self',survey:rec.survey!==false,et:!!rec.et,phase:rec.phase||(rec.mode==='live'?'lobby':'open'),slide:rec.slide||0,rev:rec.rev||{},timer:tm}};
+ return{code,name:rec.name||'',t:rec.t||0,max:rec.max||3,mode:rec.mode||'self',survey:rec.survey!==false,et:!!rec.et,phase:rec.phase||(rec.mode==='live'?'lobby':'open'),slide:rec.slide||0,step:rec.step||0,rev:rec.rev||{},timer:tm}};
 const relayRec=c=>({api:API,name:String(c.name||'').slice(0,30),mode:c.mode==='self'?'self':'live',max:+c.max||3,survey:c.survey!==false,et:!!c.et,phase:c.phase||'lobby',slide:+c.slide||0,t:+c.t||Date.now(),now:{'.sv':'timestamp'}});
 const SV={'.sv':'timestamp'};
 async function call(action,data={}){
@@ -1239,16 +1241,17 @@ async function call(action,data={}){
   const c=await rawCall('newSession',Object.assign({},data,cl?{code:cl.code,rk:cl.rk}:{}));
   if(cl&&c.code===cl.code){rkBy[c.code]=cl.rk;try{await relay.write(c.code,cl.rk,relayRec(c))}catch(e){delete rkBy[c.code];console.warn('relay write failed',e)}}
   return c}
- if(action==='classes'){const r=await rawCall(action,data);(r.classes||[]).forEach(c=>{if(c.rk)rkBy[c.code]=c.rk});return r}
+ if(action==='classes'){const r=await rawCall(action,data);r.classes=(r.classes||[]).map(c=>{if(c.rk)rkBy[c.code]=c.rk;return pendSess[c.code]?Object.assign({},c,pendSess[c.code],{rk:c.rk}):c});return r}
  if(action==='setSession'&&rkBy[data.code]){const code=data.code,p=data.patch||{},o={};
-  ['name','max','mode','survey','et','phase','slide'].forEach(k=>{if(k in p)o[k]=p[k]});
+  ['name','max','mode','survey','et','phase','slide','step'].forEach(k=>{if(k in p)o[k]=p[k]});
   if('rev' in p)o.rev=p.rev&&Object.keys(p.rev).length?p.rev:null;
   if('timer' in p)o.timer=p.timer&&p.timer.dur?{dur:p.timer.dur,start:SV}:null;
   o.now=SV;
-  try{await relay.write(code,rkBy[code],o,true);const rec=await relay.get(code);
+  try{try{await relay.write(code,rkBy[code],o,true)}catch(e){if(!('step' in o))throw e;delete o.step;await relay.write(code,rkBy[code],o,true)}const rec=await relay.get(code);
    const out=Object.assign(relaySess(rec,code),{now:rec.now});
    const keep=Object.assign({},p);if(out.timer&&'timer' in p)keep.timer=out.timer;
-   rawCall('setSession',Object.assign({},data,{patch:keep})).catch(e=>{console.warn('Apps Script save failed',e);rawCall('setSession',Object.assign({},data,{patch:keep})).catch(()=>{})});
+   pendSess[code]=out;const done=()=>{if(pendSess[code]===out)delete pendSess[code]};
+   rawCall('setSession',Object.assign({},data,{patch:keep})).then(done).catch(e=>{console.warn('Apps Script save failed',e);rawCall('setSession',Object.assign({},data,{patch:keep})).then(done).catch(()=>{})});
    return out}
   catch(e){console.warn('relay update failed, using Apps Script',e);return rawCall(action,data)}}
  return rawCall(action,data)}
@@ -1258,7 +1261,7 @@ const st=Object.assign({reach:0,view:'learn',slide:0,quiz:{},prompt:null,name:''
 if(!Array.isArray(st.films)){st.films=st.sent?[{prompt:st.prompt,strokes:st.strokes}]:[];st.slot=0}if(st.slot==null)st.slot=0;if(!st.max)st.max=3;
 const save=()=>store.set('sf-v1',st);
 const STEPS=[['learn','Learn'],['try','Try'],['draw','Draw'],['done','In the film']];
-function show(v){if(v!=='try')document.body.classList.remove('pWorkOn','lvIntro');if(v!=='draw')document.body.classList.remove('efs');else setTimeout(phoneFS,0);if(v!=='enter'){st.view=v;save();if(st.code)call('progress',{device,code:st.code,name:st.name,status:st.sent?'sent':v}).catch(()=>{})}document.body.dataset.view=v;$('#rail').hidden=v==='enter'||v==='intro';if(v==='intro')renderIntro();document.querySelectorAll('#student [data-v]').forEach(s=>s.hidden=s.dataset.v!==v);if(v==='done')renderDone();
+function show(v){if(v!=='try')document.body.classList.remove('pWorkOn','lvIntro');if(v!=='draw')document.body.classList.remove('efs');else setTimeout(phoneFS,0);if(v!=='enter'){st.view=v;save();if(st.code)call('progress',{device,code:st.code,name:st.name,status:v==='draw'&&st.films.length&&st.slot>=st.films.length?'draw'+(st.slot+1):(st.sent?'sent':v)}).catch(()=>{})}document.body.dataset.view=v;$('#rail').hidden=v==='enter'||v==='intro';if(v==='intro')renderIntro();document.querySelectorAll('#student [data-v]').forEach(s=>s.hidden=s.dataset.v!==v);if(v==='done')renderDone();
  $('#rail').innerHTML=STEPS.map(([k,l],i)=>`<button class="pill ${k===v?'on':''} ${i>st.reach?'lock':''}" data-go="${k}" aria-label="Step ${i+1}: ${l}${i>st.reach?' (locked)':''}" ${k===v?'aria-current="step"':''} ${i>st.reach?'disabled aria-disabled="true"':''}>${i>st.reach?'<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>':''}<span>${i+1}<span class="pl">. ${l}</span></span></button>`).join('');
  window.scrollTo({top:0})}
 $('#rail').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b&&!b.disabled)show(b.dataset.go)});
@@ -1294,7 +1297,7 @@ function slideInto(root,i,deck){const s=SLIDES[i],q=x=>root.querySelector(x);
  if(s.fig==='count')fig=`<div class="screen"><canvas id="fA"></canvas></div><div class="cap" id="fCount">Frame 1 of 36</div>`;
  if(s.fig==='three')fig=`<div class="three"><div><div class="screen"><canvas id="f1"></canvas></div><div class="cap">Straight down the strip: it stays put</div></div><div><div class="screen"><canvas id="f2"></canvas></div><div class="cap">Slanted across the strip: it slides</div></div><div><div class="screen"><canvas id="f3"></canvas></div><div class="cap">Gaps between marks: it blinks</div></div></div><div class="tNav"><button class="btn" type="button" data-tn="-1" aria-label="Previous example"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><span class="tCount" aria-live="polite">1 of 3</span><button class="btn pri" type="button" data-tn="1">Next</button></div>`;
  if(deck){const C=DCOL[i%DCOL.length],n=String(i+1).padStart(2,'0'),lead=s.b?`<ul class="dList">${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>`:`<p class="dLead">${s.p[0]}</p>${s.p.slice(1).map(x=>`<p class="dSub">${x}</p>`).join('')}`;
-  if(s.fig==='three'){const lab=['Stays','Slides','Blinks'],col=['var(--sky)','var(--orange)','var(--rose)'];root.innerHTML=`<div class="dSlide dThree" style="--c:${C}"><span class="dNum">${n}</span><div class="dHead"><span class="dKick">Part ${i+1} of ${SLIDES.length}</span><h2 class="dTitle">${s.h}</h2>${lead}</div><div class="dTrio">${[1,2,3].map(k=>`<div class="dTile" style="--t:${col[k-1]}"><span class="dTag">${lab[k-1]}</span><div class="dPair"><div><div class="tall"><canvas id="s${k}"></canvas></div><div class="cap">Strip</div></div><div><div class="screen"><canvas id="f${k}"></canvas></div><div class="cap">On screen</div></div></div><p>${['Straight down the strip','Slanted across the strip','Gaps between marks'][k-1]}</p></div>`).join('')}</div></div>`}
+  if(s.fig==='three'){const lab=['Stays','Slides','Blinks'],col=['var(--sky)','var(--orange)','var(--rose)'];root.innerHTML=`<div class="dSlide dThree" style="--c:${C}"><span class="dNum">${n}</span><div class="dHead"><span class="dKick">Part ${i+1} of ${SLIDES.length} · <span class="dStepN">Example ${ssStep+1} of 3</span></span><h2 class="dTitle">${s.h}</h2>${lead}</div><div class="dTrio one">${[1,2,3].map(k=>`<div class="dTile${k-1===ssStep?' on':''}" style="--t:${col[k-1]}"><span class="dTag">${lab[k-1]}</span><div class="dPair"><div><div class="tall"><canvas id="s${k}"></canvas></div><div class="cap">Strip</div></div><div><div class="screen"><canvas id="f${k}"></canvas></div><div class="cap">On screen</div></div></div><p>${['Straight down the strip','Slanted across the strip','Gaps between marks'][k-1]}</p></div>`).join('')}</div></div>`}
   else root.innerHTML=`<div class="dSlide dSplit" style="--c:${C}"><span class="dNum">${n}</span><div class="dText"><span class="dKick">Part ${i+1} of ${SLIDES.length}</span><h2 class="dTitle">${s.h}</h2>${lead}</div><div class="dFig"><div class="dBlock"></div><div class="dFrame">${fig}</div></div></div>`}
  else root.innerHTML=s.fig==='three'?`<div class="trow"><h2>${s.h}</h2></div>${s.p.map(x=>`<p>${x}</p>`).join('')}${fig}`:`<div class="split"><div><div class="trow"><h2>${s.h}</h2></div>${s.p.map(x=>`<p>${x}</p>`).join('')}</div><div class="fig">${fig}</div></div>`;
  const sway=SAMPLES.sway(),zig=SAMPLES.zig().concat(SAMPLES.sway());
@@ -1546,6 +1549,17 @@ $('#backFilms').onclick=()=>{stashDraft();save();show('done')};
 let lv=null,lvH=0,lvKey='',lvOff=0,pracT=0;
 const isLive=()=>st.mode==='live';
 function lvWait(title,msg){$('#wTitle').textContent=title;$('#wMsg').textContent=msg;$('#wBody').innerHTML='';$('[data-v=wait]').classList.remove('objMode');if(st.view!=='wait')show('wait')}
+function doodlePad(box){let ci=0,prompt='';const pick=()=>{let p;do{p=PROMPTS[Math.floor(Math.random()*PROMPTS.length)]}while(p===prompt&&PROMPTS.length>1);prompt=p;box.querySelector('.ddP').textContent=p};
+ box.innerHTML=`<div class="doodle" id="doodle"><div class="ddHead"><b>While you wait</b><span class="small muted">Just for fun. It isn't saved or sent.</span></div><p class="ddP"></p><canvas aria-label="Doodle pad. Draw with your finger or mouse."></canvas><div class="ddRow"><div class="ddCols">${COLORS.map((c,i)=>`<button type="button" class="ddC${i?'':' on'}" style="--c:${c}" data-c="${i}" aria-label="${CNAMES[i]||'Colour '+(i+1)}"></button>`).join('')}</div><button type="button" class="btn" data-dd="new">New prompt</button><button type="button" class="btn" data-dd="clear">Clear</button></div></div>`;
+ const cv=box.querySelector('canvas'),ctx=cv.getContext('2d');let last=null;const size=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,img=cv.width?ctx.getImageData(0,0,cv.width,cv.height):null;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.fillStyle='#0d0f10';ctx.fillRect(0,0,cv.width,cv.height);if(img)ctx.putImageData(img,0,0)};
+ requestAnimationFrame(size);
+ const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+ const line=(a,b)=>{ctx.strokeStyle=COLORS[ci];ctx.lineWidth=Math.max(4,cv.width/90);ctx.lineCap=ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+ cv.addEventListener('pointerdown',e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);last=pt(e);line(last,last)});
+ cv.addEventListener('pointermove',e=>{if(!last)return;const p=pt(e);line(last,p);last=p});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{last=null}));
+ box.querySelector('.ddRow').addEventListener('click',e=>{const c=e.target.closest('[data-c]');if(c){ci=+c.dataset.c;box.querySelectorAll('.ddC').forEach(x=>x.classList.toggle('on',x===c));return}const b=e.target.closest('[data-dd]');if(!b)return;if(b.dataset.dd==='new')pick();else{ctx.fillStyle='#0d0f10';ctx.fillRect(0,0,cv.width,cv.height)}});
+ pick()}
 function lvObj(){lvWait("Today's goals","By the end of class, you'll be able to:");$('[data-v=wait]').classList.add('objMode');
  $('#wBody').innerHTML=`<ul class="objList">${['<b>Explain what a frame is</b> and how a strip of frames becomes a film','<b>Figure out running time</b> from frames and frame rate','<b>Draw marks that stay, slide or blink</b>, and add your strip to the class film'].map(x=>`<li>${x}</li>`).join('')}</ul><h3 class="agH">Today</h3><div class="agRow">${[['Learn','#f6c234'],['Try','#3fb4d6'],['Draw','#f2872f'],['Premiere','#ee6aa7']].map((a,k)=>`<span class="agChip" style="--c:${a[1]}"><b>${k+1}</b>${a[0]}</span>`).join('')}</div>`}
 let lvES=null;
@@ -1560,14 +1574,15 @@ function applyLive(s){if(!s||$('#student').hidden)return;lv=s;if(s.now)lvOff=s.n
  const key=ph+':'+(ph==='teach'?s.slide+':'+(d.t==='q'&&s.rev[d.i]?'r':''):'');const changed=key!==lvKey;lvKey=key;
  document.body.classList.toggle('lvDraw',ph==='draw'||ph==='ended');
  if(ph==='ended'){if(st.view!=='done')lvWait('This session has ended','Thanks for being part of the film!');return}
- if(ph==='lobby'){lvWait(`You're in${first?', '+first:''}!`,'Watch the main screen. Your teacher will start soon.');return}
- if(ph==='teach'){if(!changed)return;
+ if(ph==='lobby'){if(st.view==='wait'&&$('#doodle'))return;lvWait(`You're in${first?', '+first:''}!`,'Watch the main screen. Your teacher will start soon.');doodlePad($('#wBody'));return}
+ if(ph==='teach'){if(!changed){if(d.t==='learn')lvStep(s.step);return}
   if(d.t==='cover'){if(st.view!=='intro')show('intro');else renderIntro();return}
   if(d.t==='obj'){lvObj();return}
-  if(d.t==='learn'){st.slide=d.i;save();if(st.view!=='learn')show('learn');renderSlide();return}
+  if(d.t==='learn'){st.slide=d.i;save();if(st.view!=='learn')show('learn');renderSlide();lvStep(s.step);return}
   if(d.t==='q'){if(st.view!=='try')show('try');renderLiveQ(d.i,!!s.rev[d.i]);return}}
  if(ph==='practice'){if(!changed&&st.view==='try')return;unlock(1);QS.forEach((_,i)=>{const a=st.quiz[i]||(st.quiz[i]={wrong:[]});a.done=true});st.tStage='practice';st.pGot=false;save();if(st.view!=='try')show('try');renderTry();return}
  if(ph==='draw'&&changed){unlock(2);if(!['draw','done'].includes(st.view)){show('draw');renderDraw()}else show(st.view)}}
+function lvStep(k){k=Math.max(0,Math.min(2,+k||0));requestAnimationFrame(()=>{const t=document.querySelector('#slides .three');if(!t)return;t.querySelectorAll(':scope>div').forEach((x,j)=>x.classList.toggle('lvOn',j===k));if(t.scrollWidth>t.clientWidth+4)t.scrollTo({left:k*t.clientWidth,behavior:prefs.calm?'auto':'smooth'})})}
 function rerender(){if(st.view==='learn')renderSlide();if(st.view==='try')renderTry();if(st.view==='draw')renderDraw();if(st.view==='done')renderDone()}
 function renderLiveQ(qi,rev){const q=QS[qi],lq=st.lq||(st.lq={}),mine=lq[qi],ord=lvOrder(st.code,qi);
  $('#quiz').hidden=true;$('#practice').hidden=true;$('#liveQ').hidden=false;$('#tLive').hidden=true;
@@ -1583,9 +1598,9 @@ let key='',strips=[];
 try{key=sessionStorage.getItem('sf-key')||''}catch(e){}
 function parse(s){if(Array.isArray(s.strokes))return s;try{return Object.assign({},s,{strokes:JSON.parse(s.strokes||'[]')})}catch(e){return Object.assign({},s,{strokes:[]})}}
 let classes=[],tcode=store.get('sf-tclass',''),cur=null,liveAns=[],livePrac=[];
-const joinLink=c=>{if(GAS)return joinBase?joinBase+'?c='+c:'';const q=new URLSearchParams(location.search);q.delete('demo');if(API&&!window.SF_API&&!(relay&&rkBy[c]))q.set('api',API);else if(relay&&rkBy[c])q.delete('api');const qs=q.toString();return location.origin+location.pathname+(qs?'?'+qs:'')+'#c='+c};let joinBase='',musicBase='';const musicSrc=v=>SERVER&&!LOCAL?(musicBase?musicBase.replace(/\/?$/,'/')+v+'.mp3':(musicURL[v]||'')):'music/'+v+'.mp3';
+const joinLink=c=>{if(GAS)return joinBase?joinBase+'?c='+c:'';const q=new URLSearchParams(location.search);q.delete('demo');if(API&&!window.SF_API&&!(relay&&rkBy[c]))q.set('api',API);else if(relay&&rkBy[c])q.delete('api');const qs=q.toString();return location.origin+location.pathname+(qs?'?'+qs:'')+'#c='+c};let joinBase='',musicBase='';const SITE_MUSIC=GAS?'':(window.SF_MUSIC||'music/');const musicSrc=v=>SERVER&&!LOCAL?(musicBase?musicBase.replace(/\/?$/,'/')+v+'.mp3':(musicURL[v]||'')):'music/'+v+'.mp3';
 function musicOpts(){const sel=$('#music');[...sel.options].forEach(o=>{if(['swing-has-swung','strollin-cat','jolly-good'].includes(o.value)){o.disabled=!(musicBase||driveTracks.includes(o.value)||!LIVE);o.hidden=false;o.textContent=o.textContent.replace(/ \(add tracks below\)$/,'')+(o.disabled?' (add tracks below)':'')}});if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled){sel.value='none';sel.dispatchEvent(new Event('change'))}}
-async function loadClasses(){try{const r=await call('classes',{key});classes=r.classes||[];if(r.url&&GAS)joinBase=r.url;if(LIVE){musicBase=r.music||'';driveTracks=r.tracks||[];musRender();loadTrack($('#music').value)}if(cur)cur=classes.find(c=>c.code===cur.code)||cur;renderJoin()}catch(e){if(/key/i.test(e.message||'')){tScreen('gate');$('#gateMsg').textContent='That key did not work.'}else toast('Could not load sessions: '+(e.message||e))}}
+async function loadClasses(){try{const r=await call('classes',{key});classes=r.classes||[];if(r.url&&GAS)joinBase=r.url;if(LIVE){musicBase=r.music||SITE_MUSIC;driveTracks=r.tracks||[];musRender();loadTrack($('#music').value)}if(cur)cur=classes.find(c=>c.code===cur.code)||cur;renderJoin()}catch(e){if(/key/i.test(e.message||'')){tScreen('gate');$('#gateMsg').textContent='That key did not work.'}else toast('Could not load sessions: '+(e.message||e))}}
 const esc=t=>String(t).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
 function renderJoin(){const ql=tcode?joinLink(tcode):'',qs=ql?qrSVG(ql):'';$('#jQR').innerHTML=qs;$('#tvQR').innerHTML=qs;$('#jQRcap').hidden=!qs;$('#jCode').textContent=tcode||'----';$('#jLink').value=tcode?joinLink(tcode):'';$('#tvCode').textContent=tcode;$('#tvLink').textContent=tcode?joinLink(tcode):'';document.querySelectorAll('.jDemo').forEach(x=>x.hidden=LIVE)}
 let roster=[];
@@ -1627,8 +1642,9 @@ function renderHome(){const box=$('#recent');$('#recentN').textContent=classes.l
  box.innerHTML=classes.length?classes.map(c=>`<div class="rItem"><b>${esc(c.name)}</b><span class="rMeta"><span class="rCode">${esc(c.code)}</span><span>${MODEN[c.mode]||''}</span><span>${fmtDate(c.t)}</span><span class="ph ${c.phase==='ended'?'end':'on'}">${PHN[c.phase]||''}</span></span><button class="btn${c.phase==='ended'?'':' pri'}" type="button" data-open="${esc(c.code)}">${c.phase==='ended'?'View':'Resume'}</button></div>`).join(''):'<p class="muted small" style="margin:0">No sessions yet. Start one above.</p>'}
 $('#recent').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openSess(b.dataset.open)});
 function openSess(code){const c=classes.find(x=>x.code===code);if(!c)return;cur=c;tcode=c.code;store.set('sf-tclass',tcode);strips=[];roster=[];liveAns=[];livePrac=[];lbSeen=null;renderGrid();renderRoster();tScreen(c.phase==='lobby'?'lobbyS':'board');load()}
-const goHome=async()=>{ssCloseQuiet();tScreen('home');await loadClasses();renderHome()};
-$('#lbHome').onclick=goHome;
+const goHome=async()=>{ssCloseQuiet();if(cur)syncCur();tScreen('home');const keep=cur;await loadClasses();if(keep){const c=classes.find(x=>x.code===keep.code);if(c&&keep.phase==='ended'&&c.phase!=='ended')Object.assign(c,{phase:'ended',timer:null})}renderHome()};
+$('#lbHome').onclick=goHome;$('#bHome').onclick=goHome;
+$('#bReopen').onclick=async()=>{const c=await patchSess({phase:cur.mode==='live'?'draw':'open'});if(c){toast('Session reopened. Students can join and send strips again.');renderBoard()}};
 /* settings */
 let setMode='live',setEdit=false,setFrom='home';
 const setModeUI=m=>{setMode=m==='self'?'self':'live';document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.m===setMode)))};
@@ -1665,12 +1681,13 @@ function phaseText(){if(!cur)return'';if(cur.phase==='ended')return'This session
  const d=LDECK[cur.slide]||LDECK[0];if(cur.phase==='lobby')return'Students are waiting in the lobby. Press Present to start.';
  return`Live: you're on slide ${(cur.slide||0)+1} of ${LDECK.length}. Students are on: ${cur.phase==='teach'?'the lesson slides':cur.phase==='practice'?'the practice strip':'drawing their strips'}.`}
 function renderBoard(){if(!cur)return;$('#bName').textContent=cur.name;$('#bMode').textContent=MODEN[cur.mode]+(cur.phase==='ended'?' · ended':'');$('#bCodeT').textContent=cur.code;
- $('#ssOpenT').textContent=cur.mode==='live'?(cur.phase==='lobby'?'Start the lesson':'Present'):'Present slides';$('#bEnd').hidden=cur.phase==='ended';$('#bPhase').textContent=phaseText();$('#svRes').hidden=!cur.survey}
+ $('#ssOpenT').textContent=cur.mode==='live'?(cur.phase==='lobby'?'Start the lesson':'Present'):'Present slides';$('#bEnd').hidden=cur.phase==='ended';$('#bReopen').hidden=cur.phase!=='ended';$('#bPhase').textContent=phaseText();$('#svRes').hidden=!cur.survey}
 document.querySelectorAll('[data-asstu]').forEach(b=>b.onclick=()=>{if(!tcode)return;toast('Student view. Use Teacher view at the bottom to come back.');if(GAS){takeLink(tcode);route(false)}else location.hash='c='+tcode});
 $('#bCode').onclick=()=>{$('#joinTV').hidden=false;$('#tvClose').focus()};
 $('#bEnd').onclick=async()=>{const b=$('#bEnd');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Are you sure?';setTimeout(()=>{delete b.dataset.sure;b.textContent='End session'},3000);return}
  delete b.dataset.sure;b.textContent='End session';const c=await patchSess({phase:'ended',timer:null});if(!c)return;toast('Session ended. It stays in your list, so you can still export the video.');goHome()};
 $('#jCopy').onclick=async()=>{const v=$('#jLink').value;if(!v){toast('No link yet. Students can type the code.');return}try{await navigator.clipboard.writeText(v);toast('Student link copied. Paste it in chat or Canvas.')}catch(e){window.prompt('Copy the student link:',v)}};
+$('#lbCopy').onclick=()=>$('#jCopy').click();
 $('#jShow').onclick=()=>{$('#joinTV').hidden=false;$('#tvClose').focus()};$('#tvClose').onclick=()=>{$('#joinTV').hidden=true};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#joinTV').hidden){$('#joinTV').hidden=true}});
 $('#jTry').onclick=e=>{e.preventDefault();if(!tcode)return;const u=location.href.split('#')[0]+'#c='+tcode;let w=null;try{w=window.open(u,'_blank')}catch(err){}if(!w){toast('New tabs are blocked here, so this tab switches to the student view.');location.hash='c='+tcode}};
@@ -1703,7 +1720,7 @@ $('#etClear').onclick=()=>{etags=[null,null,null,null];store.set('sf-etags',etag
 document.addEventListener('paste',e=>{if($('#etPanel').hidden||$('#teacher').hidden)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(x=>x.type.startsWith('image/'));if(!it)return;e.preventDefault();let i=etags.findIndex(x=>!etOk(x));if(i<0){toast('All 4 slots are full. Tap a slot to replace it.');return}etLoad(it.getAsFile(),i)});
 const SELFDECK=[{t:'cover'},{t:'obj'}].concat(SLIDES.map((_,i)=>({t:'learn',i})),QS.map((_,i)=>({t:'q',i})),[{t:'join'}]);
 let SS=SELFDECK;
-let ssI=0,ssShown={};
+let ssI=0,ssShown={},ssStep=0;
 const OKSVG='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const LIVEP=()=>!!(cur&&cur.mode==='live'&&cur.phase!=='ended');
 const ssLiveSlide=()=>LIVEP()&&['q','prac','draw','prem'].includes((SS[ssI]||{}).t);
@@ -1745,15 +1762,18 @@ function ssLive(){if($('#ss').hidden)return;const s=SS[ssI];if(!s)return;const {
  if(s.t==='draw'){ssRoster();const a=$('#dJn'),b=$('#dSn');if(a)a.textContent=n;if(b)b.textContent=strips.filter(x=>!x.hidden).length}
  if(s.t==='prem'){const pc=$('#dPremCfg');if(pc)pc.textContent=premCfg();const el=$('#dPremN'),v=strips.filter(x=>!x.hidden).length;if(el)el.textContent=v?`${v} strip${v>1?'s':''} in the reel. That's ${v*3} seconds of film.`:'No strips yet. Students can keep sending until you roll it.'}}
 const WSTEPS=['Learn','Try','Draw','Sent'],WIDX={wait:0,learn:0,try:1,draw:2,done:3,sent:3};
-function whoCard(r){const k=WIDX[r.s]??0;return`<div class="ssWho" data-s="${esc(r.s)}"><b>${esc(r.name||'No name')}${r.n>1?` <span class="small muted">· ${r.n} films</span>`:''}</b><span class="wsteps" aria-label="${STN[r.s]||'Joined'}, step ${k+1} of 4">${WSTEPS.map((l,i)=>`<span class="ws${i<k?' d':i===k?' on':''}">${i===k?(i===3?'&#10003; ':(i+1)+' ')+l:(i<k?'&#10003;':i+1)}</span>`).join('')}</span></div>`}
-function whoRows(){const sent=new Set(strips.map(s=>s.dev||s.id)),seen=new Set(),rows=[];roster.forEach(x=>{seen.add(x.id);rows.push({name:x.name||x.nick,s:sent.has(x.id)?'sent':(x.status||'learn'),n:strips.filter(s=>(s.dev||s.id)===x.id).length})});sent.forEach(id=>{if(!seen.has(id)){const ms=strips.filter(s=>(s.dev||s.id)===id),m=ms[0]||{};rows.push({name:m.name||m.nick,s:'sent',n:ms.length})}});return{rows,sent}}
+function filmChips(r){const out=[];for(let i=2;i<=Math.max(r.n,r.wip>r.n?r.wip:0);i++){const sent=i<=r.n;out.push(`<span class="fchip ${sent?'ok':'wip'}" title="Film ${i}: ${sent?'sent':'drawing now'}">${i}</span>`)}return out.length?`<span class="fchips" aria-label="Extra films: ${out.length}">${out.join('')}</span>`:''}
+function whoCard(r){const k=WIDX[r.s]??0;return`<div class="ssWho" data-s="${esc(r.s)}"><b>${esc(r.name||'No name')}${filmChips(r)}</b><span class="wsteps" aria-label="${STN[r.s]||'Joined'}, step ${k+1} of 4">${WSTEPS.map((l,i)=>`<span class="ws${i<k?' d':i===k?' on':''}">${i===k?(i===3?'&#10003; ':(i+1)+' ')+l:(i<k?'&#10003;':i+1)}</span>`).join('')}</span></div>`}
+function whoRows(){const sent=new Set(strips.map(s=>s.dev||s.id)),seen=new Set(),rows=[];roster.forEach(x=>{seen.add(x.id);const m=/^draw(\d)$/.exec(x.status||'');rows.push({name:x.name||x.nick,s:sent.has(x.id)?'sent':(m?'draw':(x.status||'learn')),n:strips.filter(s=>(s.dev||s.id)===x.id).length,wip:m?+m[1]:0})});sent.forEach(id=>{if(!seen.has(id)){const ms=strips.filter(s=>(s.dev||s.id)===id),m=ms[0]||{};rows.push({name:m.name||m.nick,s:'sent',n:ms.length})}});return{rows,sent}}
 function ssRoster(){const box=$('#ssRoster');if(!box||$('#ss').hidden)return;const {rows,sent}=whoRows();
  $('#ssCount').textContent=`${rows.length} joined · ${sent.size} sent`;
  box.innerHTML=rows.length?rows.map(whoCard).join(''):'<p class="muted">No one has joined yet. Share the code.</p>'}
 const PORD={teach:0,practice:1,draw:2};
 const phaseOf=d=>d.t==='prac'?'practice':(d.t==='draw'||d.t==='prem')?'draw':'teach';
-const ssGo=i=>{ssI=Math.max(0,Math.min(SS.length-1,i));ssRender();if(LIVEP()){const p=phaseOf(SS[ssI]),ph=(PORD[cur.phase]??-1)>=PORD[p]?cur.phase:p;cur.slide=ssI;cur.phase=ph;patchSess({slide:ssI,phase:ph})}};
-const ssFit=()=>{const W=innerWidth,H=innerHeight,w=Math.min(W-16,(H-16)*16/9);$('#ss').style.setProperty('--u',(w/100)+'px')};addEventListener('resize',()=>{if(!$('#ss').hidden)ssFit()});
+const isThree=d=>d&&d.t==='learn'&&SLIDES[d.i]&&SLIDES[d.i].fig==='three';
+const ssGo=(i,back)=>{ssI=Math.max(0,Math.min(SS.length-1,i));ssStep=back&&isThree(SS[ssI])?2:0;ssRender();if(LIVEP()){const p=phaseOf(SS[ssI]),ph=(PORD[cur.phase]??-1)>=PORD[p]?cur.phase:p;cur.slide=ssI;cur.phase=ph;cur.step=ssStep;patchSess({slide:ssI,phase:ph,step:ssStep})}};
+const ssStepTo=k=>{ssStep=k;const t=$('#ssIn .dTrio');if(t){t.querySelectorAll('.dTile').forEach((x,j)=>x.classList.toggle('on',j===k));const c=$('#ssIn .dStepN');if(c)c.textContent=`Example ${k+1} of 3`}if(LIVEP()){cur.step=k;patchSess({step:k})}};
+const ssFit=()=>{const B=$('#ssBody'),W=(B&&B.clientWidth)||innerWidth,H=(B&&B.clientHeight)||innerHeight,w=Math.min(W-16,(H-16)*16/9);$('#ss').style.setProperty('--u',(w/100)+'px')};addEventListener('resize',()=>{if(!$('#ss').hidden)ssFit()});
 let ssIdle=0;const ssPoke=()=>{const c=$('#ssCtl');c.classList.remove('hide');$('#ss').classList.remove('nocur');clearTimeout(ssIdle);ssIdle=setTimeout(()=>{if(!c.matches(':hover,:focus-within')){c.classList.add('hide');$('#ss').classList.add('nocur')}},2500)};
 $('#ss').addEventListener('mousemove',ssPoke);$('#ss').addEventListener('touchstart',ssPoke,{passive:true});
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
@@ -1774,11 +1794,11 @@ const ssCloseQuiet=()=>{if(!$('#ss').hidden)ssClose()};
 function ssOpenNow(){const lvp=LIVEP();SS=lvp?LDECK:SELFDECK;ssShown=lvp?Object.assign({},cur.rev||{}):{};$('#ss').hidden=false;document.body.style.overflow='hidden';ssFit();ssFs(true);ssGo(lvp?Math.min(cur.slide||0,SS.length-1):0);$('#ssNext').focus()}
 $('#ssOpen').onclick=ssOpenNow;
 $('#ssClose').onclick=ssClose;
-$('#ssBack').onclick=()=>ssGo(ssI-1);
-$('#ssNext').onclick=()=>{const s=SS[ssI];if(s.t==='q'&&!ssShown[s.i]){ssShown[s.i]=1;ssRender();if(LIVEP())patchSess({rev:Object.assign({},cur.rev||{},{[s.i]:1})});return}if(ssI===SS.length-1)ssClose();else ssGo(ssI+1)};
+$('#ssBack').onclick=()=>{if(isThree(SS[ssI])&&ssStep>0){ssStepTo(ssStep-1);return}ssGo(ssI-1,true)};
+$('#ssNext').onclick=()=>{const s=SS[ssI];if(isThree(s)&&ssStep<2){ssStepTo(ssStep+1);return}if(s.t==='q'&&!ssShown[s.i]){ssShown[s.i]=1;ssRender();if(LIVEP())patchSess({rev:Object.assign({},cur.rev||{},{[s.i]:1})});return}if(ssI===SS.length-1)ssClose();else ssGo(ssI+1)};
 $('#ssIn').addEventListener('click',e=>{if(e.target.closest('#dShuf')){renderSpot(true);return}const tm=e.target.closest('[data-tm]');if(tm){const m=+tm.dataset.tm;patchSess({timer:m?{dur:m*60000}:null}).then(c=>{if(c)toast(m?`${m}-minute timer started on every screen.`:'Timer stopped.')});return}if(e.target.closest('#dPremSet')){ssSetOpen();return}if(e.target.closest('#dPrem')){ssSetClose();mPrevStop();wake();premiere(false)}});
 $('#ssIn').addEventListener('click',async e=>{if(!e.target.closest('#ssCode'))return;const v=(tcode&&joinLink(tcode))||tcode;try{await navigator.clipboard.writeText(v);toast('Join link copied.')}catch(err){toast('Could not copy here. Use Copy in the Class card.')}});
-document.addEventListener('keydown',e=>{if($('#ss').hidden)return;ssPoke();if(!$('#ssSet').hidden){if(e.key==='Escape'){ssSetClose();return}if(e.target.closest('#ssSet'))return}if(e.key==='Escape'){if(!fsEl())ssClose();return}if(e.key==='f'||e.key==='F'){ssFs(!fsEl());return}if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();$('#ssNext').click()}else if((e.key==='ArrowLeft'||e.key==='PageUp')&&ssI>0){e.preventDefault();ssGo(ssI-1)}});
+document.addEventListener('keydown',e=>{if($('#ss').hidden)return;ssPoke();if(!$('#ssSet').hidden){if(e.key==='Escape'){ssSetClose();return}if(e.target.closest('#ssSet'))return}if(e.key==='Escape'){if(!fsEl())ssClose();return}if(e.key==='f'||e.key==='F'){ssFs(!fsEl());return}if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();$('#ssNext').click()}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();$('#ssBack').click()}});
 
 /* ---------- music (generated, so no license needed) ---------- */
 const mtof=m=>440*2**((m-69)/12);
