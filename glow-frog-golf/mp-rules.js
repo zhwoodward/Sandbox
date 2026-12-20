@@ -11,14 +11,14 @@ const MP={
   shots(p){return (p.card||[]).reduce((a,r)=>a+(r?r.s:0),0)},
   // Shot order for hole h (0-based), as player indices. The order holds for every shot of the hole.
   // Hole 1: owner, then join order, computer last. Later holes: lowest points on the previous hole first
-  // (the computer included). A points tie goes to the worse result on the standings rule (more shots
-  // shoots first); still level keeps the previous hole's order.
+  // (the computer included). On a points tie, fewer shots shoots first; still level keeps the previous
+  // hole's order.
   order(players,h){
     const idx=players.map((_,i)=>i),first=[...idx.filter(i=>!players[i].cpu),...idx.filter(i=>players[i].cpu)];
     if(!(h>0))return first;
     const before=MP.order(players,h-1),prev=i=>(players[i].card||[])[h-1];
     if(!idx.every(i=>prev(i)))return before;
-    return before.slice().sort((a,b)=>MP.holeScore(prev(a))-MP.holeScore(prev(b))||prev(b).s-prev(a).s);
+    return before.slice().sort((a,b)=>MP.holeScore(prev(a))-MP.holeScore(prev(b))||prev(a).s-prev(b).s);
   },
   // Next player to shoot after `cur`, going round the order and skipping anyone who is finished; -1 when all are.
   next(order,cur,isDone){
