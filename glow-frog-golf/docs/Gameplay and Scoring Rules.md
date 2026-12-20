@@ -173,3 +173,17 @@ Every world now has its own four-hole round, plus a hidden space round.
 - **Polar Point · ice patches.** Land on ice and the frog stops hopping and slides on at 62% of its landing speed, losing only 170 a second, until it stops or runs off the ice (where it stops quickly). Rings on the ice score only where the frog comes to rest. Bubbles pop as you slide through them. Frostbite lands on ice like normal ground.
 - **Emerald Cliffs (Cliffs of Moher) · cliff edges.** Land past an edge and the frog falls to the sea, then goes back to where that shot was taken. The shot still counts. Castle ruins (plateaus with battlements) are scattered on the clifftops.
 - **Deep Space (hidden).** Reached by hopping off the world map's island and swimming north. Once you launch you never stop until you land on a planet; the speed is set by the target distance (240–800). The rail and bumpers bounce you without slowing you (+10 per bumper). The cup is on a small planet that's hard to reach by accident. A flight that hasn't landed after 30 seconds goes back to where the shot was taken. The aim line shows the start of the flight. No boss.
+
+## Multiplayer (added December 20, 2026)
+
+Pass-and-play is built (one device, handed round). Play by link and party mode come next and reuse the same rules in `mp-rules.js`.
+
+- **Entry:** hop into a world's cup on the map, then tap **Multiplayer** on the world card.
+- **Modes:** *Co-op* (everyone vs the computer, to win frogs) or *Just play* (computer optional).
+- **Holes:** 1 hole or 4 holes, from one world or random holes. Co-op offers only worlds the owner has unlocked; Just play offers every map world (not hidden Deep Space).
+- **Players:** 1 to 4 people, each with a name and a unique frog: the main frog in Lime, Pink, Orange or Blue, or a boss frog the owner has won. The computer's boss frog can't be picked, and on random holes no boss of those holes' worlds can be picked. Frogs don't change between holes.
+- **Computer:** co-op plays each hole's own world boss. Just play on one world plays that world's boss; on random holes one boss, drawn at random, plays the whole round. Boss powers apply only on holes of the boss's own world. The computer shoots fast; tap during its turn to fast-forward.
+- **Turns:** one shot each, with a pass screen between people. Hole 1: owner, then join order, computer last. From hole 2: lowest points on the previous hole shoots first (computer included); on a points tie the player with more shots goes first; still level keeps the previous order. The order holds for the whole hole.
+- **Shared course:** bugs, orbs and coconuts one frog takes are gone for everyone. Frogs pass through each other.
+- **Winning frogs:** only in a full 4-hole co-op round of one world, when any player's total beats the computer's (a points tie goes to fewer shots; still level counts as a win). The frog goes to the device owner (player 1).
+- **Saving:** the round saves after every shot and resumes mid-hole from **Continue round** on the map.

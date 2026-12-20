@@ -280,6 +280,32 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
 .cf.acc-flatcap:after{content:'';position:absolute;left:8px;right:2px;top:-18px;height:12px;border-radius:12px 16px 4px 4px;background:#6b5a3a;z-index:2;box-shadow:6px 4px 0 -2px #5a4a2e}
 .cf.acc-pirate:before{content:'';position:absolute;right:8px;top:-6px;width:14px;height:12px;border-radius:50%;background:#120a22;z-index:3;box-shadow:-12px -4px 0 -5px #120a22}
 .cf.acc-pirate:after{content:'';position:absolute;left:4px;right:4px;top:-20px;height:12px;border-radius:10px 10px 2px 2px;background:#d33d2a;z-index:2;box-shadow:inset 0 -3px 0 #a52a1c}
+.sign.mp{text-align:left}.sign.mp .note{font-size:13px;color:var(--mute);margin:8px 0 0;line-height:1.4}
+.mp-worlds{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.mp-worlds button{padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);font-size:14px;color:var(--cream);background:#ffffff08}
+.mp-worlds button[aria-pressed=true]{border-color:var(--a,var(--mint));background:color-mix(in srgb,var(--a,var(--mint)) 22%,transparent);font-weight:600}
+.mp-random{margin:10px 0 0;padding:8px 12px;border-radius:14px;background:#ffffff08;border:1px solid var(--line)}
+.mp-random div{display:flex;align-items:baseline;gap:8px;padding:4px 0;font-size:15px}.mp-random .n{font-family:var(--display);color:var(--mint);width:18px}.mp-random small{margin-left:auto;font-size:12px}
+.mp-reroll{margin:6px 0 2px;font-size:14px;color:var(--mint);text-decoration:underline}
+.mp-cpu{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:12px 10px 6px;border-radius:14px;background:#ffffff0a}
+.mp-cpu .cf{transform:scale(.7);flex:none;margin:-6px -8px 0}.mp-cpu b{display:block;font-size:15px}.mp-cpu span{font-size:13px;color:var(--mute)}
+.mp-count{font-size:13px;color:var(--mute);font-weight:400;margin-left:6px}
+.mp-players{margin:8px 0 0}
+.mp-row{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.mp-frog{flex:none;width:60px;height:50px;display:grid;place-items:end center;border-radius:12px;background:#ffffff0a;padding-bottom:2px}
+.mp-row.open .mp-frog{outline:2px solid var(--mint)}
+.mp-frog .cf{transform:scale(.62);transform-origin:50% 100%}
+.mp-name{flex:1;min-width:0;height:42px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:#07060f;color:var(--cream);font:500 16px var(--ui)}
+.mp-tag{font-size:12px;color:var(--mute);width:42px;text-align:center}
+.mp-del{width:42px;height:42px;border-radius:10px;font-size:22px;color:var(--mute)}
+.mp-frogs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 0}
+.mp-frogs button{display:grid;justify-items:center;gap:2px;padding:16px 4px 8px;border-radius:12px;background:#ffffff08;border:1.5px solid var(--line);font-size:12px;color:var(--cream)}
+.mp-frogs button .cf{transform:scale(.7);margin:-6px 0 -4px}
+.mp-frogs button[aria-pressed=true]{border-color:var(--mint)}
+.mp-frogs button:disabled{opacity:.38}.mp-frogs small{font-size:11px;color:var(--mute);min-height:13px}
+.pass .sign{text-align:center}.pass-face{display:grid;place-items:center;height:96px;margin:18px 0 4px}.pass-face .cf{transform:scale(1.4)}
+.pass-name{font-family:var(--display);font-size:38px;margin:6px 0 6px}
+.cer-unlock.coop{justify-content:center;text-align:center}
 </style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
@@ -388,6 +414,7 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
   <div class="world-boss" id="world-boss"></div>
   <button class="btn primary tall hidden" id="world-continue">Continue round<span class="sub-label" id="world-continue-sub"></span></button>
   <button class="btn primary tall" id="world-play">Play 4 holes<span class="sub-label">Solo or vs the computer</span></button>
+  <button class="btn ghost tall" id="world-mp">Multiplayer<span class="sub-label">Pass and play · up to 4 players</span></button>
   <button class="btn ghost" id="world-practice">Practice a hole</button>
 </div></div>
 
@@ -405,6 +432,19 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
   <div class="seg three" role="group" aria-label="Computer skill"><button data-level="easy">Easy</button><button data-level="normal">Normal</button><button data-level="hard">Hard</button></div></div>
   <p class="sub">Take turns, one shot each. The cup holds 1000 for 8 shots or until someone frogs in, then drops 100 a shot. Highest total after 4 holes wins.</p>
   <button class="btn primary" id="setup-start">Start round</button>
+</div></div>
+
+<div class="overlay hidden screen" id="mp-screen" role="dialog" aria-modal="true" aria-label="Multiplayer"><div class="sign mp">
+  <div class="head"><div><p class="eyebrow">PASS AND PLAY</p><h2>Multiplayer</h2></div><button class="close" data-close aria-label="Back">×</button></div>
+  <div id="mp-body"></div>
+</div></div>
+
+<div class="overlay hidden screen pass" id="pass-screen" role="dialog" aria-modal="true" aria-label="Pass the device"><div class="sign">
+  <p class="eyebrow">PASS TO</p>
+  <div class="pass-face" id="pass-face"></div>
+  <h2 class="pass-name" id="pass-name">Player 2</h2>
+  <p class="sub" id="pass-sub"></p>
+  <button class="btn primary tall" id="pass-go">Let's go</button>
 </div></div>
 
 <div class="overlay hidden screen" id="practice-screen" role="dialog" aria-modal="true" aria-label="Practice"><div class="sign">
@@ -462,6 +502,8 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
   <button class="btn primary" data-close>Back</button>
 </div></div>
 
+<script src="mp-rules.js"></script>
 <script src="game.js"></script>
+<script src="multiplayer.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});</script>
 </body></html>

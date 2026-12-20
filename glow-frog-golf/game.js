@@ -550,6 +550,7 @@ for(const L of levels)buildRocks(L);;
 const worldHoles=id=>levels.filter(L=>!L.sandbox&&!L.map&&(L.world||'tiki')===id);
 let roundHoles=worldHoles('tiki');
 function setRoundWorld(id){roundHoles=worldHoles(id||'tiki');if(!roundHoles.length)roundHoles=worldHoles('tiki')}
+function applyRoundHoles(r){const list=r&&Array.isArray(r.holes)?r.holes.map(i=>levels[i]).filter(Boolean):[];if(list.length)roundHoles=list;else setRoundWorld(r&&r.world)}
 const holeLevel=k=>levels.indexOf(roundHoles[k]);   // round hole number -> level index
 const holeNo=()=>roundHoles.indexOf(levels[levelIndex]);   // current level -> round hole number
 let levelIndex=0,course=levels[0].course,start=levels[0].start,hole=levels[0].hole,barriers=levels[0].barriers,puddles=levels[0].puddles,targets=levels[0].targets,mines=levels[0].mines,drums=levels[0].drums,leaves=levels[0].leaves,nets=levels[0].nets,snakes=levels[0].snakes,sands=levels[0].sands,hawks=levels[0].hawks||[],whirls=levels[0].whirls||[],crocs=levels[0].crocs||[];
@@ -642,7 +643,7 @@ const BOSS_POWERS={
 };
 const bossPower=id=>(BOSS_POWERS[id]||{}).text||'';
 // Is the frog taking this shot a boss using a power? Only in a round of that boss's own world.
-function bossHas(power){const p=typeof active==='function'?active():null;if(!p||!p.cpu||mode!=='round'||!round)return false;const b=bossOf(round.world||'tiki');return !!(b&&p.name===b.name&&(BOSS_POWERS[round.world]||{})[power])}
+function bossHas(power){const p=typeof active==='function'?active():null;if(!p||!p.cpu||mode!=='round'||!round)return false;const w=(levels[levelIndex]||{}).world||'tiki',b=bossOf(w);return !!(b&&p.name===b.name&&(BOSS_POWERS[w]||{})[power])}
 // Sand as it applies to whoever is shooting.
 const sandHits=p=>!bossHas('sandImmune')&&sandAt(p)>=0;
 // Haptics: iPhone has no vibrate API, but toggling a hidden <input switch> plays a
@@ -1149,6 +1150,11 @@ const bossOf=worldId=>FROGS.find(f=>f.world===worldId);
 let selectedWorld='tiki';
 const CPU_NAMES=['Moss','Bongo','Kiki'];
 
+let turnOrder=[],cpuFast=false,resuming=false;
+// Names: with two or more people on the device everyone goes by their name; alone, you're "You".
+const humanCount=()=>players.filter(p=>!p.cpu).length;
+const who=p=>p.cpu||humanCount()>1?p.name:'You';
+const turnLabel=p=>p.cpu||humanCount()>1?`${p.name}'s turn`:'Your turn';
 let lastSeen=null,players=[],turnIdx=0,turnWait=0,wasMoving=false,cpu=null,cpuAim=null,toastTimer=null;
 const active=()=>players[turnIdx];
 const segD=(t,a,b)=>{if(Math.hypot(b.x-a.x,b.y-a.y)<.01)return Math.hypot(t.x-a.x,t.y-a.y);const c=closest(t.x,t.y,a,b);return Math.hypot(c.x-t.x,c.y-t.y)};
@@ -1209,7 +1215,7 @@ function drawCupLid(){
 function updateHud(){
   const p=active();if(!p)return;
   const multi=players.length>1;
-  $('who').classList.toggle('hidden',!multi);if(multi){$('who').textContent=p.cpu?`${p.name}'s turn`:'Your turn';$('who').style.color=SKINS[p.skin].dot}
+  $('who').classList.toggle('hidden',!multi);if(multi){$('who').textContent=turnLabel(p);$('who').style.color=SKINS[p.skin].dot}
   $('pips').classList.toggle('hidden',!TOTEMS_ON);$('pips').innerHTML=p.lit.map(l=>`<i class="${l?'on':''}"></i>`).join('');
   $('cupv').textContent=p.done?(p.cup||0):cupValue(strokes+1);$('par').textContent=strokes<FREE_SHOTS?`/ ${FREE_SHOTS}`:'shots';
   const L=levels[levelIndex],board=$('board');
@@ -1221,7 +1227,7 @@ let turnIntro=0;const TURN_INTRO=2.0;
 function announceTurn(p){
   SFX.turn();
   turnIntro=TURN_INTRO;const c=$('turn-card');
-  c.querySelector('.dot').style.background=SKINS[p.skin].dot;c.querySelector('.who').textContent=p.cpu?`${p.name}'s turn`:'Your turn';
+  c.querySelector('.dot').style.background=SKINS[p.skin].dot;c.querySelector('.who').textContent=turnLabel(p);
   c.querySelector('.sub').textContent=`${roundTotal(p)+(p.points||0)} points · shot ${(p.strokes||0)+1}`;
   c.classList.add('show');setTimeout(()=>c.classList.remove('show'),(TURN_INTRO-.3)*1000);
 }
@@ -1233,18 +1239,39 @@ function loadPlayer(i){
   turnIdx=i;const p=players[i];
   frog={...p.frog};heading=p.heading||0;strokes=p.strokes;points=p.points;combo=0;
   shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
-  tgt=null;tgtPhase='aim';tap=null;cpu=null;cpuAim=null;wasMoving=false;lastSeen=null;pendingLaunch=null;
+  tgt=null;tgtPhase='aim';tap=null;cpu=null;cpuAim=null;cpuFast=false;wasMoving=false;lastSeen=null;pendingLaunch=null;
   strokesEl.textContent=strokes;$('points').textContent=points;setSkin(p.skin);updateHud();
 }
 function setupPlayers(){
   firstFinish=null;
   const n=players.length;
   players.forEach((p,i)=>{p.frog={x:start.x+(i-(n-1)/2)*26,y:start.y+(i%2)*10};p.heading=0;p.strokes=0;p.points=0;p.lit=[false,false,false];p.cup=0;p.done=false;p.traps=[];p.expect=null;p.visits=[{x:p.frog.x,y:p.frog.y}];p.picked=false;p.boost=null;p.dizzy=false;p.dizzyNext=false});
-  loadPlayer(0);turnIntro=0;
+  turnOrder=mode==='round'&&round?MP.order(round.players,holeNo()):players.map((_,i)=>i);
+  loadPlayer(turnOrder[0]);turnIntro=0;
+  if(resuming){resuming=false;restoreLive()}
 }
+// --- Auto-save: a round saves after every shot, so it can pick up mid-hole when the game reopens ---
+function extrasState(){const e=levels[levelIndex]._extras;if(!e)return null;const on=(list,k)=>list.map((x,i)=>x[k]?i:-1).filter(i=>i>=0);return{bugs:on(e.bugs,'eaten'),orbs:on(e.orbs,'taken'),coconuts:on(e.coconuts,'cracked')}}
+function saveLive(){
+  if(mode!=='round'||!round)return;
+  round.hole=holeNo();
+  round.live={hole:holeNo(),turn:turnIdx,first:firstFinish,layout:levels[levelIndex].layoutName||null,ex:extrasState(),
+    ps:players.map(p=>({frog:p.frog,heading:p.heading,strokes:p.strokes,points:p.points,lit:p.lit,cup:p.cup,done:p.done,picked:p.picked,traps:p.traps,visits:p.visits,boost:p.boost,dizzy:p.dizzy,dizzyNext:p.dizzyNext}))};
+  save(ROUND_KEY,round);
+}
+function restoreLive(){
+  const lv=round&&round.live;if(!lv||lv.hole!==holeNo()||!lv.ps||lv.ps.length!==players.length)return false;
+  players.forEach((p,i)=>Object.assign(p,lv.ps[i]));firstFinish=lv.first??null;
+  const e=levels[levelIndex]._extras;if(e&&lv.ex){for(const i of lv.ex.bugs||[])if(e.bugs[i])e.bugs[i].eaten=true;for(const i of lv.ex.orbs||[])if(e.orbs[i])e.orbs[i].taken=true;for(const i of lv.ex.coconuts||[])if(e.coconuts[i])e.coconuts[i].cracked=true}
+  loadPlayer(players[lv.turn]&&!players[lv.turn].done?lv.turn:Math.max(0,players.findIndex(p=>!p.done)));
+  Object.assign(view,cameraTarget());return true;
+}
+// Whose go it is next: in pass-and-play a pass screen hands the device over; otherwise the turn card.
+function handOff(p){if(!p.cpu&&humanCount()>1&&typeof showPass==='function')showPass(p);else announceTurn(p)}
 function nextTurn(){
   stashPlayer(active());
-  for(let k=1;k<=players.length;k++){const i=(turnIdx+k)%players.length;if(!players[i].done){const changed=i!==turnIdx;loadPlayer(i);if(changed&&players.length>1)announceTurn(players[i]);return}}
+  const ord=turnOrder.length===players.length?turnOrder:players.map((_,i)=>i),i=MP.next(ord,turnIdx,k=>players[k].done);
+  if(i>=0){const changed=i!==turnIdx;loadPlayer(i);saveLive();if(changed&&players.length>1)handOff(players[i]);return}
   holeFinished();
 }
 function shotEnded(){
@@ -1258,7 +1285,7 @@ function shotEnded(){
 }
 function holedOut(){const p=active();p.done=true;p.cup=cupValue(strokes);
   pointTags.push({x:hole.x,y:hole.y-50,life:1.8,label:(strokes===1?'Hole in one! +':'Frog-in! +')+p.cup});
-  if(firstFinish===null){firstFinish=strokes;if(players.length>1&&players.some(q=>!q.done))setTimeout(()=>toast(`${p.cpu?p.name:'You'} frogged in`),300)}
+  if(firstFinish===null){firstFinish=strokes;if(players.length>1&&players.some(q=>!q.done))setTimeout(()=>toast(`${who(p)} frogged in`),300)}
   stashPlayer(p);setTimeout(()=>{if(mode==='title')return;if(players.every(p=>p.done))holeFinished();else nextTurn()},1300)}
 function turnStep(dt){
   if(mode==='title'||!players.length)return;
@@ -1344,7 +1371,7 @@ function cpuStep(dt){
       cpuAim={x:pick.land.x,y:pick.land.y}}
     return}
   if(cpu.meter){const m=cpu.meter;m.t+=dt;if(m.t<0)return;const P=METER_PERIOD,u=(m.t%P)/P,val=u<.5?u*2:2-u*2;const prevU=m.u??0;m.u=u;const crossed=prevU<.5&&(u>=.5||val>=m.stop);if(!crossed){m.val=val;return}m.val=Math.min(1,m.stop)}
-  else if(cpu.t<1.1)return;
+  else if(cpu.t<(humanCount()>1?.6:1.1))return;
   const c=cpu.shot,ux=Math.cos(c.ang),uy=Math.sin(c.ang);p.expect={land:{...cpuAim},nav:cpu.best[0]?-cpu.best[0].v:0,goal:cpu.goal};cpu=null;cpuAim=null;
   if(c.factor!=null){
     if(c.perfect)pointTags.push({x:frog.x,y:frog.y-30,life:1.1,label:'Perfect!'});
@@ -1374,16 +1401,24 @@ function attractStep(dt){
 function leaveTitle(){attract=null;$('title-screen').classList.add('hidden');body.classList.remove('on-title','on-map','map-played');exploring=false;setZoom(PLAY_ZOOM)}
 function loadHole(index){
   levelIndex=index;const level=levels[index];
-  if(level.layouts&&mode!=='title'){const k=(load('glow-frog-layout',-1)+1)%level.layouts.length;save('glow-frog-layout',k);const lay=level.layouts[k];level.start=lay.start;level.hole=lay.hole;level.layoutName=lay.name}
+  if(level.layouts&&mode!=='title'){const want=resuming&&round&&round.live?level.layouts.findIndex(l=>l.name===round.live.layout):-1,k=want>=0?want:(load('glow-frog-layout',-1)+1)%level.layouts.length;save('glow-frog-layout',k);const lay=level.layouts[k];level.start=lay.start;level.hole=lay.hole;level.layoutName=lay.name}
   course=level.course;start=level.start;hole=level.hole;barriers=level.barriers;puddles=level.puddles;targets=level.targets;mines=level.mines;drums=level.drums;leaves=level.leaves;nets=level.nets;snakes=level.snakes;sands=level.sands;hawks=level.hawks||[];whirls=level.whirls||[];crocs=level.crocs||[];
   $('par').textContent=`/ ${FREE_SHOTS}`;
   $('hole-name').textContent=mode==='practice'?`Practice · ${level.name}`:`Hole ${roundHoles.indexOf(level)+1} of ${roundHoles.length} · ${level.name}`;
   reset();totemSpots(level);extrasFor(level);resetExtras();
   if(players.length)setupPlayers();
 }
+// Multiplayer rounds can face a different boss on each hole (co-op plays each hole's own world boss).
+function roundBoss(index){
+  if(mode!=='round'||!round||!Array.isArray(round.bosses))return;const b=FROGS.find(f=>f.id===round.bosses[roundHoles.indexOf(levels[index])]);if(!b)return;
+  for(const list of [players,round.players])for(const p of list)if(p.cpu){p.name=b.name;p.skin=b.skin}
+}
 function playHole(index){
   if(exploring&&mode!=='title')exploreButton.click();
+  roundBoss(index);
   leaveTitle();closeScreens();loadHole(index);Object.assign(view,cameraTarget());
+  // Who shoots first: in pass-and-play the device is handed over; a computer going first waits for the banner.
+  if(mode==='round'&&players.length>1){const p=active(),resumed=!!(round&&round.live&&round.live.hole===holeNo());if(!p.cpu&&humanCount()>1){if(resumed)showPass(p);else setTimeout(()=>{if(mode==='round'&&active()===p&&!moving&&!strokes&&!document.querySelector('.screen:not(.hidden)'))showPass(p)},900)}else if(p.cpu){turnIntro=4.6;setTimeout(()=>{if(mode==='round'&&active()===p)announceTurn(p)},2400)}}
   clearTimeout(bannerTimer);const L=levels[index];
   $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${roundHoles.indexOf(L)+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`Cup ${CUP} for ${FREE_SHOTS} shots, then −100 a shot`;
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
@@ -1397,7 +1432,7 @@ function showSetup(){
   $('setup-start').onclick=()=>{save(SETUP_KEY,cfg);newRound(cfg)};
   sync();openScreen('setup-screen');
 }
-function newRound(cfg){mode='round';setRoundWorld(selectedWorld);players=makePlayers(cfg);round={hole:0,world:selectedWorld,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:[]}))};save(ROUND_KEY,round);playHole(holeLevel(0))}
+function newRound(cfg){mode='round';setRoundWorld(selectedWorld);players=makePlayers(cfg);round={hole:0,world:selectedWorld,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:[]}))};players.forEach((p,i)=>p.card=round.players[i].card);save(ROUND_KEY,round);playHole(holeLevel(0))}
 // Testing: jump straight to the last hole of a round against the boss of the world you're standing in.
 // Earlier holes are filled in level (same score for both), so the last hole decides it.
 function playFinalBoss(){
@@ -1408,7 +1443,7 @@ function playFinalBoss(){
   round={hole:last,world:selectedWorld,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:Array.from({length:last},()=>({s:6,p:300,cup:1000}))}))};
   players.forEach((p,i)=>p.card=round.players[i].card);save(ROUND_KEY,round);playHole(holeLevel(last));
 }
-function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup();mode='round';setRoundWorld(round.world);selectedWorld=round.world||'tiki';players=round.players.map(p=>({...p,card:p.card||[]}));playHole(holeLevel(round.hole))}
+function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup();mode='round';applyRoundHoles(round);if(anyWorld(round.world))selectedWorld=round.world;round.players.forEach(p=>p.card=p.card||[]);players=round.players.map(p=>({...p}));resuming=!!round.live;playHole(holeLevel(round.hole))}
 function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:mySkin(),card:[]}];playHole(i)}
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
@@ -1428,25 +1463,27 @@ function standingsHTML(rows,cols){
 function scorecardHTML(){
   const cols=[...roundHoles.map((_,i)=>'H'+(i+1)),'Total'];
   const src=round?round.players:players;
-  return standingsHTML(src.map((p,i)=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[...roundHoles.map((L,h)=>p.card[h]?holeScore(p.card[h]):'<span class="dash">–</span>'),`<b class="pt">${roundTotal(p)}</b>`]})),cols);
+  return standingsHTML(src.map((p,i)=>({me:!p.cpu,dot:SKINS[p.skin].dot,name:p.cpu?p.name:src.filter(q=>!q.cpu).length>1?p.name:'You',cells:[...roundHoles.map((L,h)=>p.card[h]?holeScore(p.card[h]):'<span class="dash">–</span>'),`<b class="pt">${roundTotal(p)}</b>`]})),cols);
 }
 function holeFinished(){
   stashPlayer(active());
-  const L=levels[levelIndex],me=players[0],res={s:me.strokes,p:me.points,cup:me.cup||0},sc=holeScore(res);
-  const best=load(HOLE_BEST_KEY,{});if(best[levelIndex]==null||sc>best[levelIndex]){best[levelIndex]=sc;save(HOLE_BEST_KEY,best)}
-  $('result-eyebrow').textContent=(mode==='practice'?'PRACTICE · ':`HOLE ${levelIndex+1} · `)+L.name.toUpperCase();
-  const w=$('result-word');w.textContent=me.picked?'Cup is empty':res.s===1?'Hole in one!':'Frog-in!';w.classList.toggle('over',!!me.picked);
+  const owner=players[0],ownSc=owner.points+(owner.cup||0),best=load(HOLE_BEST_KEY,{});if(best[levelIndex]==null||ownSc>best[levelIndex]){best[levelIndex]=ownSc;save(HOLE_BEST_KEY,best)}
+  // With several people on the device, the big numbers show whoever won the hole.
+  const many=humanCount()>1,me=many?players.filter(p=>!p.cpu).reduce((a,p)=>p.points+(p.cup||0)>a.points+(a.cup||0)?p:a):owner;
+  const L=levels[levelIndex],res={s:me.strokes,p:me.points,cup:me.cup||0},sc=holeScore(res);
+  $('result-eyebrow').textContent=(mode==='practice'?'PRACTICE · ':`HOLE ${mode==='round'?holeNo()+1:levelIndex+1} · `)+L.name.toUpperCase();
+  const w=$('result-word');w.textContent=many?me.name:me.picked?'Cup is empty':res.s===1?'Hole in one!':'Frog-in!';w.classList.toggle('over',!many&&!!me.picked);
   $('result-strokes').textContent=res.p;$('result-points').textContent=res.cup;$('result-score').textContent=sc;
-  $('result-breakdown').textContent=`${res.s} shot${res.s===1?'':'s'} · ${res.p} encounter points + ${res.cup} cup`+(me.picked?' (the cup ran dry)':'');
+  $('result-breakdown').textContent=(many?`Best on this hole${me.picked?'':res.s===1?' · hole in one':''} · `:'')+`${res.s} shot${res.s===1?'':'s'} · ${res.p} encounter points + ${res.cup} cup`+(me.picked?' (the cup ran dry)':'');
   const card=$('result-card'),next=$('result-next'),again=$('result-again'),title=$('result-title');
   if(mode==='round'){
-    const hn=holeNo();players.forEach((p,i)=>{round.players[i].card[hn]={s:p.strokes,p:p.points,cup:p.cup||0}});round.hole=hn+1;save(ROUND_KEY,round);
+    const hn=holeNo();players.forEach((p,i)=>{round.players[i].card[hn]={s:p.strokes,p:p.points,cup:p.cup||0}});round.hole=hn+1;round.live=null;save(ROUND_KEY,round);
     const multi=players.length>1;card.classList.toggle('hidden',!multi&&false);
     // This hole: shots, points, cup and the hole score (points + cup). Round standings sit separately below.
-    const rows=round.players.map(p=>{const c=p.card[holeNo()];return {me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[c.s,c.p,c.cup||0,`<b>${holeScore(c)}</b>`]}});
+    const rows=round.players.map(p=>{const c=p.card[holeNo()];return {me:!p.cpu,dot:SKINS[p.skin].dot,name:p.name,cells:[c.s,c.p,c.cup||0,`<b>${holeScore(c)}</b>`]}});rows.forEach((r,i)=>r.name=who(round.players[i]));
     card.innerHTML=multi?standingsHTML(rows,['Shots','Pts','Cup','Hole']):'';card.classList.toggle('hidden',!multi);
     const ranked=standings(round.players).ranked;
-    $('result-round').innerHTML=`<div class="rt-head">Round after ${holeNo()+1} of ${roundHoles.length}</div>`+ranked.map((r,i)=>`<div class="rt-row${r.p.cpu?'':' me'}"><span class="rt-place">${i+1}</span><i class="dot" style="background:${SKINS[r.p.skin].dot}"></i><span class="rt-name">${r.p.name}</span><b class="rt-total">${r.t}</b></div>`).join('');
+    $('result-round').innerHTML=`<div class="rt-head">Round after ${holeNo()+1} of ${roundHoles.length}</div>`+ranked.map((r,i)=>`<div class="rt-row${r.p.cpu?'':' me'}"><span class="rt-place">${i+1}</span><i class="dot" style="background:${SKINS[r.p.skin].dot}"></i><span class="rt-name">${who(r.p)}</span><b class="rt-total">${r.t}</b></div>`).join('');
     $('result-round').classList.remove('hidden');
     const last=holeNo()>=roundHoles.length-1;next.textContent=`Next: Hole ${holeNo()+2}`;{const nl=holeLevel(holeNo()+1);next.onclick=()=>playHole(nl)}next.classList.toggle('hidden',last);$('result-wait').classList.toggle('hidden',!last);
     if(last){const bar=$('result-wait').querySelector('i');bar.style.transition='none';bar.style.width='0%';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition='width 3.2s linear';bar.style.width='100%'}));clearTimeout(window.__toFinal);window.__toFinal=setTimeout(showCeremony,3400)}
@@ -1465,12 +1502,15 @@ function showCeremony(){
   const me=round.players[0],multi=round.players.length>1,list=round.players.map((p,i)=>({p,i,t:roundTotal(p)}));
   const {winners,tie:tied}=standings(round.players),top=winners[0],tie=multi&&tied,iWon=winners.some(x=>x.i===0);
   // A shared win (still level after the shots tiebreak) counts as beating the boss.
-  const boss=round.world&&bossOf(round.world),won=multi&&iWon&&boss&&round.players[1].name===boss.name,fresh=won&&!ownedFrogs().includes(boss.id);
+  // Solo: beat the world's boss to win their frog. Co-op: any player beating the computer over a full 4-hole round
+  // of one world wins it, and it goes to this device's owner. One-hole and random co-op rounds are for bragging rights.
+  const mp=round.mp,coop=!!(mp&&mp.mode==='coop'),beaters=coop?MP.coopBeaters(round.players):[];
+  const boss=round.world&&bossOf(round.world),won=mp?!!(coop&&mp.full&&boss&&beaters.length):multi&&iWon&&boss&&round.players[1].name===boss.name,fresh=won&&!ownedFrogs().includes(boss.id);
   if(fresh)save(FROGS_KEY,[...ownedFrogs(),boss.id]);
-  const best=load(BEST_KEY,null);round.badges=[];if(best==null||roundTotal(me)>best){save(BEST_KEY,roundTotal(me));if(best!=null)round.badges.push('New best round')}
-  save(ROUND_KEY,null);
+  round.badges=[];if(humanCount()<=1){const best=load(BEST_KEY,null);if(best==null||roundTotal(me)>best){save(BEST_KEY,roundTotal(me));if(best!=null)round.badges.push('New best round')}}
+  if(mp)lastMp=mp;save(ROUND_KEY,null);
   const st=$('cer-stage');
-  st.innerHTML=list.map(x=>`<div class="cer-col" data-i="${x.i}">${frogFace(x.p.skin)}<div class="cer-name">${x.p.cpu?x.p.name:'You'}</div><div class="cer-score" data-t="${x.t}">0</div></div>`).join('');
+  st.innerHTML=list.map(x=>`<div class="cer-col" data-i="${x.i}">${frogFace(x.p.skin)}<div class="cer-name">${who(x.p)}</div><div class="cer-score" data-t="${x.t}">0</div></div>`).join('');
   $('cer-title').textContent=multi?'And the results are in…':'Round complete';$('cer-win').textContent='';$('cer-win').className='cer-win';
   $('cer-actions').classList.add('hidden');$('confetti').innerHTML='';for(const u of document.querySelectorAll('.cer-unlock'))u.remove();openScreen('ceremony-screen');
   const T=(ms,f)=>setTimeout(()=>{if(!$('ceremony-screen').classList.contains('hidden'))f()},ms);
@@ -1482,7 +1522,9 @@ function showCeremony(){
     const w=$('cer-win');
     if(multi){for(const x of winners){const col=st.querySelector(`[data-i="${x.i}"]`);col.classList.add('winner');col.insertAdjacentHTML('afterbegin','<div class="crown"></div>')}for(const c of st.querySelectorAll('.cer-col:not(.winner)'))c.classList.add('dim');
       const byShots=standings(round.players).ranked.filter(x=>x.t===top.t).length>1;
-      w.textContent=tie?(iWon?'Shared win!':`${winners.map(x=>x.p.name).join(' & ')} share the win`):(top.p.cpu?`${top.p.name} wins!`:'You win!')+(byShots?' · fewer shots':'')}
+      w.textContent=humanCount()>1?(tie?`${winners.map(x=>who(x.p)).join(' & ')} share the win`:`${who(top.p)} wins!`+(byShots?' · fewer shots':''))
+        :tie?(iWon?'Shared win!':`${winners.map(x=>x.p.name).join(' & ')} share the win`):(top.p.cpu?`${top.p.name} wins!`:'You win!')+(byShots?' · fewer shots':'');
+      if(coop){const c=round.players.find(p=>p.cpu),bosses=new Set(round.bosses||[]).size>1?'the bosses':c.name;w.insertAdjacentHTML('afterend',`<div class="cer-unlock coop">${beaters.length?`<div><b>${beaters.map(who).join(' & ')} beat ${bosses}!</b><span>${mp.full?(fresh?'':'Co-op win'):'Play a full 4-hole round of one world to win frogs'}</span></div>`:`<div><b>${bosses} wins this time</b><span>Beat the computer's total to win</span></div>`}</div>`)}}
     else{w.textContent=`${roundTotal(me)} points`+(round.badges.length?' · new best!':'')}
     w.classList.add('pop');SFX.win();
     throwConfetti(multi&&!tie?top.p.skin:null);
@@ -1494,17 +1536,18 @@ function throwConfetti(skin){
   const box=$('confetti'),cols=[PAL.lime,PAL.pink,PAL.orange,'#7fe9ff','#9b7bff',PAL.cream];if(skin!=null)cols.push(SKINS[skin].dot,SKINS[skin].dot);
   box.innerHTML=Array.from({length:70},()=>{const x=Math.random()*100,d=1.6+Math.random()*1.8,dl=Math.random()*.6,r=Math.random()*360,c=cols[Math.floor(Math.random()*cols.length)];return `<i style="left:${x}%;background:${c};animation-duration:${d}s;animation-delay:${dl}s;transform:rotate(${r}deg)"></i>`}).join('');
 }
-$('cer-card').onclick=showFinal;$('cer-again').onclick=()=>newRound(load(SETUP_KEY,{cpus:1,level:'normal'}));$('cer-title-btn').onclick=showTitle;
+let lastMp=null;const playAgain=()=>lastMp&&round&&round.mp?startMpRound(lastMp.cfg):newRound(load(SETUP_KEY,{cpus:1,level:'normal'}));
+$('cer-card').onclick=showFinal;$('cer-again').onclick=playAgain;$('cer-title-btn').onclick=showTitle;
 function showFinal(){
   const me=round.players[0],myTotal=roundTotal(me),multi=round.players.length>1;
   const w=$('final-word');
-  if(multi){const {winners,tie}=standings(round.players),iWon=winners.some(x=>x.i===0),top=winners[0].p;w.textContent=tie?(iWon?'Shared win!':'Tie'):top.cpu?`${top.name} wins`:'You win!';w.classList.toggle('over',!iWon)}
+  if(multi){const {winners,tie}=standings(round.players),iWon=winners.some(x=>x.i===0),top=winners[0].p;w.textContent=humanCount()>1?(tie?'Shared win!':`${who(top)} wins`):tie?(iWon?'Shared win!':'Tie'):top.cpu?`${top.name} wins`:'You win!';w.classList.toggle('over',!iWon)}
   else{w.textContent=`${myTotal} points`;w.classList.remove('over')}
   const encTotal=me.card.reduce((a,r)=>a+(r?r.p:0),0),cupTotal=me.card.reduce((a,r)=>a+(r?r.cup||0:0),0);
   $('final-strokes').textContent=encTotal;$('final-par').textContent=cupTotal;$('final-points').textContent=myTotal;
   $('final-badges').innerHTML=(round.badges||[]).map(b=>`<span class="badge">${b}</span>`).join('');
   $('final-card').innerHTML=scorecardHTML();
-  $('final-again').onclick=()=>newRound(load(SETUP_KEY,{cpus:round.players.length-1,level:'normal'}));
+  $('final-again').onclick=()=>round&&round.mp?startMpRound(round.mp.cfg):newRound(load(SETUP_KEY,{cpus:round.players.length-1,level:'normal'}));
   openScreen('final-screen');
 }
 $('continue-round').onclick=continueRound;
@@ -1933,7 +1976,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-12 · 44';
+const BUILD='2026-12-20 · 45';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2310,6 +2353,7 @@ canvas.addEventListener('pointerdown',e=>{
   if(exploring){if(pointers.size>=2){const center=pointerCenter();pinch={distance:pointerDistance(),zoom,anchor:{x:(center.x-view.x)/view.s,y:(center.y-view.y)/view.s}}}return}
   if(pointers.size>=2){aim=null;aimTarget=null;aimAngle=null;dragStart=null;tap=null;gestureBlocked=true;return}
   if(swim&&swim.ocean&&!uiOpen()){joy={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};return}
+  if(isCpuTurn()&&mode==='round'&&!uiOpen()&&!cpuFast){cpuFast=true;turnIntro=Math.min(turnIntro,.2);toast('Fast-forward');return}
   if(moving||won||uiOpen()||gestureBlocked||isCpuTurn()||turnIntro>0||gatePending)return;
   if(fireMode==='target'){targetDown(e);return}
   dragStart={x:e.clientX,y:e.clientY};dragNow={...dragStart};aimTarget={...frog};aimAngle=null;aim={...frog};
@@ -4011,7 +4055,9 @@ function enterSpace(){
   frog.y=SPACE_Y+200;swim.dy=Math.abs(swim.dy)||1;haptic(true);SFX.whoosh();toast('You swam right off the edge of the world…');
   selectedWorld='space';setTimeout(()=>{if(mode==='map')openWorld(SPACE_WORLD)},800);
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawChasms();drawSpace();drawWater();drawLava();drawWhirls();drawCrocs();drawSand();drawIce();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawCannons();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);
+  // Tapped to skip the computer's go: run its turn at 4x.
+  if(cpuFast&&isCpuTurn())for(let k=0;k<3&&isCpuTurn();k++){update(dt);turnStep(dt)}liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawChasms();drawSpace();drawWater();drawLava();drawWhirls();drawCrocs();drawSand();drawIce();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawCannons();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 // Testing: wipe progress (frogs, unlocks, saved round, best scores, map spot) but keep settings. Tap twice to confirm.
 {const b=document.getElementById('reset-progress');let armed=0;if(b)b.addEventListener('click',()=>{
   if(Date.now()-armed>3000){armed=Date.now();b.textContent='Tap again to reset everything';return}
@@ -4034,8 +4080,10 @@ function inGate(w,p){return Math.hypot(p.x-w.gate.x,p.y-w.gate.y)<58}
 function showTitle(){
   mode='map';mapCupWorld=null;gatePending=false;won=false;winFrom=null;round=load(ROUND_KEY,null);closeScreens();menuPanel.classList.add('hidden');
   attract=null;exploring=false;body.classList.remove('on-title','map-played');body.classList.add('on-map');$('title-screen').classList.remove('hidden');
-  if(round)setRoundWorld(round.world);const live=round&&round.hole<roundHoles.length;$('continue-round').classList.toggle('hidden',!live);
-  if(live){const me=round.players[0],opp=round.players.length-1;$('continue-sub').textContent=`${(anyWorld(round.world||'tiki')||WORLDS[0]).name} · hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
+  if(round)applyRoundHoles(round);const live=round&&round.hole<roundHoles.length;$('continue-round').classList.toggle('hidden',!live);
+  if(live){const me=round.players[0],opp=round.players.length-1,hs=round.players.filter(p=>!p.cpu);$('continue-sub').textContent=round.mp
+    ?`${round.mp.mode==='coop'?'Co-op':'Round'} · ${anyWorld(round.world)?anyWorld(round.world).name:'Random holes'} · hole ${round.hole+1} of ${roundHoles.length} · ${hs.map(p=>p.name).join(', ')}`
+    :`${(anyWorld(round.world||'tiki')||WORLDS[0]).name} · hole ${round.hole+1} of ${roundHoles.length} · ${roundTotal(me)} pts`+(opp?` · vs ${opp} CPU`:'')}
   const best=load(BEST_KEY,null);$('best-round').innerHTML=best?`Best round <b>${best} points</b>`:'';
   mapZones();if(!MAP_LEVEL.fair){const gs=WORLDS.map(w=>w.gate);MAP_LEVEL.fair={pools:gs.map((g,i)=>[g.x,g.y+30,190+(i*53%70),150+(i*37%50),(i%3-1)*.25]),paths:gs.slice(1).map((g,i)=>{const p=gs[i],mx=(p.x+g.x)/2+(i%2?120:-120),my=(p.y+g.y)/2;return[[p.x,p.y+40,120],[mx,my,90+(i*29%50)],[g.x,g.y+40,120]]})}}
   const at=Math.max(0,Math.min(WORLDS.length-1,load(MAP_AT_KEY,0)|0));mapIsland=at;MAP_LEVEL.start={...WORLDS[at].spawn};
@@ -4067,6 +4115,7 @@ function openWorld(w){
   $('world-continue').classList.toggle('hidden',!live||(round.world||'tiki')!==w.id);if(live)$('world-continue-sub').textContent=$('continue-sub').textContent;
   selectedWorld=w.id;$('world-boss').innerHTML=(()=>{const b=bossOf(w.id);if(!b)return `<div><b>No boss out here</b><span>Just you, the stars and the bumpers</span></div>`;const got=ownedFrogs().includes(b.id);return `${frogFace(b.skin)}<div><b>Boss: ${b.name}</b><span>${got?'In your collection':'Beat them to win their frog'}</span></div>`})();
   {const n=worldHoles(w.id).length||4;$('world-play').innerHTML=`Play ${n} hole${n>1?'s':''}<span class="sub-label">Solo or vs ${bossOf(w.id)?bossOf(w.id).name:'the computer'}</span>`}
+  $('world-mp').classList.toggle('hidden',w.id==='space');
   $('world-play').onclick=showSetup;$('world-continue').onclick=continueRound;$('world-practice').onclick=showPractice;
   openScreen('world-screen');
 }

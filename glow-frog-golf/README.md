@@ -4,6 +4,8 @@ Open `index.html` in a browser to play locally. For hosting, upload the whole `g
 
 - `index.html`: page, menus, controls, styling
 - `game.js`: worlds, levels, rendering, physics, interactions
+- `mp-rules.js`: multiplayer rules (turn order, frog limits, co-op wins), shared by every multiplayer mode
+- `multiplayer.js`: pass-and-play setup and pass screen
 - `audio/`: sound effects and music
 - `icon.svg`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`: app icons
 - `manifest.webmanifest`: installable web app metadata
