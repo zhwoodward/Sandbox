@@ -37,7 +37,7 @@ function mpFix(cfg){
 }
 function mpLoad(){
   const c=load(MP_KEY,null)||{};
-  return {mode:c.mode==='play'?'play':'coop',count:c.count===1?1:4,where:c.where==='random'?'random':'world',world:c.world||selectedWorld,hole:c.hole,holes:null,randomBoss:null,
+  return {net:c.net==='link'?'link':'device',mode:c.mode==='play'?'play':'coop',count:c.count===1?1:4,where:c.where==='random'?'random':'world',world:c.world||selectedWorld,hole:c.hole,holes:null,randomBoss:null,
     cpu:c.cpu!==false,level:c.level||'normal',players:(Array.isArray(c.players)&&c.players.length?c.players:[{name:'Player 1'},{name:'Player 2'}]).map(p=>({name:String(p.name||'').slice(0,14),skin:p.skin}))};
 }
 let mpCfg=null,mpPicking=-1;
@@ -45,11 +45,16 @@ function showMultiplayer(worldId){
   mpCfg=mpLoad();if(worldId&&anyWorld(worldId)&&worldId!=='space')mpCfg.world=worldId;mpPicking=-1;mpFix(mpCfg);renderMp();openScreen('mp-screen');
 }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mpOnline=()=>typeof NET!=='undefined'&&netReady()&&mpCfg&&mpCfg.net==='link';
 function renderMp(){
+  const box=$('mp-body'),sign=box.closest('.sign'),y=sign.scrollTop;
+  $('mp-eyebrow').textContent=mpOnline()?'PLAY BY LINK':'PASS AND PLAY';
+  // A friend's game: they see the host's settings, the players and their own name and frog.
+  if(mpOnline()&&NET.code&&!netIsHost()){box.innerHTML=mpNetSeg()+netGuestHTML();sign.scrollTop=y;mpBindNetSeg(box);netBindLobby(box,mpCfg);return}
   const cfg=mpFix(mpCfg),holes=mpHoleList(cfg),bosses=mpBosses(cfg,holes),blocked=mpBlocked(cfg),choices=mpFrogChoices();
   const seg=(key,opts)=>`<div class="seg${opts.length===3?' three':''}" role="group">${opts.map(([v,label])=>`<button data-mp="${key}" data-v="${v}" aria-pressed="${String(cfg[key])===String(v)}">${label}</button>`).join('')}</div>`;
   const full=cfg.mode==='coop'&&cfg.where==='world'&&cfg.count===4;
-  let h=`<p class="seg-label">Mode</p>${seg('mode',[['coop','Co-op · win frogs'],['play','Just play']])}
+  let h=`${mpNetSeg()}${mpOnline()&&NET.code?netCodeHTML():''}<p class="seg-label">Mode</p>${seg('mode',[['coop','Co-op · win frogs'],['play','Just play']])}
     <p class="note">${cfg.mode==='coop'?(full?`Everyone vs the boss. If anyone beats ${bossOf(cfg.world).name}'s total, ${esc(cfg.players[0].name||'Player 1')} wins their frog.`:'Bragging rights only: frogs are won in a full 4-hole round of one world.'):'Play a round together, with or without the computer.'}</p>
     <p class="seg-label">Holes</p>${seg('count',[[1,'1 hole'],[4,'4 holes']])}${seg('where',[['world','One world'],['random','Random holes']])}`;
   if(cfg.where==='world'){
@@ -64,7 +69,8 @@ function renderMp(){
     h+=`<div class="mp-cpu">${uniq.length===1?`${frogFace(uniq[0].skin)}<div><b>vs ${uniq[0].name}</b><span>${cfg.where==='random'&&cfg.mode==='play'?'Drawn at random for the whole round':'The boss of '+anyWorld(uniq[0].world).name}</span></div>`:`<div><b>vs each hole's world boss</b><span>${uniq.map(f=>f.name).join(', ')}</span></div>`}</div>`;
     h+=seg('level',[['easy','Easy'],['normal','Normal'],['hard','Hard']]);
   }
-  h+=`<p class="seg-label">Players <span class="mp-count">${cfg.players.length} of ${MP.MAX_HUMANS}</span></p><div class="mp-players">`;
+  if(mpOnline())h+=netLobbyHTML(cfg);
+  else{h+=`<p class="seg-label">Players <span class="mp-count">${cfg.players.length} of ${MP.MAX_HUMANS}</span></p><div class="mp-players">`;
   cfg.players.forEach((p,i)=>{
     h+=`<div class="mp-row${mpPicking===i?' open':''}"><button class="mp-frog" data-mppick="${i}" aria-label="Choose frog for player ${i+1}">${frogFace(p.skin)}</button>
       <input class="mp-name" data-mpname="${i}" maxlength="14" value="${esc(p.name)}" placeholder="Player ${i+1}" aria-label="Player ${i+1} name">
@@ -74,20 +80,29 @@ function renderMp(){
   });
   h+=`</div>${cfg.players.length<MP.MAX_HUMANS?'<button class="btn ghost" id="mp-add">Add player</button>':''}
     <p class="note">One device, passed around. Everyone takes one shot, then hands it on. Items one frog grabs are gone for the rest.</p>
-    <button class="btn primary tall" id="mp-start">Start${holes.length>1?` ${holes.length} holes`:' hole'}<span class="sub-label">${cfg.players.length} player${cfg.players.length>1?'s':''}${bosses?' + computer':''}</span></button>`;
-  const box=$('mp-body'),y=box.closest('.sign').scrollTop;box.innerHTML=h;box.closest('.sign').scrollTop=y;
-  const set=(k,v)=>{cfg[k]=v;save(MP_KEY,cfg);renderMp()};
+    <button class="btn primary tall" id="mp-start">Start${holes.length>1?` ${holes.length} holes`:' hole'}<span class="sub-label">${cfg.players.length} player${cfg.players.length>1?'s':''}${bosses?' + computer':''}</span></button>`}
+  box.innerHTML=h;sign.scrollTop=y;mpBindNetSeg(box);
+  // Online, the host's settings go to everyone in the game.
+  const changed=()=>{save(MP_KEY,cfg);if(mpOnline()&&NET.code)netPushCfg(mpFix(cfg))};
+  const set=(k,v)=>{cfg[k]=v;changed();renderMp()};
   for(const b of box.querySelectorAll('[data-mp]'))b.onclick=()=>{const k=b.dataset.mp,v=b.dataset.v;SFX.ui();set(k,k==='count'?+v:k==='cpu'?v==='true':v)};
   for(const b of box.querySelectorAll('[data-mpworld]'))b.onclick=()=>{SFX.ui();set('world',b.dataset.mpworld)};
   for(const b of box.querySelectorAll('[data-mphole]'))b.onclick=()=>{SFX.ui();set('hole',+b.dataset.mphole)};
   for(const b of box.querySelectorAll('[data-mppick]'))b.onclick=()=>{SFX.ui();mpPicking=mpPicking===+b.dataset.mppick?-1:+b.dataset.mppick;renderMp()};
   for(const b of box.querySelectorAll('[data-mpfrog]'))b.onclick=()=>{SFX.ui();cfg.players[mpPicking].skin=+b.dataset.mpfrog;mpPicking=-1;save(MP_KEY,cfg);renderMp()};
+  if(mpOnline()){netBindLobby(box,cfg);for(const inp of box.querySelectorAll('[data-mpname]'))inp.addEventListener('input',()=>save(NAME_KEY,inp.value.slice(0,14)))}
   for(const b of box.querySelectorAll('[data-mpdel]'))b.onclick=()=>{cfg.players.splice(+b.dataset.mpdel,1);mpPicking=-1;save(MP_KEY,cfg);renderMp()};
   for(const inp of box.querySelectorAll('[data-mpname]'))inp.oninput=()=>{cfg.players[+inp.dataset.mpname].name=inp.value.slice(0,14);save(MP_KEY,cfg)};
   if($('mp-add'))$('mp-add').onclick=()=>{cfg.players.push({name:`Player ${cfg.players.length+1}`});mpPicking=-1;save(MP_KEY,cfg);renderMp()};
-  if($('mp-reroll'))$('mp-reroll').onclick=()=>{cfg.holes=null;cfg.randomBoss=null;SFX.ui();renderMp()};
-  $('mp-start').onclick=()=>{save(MP_KEY,cfg);startMpRound(cfg)};
+  if($('mp-reroll'))$('mp-reroll').onclick=()=>{cfg.holes=null;cfg.randomBoss=null;SFX.ui();mpFix(cfg);changed();renderMp()};
+  if($('mp-start'))$('mp-start').onclick=()=>{save(MP_KEY,cfg);startMpRound(cfg)};
 }
+// Same device or play by link (shown once play by link is set up).
+function mpNetSeg(){
+  if(typeof NET==='undefined'||!netReady())return '';
+  const v=mpCfg.net;return `<div class="seg" role="group" aria-label="How to play"><button data-mpnet="device" aria-pressed="${v!=='link'}">Same device</button><button data-mpnet="link" aria-pressed="${v==='link'}">Play by link</button></div>`;
+}
+function mpBindNetSeg(box){for(const b of box.querySelectorAll('[data-mpnet]'))b.onclick=()=>{SFX.ui();if(b.dataset.mpnet==='device'&&NET.code&&!linkRound()){if(NET.fb)NET.fb.D.remove(netRef('members/'+NET.uid)).catch(()=>{});netLeave()}mpCfg.net=b.dataset.mpnet;save(MP_KEY,mpCfg);mpPicking=-1;renderMp()}}
 // Start a round from multiplayer settings. Everything the round needs is stored on it, so it saves and resumes whole.
 function startMpRound(c){
   const cfg=JSON.parse(JSON.stringify(c)),holes=mpHoleList(cfg),bosses=mpBosses(cfg,holes),used=new Set();

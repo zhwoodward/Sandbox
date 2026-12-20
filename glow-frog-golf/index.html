@@ -303,6 +303,25 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
 .mp-frogs button .cf{transform:scale(.7);margin:-6px 0 -4px}
 .mp-frogs button[aria-pressed=true]{border-color:var(--mint)}
 .mp-frogs button:disabled{opacity:.38}.mp-frogs small{font-size:11px;color:var(--mute);min-height:13px}
+/* Play by link */
+.mp-code{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:12px 14px;border-radius:16px;background:#ffffff0a;border:1.5px solid var(--line)}
+.mp-code b{font-family:var(--display);font-size:40px;letter-spacing:.12em;color:var(--mint);line-height:1}
+.mp-code span{font-size:13px;color:var(--mute);line-height:1.35}
+.mp-share{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0}
+.mp-share .btn{margin:0;min-height:44px}
+.mp-join{display:flex;gap:8px;margin:10px 0 0}
+.mp-join input{flex:1;min-width:0;height:48px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:#07060f;color:var(--cream);font:600 22px var(--display);letter-spacing:.2em;text-transform:uppercase}
+.mp-join .btn{margin:0;width:auto;padding:0 20px;min-height:48px}
+.mp-on{width:9px;height:9px;border-radius:50%;flex:none;background:#5a5470}.mp-on.yes{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.mp-who{flex:1;min-width:0;font-size:16px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-summary{margin:10px 0 0;padding:10px 12px;border-radius:14px;background:#ffffff08;font-size:14px;line-height:1.45;color:var(--cream)}
+.mp-err{color:#ff8fb1;font-size:14px;margin:8px 0 0;min-height:1px}
+.shot-clock{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 14px 6px 10px;border-radius:999px;background:rgba(8,5,20,.82);border:1.5px solid var(--line);font:600 18px var(--display);color:var(--cream);pointer-events:none;z-index:5}
+.shot-clock .dot{width:14px;height:14px;border-radius:50%}
+.shot-clock.low{border-color:#ff6589;color:#ffb3c6}
+.net-note{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 14px;border-radius:12px;background:rgba(8,5,20,.88);border:1.5px solid var(--line);font-size:14px;color:var(--cream);pointer-events:none;z-index:5;max-width:86vw;text-align:center}
+.net-kick{display:block;margin:8px auto 0;padding:6px 14px;border-radius:10px;border:1.5px solid #ff6589;color:#ffb3c6;font-size:14px;font-weight:600}
+body.on-title .shot-clock,body.on-map .shot-clock,body.on-title .net-note{display:none!important}
 .pass .sign{text-align:center}.pass-face{display:grid;place-items:center;height:96px;margin:18px 0 4px}.pass-face .cf{transform:scale(1.4)}
 .pass-name{font-family:var(--display);font-size:38px;margin:6px 0 6px}
 .cer-unlock.coop{justify-content:center;text-align:center}
@@ -414,13 +433,15 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
   <div class="world-boss" id="world-boss"></div>
   <button class="btn primary tall hidden" id="world-continue">Continue round<span class="sub-label" id="world-continue-sub"></span></button>
   <button class="btn primary tall" id="world-play">Play 4 holes<span class="sub-label">Solo or vs the computer</span></button>
-  <button class="btn ghost tall" id="world-mp">Multiplayer<span class="sub-label">Pass and play · up to 4 players</span></button>
+  <button class="btn ghost tall" id="world-mp">Multiplayer<span class="sub-label">Pass and play or play by link · up to 4 players</span></button>
   <button class="btn ghost" id="world-practice">Practice a hole</button>
 </div></div>
 
 <div class="meter hidden" id="meter" aria-hidden="true"><div class="fill" id="meter-fill"></div></div>
 
 <div class="turn-toast plaque" id="turn-toast" aria-live="polite"></div>
+<div class="shot-clock hidden" id="shot-clock" aria-live="off"><i class="dot"></i><span class="t">30</span></div>
+<div class="net-note hidden" id="net-note" role="status"></div>
 <div class="turn-card" id="turn-card" aria-live="polite"><i class="dot"></i><div><div class="who">Your turn</div><div class="sub"></div></div></div>
 <div class="banner" id="banner" aria-live="polite"><div class="k" id="banner-k">HOLE 1 OF 4</div><div class="n" id="banner-n">Tiki Shores</div><div class="p" id="banner-p">Par 6</div></div>
 
@@ -435,7 +456,7 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
 </div></div>
 
 <div class="overlay hidden screen" id="mp-screen" role="dialog" aria-modal="true" aria-label="Multiplayer"><div class="sign mp">
-  <div class="head"><div><p class="eyebrow">PASS AND PLAY</p><h2>Multiplayer</h2></div><button class="close" data-close aria-label="Back">×</button></div>
+  <div class="head"><div><p class="eyebrow" id="mp-eyebrow">PASS AND PLAY</p><h2>Multiplayer</h2></div><button class="close" data-close aria-label="Back">×</button></div>
   <div id="mp-body"></div>
 </div></div>
 
@@ -474,6 +495,7 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
   <div class="round-total hidden" id="result-round"></div>
   <div class="result-wait hidden" id="result-wait"><span>Final results coming up</span><b><i></i></b></div>
   <button class="btn primary" id="result-next">Next hole</button>
+  <p class="sub small hidden" id="result-host">Waiting for the host to start the next hole…</p>
   <button class="btn ghost hidden" id="result-again">Play again</button>
   <button class="btn ghost hidden" id="result-title">Title screen</button>
 </div></div>
@@ -505,5 +527,7 @@ body.on-map #pu-button,body.on-title #pu-button{display:none}
 <script src="mp-rules.js"></script>
 <script src="game.js"></script>
 <script src="multiplayer.js"></script>
+<script src="firebase-config.js"></script>
+<script src="mp-net.js"></script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{});</script>
 </body></html>

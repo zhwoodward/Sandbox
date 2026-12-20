@@ -1076,7 +1076,10 @@ function update(dt){
   for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt}
   particles=particles.filter(p=>p.life>0);
   for(const tag of pointTags){tag.life-=dt;tag.y-=dt*25}pointTags=pointTags.filter(tag=>tag.life>0);
-  // Cinematic framing: when something happens to the frog, the camera moves in; it eases back out a beat after things settle.
+  cameraStep(dt);
+}
+// Cinematic framing: when something happens to the frog, the camera moves in; it eases back out a beat after things settle.
+function cameraStep(dt){
   const cine=!exploring&&mode!=='title'&&mode!=='map'&&!!(pendingLaunch||shot||eventFlight||swim||snakeAttack||whirlTrip||drift);
   cineHold=cine?.9:Math.max(0,cineHold-dt);
   aimFrameNow=aimFrame();
@@ -1154,7 +1157,10 @@ let turnOrder=[],cpuFast=false,resuming=false;
 // Names: with two or more people on the device everyone goes by their name; alone, you're "You".
 const humanCount=()=>players.filter(p=>!p.cpu).length;
 const who=p=>p.cpu||humanCount()>1?p.name:'You';
-const turnLabel=p=>p.cpu||humanCount()>1?`${p.name}'s turn`:'Your turn';
+const turnLabel=p=>p.uid&&p.uid===mpNet.me()?'Your turn':p.cpu||humanCount()>1?`${p.name}'s turn`:'Your turn';
+// Online play hooks. mp-net.js fills these in; offline they do nothing, so the game runs without it.
+var mpNet={remote:()=>false,step:()=>{},tick:()=>{},away:()=>false,gone:()=>false,me:()=>null,turnEnded:()=>{},holeEnded:()=>{},layout:null,canAward:()=>true,canNext:()=>true,next:null,again:null,quit:()=>{},rejoin:null};
+const linkRound=()=>mode==='round'&&!!round&&!!round.mp&&round.mp.type==='link';
 let lastSeen=null,players=[],turnIdx=0,turnWait=0,wasMoving=false,cpu=null,cpuAim=null,toastTimer=null;
 const active=()=>players[turnIdx];
 const segD=(t,a,b)=>{if(Math.hypot(b.x-a.x,b.y-a.y)<.01)return Math.hypot(t.x-a.x,t.y-a.y);const c=closest(t.x,t.y,a,b);return Math.hypot(c.x-t.x,c.y-t.y)};
@@ -1267,11 +1273,13 @@ function restoreLive(){
   Object.assign(view,cameraTarget());return true;
 }
 // Whose go it is next: in pass-and-play a pass screen hands the device over; otherwise the turn card.
-function handOff(p){if(!p.cpu&&humanCount()>1&&typeof showPass==='function')showPass(p);else announceTurn(p)}
+function handOff(p){if(!p.cpu&&humanCount()>1&&!linkRound()&&typeof showPass==='function')showPass(p);else announceTurn(p)}
 function nextTurn(){
   stashPlayer(active());
-  const ord=turnOrder.length===players.length?turnOrder:players.map((_,i)=>i),i=MP.next(ord,turnIdx,k=>players[k].done);
-  if(i>=0){const changed=i!==turnIdx;loadPlayer(i);saveLive();if(changed&&players.length>1)handOff(players[i]);return}
+  // Online, anyone who dropped out is skipped while someone else can still play; removed players are out for good.
+  const ord=turnOrder.length===players.length?turnOrder:players.map((_,i)=>i),out=k=>players[k].done||mpNet.gone(k);
+  let i=MP.next(ord,turnIdx,k=>out(k)||mpNet.away(k));if(i<0)i=MP.next(ord,turnIdx,out);
+  if(i>=0){const changed=i!==turnIdx;loadPlayer(i);saveLive();mpNet.turnEnded();if(changed&&players.length>1)handOff(players[i]);return}
   holeFinished();
 }
 function shotEnded(){
@@ -1286,7 +1294,7 @@ function shotEnded(){
 function holedOut(){const p=active();p.done=true;p.cup=cupValue(strokes);
   pointTags.push({x:hole.x,y:hole.y-50,life:1.8,label:(strokes===1?'Hole in one! +':'Frog-in! +')+p.cup});
   if(firstFinish===null){firstFinish=strokes;if(players.length>1&&players.some(q=>!q.done))setTimeout(()=>toast(`${who(p)} frogged in`),300)}
-  stashPlayer(p);setTimeout(()=>{if(mode==='title')return;if(players.every(p=>p.done))holeFinished();else nextTurn()},1300)}
+  stashPlayer(p);setTimeout(()=>{if(mode==='title'||mpNet.remote())return;if(players.every((p,k)=>p.done||mpNet.gone(k)))holeFinished();else nextTurn()},1300)}
 function turnStep(dt){
   if(mode==='title'||!players.length)return;
   checkTotems();
@@ -1401,7 +1409,7 @@ function attractStep(dt){
 function leaveTitle(){attract=null;$('title-screen').classList.add('hidden');body.classList.remove('on-title','on-map','map-played');exploring=false;setZoom(PLAY_ZOOM)}
 function loadHole(index){
   levelIndex=index;const level=levels[index];
-  if(level.layouts&&mode!=='title'){const want=resuming&&round&&round.live?level.layouts.findIndex(l=>l.name===round.live.layout):-1,k=want>=0?want:(load('glow-frog-layout',-1)+1)%level.layouts.length;save('glow-frog-layout',k);const lay=level.layouts[k];level.start=lay.start;level.hole=lay.hole;level.layoutName=lay.name}
+  if(level.layouts&&mode!=='title'){const wantName=mpNet.layout||(resuming&&round&&round.live?round.live.layout:null),want=wantName?level.layouts.findIndex(l=>l.name===wantName):-1,k=want>=0?want:(load('glow-frog-layout',-1)+1)%level.layouts.length;save('glow-frog-layout',k);const lay=level.layouts[k];level.start=lay.start;level.hole=lay.hole;level.layoutName=lay.name}
   course=level.course;start=level.start;hole=level.hole;barriers=level.barriers;puddles=level.puddles;targets=level.targets;mines=level.mines;drums=level.drums;leaves=level.leaves;nets=level.nets;snakes=level.snakes;sands=level.sands;hawks=level.hawks||[];whirls=level.whirls||[];crocs=level.crocs||[];
   $('par').textContent=`/ ${FREE_SHOTS}`;
   $('hole-name').textContent=mode==='practice'?`Practice · ${level.name}`:`Hole ${roundHoles.indexOf(level)+1} of ${roundHoles.length} · ${level.name}`;
@@ -1418,7 +1426,7 @@ function playHole(index){
   roundBoss(index);
   leaveTitle();closeScreens();loadHole(index);Object.assign(view,cameraTarget());
   // Who shoots first: in pass-and-play the device is handed over; a computer going first waits for the banner.
-  if(mode==='round'&&players.length>1){const p=active(),resumed=!!(round&&round.live&&round.live.hole===holeNo());if(!p.cpu&&humanCount()>1){if(resumed)showPass(p);else setTimeout(()=>{if(mode==='round'&&active()===p&&!moving&&!strokes&&!document.querySelector('.screen:not(.hidden)'))showPass(p)},900)}else if(p.cpu){turnIntro=4.6;setTimeout(()=>{if(mode==='round'&&active()===p)announceTurn(p)},2400)}}
+  if(mode==='round'&&players.length>1){const p=active(),resumed=!!(round&&round.live&&round.live.hole===holeNo());if(!p.cpu&&linkRound()){turnIntro=4.6;setTimeout(()=>{if(mode==='round'&&active()===p&&!moving&&!strokes)announceTurn(p)},2400)}else if(!p.cpu&&humanCount()>1){if(resumed)showPass(p);else setTimeout(()=>{if(mode==='round'&&active()===p&&!moving&&!strokes&&!document.querySelector('.screen:not(.hidden)'))showPass(p)},900)}else if(p.cpu){turnIntro=4.6;setTimeout(()=>{if(mode==='round'&&active()===p)announceTurn(p)},2400)}}
   clearTimeout(bannerTimer);const L=levels[index];
   $('banner-k').textContent=mode==='practice'?'PRACTICE':`HOLE ${roundHoles.indexOf(L)+1} OF ${roundHoles.length}`;$('banner-n').textContent=L.name;$('banner-p').textContent=(L.layoutName?`${L.layoutName} · `:'')+`Cup ${CUP} for ${FREE_SHOTS} shots, then −100 a shot`;
   $('banner').classList.add('show');bannerTimer=setTimeout(()=>$('banner').classList.remove('show'),2600);
@@ -1443,7 +1451,7 @@ function playFinalBoss(){
   round={hole:last,world:selectedWorld,players:players.map(p=>({name:p.name,cpu:p.cpu,skin:p.skin,level:p.level,card:Array.from({length:last},()=>({s:6,p:300,cup:1000}))}))};
   players.forEach((p,i)=>p.card=round.players[i].card);save(ROUND_KEY,round);playHole(holeLevel(last));
 }
-function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup();mode='round';applyRoundHoles(round);if(anyWorld(round.world))selectedWorld=round.world;round.players.forEach(p=>p.card=p.card||[]);players=round.players.map(p=>({...p}));resuming=!!round.live;playHole(holeLevel(round.hole))}
+function continueRound(){round=load(ROUND_KEY,null);if(!round)return showSetup();if(round.mp&&round.mp.type==='link'&&mpNet.rejoin)return mpNet.rejoin(round.mp.code);mode='round';applyRoundHoles(round);if(anyWorld(round.world))selectedWorld=round.world;round.players.forEach(p=>p.card=p.card||[]);players=round.players.map(p=>({...p}));resuming=!!round.live;playHole(holeLevel(round.hole))}
 function practiceHole(i){mode='practice';players=[{name:'You',cpu:false,skin:mySkin(),card:[]}];playHole(i)}
 function showPractice(){
   const best=load(HOLE_BEST_KEY,{});
@@ -1467,7 +1475,7 @@ function scorecardHTML(){
 }
 function holeFinished(){
   stashPlayer(active());
-  const owner=players[0],ownSc=owner.points+(owner.cup||0),best=load(HOLE_BEST_KEY,{});if(best[levelIndex]==null||ownSc>best[levelIndex]){best[levelIndex]=ownSc;save(HOLE_BEST_KEY,best)}
+  const owner=players.find(p=>p.uid&&p.uid===mpNet.me())||players[0],ownSc=owner.points+(owner.cup||0),best=load(HOLE_BEST_KEY,{});if(best[levelIndex]==null||ownSc>best[levelIndex]){best[levelIndex]=ownSc;save(HOLE_BEST_KEY,best)}
   // With several people on the device, the big numbers show whoever won the hole.
   const many=humanCount()>1,me=many?players.filter(p=>!p.cpu).reduce((a,p)=>p.points+(p.cup||0)>a.points+(a.cup||0)?p:a):owner;
   const L=levels[levelIndex],res={s:me.strokes,p:me.points,cup:me.cup||0},sc=holeScore(res);
@@ -1485,15 +1493,17 @@ function holeFinished(){
     const ranked=standings(round.players).ranked;
     $('result-round').innerHTML=`<div class="rt-head">Round after ${holeNo()+1} of ${roundHoles.length}</div>`+ranked.map((r,i)=>`<div class="rt-row${r.p.cpu?'':' me'}"><span class="rt-place">${i+1}</span><i class="dot" style="background:${SKINS[r.p.skin].dot}"></i><span class="rt-name">${who(r.p)}</span><b class="rt-total">${r.t}</b></div>`).join('');
     $('result-round').classList.remove('hidden');
-    const last=holeNo()>=roundHoles.length-1;next.textContent=`Next: Hole ${holeNo()+2}`;{const nl=holeLevel(holeNo()+1);next.onclick=()=>playHole(nl)}next.classList.toggle('hidden',last);$('result-wait').classList.toggle('hidden',!last);
+    const last=holeNo()>=roundHoles.length-1;next.textContent=`Next: Hole ${holeNo()+2}`;{const nl=holeLevel(holeNo()+1);next.onclick=()=>mpNet.next&&linkRound()?mpNet.next():playHole(nl)}next.classList.toggle('hidden',last||!mpNet.canNext());$('result-wait').classList.toggle('hidden',!last);
     if(last){const bar=$('result-wait').querySelector('i');bar.style.transition='none';bar.style.width='0%';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition='width 3.2s linear';bar.style.width='100%'}));clearTimeout(window.__toFinal);window.__toFinal=setTimeout(showCeremony,3400)}
     again.classList.add('hidden');title.classList.add('hidden');
-  }else{
+    $('result-host').classList.toggle('hidden',last||mpNet.canNext());
+  }else{$('result-host').classList.add('hidden');
     card.classList.add('hidden');$('result-round').classList.add('hidden');$('result-wait').classList.add('hidden');next.classList.remove('hidden');next.textContent='Play again';next.onclick=()=>practiceHole(levelIndex);
     again.textContent='Choose another hole';again.classList.remove('hidden');again.onclick=showPractice;
     title.classList.remove('hidden');title.onclick=showTitle;
   }
   openScreen('result-screen');
+  if(mode==='round')mpNet.holeEnded();
 }
 // ===== Results ceremony: "And the results…", scores count up, a drum roll, then the winner takes the stage =====
 function frogFace(skin,big){const c=SKINS[skin]||SKINS[0];return `<div class="cf${big?' big':''}${c.acc?' acc-'+c.acc:''}" style="--b:${c.body};--l:${c.limbDark};--k:${c.bump}"><i class="e l"></i><i class="e r"></i><i class="m"></i></div>`}
@@ -1505,7 +1515,7 @@ function showCeremony(){
   // Solo: beat the world's boss to win their frog. Co-op: any player beating the computer over a full 4-hole round
   // of one world wins it, and it goes to this device's owner. One-hole and random co-op rounds are for bragging rights.
   const mp=round.mp,coop=!!(mp&&mp.mode==='coop'),beaters=coop?MP.coopBeaters(round.players):[];
-  const boss=round.world&&bossOf(round.world),won=mp?!!(coop&&mp.full&&boss&&beaters.length):multi&&iWon&&boss&&round.players[1].name===boss.name,fresh=won&&!ownedFrogs().includes(boss.id);
+  const boss=round.world&&bossOf(round.world),won=mp?!!(coop&&mp.full&&boss&&beaters.length&&mpNet.canAward()):multi&&iWon&&boss&&round.players[1].name===boss.name,fresh=won&&!ownedFrogs().includes(boss.id);
   if(fresh)save(FROGS_KEY,[...ownedFrogs(),boss.id]);
   round.badges=[];if(humanCount()<=1){const best=load(BEST_KEY,null);if(best==null||roundTotal(me)>best){save(BEST_KEY,roundTotal(me));if(best!=null)round.badges.push('New best round')}}
   if(mp)lastMp=mp;save(ROUND_KEY,null);
@@ -1536,7 +1546,7 @@ function throwConfetti(skin){
   const box=$('confetti'),cols=[PAL.lime,PAL.pink,PAL.orange,'#7fe9ff','#9b7bff',PAL.cream];if(skin!=null)cols.push(SKINS[skin].dot,SKINS[skin].dot);
   box.innerHTML=Array.from({length:70},()=>{const x=Math.random()*100,d=1.6+Math.random()*1.8,dl=Math.random()*.6,r=Math.random()*360,c=cols[Math.floor(Math.random()*cols.length)];return `<i style="left:${x}%;background:${c};animation-duration:${d}s;animation-delay:${dl}s;transform:rotate(${r}deg)"></i>`}).join('');
 }
-let lastMp=null;const playAgain=()=>lastMp&&round&&round.mp?startMpRound(lastMp.cfg):newRound(load(SETUP_KEY,{cpus:1,level:'normal'}));
+let lastMp=null;const playAgain=()=>lastMp&&lastMp.type==='link'&&mpNet.again?mpNet.again():lastMp&&round&&round.mp?startMpRound(lastMp.cfg):newRound(load(SETUP_KEY,{cpus:1,level:'normal'}));
 $('cer-card').onclick=showFinal;$('cer-again').onclick=playAgain;$('cer-title-btn').onclick=showTitle;
 function showFinal(){
   const me=round.players[0],myTotal=roundTotal(me),multi=round.players.length>1;
@@ -1547,7 +1557,7 @@ function showFinal(){
   $('final-strokes').textContent=encTotal;$('final-par').textContent=cupTotal;$('final-points').textContent=myTotal;
   $('final-badges').innerHTML=(round.badges||[]).map(b=>`<span class="badge">${b}</span>`).join('');
   $('final-card').innerHTML=scorecardHTML();
-  $('final-again').onclick=()=>round&&round.mp?startMpRound(round.mp.cfg):newRound(load(SETUP_KEY,{cpus:round.players.length-1,level:'normal'}));
+  $('final-again').onclick=()=>lastMp&&lastMp.type==='link'&&mpNet.again?mpNet.again():round&&round.mp?startMpRound(round.mp.cfg):newRound(load(SETUP_KEY,{cpus:round.players.length-1,level:'normal'}));
   openScreen('final-screen');
 }
 $('continue-round').onclick=continueRound;
@@ -1566,7 +1576,7 @@ $('pu-button').onclick=showPowerups;
 $('menu-practice').onclick=()=>{menuPanel.classList.add('hidden');showPractice()};$('menu-howto').onclick=()=>{menuPanel.classList.add('hidden');openScreen('howto-screen')};
 $('final-title').onclick=showTitle;
 $('resume').onclick=()=>menuPanel.classList.add('hidden');
-$('quit').onclick=()=>{if(mode==='round'&&round){round.hole=holeNo();save(ROUND_KEY,round)}if(exploring)exploreButton.click();showTitle()};
+$('quit').onclick=()=>{if(linkRound())mpNet.quit();else if(mode==='round'&&round){round.hole=holeNo();save(ROUND_KEY,round)}if(exploring)exploreButton.click();showTitle()};
 $('scorecard-button').onclick=()=>{menuPanel.classList.add('hidden');$('scorecard-card').innerHTML=scorecardHTML();openScreen('scorecard-screen')};
 document.getElementById('menu-button').addEventListener('click',()=>{const onMap=mode==='map';$('menu-practice').classList.toggle('hidden',!onMap);$('menu-howto').classList.toggle('hidden',!onMap);$('quit').classList.toggle('hidden',onMap);$('scorecard-button').classList.toggle('hidden',mode!=='round');$('reset').classList.toggle('hidden',mode==='round'||onMap);$('quit').lastChild.textContent=mode==='round'?'Save and quit to the map':'Back to the map'});
 // ===== Little things to hit every hop: glow bugs (+1 each), bounce mushrooms (+3, springs you on), thorns (−3, stops you) =====
@@ -1976,7 +1986,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-20 · 45';
+const BUILD='2026-12-20 · 46';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2167,7 +2177,7 @@ function boostMul(){return boostOn('rocket')?1.35:boostOn('crazy')?1.25:1}
 function powerCap(){return(sandHits(frog)?.25:1)*(dizzyNow()?.5:1)}
 function meterPeriod(){return boostOn('clock')?METER_PERIOD*2:METER_PERIOD}
 function fullZone(){return boostOn('crazy')?.82:FULL_ZONE}
-function canArm(){return !!human()&&!moving&&!won&&!pendingLaunch&&!exploring}
+function canArm(){return !!human()&&!mpNet.remote()&&!moving&&!won&&!pendingLaunch&&!exploring}
 // Fired: the armed power-up is spent; a crazy shot leaves you dizzy once you land.
 function useBoost(){const p=human();if(!p)return null;const id=p.boost||null;p.dizzy=false;if(id){p.boost=null;bagAdd(id,-1);if(id==='crazy')p.dizzyNext=true}updatePuButton();return id}
 function boostLanded(){const p=human();if(p&&p.dizzyNext){p.dizzyNext=false;p.dizzy=true;setTimeout(()=>toast('Dizzy! Next shot is half power'),300)}}
@@ -2245,7 +2255,7 @@ function clampTarget(){if(!tgt)return;let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math
 // On the world map there's no cup to aim at, so the target comes back where your last shot went (same direction and reach).
 let mapAim=null;
 function initTarget(){if(mode==='map'&&mapAim){tgt={x:frog.x+mapAim.ux*mapAim.r,y:frog.y+mapAim.uy*mapAim.r};heading=Math.atan2(mapAim.uy,mapAim.ux)+Math.PI/2;tgtPhase='aim';meterT=0;return}const dx=hole.x-frog.x,dy=hole.y-frog.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,maxRange()*.6);tgt={x:frog.x+dx/d*r,y:frog.y+dy/d*r};tgtPhase='aim';meterT=0}
-function targetReady(){return fireMode==='target'&&mode!=='title'&&!(mode==='map'&&gatePending)&&!uiOpen()&&!moving&&!won&&!exploring&&!isCpuTurn()&&turnWait<=0&&turnIntro<=0}
+function targetReady(){return fireMode==='target'&&mode!=='title'&&!(mode==='map'&&gatePending)&&!uiOpen()&&!moving&&!won&&!exploring&&!isCpuTurn()&&!mpNet.remote()&&turnWait<=0&&turnIntro<=0}
 function targetStep(dt){
   devilStep();
   if(mode==='map'&&won&&mapCupWorld&&!gatePending&&!uiOpen())mapCupOut();
@@ -2353,8 +2363,8 @@ canvas.addEventListener('pointerdown',e=>{
   if(exploring){if(pointers.size>=2){const center=pointerCenter();pinch={distance:pointerDistance(),zoom,anchor:{x:(center.x-view.x)/view.s,y:(center.y-view.y)/view.s}}}return}
   if(pointers.size>=2){aim=null;aimTarget=null;aimAngle=null;dragStart=null;tap=null;gestureBlocked=true;return}
   if(swim&&swim.ocean&&!uiOpen()){joy={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId};return}
-  if(isCpuTurn()&&mode==='round'&&!uiOpen()&&!cpuFast){cpuFast=true;turnIntro=Math.min(turnIntro,.2);toast('Fast-forward');return}
-  if(moving||won||uiOpen()||gestureBlocked||isCpuTurn()||turnIntro>0||gatePending)return;
+  if(isCpuTurn()&&mode==='round'&&!uiOpen()&&!cpuFast&&!mpNet.remote()&&!linkRound()){cpuFast=true;turnIntro=Math.min(turnIntro,.2);toast('Fast-forward');return}
+  if(moving||won||uiOpen()||gestureBlocked||isCpuTurn()||mpNet.remote()||turnIntro>0||gatePending)return;
   if(fireMode==='target'){targetDown(e);return}
   dragStart={x:e.clientX,y:e.clientY};dragNow={...dragStart};aimTarget={...frog};aimAngle=null;aim={...frog};
 });
@@ -4055,7 +4065,7 @@ function enterSpace(){
   frog.y=SPACE_Y+200;swim.dy=Math.abs(swim.dy)||1;haptic(true);SFX.whoosh();toast('You swam right off the edge of the world…');
   selectedWorld='space';setTimeout(()=>{if(mode==='map')openWorld(SPACE_WORLD)},800);
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);update(dt);attractStep(dt);turnStep(dt);targetStep(dt);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);if(mpNet.remote())mpNet.step(dt);else{update(dt);attractStep(dt);turnStep(dt);targetStep(dt)}mpNet.tick(dt);
   // Tapped to skip the computer's go: run its turn at 4x.
   if(cpuFast&&isCpuTurn())for(let k=0;k<3&&isCpuTurn();k++){update(dt);turnStep(dt)}liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawChasms();drawSpace();drawWater();drawLava();drawWhirls();drawCrocs();drawSand();drawIce();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawCannons();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 // Testing: wipe progress (frogs, unlocks, saved round, best scores, map spot) but keep settings. Tap twice to confirm.
