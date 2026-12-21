@@ -1,0 +1,40 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Probably Playable • Basement Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff2cd;background:#432216 repeating-linear-gradient(90deg,#16090788 0 3px,#ffce8a18 4px,transparent 6px 94px,#210e09 96px),radial-gradient(ellipse at top,#985631,transparent 83%),#32170f;font:16px Arial,sans-serif;min-height:100vh}
+body:before{content:'';position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(89deg,#10030020 0px,transparent 2px 6px),repeating-linear-gradient(91deg,#ffbf790d 0,transparent 1px 9px);box-shadow:inset 0 0 16vw #15070899;z-index:-1}
+main{width:min(1030px,92%);margin:auto;padding:36px 0 70px}header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:15px}
+header{margin:0 0 32px;transform:rotate(-1deg)}h1,h2,p{margin:0}
+h1{font:bold italic clamp(28px,5vw,65px)/1 Georgia;letter-spacing:-.065em;text-shadow:0 3px #d95a30,0 6px #762320,0 9px 8px #170701;white-space:nowrap}h1 span{color:#ffbf41}
+header:before{content:'';width:65px;height:44px;transform:skew(-22deg);background:linear-gradient(#ffbd49 28%,transparent 28% 36%,#ff7644 36% 64%,transparent 64% 72%,#65ccb6 72%);filter:drop-shadow(0 4px 2px #220e06)}
+small,button,a,nav,footer{font:bold 13px 'Courier New',monospace;letter-spacing:1px;text-transform:uppercase}
+header small{margin-left:auto;text-align:right;line-height:1.6;color:#ffdca7}
+.tv{width:62%;background:linear-gradient(145deg,#696462,#373334 45%,#292528);padding:19px;border:3px outset #716961;border-radius:24px;box-shadow:inset 0 0 0 5px #272327,0 9px #151317,0 21px 24px #180907bd;position:relative}
+.screen{position:relative;border-radius:9% / 13%;overflow:hidden;border:10px solid #15141b;background:#120e20;aspect-ratio:1.57;box-shadow:0 2px 1px #89817a}
+canvas,#cover{width:100%;height:100%;image-rendering:pixelated;object-fit:contain}
+.screen:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#0001 0 2px,#0003 2px 3px),linear-gradient(155deg,#ffffff21,transparent 40%);box-shadow:inset 0 0 33px #07021f;pointer-events:none}
+footer{margin:17px 7px 0;color:#d0c7b9;font-style:italic}
+footer:before{content:'';width:31%;height:21px;background:repeating-linear-gradient(90deg,#161417 0 3px,#555 3px 6px)}
+footer:after{content:'';width:9px;height:9px;border-radius:50%;background:#9aff95;box-shadow:0 0 9px lime}
+article{width:34%;position:relative;transform:rotate(2deg);color:#272338;padding:34px 26px 23px;background:repeating-linear-gradient(#fff0c9 0 26px,#b6c5ba 26px 27px);box-shadow:3px 7px 14px #1d0a09}
+article:before{content:'';position:absolute;width:40%;height:34px;top:-14px;left:29%;background:#eadba999;transform:rotate(-6deg);border-inline:2px dotted #fff7}
+article small{color:#a03624}h2{font:bold italic clamp(31px,3.5vw,45px)/1 Georgia;letter-spacing:-2px;margin:13px 0}
+p{font:17px/27px 'Trebuchet MS',sans-serif;margin:14px 0}
+button,a{display:inline-block;cursor:pointer;border:none;color:inherit;text-decoration:none;background:none;padding:10px}
+#play{background:#d64126;color:white;box-shadow:0 5px #7b241a;border-radius:7px;font-size:19px;text-align:center;width:100%;padding:15px;margin:8px 0}
+#share{width:100%;margin-top:5px}button:hover,a:hover{filter:brightness(1.17);text-decoration:underline}
+nav{margin:42px 0 16px;padding:12px 17px;background:#241813;border-radius:5px;box-shadow:inset 0 2px 4px #100603;color:#ffc46d}
+select{font:inherit;background:#382822;color:#fff1cb;border:1px solid #886447;padding:6px;border-radius:4px}
+#shelf{display:flex;gap:18px;overflow:auto;padding:12px 14px 0;background:linear-gradient(#170908ac,#311b14a1);border-bottom:15px ridge #a2623b;box-shadow:0 12px 12px #180907a8}
+.cart{flex:none;width:210px;background:#565258;border:4px outset #827d7c;border-radius:8px 8px 0 0;padding:8px 12px 14px;box-shadow:5px 0 7px #120803}
+.cart[aria-pressed=true]{border-color:#ffbe54}
+.cart span{background:linear-gradient(120deg,#2d2250,#13112a);display:flex;gap:8px;align-items:center;padding:8px;border-radius:4px;text-align:left;font:bold italic 18px Georgia;text-transform:none;letter-spacing:0}
+.cart img{width:49px;height:49px}.cart:after{content:'';display:block;height:12px;margin-top:10px;background:repeating-linear-gradient(#242225 0 2px,#777 2px 4px)}
+#empty{padding:24px}
+@media(max-width:750px){.row{flex-direction:column;gap:32px}.tv,article{width:100%}main{max-width:540px;padding-top:24px}header small{display:none}header{justify-content:center;margin-bottom:22px}header:before{width:36px;height:28px}h1{font-size:8vw}.tv{padding:10px}footer{margin:9px;font-size:11px}.screen{border-width:6px}article{transform:rotate(-1deg);padding:23px 19px 10px}p{font-size:16px;margin:7px 0}nav{margin-top:22px;font-size:11px;padding:10px}h2{margin:7px 0}}
+</style>
+<main><header><h1>Probably <span>Playable</span></h1><small>Zach &amp; Wes<br>Basement Arcade</small></header>
+<div class=row><section class=tv><div class=screen><canvas width=288 height=180 aria-label="Glow Frog Golf title screen"></canvas><img id=cover hidden alt=""></div><footer>Basement • Stereo</footer></section>
+<article><small id=tag></small><h2></h2><p id=desc></p><p id=controls></p><a id=play>▶ Play game</a><button id=share>Copy game link</button></article></div>
+<nav>Cartridge shelf <span id=count></span><select aria-label="Filter by creator"><option value="">All creators</option><option>Zach</option><option>Wes</option></select></nav>
+<div id=shelf></div></main>
+<script src="games.js"></script><script src="arcade.js"></script></html>
