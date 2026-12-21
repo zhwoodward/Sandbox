@@ -325,6 +325,12 @@ body.on-title .shot-clock,body.on-map .shot-clock,body.on-title .net-note{displa
 .pass .sign{text-align:center}.pass-face{display:grid;place-items:center;height:96px;margin:18px 0 4px}.pass-face .cf{transform:scale(1.4)}
 .pass-name{font-family:var(--display);font-size:38px;margin:6px 0 6px}
 .cer-unlock.coop{justify-content:center;text-align:center}
+/* Keep map instructions above the course labels on compact displays. */
+body.on-map .title-screen{padding-top:calc(env(safe-area-inset-top) + min(3.5vh,30px))}
+body.on-map .title-screen .logo .glow{font-size:min(10vw,5vh,46px)}
+body.on-map .title-screen .logo .name{font-size:min(12vw,6vh,54px)}
+body.on-map .title-screen .logo .tag{margin-top:6px;font-size:clamp(12px,1.8vh,15px)}
+@media(max-height:540px){body.on-map .title-screen .logo .tag{display:none}}
 </style></head><body class="on-title">
 <canvas id="game" aria-label="Frog mini golf course"></canvas>
 
