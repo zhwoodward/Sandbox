@@ -1380,8 +1380,9 @@ function cpuStep(dt){
     return}
   if(cpu.meter){const m=cpu.meter;m.t+=dt;if(m.t<0)return;const P=METER_PERIOD,u=(m.t%P)/P,val=u<.5?u*2:2-u*2;const prevU=m.u??0;m.u=u;const crossed=prevU<.5&&(u>=.5||val>=m.stop);if(!crossed){m.val=val;return}m.val=Math.min(1,m.stop)}
   else if(cpu.t<(humanCount()>1?.6:1.1))return;
-  const c=cpu.shot,ux=Math.cos(c.ang),uy=Math.sin(c.ang);p.expect={land:{...cpuAim},nav:cpu.best[0]?-cpu.best[0].v:0,goal:cpu.goal};cpu=null;cpuAim=null;
+  const meterStop=cpu.meter?cpu.meter.val:0,c=cpu.shot,ux=Math.cos(c.ang),uy=Math.sin(c.ang);p.expect={land:{...cpuAim},nav:cpu.best[0]?-cpu.best[0].v:0,goal:cpu.goal};cpu=null;cpuAim=null;
   if(c.factor!=null){
+    holdMeter(meterStop,c.perfect);
     if(c.perfect)pointTags.push({x:frog.x,y:frog.y-30,life:1.1,label:'Perfect!'});
     const want=firstHop(c.p)*c.factor;let lo=0,hi=1;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(firstHop(mid)<want)lo=mid;else hi=mid}
     const q=(lo+hi)/2,dur=.25+.45*Math.sqrt(q),mag=Math.min(firstHop(q),want)/dur;
@@ -1986,7 +1987,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-20 · 46';
+const BUILD='2026-12-23 · 47';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2235,6 +2236,9 @@ function drawBackItem(angle,h){
 var fireMode='sling';try{if(localStorage.getItem('glow-frog-fire')==='target')fireMode='target'}catch(e){}
 var tgt=null,tgtPhase='aim',meterT=0,tap=null;
 const METER_PERIOD=1.5,FULL_ZONE=.95,MISS_POWER=.82;
+// After the tap the meter freezes where you hit it for a moment, so you can read it while the frog flies.
+const METER_HOLD=2;let meterHold=null;
+function holdMeter(v,perfect){meterHold={v,perfect,t:METER_HOLD}}
 var targetSize=.7;try{const v=parseFloat(localStorage.getItem('glow-frog-target-size'));if(v>=.3&&v<=1.6)targetSize=v}catch(e){}
 function shotMag(p){return(settings.minimumPower+(760-settings.minimumPower)*p)*1.29*settings.shotPower*boostMul()*powerCap()}
 function firstHop(p){return shotMag(p)*(.25+.45*Math.sqrt(p))}
@@ -2263,15 +2267,21 @@ function targetStep(dt){
   if(show&&!tgt)initTarget();
   if(tgt)clampTarget();
   if(show&&tgtPhase==='meter')meterT+=dt;
-  const cm=isCpuTurn()&&cpu&&cpu.meter&&cpu.meter.t>=0?cpu.meter:null;
-  const m=$('meter'),on=show&&tgtPhase==='meter'||!!cm;m.classList.toggle('hidden',!on);
-  if(on){const v=cm?(cm.val||0):meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%';$('meter').classList.toggle('slow',!cm&&boostOn('clock'))}
   puStep();
+}
+// Runs every frame, also while a remote player shoots, so a held meter always goes away.
+function meterStep(dt){
+  const cm=isCpuTurn()&&cpu&&cpu.meter&&cpu.meter.t>=0?cpu.meter:null;
+  const m=$('meter'),live=targetReady()&&tgtPhase==='meter'||!!cm;
+  if(meterHold&&((meterHold.t-=dt)<=0||live||uiOpen()||mode==='title'))meterHold=null;
+  const on=live||!!meterHold;m.classList.toggle('hidden',!on);m.classList.toggle('full',!!(meterHold&&meterHold.perfect));
+  if(on){const v=meterHold?meterHold.v:cm?(cm.val||0):meterValue();$('meter-fill').style.height=(v*100).toFixed(1)+'%';$('meter').classList.toggle('slow',!cm&&boostOn('clock'))}
 }
 function fireTarget(){
   SFX.meter(meterValue()>=fullZone());
   const v=meterValue(),perfect=v>=fullZone(),m=perfect?1:v*MISS_POWER,dx=tgt.x-frog.x,dy=tgt.y-frog.y,D=Math.hypot(dx,dy);
   if(D<4){tgtPhase='aim';return}
+  holdMeter(v,perfect);
   const want=D*m;let lo=0,hi=1;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(firstHop(mid)<want)lo=mid;else hi=mid}
   const p=(lo+hi)/2,dist=Math.max(firstHop(p),1),dur=.25+.45*Math.sqrt(p),mag=Math.min(dist,want||dist)/dur,ux=dx/D,uy=dy/D;
   if(perfect){pointTags.push({x:frog.x,y:frog.y-30,life:1.1,label:'Perfect!'});haptic(true)}
@@ -4065,7 +4075,7 @@ function enterSpace(){
   frog.y=SPACE_Y+200;swim.dy=Math.abs(swim.dy)||1;haptic(true);SFX.whoosh();toast('You swam right off the edge of the world…');
   selectedWorld='space';setTimeout(()=>{if(mode==='map')openWorld(SPACE_WORLD)},800);
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);if(mpNet.remote())mpNet.step(dt);else{update(dt);attractStep(dt);turnStep(dt);targetStep(dt)}mpNet.tick(dt);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);if(mpNet.remote())mpNet.step(dt);else{update(dt);attractStep(dt);turnStep(dt);targetStep(dt)}meterStep(dt);mpNet.tick(dt);
   // Tapped to skip the computer's go: run its turn at 4x.
   if(cpuFast&&isCpuTurn())for(let k=0;k<3&&isCpuTurn();k++){update(dt);turnStep(dt)}liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawChasms();drawSpace();drawWater();drawLava();drawWhirls();drawCrocs();drawSand();drawIce();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawCannons();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 // Testing: wipe progress (frogs, unlocks, saved round, best scores, map spot) but keep settings. Tap twice to confirm.
