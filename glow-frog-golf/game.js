@@ -1438,6 +1438,8 @@ function attractStep(dt){
 }
 function leaveTitle(){attract=null;$('title-screen').classList.add('hidden');body.classList.remove('on-title','on-map','map-played');exploring=false;setZoom(PLAY_ZOOM)}
 function loadHole(index){
+  // Have 3D ready for the planets, and for the results after the last hole.
+  if(levels[index].space||(mode==='round'&&roundHoles.indexOf(levels[index])===roundHoles.length-1))load3d();
   levelIndex=index;const level=levels[index];
   if(level.layouts&&mode!=='title'){const wantName=mpNet.layout||(resuming&&round&&round.live?round.live.layout:null),want=wantName?level.layouts.findIndex(l=>l.name===wantName):-1,k=want>=0?want:(load('glow-frog-layout',-1)+1)%level.layouts.length;save('glow-frog-layout',k);const lay=level.layouts[k];level.start=lay.start;level.hole=lay.hole;level.layoutName=lay.name}
   course=level.course;start=level.start;hole=level.hole;barriers=level.barriers;puddles=level.puddles;targets=level.targets;mines=level.mines;drums=level.drums;leaves=level.leaves;nets=level.nets;snakes=level.snakes;sands=level.sands;hawks=level.hawks||[];whirls=level.whirls||[];crocs=level.crocs||[];
@@ -1537,6 +1539,16 @@ function holeFinished(){
 }
 // ===== Results ceremony: "And the results…", scores count up, a drum roll, then the winner takes the stage =====
 function frogFace(skin,big){const c=SKINS[skin]||SKINS[0];return `<div class="cf${big?' big':''}${c.acc?' acc-'+c.acc:''}" style="--b:${c.body};--l:${c.limbDark};--k:${c.bump}"><i class="e l"></i><i class="e r"></i><i class="m"></i></div>`}
+// ----- 3D frogs and planets (three-view.js, three.js drawn in flat colours). Loaded the first time something needs it.
+// Until then, or on a device without WebGL, the 2D faces and planets show instead.
+let view3d=null,view3dLoad=null;
+function load3d(){return view3dLoad||(view3dLoad=import('./three-view.js').then(m=>{m.start(()=>{view3d=null;$('frog-stage').parentNode.classList.add('hidden')});return view3d=m}).catch(()=>null))}
+// Swap the 2D face in el for a live frog, now or as soon as 3D has loaded. el._frog is the running view.
+function face3d(el,skin,o){
+  el._want=skin;return load3d().then(()=>{if(!view3d||!el.isConnected)return null;const s=SKINS[el._want]||SKINS[0];
+    if(el._frog&&el._frog.canvas.isConnected&&el.contains(el._frog.canvas)){el._frog.setSkin(s);view3d.wake();return el._frog}
+    try{return el._frog=view3d.frogView(el,s,o)}catch(e){return null}});
+}
 function showCeremony(){
   if(!round)return;
   const me=round.players[0],multi=round.players.length>1,list=round.players.map((p,i)=>({p,i,t:roundTotal(p)}));
@@ -1550,9 +1562,11 @@ function showCeremony(){
   round.badges=[];if(humanCount()<=1){const best=load(BEST_KEY,null);if(best==null||roundTotal(me)>best){save(BEST_KEY,roundTotal(me));if(best!=null)round.badges.push('New best round')}}
   if(mp)lastMp=mp;save(ROUND_KEY,null);
   const st=$('cer-stage');
-  st.innerHTML=list.map(x=>`<div class="cer-col" data-i="${x.i}">${frogFace(x.p.skin)}<div class="cer-name">${who(x.p)}</div><div class="cer-score" data-t="${x.t}">0</div></div>`).join('');
+  st.innerHTML=list.map(x=>`<div class="cer-col" data-i="${x.i}"><div class="cer-frog">${frogFace(x.p.skin)}</div><div class="cer-name">${who(x.p)}</div><div class="cer-score" data-t="${x.t}">0</div></div>`).join('');
   $('cer-title').textContent=multi?'And the results are in…':'Round complete';$('cer-win').textContent='';$('cer-win').className='cer-win';
   $('cer-actions').classList.add('hidden');$('confetti').innerHTML='';for(const u of document.querySelectorAll('.cer-unlock'))u.remove();openScreen('ceremony-screen');
+  const frogOf=i=>st.querySelector(`[data-i="${i}"] .cer-frog`),small=list.length>2;for(const x of list)face3d(frogOf(x.i),x.p.skin,{w:list.length>3?72:small?84:118,h:small?96:130,sway:true,turn:0,tall:3.2});
+  const mood=(i,m)=>{const v=frogOf(i)&&frogOf(i)._frog;if(v)v.setMood(m)};
   const T=(ms,f)=>setTimeout(()=>{if(!$('ceremony-screen').classList.contains('hidden'))f()},ms);
   T(700,()=>st.classList.add('show'));
   // Count every score up together.
@@ -1561,15 +1575,16 @@ function showCeremony(){
   T(4800,()=>{
     const w=$('cer-win');
     if(multi){for(const x of winners){const col=st.querySelector(`[data-i="${x.i}"]`);col.classList.add('winner');col.insertAdjacentHTML('afterbegin','<div class="crown"></div>')}for(const c of st.querySelectorAll('.cer-col:not(.winner)'))c.classList.add('dim');
+      for(const x of list)mood(x.i,winners.some(y=>y.i===x.i)?'win':'lose');
       const byShots=standings(round.players).ranked.filter(x=>x.t===top.t).length>1;
       w.textContent=humanCount()>1?(tie?`${winners.map(x=>who(x.p)).join(' & ')} share the win`:`${who(top.p)} wins!`+(byShots?' · fewer shots':''))
         :tie?(iWon?'Shared win!':`${winners.map(x=>x.p.name).join(' & ')} share the win`):(top.p.cpu?`${top.p.name} wins!`:'You win!')+(byShots?' · fewer shots':'');
       if(coop){const c=round.players.find(p=>p.cpu),bosses=new Set(round.bosses||[]).size>1?'the bosses':c.name;w.insertAdjacentHTML('afterend',`<div class="cer-unlock coop">${beaters.length?`<div><b>${beaters.map(who).join(' & ')} beat ${bosses}!</b><span>${mp.full?(fresh?'':'Co-op win'):'Play a full 4-hole round of one world to win frogs'}</span></div>`:`<div><b>${bosses} wins this time</b><span>Beat the computer's total to win</span></div>`}</div>`)}}
-    else{w.textContent=`${roundTotal(me)} points`+(round.badges.length?' · new best!':'')}
+    else{mood(0,'win');w.textContent=`${roundTotal(me)} points`+(round.badges.length?' · new best!':'')}
     w.classList.add('pop');SFX.win();
     throwConfetti(multi&&!tie?top.p.skin:null);
   });
-  if(fresh)T(5900,()=>{$('cer-win').insertAdjacentHTML('afterend',`<div class="cer-unlock">${frogFace(boss.skin)}<div><b>New frog!</b><span>${boss.name} joined your collection</span></div></div>`);SFX.coin(true)});
+  if(fresh)T(5900,()=>{$('cer-win').insertAdjacentHTML('afterend',`<div class="cer-unlock"><div class="cer-frog">${frogFace(boss.skin)}</div><div><b>New frog!</b><span>${boss.name} joined your collection</span></div></div>`);face3d($('cer-win').nextElementSibling.querySelector('.cer-frog'),boss.skin,{w:84,h:92,sway:true,turn:0,tall:3.2});SFX.coin(true)});
   T(fresh?7000:6200,()=>$('cer-actions').classList.remove('hidden'));
 }
 function throwConfetti(skin){
@@ -1592,6 +1607,7 @@ function showFinal(){
 }
 $('continue-round').onclick=continueRound;
 function showFrogs(tab){
+  {const st=$('frog-stage'),had=st._want;$('frog-stage-name').textContent=myFrog().name;face3d(st,mySkin(),{w:300,h:200,touch:true,stand:true,tall:2.8,onTap:()=>SFX.boing(false)}).then(v=>{st.parentNode.classList.toggle('hidden',!v);if(v&&had!==undefined&&had!==mySkin()){v.face();v.hop()}})}
   const own=ownedFrogs(),me=myFrog().id;
   $('frog-grid').innerHTML=FROGS.map(f=>{const got=own.includes(f.id),w=f.world&&WORLDS.find(x=>x.id===f.world);
     return `<button class="frog-card${got?'':' locked'}${f.id===me?' me':''}" data-frog="${f.id}" ${got?'':'disabled'}>${got?frogFace(f.skin,true):'<div class="cf big shadow"><i class="e l"></i><i class="e r"></i><b>?</b></div>'}
@@ -2021,7 +2037,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-23 · 50';
+const BUILD='2026-12-23 · 51';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2249,8 +2265,8 @@ function showShop(){
   for(const el of document.querySelectorAll('[data-buy]'))el.onclick=()=>{const it=puOf(el.dataset.buy);if(mode==='round'||mode==='practice'){toast('The shop is closed during play');return}if(coins()<it.price)return;addCoins(-it.price);bagAdd(it.id);haptic();showShop()};
 }
 function setFrogTab(t){for(const b of document.querySelectorAll('[data-ftab]'))b.setAttribute('aria-pressed',String(b.dataset.ftab===t));
-  for(const id of ['frog-grid','frog-sub','frog-count'])$(id).classList.toggle('hidden',t!=='frogs');for(const id of ['shop','shop-coins','shop-sub'])$(id).classList.toggle('hidden',t!=='shop');
-  $('frogs-title').textContent=t==='shop'?'Shop':'Your frogs';if(t==='shop')showShop()}
+  for(const id of ['frog-grid','frog-sub','frog-count','frog-top'])$(id).classList.toggle('hidden',t!=='frogs');for(const id of ['shop','shop-coins','shop-sub'])$(id).classList.toggle('hidden',t!=='shop');
+  $('frogs-title').textContent=t==='shop'?'Shop':'Your frogs';if(t==='shop')showShop();else if(view3d)view3d.wake()}
 // Short on power (sand, dizzy): a dashed ring marks how far the target can reach, labelled with the share left.
 function drawReach(k){const cap=powerCap();if(cap>=1)return;const R=maxRange(),fl=liftShown;
   ctx.save();ctx.setLineDash([6*k,8*k]);ctx.lineWidth=2.5*k;ctx.strokeStyle=cap<.5?'#e4c58e':'#ffd23f';ctx.globalAlpha=.55+.15*Math.sin(clock*3);
@@ -4444,6 +4460,9 @@ function drawSpace(){
     circle(bm.x,bm.y,R2*.42,'#ffd23f',8);circle(bm.x-R2*.15,bm.y-R2*.15,R2*.12,'#fff6c8')}
 }
 function drawPlanet(q){
+  if(view3d&&view3d.ok()){circle(q.x,q.y,q.r+16,q.cup?'rgba(255,79,168,.14)':'rgba(140,120,255,.08)');
+    let done=false;try{done=view3d.drawPlanet(ctx,q,q.r*view.s*(devicePixelRatio||1),clock)}catch(e){view3d=null}
+    if(done){ctx.beginPath();ctx.arc(q.x,q.y,q.r,0,Math.PI*2);ctx.lineWidth=2.5;ctx.strokeStyle=q.cup?'#ff4fa8':(q.rim||'#c8ffe9');if(!q.ring)ctx.stroke();return}}
   const c=q.color||'#7b5cff',c2=q.dark||'#2a1a5a';
   circle(q.x,q.y,q.r+16,q.cup?'rgba(255,79,168,.14)':'rgba(140,120,255,.08)');
   const g=ctx.createRadialGradient(q.x-q.r*.35,q.y-q.r*.4,q.r*.1,q.x,q.y,q.r);g.addColorStop(0,q.light||'#ffffff');g.addColorStop(.25,c);g.addColorStop(1,c2);
@@ -4534,6 +4553,7 @@ function drawNorthStars(){
   const g=ctx.createLinearGradient(0,-500,0,SPACE_Y-100);g.addColorStop(0,'rgba(10,4,30,0)');g.addColorStop(1,'rgba(10,4,30,.75)');ctx.fillStyle=g;ctx.fillRect(r.l,Math.max(r.t,SPACE_Y-400),r.r-r.l,-500-Math.max(r.t,SPACE_Y-400));
 }
 function enterSpace(){
+  load3d();
   frog.y=SPACE_Y+200;swim.dy=Math.abs(swim.dy)||1;haptic(true);SFX.whoosh();toast('You swam right off the edge of the world…');
   selectedWorld='space';setTimeout(()=>{if(mode==='map')openWorld(SPACE_WORLD)},800);
 }

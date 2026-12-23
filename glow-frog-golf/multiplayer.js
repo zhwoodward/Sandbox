@@ -116,7 +116,7 @@ function startMpRound(c){
 }
 // The pass screen: hand the device to the next player. Nobody can shoot until they tap.
 function showPass(p){
-  $('pass-face').innerHTML=frogFace(p.skin,true);$('pass-name').textContent=p.name;$('pass-name').style.color=SKINS[p.skin].dot;
+  $('pass-face').innerHTML=`<div>${frogFace(p.skin,true)}</div>`;face3d($('pass-face').firstChild,p.skin,{w:150,h:130,sway:true,turn:0,tall:3.2});$('pass-name').textContent=p.name;$('pass-name').style.color=SKINS[p.skin].dot;
   const tot=roundTotal(p)+(p.points||0);$('pass-sub').textContent=`Hole ${holeNo()+1} of ${roundHoles.length} · shot ${(p.strokes||0)+1} · ${tot} points`;
   $('pass-go').textContent=`I'm ${p.name}, let's go`;
   $('pass-go').onclick=()=>{closeScreens();SFX.ui();announceTurn(p)};

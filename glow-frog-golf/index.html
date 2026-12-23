@@ -191,6 +191,7 @@ body.on-title .turn-card{display:none}
 .cer-title{font-family:var(--display);font-size:clamp(30px,9vw,40px);color:var(--mint);text-shadow:0 0 18px #3dffb066;animation:fadeup .6s both}
 @keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .cer-stage{margin-top:26px;display:flex;gap:18px;justify-content:center;align-items:flex-end;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s}
+.cer-stage:has(.cer-col:nth-child(3)){gap:7px}.cer-stage:has(.cer-col:nth-child(3)) .cer-col{min-width:0;padding:12px 4px}.cer-stage:has(.cer-col:nth-child(4)) .cer-col{width:80px}.cer-stage:has(.cer-col:nth-child(4)) .cer-score{font-size:22px}.cer-stage:has(.cer-col:nth-child(4)) .cer-col.winner{transform:translateY(-12px)}
 .cer-stage.show{opacity:1;transform:none}
 .cer-col{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:120px;padding:16px 10px 14px;border-radius:22px;background:#ffffff08;border:1px solid var(--line);transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .4s,filter .4s}
 .cer-col.winner{transform:translateY(-14px) scale(1.12);border-color:var(--lime);box-shadow:0 0 30px #b6ff3b55;animation:hop .7s .2s 2}
@@ -238,6 +239,9 @@ body.on-map #frogs-button{display:grid}
 #frogs-button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.on-map .title-screen .actions{left:calc(14px + 46px + 10px + env(safe-area-inset-left))!important}
 .fcount{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.frog-top{text-align:center}.frog-stage{height:200px;margin-top:-18px;display:grid;place-items:center}.frog-stage-name{margin:0;font-family:var(--display);font-size:22px;color:var(--lime)}.frog-stage-tip{margin:2px 0 0;font-size:12px;color:var(--mute)}
+.frog3d{display:block;-webkit-user-select:none;user-select:none}.cer-frog{display:grid;place-items:center}.pass-face:has(.has3d){height:134px;margin-top:-12px}.cer-frog.has3d{margin:-14px 0 -4px}.cer-unlock .cer-frog.has3d{margin:-20px -8px -8px -12px}
+.frog-top>div:not(.hidden){padding-bottom:2px}
 .frog-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px;max-height:56vh;overflow:auto;padding:12px 2px 4px}
 .frog-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px 8px 12px;border-radius:16px;background:#ffffff0a;border:1px solid #ffffff14;color:var(--cream)}
 .frog-card.me{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint),0 0 18px #3dffb033}
@@ -421,6 +425,7 @@ body.on-map .title-screen .logo .tag{margin-top:6px;font-size:clamp(12px,1.8vh,1
   <div class="head"><div><h2 id="frogs-title">Your frogs</h2><p class="fcount" id="frog-count"></p><p class="fcount hidden" id="shop-coins"></p></div><button class="close" data-close aria-label="Back">×</button></div>
   <div class="seg" role="group" aria-label="Frogs or shop"><button data-ftab="frogs" aria-pressed="true">Frogs</button><button data-ftab="shop" aria-pressed="false">Shop</button></div>
   <p class="sub" id="frog-sub" style="margin-top:10px">Beat each world's boss to win their frog. Tap a frog to play as it.</p>
+  <div class="frog-top" id="frog-top"><div class="hidden"><div class="frog-stage" id="frog-stage"></div><div class="frog-stage-name" id="frog-stage-name"></div><div class="frog-stage-tip">Drag to spin · tap to hop</div></div></div>
   <div class="frog-grid" id="frog-grid"></div>
   <p class="sub hidden" id="shop-sub" style="margin-top:10px">Spend coins from item spots on power-ups. Use them during play from the bolt button.</p>
   <div class="pu-list hidden" id="shop"></div>

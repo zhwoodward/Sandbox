@@ -115,6 +115,12 @@ Rules:
 - **Bosses:** a skin plus one signature accessory that reads in silhouette (hat, lei, flame, cap, beanie, bandana). On portraits and in play, the accessory is the identity.
 - Your frog is the most saturated thing on screen. Opponents are slightly less bright than you.
 
+### 3D frogs (added December 23, 2026)
+
+- **Where 3D is used:** things you look at up close, one at a time: the frog on the Frogs screen, the results screen, the pass screen, and the planets of Deep Space. Courses, maps and the frog in play stay 2D.
+- **Still flat:** each surface is a lit colour and a shade colour with a hard line between them, plus one thin lit edge. No gradients, soft shadows, textures or reflections. Colours come from the frog's own skin palette.
+- **Always optional:** every 3D picture has a 2D version that shows if 3D can't run.
+
 ## 10. Effects and feedback
 
 - **Flat cartoon effects:** small solid particles, splash rings, foam blobs, drops. No smoke gradients, motion blur or bloom.
@@ -212,4 +218,4 @@ Each new world fills the palette slots in `THEMES` and draws its border and bed 
 - **Mushroom Forest:** autumn-brown rough, pine trees (for palms), giant red and orange mushrooms, leaf piles.
 - **Polar Point:** snow-blue rough, white snow plateaus, pale-blue ice patches with shine streaks and cracks, snowy pines, ice crystals, snow mounds. Luge runs are ice chutes between snow banks with cyan and violet lane lights, white chevrons running toward the finish, flags at the start and a pink-edged ramp at the end. Penguins are navy with an orange beak; polar bears are white with a pink scarf and a cyan rim.
 - **Emerald Cliffs (Cliffs of Moher):** green fields, cliff edges drop to a dark sea with a grey cliff face, stone castle ruins (plateaus with battlements), oaks, sheep, towers and stone walls.
-- **Deep Space (hidden):** black starfield, nebula glows, shaded planets (bands and rings on some), pink-rimmed bumpers that flash when hit. The cup's planet has a pink rim. No border props.
+- **Deep Space (hidden):** black starfield, nebula glows, slowly turning 3D planets in three flat tones (craters or bands, rings on some), pink-rimmed bumpers that flash when hit. The cup's planet has a pink rim. No border props.
