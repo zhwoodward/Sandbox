@@ -210,6 +210,6 @@ Each new world fills the palette slots in `THEMES` and draws its border and bed 
 - **Pirate Cove:** sandy rough, deep-sea felt outside, wooden plateaus with planks (ships and docks), palms, barrels and treasure chests. Item spots are spinning gold coins. Cannons sit on a dashed gold pad and point at where they fire.
 - **Black Sand Beach:** black-sand rough, an ocean down the left side, glowing orange lava pools with drifting dark crust and bubbles, lava rocks with glowing cracks, palms.
 - **Mushroom Forest:** autumn-brown rough, pine trees (for palms), giant red and orange mushrooms, leaf piles.
-- **Polar Point:** snow-blue rough, white snow plateaus, pale-blue ice patches with shine streaks and cracks, snowy pines, ice crystals, snow mounds.
+- **Polar Point:** snow-blue rough, white snow plateaus, pale-blue ice patches with shine streaks and cracks, snowy pines, ice crystals, snow mounds. Luge runs are ice chutes between snow banks with cyan and violet lane lights, white chevrons running toward the finish, flags at the start and a pink-edged ramp at the end. Penguins are navy with an orange beak; polar bears are white with a pink scarf and a cyan rim.
 - **Emerald Cliffs (Cliffs of Moher):** green fields, cliff edges drop to a dark sea with a grey cliff face, stone castle ruins (plateaus with battlements), oaks, sheep, towers and stone walls.
 - **Deep Space (hidden):** black starfield, nebula glows, shaded planets (bands and rings on some), pink-rimmed bumpers that flash when hit. The cup's planet has a pink rim. No border props.

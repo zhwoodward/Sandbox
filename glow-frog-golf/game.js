@@ -382,20 +382,27 @@ const levels=[
    course:[[300,4000],[200,3300],[300,2600],[200,1900],[300,1200],[500,600],[1000,300],[1600,280],[2100,550],[2300,1100],[2200,1800],[2300,2500],[2150,3200],[1800,3850],[1100,4050]],
    start:[1200,3750],hole:[1300,700],route:[[1200,3750],[1700,3300],[1000,2500],[1600,1500],[1300,700,160]],
    ices:[[[700,3000],[1100,2850],[1500,2900],[1600,3100],[1300,3250],[850,3200]],[[1300,2100],[1700,1950],[2050,2050],[2000,2300],[1600,2400],[1300,2300]],[[500,1500],[900,1350],[1200,1450],[1150,1700],[800,1750],[520,1700]]],
-   targets:[[1100,3050],[1400,2990,1],[1650,2180,1],[1880,2150],[850,1550],[650,1630,1]],sands:[[[1150,850],[1270,820],[1290,910],[1170,940]]],mines:[[1800,2700]],nets:[[600,2400]]}),
+   targets:[[1100,3050],[1400,2990,1],[1650,2180,1],[1880,2150],[850,1550],[650,1630,1]],sands:[[[1150,850],[1270,820],[1290,910],[1170,940]]],mines:[[1800,2700]],nets:[[600,2400]],
+   luges:[[[1740,3380],[1950,3120],[1990,2800],[1900,2560],[1620,2490],[1330,2600],[1010,2470],[890,2160],[1010,1860]]],
+   penguins:[[1290,3110,1.57],[960,1540,1.57]],bears:[{path:[[900,1080],[1650,1120]]}]}),
   // Slip Slide: a long ice runway points straight at the green. Ride it if you dare.
   mkHole({name:'Slip Slide',par:6,world:'polar',theme:'polar',
    course:[[250,3950],[150,3200],[250,2500],[150,1800],[300,1100],[600,500],[1200,250],[1800,300],[2250,700],[2300,1400],[2200,2100],[2350,2800],[2100,3500],[1600,3950]],
    start:[1100,3700],hole:[1200,600],route:[[1100,3700],[500,2900],[600,1900],[900,1100],[1200,600,160]],
    ices:[[[950,3200],[1100,2200],[1250,1400],[1450,1450],[1300,2250],[1150,3250]],[[1600,2600],[1950,2500],[2150,2700],[1900,2900],[1600,2850]]],
-   targets:[[1100,2900],[1190,2400,1],[1300,1800,1],[1880,2700,1],[500,2000]],sands:[[[1350,750],[1470,720],[1490,810],[1370,840]]],mines:[[400,1400],[1900,1600]]}),
+   targets:[[1100,2900],[1190,2400,1],[1300,1800,1],[1880,2700,1],[500,2000]],sands:[[[1350,750],[1470,720],[1490,810],[1370,840]]],mines:[[400,1400],[1900,1600]],
+   luges:[[[1460,3500],[1740,3420],[1790,3230],[1530,3080],[1470,2800],[1540,2440],[1860,2300],[2040,2060],[1800,1860],[1640,1620],[1740,1320],[1640,1060]]],
+   penguins:[[1140,2620,1.57],[620,2520,1.4]],bears:[{path:[[340,1760],[780,2230]]},{path:[[820,900],[1400,960]],sp:75}]}),
   // Glacier Steps: the cup is up on a two-step ice shelf; slick patches lie round its foot.
   mkHole({name:'Glacier Steps',par:6,world:'polar',theme:'polar',
    course:[[300,3950],[200,3200],[300,2500],[200,1800],[350,1100],[600,550],[1100,300],[1700,300],[2150,600],[2300,1200],[2200,1900],[2300,2600],[2150,3300],[1700,3900],[1100,4000]],
    start:[1200,3700],hole:[1250,1100],route:[[1200,3700],[1600,3000],[1200,2300],[1250,1700],[1250,1100,140]],
    plateaus:[[1,[[650,1700],[600,1250],[750,850],[1250,650],[1750,850],[1900,1250],[1800,1700],[1250,1850]]],[2,[[900,1300],[950,1000],[1250,850],[1550,1000],[1600,1300],[1250,1450]]]],
    ices:[[[700,2700],[1100,2550],[1400,2600],[1500,2850],[1100,2950],[750,2900]],[[1500,2050],[1850,1950],[2100,2100],[1900,2300],[1550,2250]],[[400,1900],[620,1850],[650,2150],[420,2250]]],
-   targets:[[1050,2750],[1300,2700,1],[1800,2120],[520,2050,1],[820,1400]],mines:[[1900,3200]],nets:[[500,3100]]}),
+   targets:[[1050,2750],[1300,2700,1],[1800,2120],[520,2050,1],[820,1400]],mines:[[1900,3200]],nets:[[500,3100]],
+   // The luge climbs the right side and its ramp throws you up onto the first step.
+   luges:[[[1600,3360],[1610,3060],[1840,2800],[2090,2620],[1960,2370],[2090,2100],[2050,1800],[2120,1500],[2080,1310],[1960,1240]]],
+   penguins:[[1160,2870,1.57],[1050,1560,1.57]],bears:[{path:[[720,2180],[1400,2120]]}]}),
   // Frozen Lake: the whole middle of the hole is ice. Skirt the shore, or slide across for the rings.
   mkHole({name:'Frozen Lake',par:7,world:'polar',theme:'polar',
    course:[[250,4000],[150,3200],[250,2400],[150,1600],[300,900],[700,350],[1300,220],[1900,300],[2300,700],[2350,1500],[2250,2300],[2350,3100],[2050,3800],[1300,4100]],
@@ -403,7 +410,10 @@ const levels=[
    fair:{pools:[[1250,3800,220,140,0],[330,2800,150,180,0],[350,1600,150,180,0],[2150,2800,150,180,0],[2150,1600,150,180,0],[1250,600,250,170,0]],
      paths:[[[1250,3750,150],[330,2800,120],[350,1600,120],[800,900,130],[1250,600,160]],[[1250,3750,150],[2150,2800,120],[2150,1600,120],[1700,900,130],[1250,600,160]]]},
    ices:[[[500,2900],[600,2100],[700,1400],[1200,1150],[1800,1300],[2000,2000],[1900,2800],[1300,3100]]],
-   targets:[[900,2500],[1300,2000,1],[1600,2600],[1100,1600],[1700,1700,1]],sands:[[[1400,700],[1520,670],[1540,760],[1420,790]]],mines:[[2150,2200]],nets:[[2150,1100]]}),
+   targets:[[900,2500],[1300,2000,1],[1600,2600],[1100,1600],[1700,1700,1]],sands:[[[1400,700],[1520,670],[1540,760],[1420,790]]],mines:[[2150,2200]],nets:[[2150,1100]],
+   // Two luges: the left one runs the whole shore up to the green, the right one shoots you out onto the lake.
+   luges:[[[860,3480],[580,3340],[390,3070],[430,2720],[370,2380],[420,2040],[380,1700],[410,1360],[560,1080],[800,930]],[[1740,3540],[2020,3400],[2130,3110],[2100,2800],[1960,2560]]],
+   penguins:[[1300,2690,1.57],[1330,1440,1.57]],bears:[{path:[[900,2270],[1750,2230]],sp:80},{path:[[1200,960],[1750,900]]}]}),
 
   // ===== Emerald Cliffs (Cliffs of Moher): castle ruins scattered on the clifftops. Land past a cliff edge and you
   // fall to the sea, back to where you took the shot =====
@@ -482,7 +492,7 @@ const WORLDS=[
   {id:'mushroom',name:'Mushroom Forest',blurb:'Autumn woods with giant caps and crunchy leaves.',c:[1330,1780],wt:260000,r:[600,420],top:'#341d0c',rim:'#7a4622',accent:'#ff8a3d',
    deco:[[-290,-30,'tree',1.1],[280,-60,'tree',1],[-200,110,'bigshroom',1],[230,110,'bigshroom',.8],[-110,-170,'bigshroom',.7],[150,-175,'tree',.8],[40,170,'leaves',1]]},
   {id:'polar',name:'Polar Point',blurb:'Ice shelves, snow drifts and slippery greens.',c:[2090,1130],wt:60000,r:[560,430],top:'#46607a',rim:'#d8f1ff',accent:'#9fe8ff',
-   deco:[[-230,-40,'igloo',1],[240,-70,'ice',1.1],[-170,120,'ice',.8],[230,110,'ice',.7],[60,-175,'ice',.6]]},
+   deco:[[-230,-40,'igloo',1],[240,-70,'ice',1.1],[-170,120,'ice',.8],[230,110,'ice',.7],[60,-175,'ice',.6],[-120,-90,'penguin',.9],[-85,-70,'penguin',.75],[150,40,'penguin',.85]]},
   {id:'cliffs',name:'Emerald Cliffs',blurb:'Sheer sea cliffs, sheep fields and a stone tower.',c:[470,1180],wt:-40000,r:[560,440],top:'#173820',rim:'#4f8a55',accent:'#8dff7a',
    deco:[[-220,-60,'tower',1],[240,-40,'rock',.9],[-170,110,'rock',.7],[220,120,'tuft',1],[40,-170,'tuft',1],[-40,160,'tuft',.8]]},
   {id:'pirates',name:'Pirate Cove',blurb:'Buried treasure, a moored ship and a skull rock.',c:[1380,420],wt:-90000,r:[640,400],top:'#423016',rim:'#9a7740',accent:'#ffd23f',
@@ -761,7 +771,7 @@ function simulate(v,duration,trace=false){simulating=true;try{return simulateRun
 function simulateRun(v,duration,trace){let p={...frog},vel={x:v.x,y:v.y},points=[{...p}];const dt=1/90,n=Math.ceil(duration/dt);for(let i=0;i<n;i++){p.x+=vel.x*dt;p.y+=vel.y*dt;collision(p,vel);if(trace&&i%4===0)points.push({...p})}points.push({...p});return{p,vel,points}}
 let combo=0;
 const CHAIN_MAX=5;
-const SOUND_FOR={drum:'drum',leaf:'whoosh',net:'boing',mine:'boom',snake:'hiss',boing:'boing',ouch:'ouch',hawk:'whoosh',whirlpool:'suck',croc:'snap','gila slide':'whoosh',scorpion:'snap',pad:'boing',orb:'pop',bug:'pop',coconut:'crack',stroke:'paddle'};
+const SOUND_FOR={drum:'drum',leaf:'whoosh',net:'boing',mine:'boom',snake:'hiss',boing:'boing',ouch:'ouch',hawk:'whoosh',whirlpool:'suck',croc:'snap','gila slide':'whoosh',scorpion:'snap',penguin:'squawk','polar bear':'growl',pad:'boing',orb:'pop',bug:'pop',coconut:'crack',stroke:'paddle'};
 function encounterSound(label){const k=Object.keys(SOUND_FOR).find(k=>(label||'').includes(k));if(!k)return;const n=SOUND_FOR[k];if(n==='boing')SFX.boing(k==='boing');else if(n==='pop')SFX.pop(k==='bug'?0:2);else SFX[n]()}
 function awardPoints(amount,label,x=frog.x,y=frog.y){
   if(mode==='map')return;
@@ -920,7 +930,7 @@ function triggerSand(){
 let pendingLaunch=null;const LAUNCH_BEAT=1.1;
 function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;if(mode==='map'&&!override){const l=Math.hypot(v.x,v.y)||1;mapAim={ux:v.x/l,uy:v.y/l,r:maxRange()*.6}}pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;if(mode!=='map')cineHold=1}
 function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
-function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;shotFrom={...frog};lavaHops=0;lastCannon=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed,boost:useBoost()};hint.textContent='Hop, hop, hop…';if(isSpace())startDrift(v);}
+function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;lastLuge=null;lastBear=null;penguinReset();shotFrom={...frog};lavaHops=0;lastCannon=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed,boost:useBoost()};hint.textContent='Hop, hop, hop…';if(isSpace())startDrift(v);}
 // While aiming, the frog turns to face where it's aimed (slingshot tongue, target, or the computer's pick), spinning
 // smoothly the short way round rather than snapping.
 let faceAngle=0;
@@ -967,11 +977,12 @@ function update(dt){
     else if(blast.kind==='fall')blast.height=-240*(blast.time/blast.duration)**2;
     else if(blast.kind==='devil')devilUpdate(blast);
     else if(blast.kind==='gila')gilaUpdate(blast);
+    else if(blast.kind==='luge')lugeUpdate(blast,dt);
     else if(blast.kind==='geyser'){blast.height=geyserHeight(blast);if(!blast.tossT&&blast.time>=blast.duration-GEYSER_FALL)geyserToss(blast);
       // +10 for every full second up on the water.
       while(blast.secs<Math.floor(Math.min(blast.time,blast.hold+.35))){blast.secs++;awardPoints(10,'+10 geyser',frog.x,frog.y-liftShown-blast.height*settings.frogSize-30);const tg=pointTags[pointTags.length-1];if(tg)tg._l=1;SFX.coin(false)}
     }else
-    blast.height=(blast.kind==='hawk'?300:blast.kind==='pad'?45:blast.kind==='whirl'?120:blast.kind==='croc'?140:blast.kind==='mine'?360:blast.kind==='drum'?180:blast.kind==='net'?170:blast.kind==='snack'?50:blast.kind==='purple'?55:blast.kind==='lava'?55:blast.kind==='cannon'?340:blast.kind==='climb'?60:150)*Math.sin(Math.PI*blast.time/blast.duration);
+    blast.height=(blast.kind==='hawk'?300:blast.kind==='pad'?45:blast.kind==='whirl'?120:blast.kind==='croc'?140:blast.kind==='mine'?360:blast.kind==='drum'?180:blast.kind==='net'?170:blast.kind==='snack'?50:blast.kind==='purple'?55:blast.kind==='lava'?55:blast.kind==='cannon'?340:blast.kind==='bear'?210:blast.kind==='climb'?60:150)*Math.sin(Math.PI*blast.time/blast.duration);
     if(blast.time>=blast.duration){
       eventFlight=null;
       if(blast.kind==='snack')SFX.buzzOff();flightBase=0;settleTerrain();
@@ -981,7 +992,7 @@ function update(dt){
         const landingWater=waterAt(frog);
         if(landingWater<0)SFX.land(sandAt(frog)>=0,1);
         if(landingWater>=0)landOnWater(blast.vel,landingWater);
-        else if(!triggerFall()&&!triggerLava(blast.vel)&&!triggerIce(blast.vel)&&!triggerCannon()&&!triggerSand()&&!triggerThorns()&&!triggerGeyser()&&!triggerDevil()&&!triggerGila()&&!triggerScorpion()&&!triggerPurple()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
+        else if(!triggerFall()&&!triggerLava(blast.vel)&&!triggerLuge()&&!triggerBear()&&!triggerIce(blast.vel)&&!triggerCannon()&&!triggerSand()&&!triggerThorns()&&!triggerGeyser()&&!triggerDevil()&&!triggerGila()&&!triggerScorpion()&&!triggerPurple()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
       }
     }
     }
@@ -1055,7 +1066,7 @@ function update(dt){
           const landingWater=waterAt(frog);
           if(landingWater<0)SFX.land(sandAt(frog)>=0,hop);
           if(landingWater>=0)landOnWater(shot.vel,landingWater);
-          else if(triggerFall()||triggerLava(shot.vel)||triggerIce(shot.vel)||triggerCannon()||triggerSand()||triggerThorns()||triggerGeyser()||triggerDevil()||triggerGila()||triggerScorpion()||triggerPurple()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
+          else if(triggerFall()||triggerLava(shot.vel)||triggerLuge()||triggerBear()||triggerIce(shot.vel)||triggerCannon()||triggerSand()||triggerThorns()||triggerGeyser()||triggerDevil()||triggerGila()||triggerScorpion()||triggerPurple()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
             // A course event replaces this hop before ordinary bounce resolution.
           }else{
           for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:hop===0?'#b6ff3b':'#ff4fa8'});
@@ -1100,7 +1111,7 @@ function reset(){
   if(typeof tgt!=='undefined'){tgt=null;tgtPhase='aim';tap=null}
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
   combo=0;frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
-  shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];explosions=[];
+  shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;lastLuge=null;lastBear=null;penguinReset();snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];explosions=[];
   Object.assign(view,cameraTarget());
   hint.textContent=exploring?'Drag to explore · pinch to zoom.':'Drag back anywhere, then release to jump.';
 }
@@ -1186,7 +1197,7 @@ function cupOpen(p=active()){return !TOTEMS_ON||!p||p.lit.every(Boolean)}
 function checkTotems(){
   const p=active();if(!p||won||mode==='title')return;
   const from=lastSeen||frog;lastSeen={...frog};
-  if(moving){eatBugs(from);popOrbs(from)}
+  if(moving){eatBugs(from);popOrbs(from);bowlPenguins(from)}
   totems().forEach((t,i)=>{if(p.lit[i])return;if(segD(t,from,frog)<34){p.lit[i]=true;const n=p.lit.filter(Boolean).length;awardPoints(5,`+5 totem ${n}/3`,t.x,t.y-70);haptic(true);
     for(let k=0;k<18;k++)particles.push({x:t.x,y:t.y-60,vx:(Math.random()-.5)*160,vy:(Math.random()-.8)*140,life:.8,color:k%2?PAL.orange:PAL.lime});
     if(n===3){pointTags.push({x:hole.x,y:hole.y-40,life:1.8,label:'Cup open!'});if(!p.cpu)toast('Cup open!')}
@@ -1244,7 +1255,7 @@ function stashPlayer(p){p.frog={...frog};p.heading=heading;p.strokes=strokes;p.p
 function loadPlayer(i){
   turnIdx=i;const p=players[i];
   frog={...p.frog};heading=p.heading||0;strokes=p.strokes;points=p.points;combo=0;
-  shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
+  shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;lastLuge=null;lastBear=null;penguinReset();snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
   tgt=null;tgtPhase='aim';tap=null;cpu=null;cpuAim=null;cpuFast=false;wasMoving=false;lastSeen=null;pendingLaunch=null;
   strokesEl.textContent=strokes;$('points').textContent=points;setSkin(p.skin);updateHud();
 }
@@ -1347,6 +1358,9 @@ function rateShot(r,goal,p){
   if(r.cup)v+=3000;if(r.lost)v-=4000;
   for(const q of r.lands){if(chasmAt(q)>=0){v-=2500;break}if(lavaAt(q)>=0&&!bossHas('lavaSwim')){v-=300;break}}
   for(const c of LV().cannons||[])if(r.lands.some(q=>Math.hypot(q.x-c.x,q.y-c.y)<30))v+=nd(r.end.x,r.end.y)-nd(c.tx,c.ty);
+  // A luge run carries you to its far end; penguins are worth a low landing.
+  for(const g of lugeList())if(r.lands.some(q=>lugeHit(g,q.x,q.y)>=0)){const e=lugeLanding(g);v+=nd(r.end.x,r.end.y)-nd(e.x,e.y);bonus+=80;break}
+  for(const p of LV().penguins||[])if(r.lands.some(q=>Math.hypot(q.x-p[0],q.y-p[1])<50))bonus+=110;
   // Whirlpools carry you to the other end: judge the shot from where you'd pop out.
   for(const w of whirls)for(const [a,b] of [[w.a,w.b],[w.b,w.a]]){const near=Math.min(...r.trace.map(q=>Math.hypot(q.x-a.x,q.y-a.y)));if(near<30){v+=nd(r.end.x,r.end.y)-nd(b.x,b.y);break}if(near<90){v-=200;break}}
   if(p.visits)for(const q of p.visits)if(Math.hypot(r.end.x-q.x,r.end.y-q.y)<90)v-=350;
@@ -1625,7 +1639,7 @@ function extrasFor(L){
   return L._extras=out;
 }
 const extras=()=>extrasFor(levels[levelIndex]);
-function resetExtras(){const L=levels[levelIndex];if(!L._extras)return;for(const g of L._extras.bugs)g.eaten=false;for(const o of L._extras.orbs)o.taken=false;for(const c of L._extras.coconuts)c.cracked=false}
+function resetExtras(){const L=levels[levelIndex];for(const rack of penguinRacks())for(const p of rack)p.hitAt=-99;if(!L._extras)return;for(const g of L._extras.bugs)g.eaten=false;for(const o of L._extras.orbs)o.taken=false;for(const c of L._extras.coconuts)c.cracked=false}
 function eatBugs(from){
   if(mode==='title')return;
   for(const g of extras().bugs){if(g.eaten||segD(g,from,frog)>22)continue;g.eaten=true;SFX.buzzOff();awardPoints(30,'+30 bug',g.x,g.y-20);
@@ -1893,6 +1907,8 @@ function makeOrbs(L,r,b,free){
         if(!ok(px,py)||pts.some(q=>Math.hypot(q.x-px,(q.y-py)/OVAL)<80))continue;pts.push({x:px,y:py})}
       pts.forEach((q,j)=>{const v=j===0?Math.max(2,val()):Math.min(2,val());out.push({x:q.x,y:q.y,v,ph:r()*6,taken:false})})}
     k++}
+  for(let i=out.length-1;i>=0;i--)if(lugeList().some(g=>lugeHit(g,out[i].x,out[i].y,58)>=0))out.splice(i,1);
+  for(const g of lugeList())for(let d=g.len*.28,i=0;d<g.len-120;d+=Math.max(150,g.len/9),i++){const p=lugeAt(g,d);out.push({x:p.x,y:p.y,v:i%5===4?1:0,ph:r()*6,taken:false})}
   return out;
 }
 // Water geysers come in clusters of 1-3 on open ground. Land on one and it blasts the frog up on a column of water
@@ -1987,7 +2003,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-23 · 47';
+const BUILD='2026-12-23 · 48';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2035,6 +2051,9 @@ const SFX=(()=>{
     ouch(){tone({f:520,f2:300,type:'sawtooth',dur:.15,vol:.08,q:1800});noise({f:2500,dur:.08,vol:.12,Q:4})},
     boom(){noise({type:'lowpass',f:900,f2:120,dur:.6,vol:.5});tone({f:90,f2:40,dur:.5,vol:.35})},
     hiss(){noise({type:'highpass',f:4000,dur:.5,vol:.12,attack:.08})},
+    luge(sec){noise({type:'bandpass',f:500,f2:2600,Q:.8,dur:sec+.1,vol:.2,attack:.15});noise({type:'highpass',f:5000,dur:sec,vol:.05,attack:.2});tone({f:110,f2:330,type:'triangle',dur:sec,vol:.07,attack:.2})},
+    squawk(){const f=620+Math.random()*260;tone({f,f2:f*1.5,type:'sawtooth',dur:.07,vol:.07,q:2600});tone({f:f*1.4,f2:f*.8,type:'sawtooth',dur:.12,vol:.07,at:.07,q:2400})},
+    growl(){tone({f:95,f2:60,type:'sawtooth',dur:.5,vol:.28,q:700,attack:.05});noise({type:'lowpass',f:700,f2:200,dur:.5,vol:.25,attack:.05});noise({f:500,f2:2200,dur:.22,vol:.2,at:.36,Q:.8})},
     whoosh(){noise({f:400,f2:1800,dur:.4,vol:.15,Q:.7,attack:.1})},
     turn(){tone({f:660,type:'sine',dur:.14,vol:.1});tone({f:990,type:'sine',dur:.2,vol:.1,at:.1})},
     win(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone({f,type:'triangle',dur:.25,vol:.13,at:i*.12}))},
@@ -2840,7 +2859,7 @@ function islands(){
   if(course._isl)return course._isl;
   const L=levels[levelIndex],r=rng(levelIndex*313+5),out=[],trunks=[];
   if(L.space){course._trunks=[];return course._isl=[]}
-  const objects=[...mines.map(m=>[m,26]),...drums.map(d=>[d,34]),...leaves.map(l=>[l,46]),...nets.map(n=>[n,n.r+8]),...snakes.map(s=>[s,Math.max(s.rx,s.ry)+6]),...targets.map(t=>[t,46]),...hawks.map(h=>[h,34]),[hole,70],[start,50]];
+  const objects=[...mines.map(m=>[m,26]),...drums.map(d=>[d,34]),...leaves.map(l=>[l,46]),...nets.map(n=>[n,n.r+8]),...snakes.map(s=>[s,Math.max(s.rx,s.ry)+6]),...targets.map(t=>[t,46]),...hawks.map(h=>[h,34]),[hole,70],[start,50],...lugeList().flatMap(g=>g.P.filter((p,i)=>i%6===0).map(p=>[p,78])),...penguinRacks().flat().map(p=>[p,60]),...(L.bears||[]).flatMap(b=>[0,.25,.5,.75,1].map(u=>[{x:b.path[0][0]+(b.path[1][0]-b.path[0][0])*u,y:b.path[0][1]+(b.path[1][1]-b.path[0][1])*u},95]))];
   const polys=[...puddles,...sands].map(p=>p._polygon||(p._polygon=shapePoints(p)));
   const clear=(x,y,pad)=>inCourse(x,y)&&railDist(x,y)>22&&!objects.some(([o,rad])=>Math.hypot(o.x-x,o.y-y)<rad+pad)
     &&!barriers.some(q=>{const c=closest(x,y,q.a,q.b);return Math.hypot(x-c.x,y-c.y)<q.r+pad})&&waterAt({x,y})<0&&sandAt({x,y})<0&&!newHazardAt(x,y)&&iceAt({x,y})<0&&!polys.some(w=>edgeDistance(w,x,y)<pad*.7&&!isleShapes(w).some(i=>inPolygon(x,y,i)));
@@ -3707,7 +3726,7 @@ function drawFrogBody(){
     if(u<.25){}else if(u<.85){const a=(u-.25)/.6,e=1-(1-a)**3;sx=1+.22*e;sy=1-.32*e;ctx.translate(Math.sin(clock*40)*.6*e,0)}else{const a=(u-.85)/.15;sx=1.22-.36*a;sy=.68+.5*a}
     ctx.translate(0,8);ctx.scale(sx,sy);ctx.translate(0,-8)}
   const angle=frogIsActive()&&!moving?faceAngle:heading;
-  const dz=dizzyNow()&&!moving&&frogIsActive()?Math.sin(clock*3)*.14:0;ctx.rotate(angle+dz+(eventFlight?eventFlight.spin*(eventFlight.time-(eventFlight.tossT||0)):0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0)+(eventFlight&&eventFlight.kind==='scorp'&&eventFlight.wait>0?Math.sin(clock*55)*.3:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0||(eventFlight.kind==='gila'&&!eventFlight.popped)||(eventFlight.kind==='geyser'&&eventFlight.time>.3&&eventFlight.time<eventFlight.duration-.4)?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
+  const dz=dizzyNow()&&!moving&&frogIsActive()?Math.sin(clock*3)*.14:0;ctx.rotate(angle+dz+(eventFlight?eventFlight.spin*(eventFlight.time-(eventFlight.tossT||0)):0)+(snakeAttack?snakeShake(snakeAttack.time)*.55:0)+(eventFlight&&eventFlight.kind==='scorp'&&eventFlight.wait>0?Math.sin(clock*55)*.3:0));if(snakeAttack)drawLeapingFrog(.6);else if(eventFlight)eventFlight.wait>0||((eventFlight.kind==='gila'||eventFlight.kind==='luge')&&!eventFlight.popped)||(eventFlight.kind==='geyser'&&eventFlight.time>.3&&eventFlight.time<eventFlight.duration-.4)?drawSittingFrog():drawLeapingFrog(.55+.45*Math.sin(eventFlight.time*25));else if(swim)drawLeapingFrog(swim.phase==='swim'?swimExtension(swim.time):0);else if(shot&&!shot.landed)drawLeapingFrog();else drawSittingFrog();
   ctx.restore();drawBackItem(angle,h);ctx.restore();
 }
 function drawAim(){
@@ -3746,7 +3765,7 @@ function mapSnapshot(){
     const saveCtx=ctx,saveView={...view};
     ctx=g;Object.assign(view,{s:k,x:-(b.minX-M)*k,y:-(b.minY-M)*k,w,h});
     g.fillStyle=PAL.void;g.fillRect(0,0,w,h);g.save();g.translate(view.x,view.y);g.scale(k,k);
-    drawBackground();drawBorder();drawCourse();drawChasms();drawSpace();drawWater();drawLava();drawWhirls();drawCrocs();drawSand();drawIce();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawHole();
+    drawBackground();drawBorder();drawCourse();drawChasms();drawSpace();drawWater();drawLava();drawWhirls();drawCrocs();drawSand();drawIce();drawLuges();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawHole();
     const fy=frog.y;frog.y=-1e9;drawPalms(true);frog.y=fy;
     g.restore();ctx=saveCtx;Object.assign(view,saveView);
     return course._snap={c,x:b.minX-M,y:b.minY-M,w:w/k,h:h/k};
@@ -3806,7 +3825,7 @@ const LV=()=>levels[levelIndex]||{};
 const isSpace=()=>!!LV().space;
 const shapeIdx=(list,p)=>(list||[]).findIndex(s=>shapeContains(s,p));
 const lavaAt=p=>shapeIdx(LV().lavas,p),iceAt=p=>shapeIdx(LV().ices,p),chasmAt=p=>shapeIdx(LV().chasms,p);
-const newHazardAt=(x,y)=>lavaAt({x,y})>=0||chasmAt({x,y})>=0||(LV().planets||[]).some(q=>Math.hypot(x-q.x,y-q.y)<q.r+40);
+const newHazardAt=(x,y)=>lavaAt({x,y})>=0||chasmAt({x,y})>=0||(LV().planets||[]).some(q=>Math.hypot(x-q.x,y-q.y)<q.r+40)||polarKeepOut(x,y);
 let shotFrom=null,lavaHops=0,lastCannon=null,drift=null;
 // The penalty for each lava touch: same as sand (Zach, Dec 12 2026).
 const LAVA_HIT=30;
@@ -3854,6 +3873,7 @@ function triggerIce(vel){
 }
 // Called each frame for a slide, after the frog has moved: slow down, and say when it has stopped.
 function iceStep(b,dt){
+  if(triggerLuge()||triggerBear())return;
   const sp=Math.hypot(b.vel.x,b.vel.y),drag=(iceAt(frog)>=0?ICE_DRAG:GROUND_DRAG)*dt,k=sp>drag?(sp-drag)/sp:0;
   b.vel.x*=k;b.vel.y*=k;b.height=0;b.time=0;
   if(iceAt(frog)>=0&&Math.random()<dt*30)particles.push({x:frog.x,y:frog.y+3,vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*20,life:.35,color:'rgba(230,250,255,.8)'});
@@ -3871,6 +3891,224 @@ function drawIce(){
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+l,y-l*.35);ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=3;ctx.stroke()}
     for(let k=0;k<Math.round((b.maxX-b.minX)/70);k++){let x=b.minX+rr()*(b.maxX-b.minX),y=b.minY+rr()*(b.maxY-b.minY);ctx.beginPath();ctx.moveTo(x,y);for(let j=0;j<4;j++){x+=(rr()-.5)*60;y+=(rr()-.5)*30;ctx.lineTo(x,y)}ctx.strokeStyle='rgba(60,130,190,.35)';ctx.lineWidth=1.2;ctx.stroke()}
     ctx.restore();tracePolygon(pts);ctx.strokeStyle='#e8fbff';ctx.lineWidth=4;ctx.shadowColor='#9fe8ff';ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0}
+}
+
+// ----- Polar Point: luge runs. A banked ice chute. Land anywhere on it and the frog tucks in and rides the rest of
+// the way, faster and faster, up the banks on the bends, then flies off the ramp at the far end. The longer the
+// ride, the faster it goes and the farther it flies. Level data: luges:[[[x,y],...]] (start to finish, on the ground).
+const LUGE_W=34,LUGE_V0=340,LUGE_ACC=230,LUGE_MAX=820,LUGE_IN=.16,LUGE_OFF=.6,LUGE_STEP=12;
+let lastLuge=null,lastBear=null;
+function lugeList(){const L=LV();if(!L.luges)return [];return L._luges||(L._luges=L.luges.map(lugeTrack))}
+// The run as evenly spaced points (Catmull-Rom through the level's points), each with its direction and bend.
+function lugeTrack(pts){
+  const raw=[],at=i=>pts[Math.max(0,Math.min(pts.length-1,i))];
+  for(let i=0;i<pts.length-1;i++){const [a,b,c,d]=[at(i-1),at(i),at(i+1),at(i+2)];
+    for(let k=0;k<40;k++){const t=k/40,f=j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(3*b[j]-a[j]-3*c[j]+d[j])*t*t*t);raw.push({x:f(0),y:f(1)})}}
+  raw.push({x:at(pts.length)[0],y:at(pts.length)[1]});
+  let len=0;const cum=raw.map((p,i)=>i?len+=Math.hypot(p.x-raw[i-1].x,p.y-raw[i-1].y):0),n=Math.round(len/LUGE_STEP),P=[];
+  for(let i=0,j=0;i<=n;i++){const s=len*i/n;while(j<raw.length-2&&cum[j+1]<s)j++;const u=(s-cum[j])/(cum[j+1]-cum[j]||1);P.push({x:raw[j].x+(raw[j+1].x-raw[j].x)*u,y:raw[j].y+(raw[j+1].y-raw[j].y)*u})}
+  P.forEach((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n,i+1)];p.a=Math.atan2(b.y-a.y,b.x-a.x)});
+  P.forEach((p,i)=>{const a=P[Math.max(0,i-6)].a,b=P[Math.min(n,i+6)].a;p.bend=Math.atan2(Math.sin(b-a),Math.cos(b-a))});
+  const xs=P.map(p=>p.x),ys=P.map(p=>p.y);
+  return{P,len,n,box:{minX:Math.min(...xs)-60,maxX:Math.max(...xs)+60,minY:Math.min(...ys)-60,maxY:Math.max(...ys)+60},end:P[n]};
+}
+// Distance along the run nearest to (x,y), or -1 if that's off the run.
+function lugeHit(g,x,y,w=LUGE_W){
+  const b=g.box;if(x<b.minX||x>b.maxX||y<b.minY||y>b.maxY)return -1;
+  let best=-1,bd=w;g.P.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=i}});return best<0?-1:best*g.len/g.n;
+}
+function lugeAt(g,s){const f=Math.max(0,Math.min(g.n,s*g.n/g.len)),i=Math.min(g.n-1,Math.floor(f)),u=f-i,a=g.P[i],b=g.P[i+1],da=Math.atan2(Math.sin(b.a-a.a),Math.cos(b.a-a.a));
+  return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,a:a.a+da*u,bend:a.bend+(b.bend-a.bend)*u}}
+// How far down the run after t seconds, and how long d units take: speeding up to a top speed.
+const LUGE_TT=(LUGE_MAX-LUGE_V0)/LUGE_ACC,LUGE_TD=LUGE_V0*LUGE_TT+LUGE_ACC*LUGE_TT*LUGE_TT/2;
+const lugeDist=t=>t<LUGE_TT?LUGE_V0*t+LUGE_ACC*t*t/2:LUGE_TD+(t-LUGE_TT)*LUGE_MAX;
+const lugeTime=d=>d<LUGE_TD?(Math.sqrt(LUGE_V0*LUGE_V0+2*LUGE_ACC*d)-LUGE_V0)/LUGE_ACC:LUGE_TT+(d-LUGE_TD)/LUGE_MAX;
+const lugeFly=t=>150+100*Math.min(1,t/LUGE_TT);
+function lugeLanding(g,s=0){const e=g.end,d=lugeFly(lugeTime(g.len-s));return{x:e.x+Math.cos(e.a)*d,y:e.y+Math.sin(e.a)*d}}
+function triggerLuge(){
+  for(const g of lugeList()){if(g===lastLuge)continue;const s=lugeHit(g,frog.x,frog.y);if(s<0)continue;
+    const pts=30+10*Math.round((g.len-s)/150),ride=lugeTime(g.len-s);
+    lastLuge=g;g.rideAt=clock;haptic();awardPoints(pts,`+${pts} luge`,frog.x,frog.y-30);SFX.luge(ride);
+    eventFlight={kind:'luge',time:0,duration:ride+LUGE_OFF,vel:{x:0,y:0},height:0,spin:0,g,s,ride,lat:0,from:{x:frog.x,y:frog.y},h0:shot?.height||0};
+    shot=null;moving=true;hint.textContent='Luge! Hold on tight!';return true}
+  return false;
+}
+function lugeUpdate(b,dt){
+  const g=b.g,t=b.time;
+  if(t<b.ride){
+    const p=lugeAt(g,b.s+lugeDist(t)),v=Math.min(LUGE_MAX,LUGE_V0+LUGE_ACC*t)/LUGE_MAX;
+    // The bends throw the frog up the outside bank.
+    b.lat+=(Math.max(-1,Math.min(1,-p.bend*1.5))*18*v-b.lat)*(1-Math.exp(-dt*9));
+    let x=p.x-Math.sin(p.a)*b.lat,y=p.y+Math.cos(p.a)*b.lat;const k=Math.min(1,t/LUGE_IN);
+    frog.x=b.from.x+(x-b.from.x)*k;frog.y=b.from.y+(y-b.from.y)*k;b.vel={x:0,y:0};b.height=b.h0*(1-k)+Math.abs(b.lat)*.5;
+    heading=p.a+b.lat*-.012+Math.PI/2;g.rideAt=clock;
+    if(Math.random()<dt*50)particles.push({x:frog.x-Math.cos(p.a)*10,y:frog.y-Math.sin(p.a)*10,vx:(Math.random()-.5)*90,vy:-20-Math.random()*50,life:.45,color:Math.random()<.6?'#ffffff':'#9fe8ff'});
+  }else{
+    if(!b.popped){b.popped=true;SFX.boing(true);haptic();const e=g.end,sp=lugeFly(b.ride)/LUGE_OFF;frog.x=e.x;frog.y=e.y;b.vel={x:Math.cos(e.a)*sp,y:Math.sin(e.a)*sp};b.tossT=t;b.spin=Math.PI*2/LUGE_OFF*(b.lat>0?-1:1);heading=e.a+Math.PI/2;
+      for(let i=0;i<14;i++)particles.push({x:e.x,y:e.y,vx:b.vel.x*.3+(Math.random()-.5)*160,vy:b.vel.y*.3+(Math.random()-.5)*120-30,life:.6,color:i%3?'#ffffff':'#9fe8ff'})}
+    b.height=95*Math.sin(Math.PI*Math.min(1,(t-b.ride)/LUGE_OFF));
+  }
+}
+function drawLuges(){
+  const r=viewRect(60);
+  for(const g of lugeList()){const b=g.box;if(b.maxX<r.l||b.minX>r.r||b.maxY<r.t||b.minY>r.b)continue;
+    const P=g.P,line=(off=0,from=0,to=g.n)=>{ctx.beginPath();for(let i=from;i<=to;i++){const p=P[i],x=p.x-Math.sin(p.a)*off,y=p.y+Math.cos(p.a)*off;i>from?ctx.lineTo(x,y):ctx.moveTo(x,y)}},
+      ink=(col,w)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()},lit=Math.max(0,1-(clock-(g.rideAt??-9))/.5);
+    ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+    // Shadow, the snow bank's side wall, its top, then the ice channel sunk between the banks.
+    ctx.save();ctx.translate(4,14);line();ink('rgba(6,16,40,.35)',86);ctx.restore();
+    ctx.save();ctx.translate(0,9);line();ink('#6f93b4',82);ctx.restore();
+    line();ink('#f4fbff',82);ink('#2f6fa8',60);
+    ctx.save();ctx.translate(0,4);line();ink('#57b4e6',50);ink('#8fdcfb',30);ctx.restore();
+    // Lane lights along both banks: they brighten while a frog is riding.
+    for(const s of [-1,1]){line(s*31);ctx.shadowColor='#4fe3ff';ctx.shadowBlur=DIM?0:6+12*lit;ink(s<0?'#4fe3ff':'#b07bff',3.5);ctx.shadowBlur=0}
+    // Chevrons run down the ice toward the finish.
+    ctx.lineCap='round';ctx.lineWidth=4;const gap=84,shift=(clock*(70+260*lit))%gap;
+    for(let d=shift+26;d<g.len-20;d+=gap){const p=lugeAt(g,d);if(!onScreen(r,p.x,p.y,40))continue;ctx.save();ctx.translate(p.x,p.y+3);ctx.rotate(p.a);ctx.globalAlpha=Math.min(1,d/90,(g.len-d)/60)*.85;ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.moveTo(-7,-11);ctx.lineTo(5,0);ctx.lineTo(-7,11);ctx.stroke();ctx.restore()}
+    // The ramp: a lip of snow with a pink edge across the finish.
+    {const e=g.end;ctx.save();ctx.translate(e.x,e.y);ctx.rotate(e.a);ctx.lineCap='butt';ctx.beginPath();ctx.moveTo(-26,-27);ctx.lineTo(8,-27);ctx.lineTo(22,-32);ctx.lineTo(22,32);ctx.lineTo(8,27);ctx.lineTo(-26,27);ctx.closePath();ctx.fillStyle='#dff4ff';ctx.fill();
+      for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(-18+i*12,-12);ctx.lineTo(-8+i*12,0);ctx.lineTo(-18+i*12,12);ctx.strokeStyle=i===Math.floor(clock*6)%3?'#ff4fa8':'rgba(255,79,168,.35)';ctx.lineWidth=5;ctx.stroke()}
+      ctx.beginPath();ctx.moveTo(22,-34);ctx.lineTo(22,34);ctx.strokeStyle='#ff4fa8';ctx.lineWidth=5;ctx.shadowColor='#ff4fa8';ctx.shadowBlur=DIM?0:10;ctx.stroke();ctx.shadowBlur=0;ctx.restore()}
+    ctx.restore();
+    // The start gate: two flags either side of the mouth.
+    const s=P[0];groundPool(s.x,s.y,70,'rgba(79,227,255,.07)');
+    for(const k of [-1,1].sort((a,c)=>Math.cos(s.a)*(a-c))){const x=s.x-Math.sin(s.a)*k*46,y=s.y+Math.cos(s.a)*k*46,w=Math.sin(clock*3+k)*3;
+      ctx.beginPath();ctx.ellipse(x+3,y+2,9,9*OVAL,0,0,Math.PI*2);ctx.fillStyle='rgba(6,16,40,.45)';ctx.fill();
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-66);ctx.strokeStyle='#f4fbff';ctx.lineWidth=5;ctx.lineCap='round';ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x+2,y-66);ctx.quadraticCurveTo(x+18,y-70+w,x+34,y-58+w);ctx.quadraticCurveTo(x+18,y-52+w,x+2,y-42);ctx.closePath();ctx.fillStyle=k<0?'#4fe3ff':'#ff4fa8';ctx.fill()}
+  }
+}
+
+// ----- Polar Point: penguins. They stand in a rack, like bowling pins. Hop low or slide through them and they go
+// flying on their bellies: +10 each, and +50 for knocking down a whole rack in one shot. They waddle back to their
+// spots a few seconds later. Level data: penguins:[[x,y,angle]] (middle of the rack; the angle its tip points).
+const PENGUIN_DOWN=3.4,PENGUIN_BACK=1.4,PIN_SPOTS=[[34,0],[2,-21],[2,21],[-30,-42],[-30,0],[-30,42]];
+function penguinRacks(){const L=LV();if(!L.penguins)return [];
+  return L._racks||(L._racks=L.penguins.map(([x,y,a=Math.PI/2],r)=>PIN_SPOTS.map(([u,v],i)=>({x:x+Math.cos(a)*u-Math.sin(a)*v,y:y+Math.sin(a)*u+Math.cos(a)*v,ph:r*2.3+i*1.7,hitAt:-99,shot:false,dx:0,dy:0}))))}
+function penguinReset(){for(const rack of penguinRacks())for(const p of rack)p.shot=false}
+const penguinUp=p=>clock-p.hitAt>PENGUIN_DOWN+PENGUIN_BACK;
+// score is false when watching someone else's shot online: their device keeps the points.
+function bowlPenguins(from,score=true){
+  const h=eventFlight?.height||shot?.height||0;if(!LV().penguins||h>30||mode==='title')return;
+  const vx=frog.x-from.x,vy=frog.y-from.y,sp=Math.hypot(vx,vy);
+  for(const rack of penguinRacks()){let any=false;
+    for(const p of rack){if(p.shot||!penguinUp(p)||segD(p,from,frog)>17+7*settings.frogSize)continue;
+      // Sent off along the frog's path, fanning out to whichever side it was hit on.
+      const side=Math.atan2(p.y-frog.y,p.x-frog.x),go=sp>.5?Math.atan2(vy,vx):side,a=go+Math.max(-.9,Math.min(.9,Math.atan2(Math.sin(side-go),Math.cos(side-go))))*.8;
+      p.shot=any=true;p.hitAt=clock;const d=70+30*Math.sin(p.ph*7);p.dx=Math.cos(a)*d;p.dy=Math.sin(a)*d*.85;
+      if(score)awardPoints(10,'+10 penguin',p.x,p.y-34);else SFX.squawk();haptic();
+      for(let i=0;i<6;i++)particles.push({x:p.x,y:p.y-14,vx:(Math.random()-.5)*110,vy:(Math.random()-.7)*90,life:.45,color:i%2?'#ffffff':'#9fe8ff'})}
+    if(any&&score&&rack.every(p=>p.shot)){const c=rack[1];awardPoints(50,'+50 strike!',c.x,c.y-80);SFX.coin(true)}}
+}
+function drawPenguinOn(p){
+  const t=clock-p.hitAt;let x=p.x,y=p.y,down=0,face=Math.sin(clock*.5+p.ph)>.2?1:-1,walk=0;
+  if(t<PENGUIN_DOWN+PENGUIN_BACK){
+    const slide=1-Math.pow(1-Math.min(1,t/.8),3),back=Math.max(0,(t-PENGUIN_DOWN)/PENGUIN_BACK);x+=p.dx*slide*(1-back);y+=p.dy*slide*(1-back);
+    down=t<PENGUIN_DOWN-.3?Math.min(1,t/.12):Math.max(0,1-(t-PENGUIN_DOWN+.3)/.3);walk=back>0?1:0;face=(p.dx>=0?1:-1)*(back>0?-1:1)}
+  onGround(x,y,()=>drawPenguin(x,y,1,face,down,walk,p.ph,t<.6?t/.6:0));
+}
+// One penguin, feet at (x,y). down: 0 upright … 1 flat on its belly.
+function drawPenguin(x,y,s=1,face=1,down=0,walk=0,ph=0,hop=0){
+  const wob=walk?Math.sin(clock*14+ph)*.16:Math.sin(clock*1.7+ph)*.035,flap=down?Math.sin(clock*22+ph)*.5:Math.max(0,Math.sin(clock*1.1+ph*3)-.8)*3;
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.beginPath();ctx.ellipse(2,2,14+8*down,(14+4*down)*OVAL*.8,0,0,Math.PI*2);ctx.fillStyle='rgba(6,16,40,.4)';ctx.fill();
+  ctx.translate(0,-Math.sin(Math.PI*hop)*26-down*8);ctx.scale(face,1);ctx.rotate(wob+down*1.45);if(down)ctx.translate(0,14*down);
+  for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(k*5+1,-1,5.5,3,0,0,Math.PI*2);ctx.fillStyle=C('#ff9a3a');ctx.fill()}
+  const wing=(k)=>{ctx.save();ctx.translate(k*11,-24);ctx.rotate(-k*(.22+flap));ctx.beginPath();ctx.ellipse(0,9,4,12,0,0,Math.PI*2);ctx.fillStyle=C('#1a2140');ctx.fill();ctx.restore()};
+  wing(-1);
+  ctx.beginPath();ctx.moveTo(-12,-3);ctx.quadraticCurveTo(-17,-24,-9,-36);ctx.quadraticCurveTo(0,-49,9,-36);ctx.quadraticCurveTo(17,-24,12,-3);ctx.quadraticCurveTo(0,3,-12,-3);ctx.closePath();ctx.fillStyle=C('#262f58');ctx.fill();
+  ctx.beginPath();ctx.ellipse(3,-14,8.5,13,0,0,Math.PI*2);ctx.ellipse(4,-34,7,6.5,0,0,Math.PI*2);ctx.fillStyle=C('#f7fcff');ctx.fill();
+  wing(1);
+  ctx.beginPath();ctx.moveTo(6,-35);ctx.lineTo(17,-32);ctx.lineTo(6,-29.5);ctx.closePath();ctx.fillStyle=C('#ff9a3a');ctx.fill();
+  if(down>.5){ctx.strokeStyle='#120a22';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(2,-38);ctx.lineTo(6,-34);ctx.moveTo(6,-38);ctx.lineTo(2,-34);ctx.stroke()}
+  else{circle(1,-36,1.7,'#120a22');circle(7,-36.5,1.7,'#120a22')}
+  uvRim(()=>{ctx.beginPath();ctx.moveTo(-12.5,-8);ctx.quadraticCurveTo(-16,-24,-9,-36);ctx.quadraticCurveTo(-4,-43,2,-42)},C('#8fd8ff'),1.5);
+  ctx.restore();
+}
+
+// ----- Polar Point: polar bears. Each paces up and down its beat, resting a moment at each end. Land beside one (or
+// slide into it) and it rears up and swats the frog away. They step around a frog that's sitting in their way.
+// Where a bear is depends only on the time, so in play by link everyone sees it in the same place.
+// Level data: bears:[{path:[[x,y],[x,y]],sp}] (sp: walking speed, 60 if left out).
+const BEAR_R=44,BEAR_REST=1.4,BEAR_HOLD=1.25,BEAR_WAIT=.42;
+function bearList(){const L=LV();if(!L.bears)return [];
+  return L._bears||(L._bears=L.bears.map((b,i)=>{const [p,q]=b.path,len=Math.hypot(q[0]-p[0],q[1]-p[1]);return{p,q,len,sp:b.sp||60,ph:i*7.3,ux:(q[0]-p[0])/len,uy:(q[1]-p[1])/len,x:p[0],y:p[1],off:0,face:1,walk:0,hitAt:-99,fresh:true}}))}
+const bearClock=()=>typeof netOn==='function'&&netOn()?netNow()/1000:clock;
+function bearStep(dt){
+  const list=bearList();if(!list.length)return;
+  const sitting=(players.length?players.filter(p=>!p.done).map(p=>p===players[turnIdx]?(moving?shotFrom:frog):p.frog):[frog]).filter(Boolean);
+  for(const b of list){
+    if(clock-b.hitAt<BEAR_HOLD&&clock>=b.hitAt){b.walk=0;continue}
+    const go=b.len/b.sp,T=2*(go+BEAR_REST),t=(bearClock()+b.ph)%T,out=t<go+BEAR_REST,u=Math.min(1,(out?t:t-go-BEAR_REST)/go),s=(out?u:1-u)*b.len;
+    const x=b.p[0]+b.ux*s,y=b.p[1]+b.uy*s;
+    let want=0;for(const f of sitting){const along=(f.x-x)*b.ux+(f.y-y)*b.uy,side=-(f.x-x)*b.uy+(f.y-y)*b.ux,w=Math.max(0,Math.min(1,(170-Math.abs(along))/80)),need=BEAR_R+26-Math.abs(side);if(need>0&&w>0){const o=(side>=0?-1:1)*need*w;if(Math.abs(o)>Math.abs(want))want=o}}
+    b.off+=(want-b.off)*(1-Math.exp(-dt*5));
+    const tx=x-b.uy*b.off,ty=y+b.ux*b.off,k=b.fresh?1:1-Math.exp(-dt*6);b.fresh=false;b.x+=(tx-b.x)*k;b.y+=(ty-b.y)*k;
+    b.walk=u<1?1:0;if(u<1)b.face=(b.ux>=0?1:-1)*(out?1:-1);
+  }
+}
+const bearNear=()=>bearList().find(b=>b!==lastBear&&Math.hypot(frog.x-b.x,(frog.y-b.y)/.8)<BEAR_R+6*settings.frogSize);
+function triggerBear(){
+  const b=bearNear();if(!b)return false;
+  lastBear=b;b.hitAt=clock;haptic(true);awardPoints(40,'+40 polar bear',b.x,b.y-135);
+  // It swats the way it's facing the frog, give or take.
+  const away=Math.atan2(frog.y-b.y,frog.x-b.x)+(Math.random()-.5)*.7,dur=.95,dist=400;b.face=Math.cos(away)>=0?1:-1;
+  eventFlight={kind:'bear',wait:BEAR_WAIT,time:0,duration:dur,vel:{x:Math.cos(away)*dist/dur,y:Math.sin(away)*dist/dur},height:0,spin:b.face*Math.PI*4/dur};
+  heading=away+Math.PI/2;shot=null;moving=true;hint.textContent='Swatted!';return true;
+}
+function drawBear(b){
+  const t=clock-b.hitAt,hit=t>=0&&t<BEAR_HOLD,up=!hit?0:t<BEAR_WAIT*.7?Math.sin(t/(BEAR_WAIT*.7)*Math.PI/2):t<.8?1:Math.max(0,1-(t-.8)/(BEAR_HOLD-.8)),swing=hit&&t>BEAR_WAIT*.7?Math.min(1,(t-BEAR_WAIT*.7)/.16):0;
+  const g=clock*5.2+b.ph,step=b.walk,fur=C('#f3f9ff'),shade=C('#bcd3ea'),dark=C('#1b2140');
+  ctx.save();ctx.translate(b.x,b.y);
+  ctx.beginPath();ctx.ellipse(4,3,58,58*OVAL*.55,0,0,Math.PI*2);ctx.fillStyle='rgba(6,16,40,.4)';ctx.fill();
+  ctx.scale(b.face,1);
+  const leg=(x,ph,col,w=17)=>{const sw=Math.sin(g+ph)*9*step,lift=Math.max(0,Math.cos(g+ph))*6*step;ctx.beginPath();ctx.moveTo(x,-30);ctx.quadraticCurveTo(x+sw*.3,-14,x+sw,-5-lift);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.stroke();ctx.beginPath();ctx.ellipse(x+sw+4,-3-lift,10,5.5,0,0,Math.PI*2);ctx.fillStyle=col;ctx.fill()};
+  // Hind legs stay planted; the rest tips back about the hips when it rears up.
+  leg(-22,Math.PI,shade);
+  ctx.save();ctx.translate(-26,-24);ctx.rotate(-up*1.02);ctx.translate(26,24);
+  const paw=(x,ph,col,reach)=>{if(up<.05){leg(x,ph,col);return}const a=1.35-reach*1.9;ctx.save();ctx.translate(x,-32);ctx.rotate(a*up);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(4,30);ctx.strokeStyle=col;ctx.lineWidth=17;ctx.lineCap='round';ctx.stroke();ctx.beginPath();ctx.ellipse(6,33,10,9,0,0,Math.PI*2);ctx.fillStyle=col;ctx.fill();for(let i=-1;i<2;i++){ctx.beginPath();ctx.moveTo(6+i*5,40);ctx.lineTo(7+i*6,46);ctx.strokeStyle=dark;ctx.lineWidth=2;ctx.stroke()}ctx.restore()};
+  paw(24,0,shade,swing*.5);
+  const bob=Math.sin(g*2)*1.5*step+Math.sin(clock*1.5+b.ph)*.8;ctx.translate(0,bob);
+  circle(-46,-44,6,shade);
+  ctx.beginPath();ctx.moveTo(-46,-34);ctx.quadraticCurveTo(-52,-68,-18,-69);ctx.quadraticCurveTo(6,-66,26,-66);ctx.quadraticCurveTo(42,-60,38,-38);ctx.quadraticCurveTo(32,-20,4,-18);ctx.quadraticCurveTo(-34,-15,-46,-34);ctx.closePath();ctx.fillStyle=fur;ctx.fill();
+  ctx.beginPath();ctx.moveTo(-44,-30);ctx.quadraticCurveTo(-30,-15,4,-18);ctx.quadraticCurveTo(32,-20,38,-38);ctx.quadraticCurveTo(20,-28,-4,-28);ctx.quadraticCurveTo(-30,-28,-44,-30);ctx.fillStyle=shade;ctx.fill();
+  uvRim(()=>{ctx.beginPath();ctx.moveTo(-47,-42);ctx.quadraticCurveTo(-48,-68,-18,-69);ctx.quadraticCurveTo(6,-66,24,-66)},C('#4fe3ff'),2);
+  // Head: level while walking, tipped forward again when it's up on its hind legs.
+  ctx.save();ctx.translate(40,-62+(step?Math.sin(g)*1.5:0));ctx.rotate(up*.85);
+  circle(-7,-15,6,shade);circle(9,-16,6,fur);circle(9,-16,3,'#ff9ac8');
+  ctx.beginPath();ctx.ellipse(2,0,20,17,0,0,Math.PI*2);ctx.fillStyle=fur;ctx.fill();
+  ctx.beginPath();ctx.ellipse(20,5,12,8.5,.12,0,Math.PI*2);ctx.fillStyle=C('#e2eefa');ctx.fill();
+  circle(30,2,4,dark);circle(9,-4,2.4,dark);circle(9.8,-4.8,.8,'#ffffff');
+  if(up>.3){ctx.beginPath();ctx.ellipse(21,12,7,5*up,.1,0,Math.PI*2);ctx.fillStyle=C('#7a1f4a');ctx.fill();ctx.fillStyle='#ffffff';for(const x of [16,25]){ctx.beginPath();ctx.moveTo(x-2,8);ctx.lineTo(x,13);ctx.lineTo(x+2,8);ctx.fill()}}
+  else{ctx.beginPath();ctx.moveTo(17,11);ctx.quadraticCurveTo(24,13,28,8);ctx.strokeStyle=dark;ctx.lineWidth=1.6;ctx.stroke()}
+  ctx.restore();
+  // A pink scarf, so it reads against the snow.
+  ctx.save();ctx.beginPath();ctx.moveTo(22,-72);ctx.quadraticCurveTo(38,-58,34,-38);ctx.strokeStyle=C('#ff4fa8');ctx.lineWidth=9;ctx.lineCap='round';ctx.stroke();const fl=Math.sin(clock*4+b.ph)*4;ctx.beginPath();ctx.moveTo(26,-66);ctx.quadraticCurveTo(14,-60,2,-52+fl);ctx.lineWidth=7;ctx.stroke();ctx.restore();
+  paw(18,Math.PI,fur,swing);
+  ctx.restore();
+  leg(-32,0,fur,19);
+  ctx.restore();
+}
+// Penguins and bears stand up out of the ground: behind the frog first, then in front of it. A high hop clears them.
+function drawCritters(front){
+  const L=LV();if(!L.penguins&&!L.bears)return;
+  const r=viewRect(140),h=eventFlight?.height||shot?.height||0,items=[];
+  for(const rack of penguinRacks())for(const p of rack)if(onScreen(r,p.x,p.y,60))items.push({y:p.y,p});
+  for(const b of bearList())if(onScreen(r,b.x,b.y,60))items.push({y:b.y,b});
+  items.sort((a,c)=>a.y-c.y);
+  for(const it of items)if((it.y>frog.y+4&&h<40)===front){if(it.p)drawPenguinOn(it.p);else onGround(it.b.x,it.b.y,()=>drawBear(it.b))}
+}
+let critterFrom=null;
+// Every frame, for whoever is looking. When watching a shot online, the animals still react to the frog going by.
+function critterStep(dt){
+  bearStep(dt);
+  if(mpNet.remote()){const from=critterFrom||frog,h=shot?.height||0;if(moving){bowlPenguins(from,false);if(h<6){const b=bearNear();if(b){lastBear=b;b.hitAt=clock}}}else{lastBear=null;penguinReset()}}
+  critterFrom={...frog};
+}
+// Ground the animals and luge runs need kept clear of plants, bubbles and item spots.
+function polarKeepOut(x,y){
+  const L=LV();if(!L.luges&&!L.penguins&&!L.bears)return false;
+  return lugeList().some(g=>lugeHit(g,x,y,95)>=0)||(L.penguins||[]).some(p=>Math.hypot(p[0]-x,p[1]-y)<105)||(L.bears||[]).some(b=>segD({x,y},{x:b.path[0][0],y:b.path[0][1]},{x:b.path[1][0],y:b.path[1][1]})<75);
 }
 
 // ----- Emerald Cliffs: chasms are sheer drops to the sea. Land in one and the frog falls; it goes back to
@@ -4075,9 +4313,9 @@ function enterSpace(){
   frog.y=SPACE_Y+200;swim.dy=Math.abs(swim.dy)||1;haptic(true);SFX.whoosh();toast('You swam right off the edge of the world…');
   selectedWorld='space';setTimeout(()=>{if(mode==='map')openWorld(SPACE_WORLD)},800);
 }
-function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);if(mpNet.remote())mpNet.step(dt);else{update(dt);attractStep(dt);turnStep(dt);targetStep(dt)}meterStep(dt);mpNet.tick(dt);
+function render(t){let dt=Math.min(.035,(t-last)/1000||.016);last=t;updateAim(dt);if(mpNet.remote())mpNet.step(dt);else{update(dt);attractStep(dt);turnStep(dt);targetStep(dt)}critterStep(dt);meterStep(dt);mpNet.tick(dt);
   // Tapped to skip the computer's go: run its turn at 4x.
-  if(cpuFast&&isCpuTurn())for(let k=0;k<3&&isCpuTurn();k++){update(dt);turnStep(dt)}liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawChasms();drawSpace();drawWater();drawLava();drawWhirls();drawCrocs();drawSand();drawIce();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawCannons();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
+  if(cpuFast&&isCpuTurn())for(let k=0;k<3&&isCpuTurn();k++){update(dt);turnStep(dt)}liftFx();ctx.clearRect(0,0,view.w,view.h);ctx.fillStyle=PAL.void;ctx.fillRect(0,0,view.w,view.h);ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.s,view.s);const snap=exploring&&farView()?mapSnapshot():null;if(snap){ctx.drawImage(snap.c,snap.x,snap.y,snap.w,snap.h);drawExtrasGround();drawCoconuts();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawAim();drawCritters(false);drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawCoconutTops();drawOtherFrogs(true);drawCritters(true);drawOrbs();drawFireflies();drawHawk();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render);return}drawBackground();drawBorder();drawCourse();drawChasms();drawSpace();drawWater();drawLava();drawWhirls();drawCrocs();drawSand();drawIce();drawLuges();drawPlateaus();drawSnakes();drawTargets();drawHawkMarks();drawLeaves();drawDrums();drawMines();drawNets();drawGilas();drawScorpions();drawCannons();drawExtrasGround();drawCoconuts();drawHole();drawCupLid();drawBugs();for(const p of particles)circle(p.x,p.y,p.life*4,p.color,p.life*20);drawPalms(false);drawCpuAim();drawTarget();drawAim();drawCritters(false);drawOtherFrogs(false);drawDevils();drawExplosions();drawGeyserColumn();drawFrog();drawDevilFront();drawGeyserFront();drawNotice();drawCoconutTops();drawOtherFrogs(true);drawCritters(true);drawPalms(true);drawOrbs();drawHawk();drawFireflies();drawSwimOverlay();drawSplash();drawPointTags();drawBeacons();ctx.restore();drawPointers();requestAnimationFrame(render)}requestAnimationFrame(render);
 // Testing: wipe progress (frogs, unlocks, saved round, best scores, map spot) but keep settings. Tap twice to confirm.
 {const b=document.getElementById('reset-progress');let armed=0;if(b)b.addEventListener('click',()=>{
   if(Date.now()-armed>3000){armed=Date.now();b.textContent='Tap again to reset everything';return}
@@ -4292,6 +4530,7 @@ const PROPS={
     ctx.beginPath();ctx.ellipse(0,-46,36,24,0,Math.PI,0);ctx.quadraticCurveTo(0,-38,-36,-46);ctx.fillStyle='#d33d2a';ctx.shadowColor='#ff6a3a';ctx.shadowBlur=10;ctx.fill();ctx.shadowBlur=0;
     for(const [cx,cy,r] of [[-16,-56,5],[6,-62,6],[20,-50,4],[-4,-50,3.5]])circle(cx,cy,r,'#fff1d6');ctx.restore()},
   leaves(x,y,s){for(let k=0;k<14;k++){const a=hash2(k,x)*Math.PI*2,d=hash2(x,k)*80*s;ctx.save();ctx.translate(x+Math.cos(a)*d,y+Math.sin(a)*d*.5);ctx.rotate(a);ctx.beginPath();ctx.ellipse(0,0,6,3,0,0,Math.PI*2);ctx.fillStyle=['#ff8a3d','#d9631f','#ffd08a'][k%3];ctx.fill();ctx.restore()}},
+  penguin(x,y,s){drawPenguin(x,y,s,x%2>1?1:-1,0,0,x)},
   igloo(x,y,s){shadowAt(x,y,40*s);ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.ellipse(0,0,40,40,0,Math.PI,0);ctx.closePath();ctx.fillStyle='#e9f6fb';ctx.fill();ctx.strokeStyle='#9fd6ee';ctx.lineWidth=1.6;
     for(const yy of [-12,-24,-33]){ctx.beginPath();ctx.moveTo(-Math.sqrt(1600-yy*yy),yy);ctx.lineTo(Math.sqrt(1600-yy*yy),yy);ctx.stroke()}
     ctx.beginPath();ctx.ellipse(14,0,11,15,0,Math.PI,0);ctx.fillStyle='#1b2a3a';ctx.fill();ctx.restore()},
