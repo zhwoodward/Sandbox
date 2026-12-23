@@ -571,24 +571,24 @@ function cameraTarget(useAim){const s=view.s,w=view.w,h=view.h;if(useAim&&aimFra
 // Zoom that fits the whole course (plus a margin) on screen; explore mode can zoom out this far (testing aid).
 function fitZoom(){const b=bounds(),base=Math.min(view.w/400,view.h/780)*1.35;return Math.min(view.w/(b.maxX-b.minX+160),view.h/(b.maxY-b.minY+160))/base}
 function fitCourse(){const b=bounds();setZoom(fitZoom());view.x=view.w/2-(b.minX+b.maxX)/2*view.s;view.y=view.h/2-(b.minY+b.maxY)/2*view.s}
-// Aim cam: while you aim, the camera zooms so the frog, the aim indicator and where the shot would finish bouncing
-// all fit on screen with a little room to the edges. Aiming sideways on a portrait phone zooms out further than aiming up.
-let aimBoost=1,aimFrameNow=null,aimPreview=null,aimInsets={top:0,at:-1};
+// Aim cam: while you aim, the camera zooms so the frog, the aim indicator, the landing spot and a straight run-out past it
+// all fit on screen with a little room to the edges. It deliberately ignores what the bounces would hit: near a rail or
+// rock the real finish flips with the tiniest move of the aim, and the zoom used to flip with it. Aiming sideways on a portrait phone zooms out further than aiming up.
+let aimBoost=1,aimFrameNow=null,aimInsets={top:0,at:-1};
 function baseScale(){return Math.min(view.w/400,view.h/780)*1.35}
 // Marks drawn at a fixed size on screen (aim tongue, target, CPU arc) whatever the aim cam is doing.
 function uiK(){return baseScale()/view.s}
-function slingLands(v){
-  const ang=Math.atan2(v.y,v.x),key=Math.round(ang*200)+','+Math.round(v.p*400)+','+Math.round(frog.x)+','+Math.round(frog.y),now=performance.now();
-  if(aimPreview&&(aimPreview.key===key||now-aimPreview.at<60))return aimPreview.lands;
-  const r=previewShot(v.p,ang);aimPreview={key,at:now,lands:r.lands};return r.lands;
-}
+const RUN_OUT=.27;   // how far a full shot bounces on past its landing spot, as a share of the first hop
 function aimPoints(){
   if(exploring||mode==='title'||mode==='map'||moving||won||pendingLaunch||turnIntro>0||uiOpen())return null;
   const pts=[{x:frog.x,y:frog.y-liftShown}],add=q=>pts.push({x:q.x,y:q.y-liftAt(q.x,q.y)});
+  // Landing spot (dx,dy) from the frog plus the run-out. Where there's raised ground, always leave room for its full height
+  // so the zoom doesn't step as the aim crosses a plateau's edge.
+  const top=LIFT*plats().reduce((m,pl)=>Math.max(m,pl.h),0),reach=(dx,dy)=>{for(const k of [1,1+RUN_OUT])for(const up of [0,top])pts.push({x:frog.x+dx*k,y:frog.y+dy*k-up})};
   if(isCpuTurn()){if(!cpuAim)return null;add(cpuAim);return{pts}}
-  if(fireMode==='target'){if(!tgt||!targetReady())return null;add(tgt);const pv=shotPreview();if(pv)pv.lands.forEach(add);return{pts}}
+  if(fireMode==='target'){if(!tgt||!targetReady())return null;reach(tgt.x-frog.x,tgt.y-frog.y);return{pts}}
   const v=power();if(!v||v.pull<.03)return null;
-  slingLands(v).forEach(add);
+  {const d=firstHop(v.p);reach(v.ux*d,v.uy*d)}
   // The tongue is a fixed length on screen, so it's framed in screen pixels rather than world units.
   return{pts,tip:{ux:v.ux,uy:v.uy,len:(12+105+9*settings.indicatorWidth)*settings.indicatorSize*baseScale()}};
 }
@@ -2003,7 +2003,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-23 · 48';
+const BUILD='2026-12-23 · 49';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -2263,7 +2263,10 @@ function shotMag(p){return(settings.minimumPower+(760-settings.minimumPower)*p)*
 function firstHop(p){return shotMag(p)*(.25+.45*Math.sqrt(p))}
 function maxRange(){return firstHop(1)}
 function meterValue(){const P=meterPeriod(),u=(meterT%P)/P;return u<.5?u*2:2-u*2}
-function clampTarget(){if(!tgt)return;let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math.hypot(dx,dy);const MR=maxRange();if(d>MR){tgt.x=frog.x+dx/d*MR;tgt.y=frog.y+dy/d*MR;d=MR}
+// Runs every frame, so a target that hasn't moved since the last check is left alone: checking an already-stopped target
+// again could nudge it back and forth between two spots.
+function clampTarget(){if(!tgt)return;const at=()=>[tgt.x,tgt.y,frog.x,frog.y,maxRange()].join();if(tgt.checked===at())return;stopTarget();tgt.checked=at()}
+function stopTarget(){let dx=tgt.x-frog.x,dy=tgt.y-frog.y,d=Math.hypot(dx,dy);const MR=maxRange();if(d>MR){tgt.x=frog.x+dx/d*MR;tgt.y=frog.y+dy/d*MR;d=MR}
   // Anything the frog can't hop over stops the target ON it (rocks, palm trunks, the rail), so the bounce is clear.
   tgt.blocked=false;if(d<1)return;const ux=dx/d,uy=dy/d,trunks=palmTrunks();
   const rd=(x,y)=>{let m=Infinity;for(const q of barriers){const c=closest(x,y,q.a,q.b),v=Math.hypot(x-c.x,y-c.y)-q.r-R;if(v<m)m=v}for(const t of trunks){const v=Math.hypot(x-t.x,y-t.y)-t.r-R;if(v<m)m=v}return m};
