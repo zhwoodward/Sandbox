@@ -941,7 +941,7 @@ function triggerSand(){
 let pendingLaunch=null;const LAUNCH_BEAT=1.1;
 function launch(override){const v=override||power();if(!v||v.pull<=0||pendingLaunch)return;if(mode==='map'&&!override){const l=Math.hypot(v.x,v.y)||1;mapAim={ux:v.x/l,uy:v.y/l,r:maxRange()*.6}}pendingLaunch={v,t:LAUNCH_BEAT};heading=Math.atan2(v.y,v.x)+Math.PI/2;moving=true;aim=null;aimTarget=null;aimAngle=null;dragStart=null;if(mode!=='map')cineHold=1}
 function releaseLaunch(dt){if(!pendingLaunch)return;pendingLaunch.t-=dt;if(pendingLaunch.t>0)return;const v=pendingLaunch.v;pendingLaunch=null;moving=false;for(let i=0;i<10;i++){const a=Math.random()*Math.PI*2;particles.push({x:frog.x,y:frog.y+4,vx:Math.cos(a)*70,vy:Math.sin(a)*35,life:.45,color:'rgba(200,255,233,.7)'})}launchNow(v)}
-function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;lastLuge=null;lastBear=null;lastCrab=null;lastWhale=null;lastVolcano=null;penguinReset();shotFrom={...frog};lavaHops=0;lastCannon=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed,boost:useBoost()};hint.textContent='Hop, hop, hop…';if(isSpace())startDrift(v);}
+function launchNow(override){const v=override;if(!v||v.pull<=0)return;if(mode==='map')body.classList.add('map-played');purpleRun=null;SFX.launch();flightBase=elevAt(frog);climbCap=flightBase+2;snackHops=0;aim=null;aimTarget=null;aimAngle=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;lastLuge=null;lastDoor=null;lastBear=null;lastCrab=null;lastWhale=null;lastVolcano=null;penguinReset();shotFrom={...frog};lavaHops=0;lastCannon=null;heading=Math.atan2(v.y,v.x)+Math.PI/2;combo=0;strokes++;strokesEl.textContent=strokes;haptic(true);moving=true;const speed=settings.flightSpeed;shot={phase:0,time:0,vel:{x:v.x*speed,y:v.y*speed},duration:(.25+.45*Math.sqrt(v.p))/speed,strength:v.p,height:0,maxPhase:v.pull<=.2?0:v.pull<.5?1:2,flightSpeed:speed,boost:useBoost()};hint.textContent='Hop, hop, hop…';if(isSpace())startDrift(v);}
 // While aiming, the frog turns to face where it's aimed (slingshot tongue, target, or the computer's pick), spinning
 // smoothly the short way round rather than snapping.
 let faceAngle=0;
@@ -959,7 +959,7 @@ function turnFrog(dt){
 }
 function update(dt){
   releaseLaunch(dt);turnFrog(dt);
-  {const want=plats().length?elevAt(frog)*LIFT:0;liftShown+=(want-liftShown)*(1-Math.exp(-dt*(want>liftShown?14:9)))}
+  {const want=plats().length?(eventFlight?.kind==='door'?eventFlight.pl.on:elevAt(frog))*LIFT:0;liftShown+=(want-liftShown)*(1-Math.exp(-dt*(want>liftShown?14:9)))}
   clock+=dt;
   if(snakeRetreat){snakeRetreat.time+=dt;if(snakeRetreat.time>=.48)snakeRetreat=null}
   if(whirlTrip){stepWhirl(dt)}
@@ -990,6 +990,7 @@ function update(dt){
     else if(blast.kind==='gila')gilaUpdate(blast);
     else if(blast.kind==='luge')lugeUpdate(blast,dt);
     else if(blast.kind==='river')riverStep(blast,dt);
+    else if(blast.kind==='door')doorStep(blast,dt);
     else if(blast.kind==='geyser'){blast.height=geyserHeight(blast);if(!blast.tossT&&blast.time>=blast.duration-(blast.fall||GEYSER_FALL))geyserToss(blast);
       // +10 for every full second up on the water.
       while(blast.secs<Math.floor(Math.min(blast.time,blast.hold+.35))){blast.secs++;awardPoints(10,blast.g.whale?'+10 spout':'+10 geyser',frog.x,frog.y-liftShown-blast.height*settings.frogSize-30);const tg=pointTags[pointTags.length-1];if(tg)tg._l=1;SFX.coin(false)}
@@ -1004,7 +1005,7 @@ function update(dt){
         const landingWater=waterAt(frog);
         if(landingWater<0)SFX.land(sandAt(frog)>=0,1);
         if(landingWater>=0)landOnWater(blast.vel,landingWater);
-        else if(!triggerFall()&&!triggerLava(blast.vel)&&!triggerRiver()&&!triggerCrab()&&!triggerLuge()&&!triggerBear()&&!triggerIce(blast.vel)&&!triggerCannon()&&!triggerSand()&&!triggerThorns()&&!triggerGeyser()&&!triggerDevil()&&!triggerGila()&&!triggerScorpion()&&!triggerPurple()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
+        else if(!triggerFall()&&!triggerLava(blast.vel)&&!triggerRiver()&&!triggerDoor()&&!triggerCrab()&&!triggerLuge()&&!triggerBear()&&!triggerIce(blast.vel)&&!triggerCannon()&&!triggerSand()&&!triggerThorns()&&!triggerGeyser()&&!triggerDevil()&&!triggerGila()&&!triggerScorpion()&&!triggerPurple()&&!triggerShroom()&&!triggerHawk()&&!triggerMine()&&!triggerDrum()&&!triggerLeaf()&&!triggerNet(blast.vel)&&!triggerSnake()){scoreLanding();if(!trySnack()){moving=false;hint.textContent='Drag back anywhere, then release to jump.'}}
       }
     }
     }
@@ -1062,6 +1063,7 @@ function update(dt){
       const steps=Math.max(1,Math.ceil(flightDt*100)),step=flightDt/steps;
       for(let i=0;i<steps;i++){
         frog.x+=shot.vel.x*step;frog.y+=shot.vel.y*step;
+        if(flyThroughDoor())break;
         collision(frog,shot.vel);
         if(Math.hypot(shot.vel.x,shot.vel.y)>1)heading=Math.atan2(shot.vel.y,shot.vel.x)+Math.PI/2;
         const landingProgress=(shot.time-flightDt+(i+1)*step)/shot.duration;
@@ -1078,7 +1080,7 @@ function update(dt){
           const landingWater=waterAt(frog);
           if(landingWater<0)SFX.land(sandAt(frog)>=0,hop);
           if(landingWater>=0)landOnWater(shot.vel,landingWater);
-          else if(triggerFall()||triggerLava(shot.vel)||triggerRiver()||triggerCrab()||triggerLuge()||triggerBear()||triggerIce(shot.vel)||triggerCannon()||triggerSand()||triggerThorns()||triggerGeyser()||triggerDevil()||triggerGila()||triggerScorpion()||triggerPurple()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
+          else if(triggerFall()||triggerLava(shot.vel)||triggerRiver()||triggerDoor()||triggerCrab()||triggerLuge()||triggerBear()||triggerIce(shot.vel)||triggerCannon()||triggerSand()||triggerThorns()||triggerGeyser()||triggerDevil()||triggerGila()||triggerScorpion()||triggerPurple()||triggerShroom()||triggerHawk()||triggerMine()||triggerDrum()||triggerLeaf()||triggerNet(shot.vel)||triggerSnake()){
             // A course event replaces this hop before ordinary bounce resolution.
           }else{
           for(let i=0;i<8;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*70,vy:(Math.random()-.5)*70,life:.5,color:hop===0?'#b6ff3b':'#ff4fa8'});
@@ -1123,7 +1125,7 @@ function reset(){
   if(typeof tgt!=='undefined'){tgt=null;tgtPhase='aim';tap=null}
   clearTimeout(winTimer);winTimer=null;winTime=0;winFrom=null;
   combo=0;frog={...start};heading=0;strokes=0;points=0;pointTags=[];strokesEl.textContent='0';document.querySelector('#points').textContent='0';
-  shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;lastLuge=null;lastBear=null;lastCrab=null;lastWhale=null;lastVolcano=null;penguinReset();snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];explosions=[];
+  shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;lastLuge=null;lastDoor=null;lastBear=null;lastCrab=null;lastWhale=null;lastVolcano=null;penguinReset();snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;particles=[];explosions=[];
   Object.assign(view,cameraTarget());
   hint.textContent=exploring?'Drag to explore · pinch to zoom.':'Drag back anywhere, then release to jump.';
 }
@@ -1267,7 +1269,7 @@ function stashPlayer(p){p.frog={...frog};p.heading=heading;p.strokes=strokes;p.p
 function loadPlayer(i){
   turnIdx=i;const p=players[i];
   frog={...p.frog};heading=p.heading||0;strokes=p.strokes;points=p.points;combo=0;
-  shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;lastLuge=null;lastBear=null;lastCrab=null;lastWhale=null;lastVolcano=null;penguinReset();snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
+  shot=null;swim=null;eventFlight=null;drift=null;shotFrom=null;lavaHops=0;lastCannon=null;lastShroom=null;lastGeyser=null;lastMine=null;lastDrum=null;lastLeaf=null;lastNet=null;lastSnake=null;lastHawk=null;padTrail=[];whirlTrip=null;lastCroc=null;lastWhirl=null;lastGila=null;lastScorp=null;lastLuge=null;lastDoor=null;lastBear=null;lastCrab=null;lastWhale=null;lastVolcano=null;penguinReset();snakeAttack=null;snakeRetreat=null;aim=null;aimTarget=null;aimAngle=null;dragStart=null;moving=false;won=false;winFrom=null;
   tgt=null;tgtPhase='aim';tap=null;cpu=null;cpuAim=null;cpuFast=false;wasMoving=false;lastSeen=null;pendingLaunch=null;
   strokesEl.textContent=strokes;$('points').textContent=points;setSkin(p.skin);updateHud();
 }
@@ -2037,7 +2039,7 @@ function drawNotice(){
   ctx.font='800 20px Fredoka, system-ui';ctx.textAlign='center';ctx.fillStyle='#120a22';ctx.fillText('!',0,7);ctx.restore();
   if(t>.3){const n=f.notice,k=(t-.3)/.7;ctx.beginPath();ctx.ellipse(n.x,n.y-16,30+10*Math.sin(clock*10),(30+10*Math.sin(clock*10))*OVAL,0,0,Math.PI*2);ctx.strokeStyle='rgba(234,255,122,'+(.4+.5*k)+')';ctx.lineWidth=2.5;ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
 }
-const BUILD='2026-12-23 · 51';
+const BUILD='2026-12-23 · 52';
 {const el=document.getElementById('build');if(el)el.textContent='Build '+BUILD}
 // ===== Sound: synthesised with Web Audio, plus a few effects from Zach's SFX Lab (audio/sfx) =====
 const SFX=(()=>{
@@ -3758,6 +3760,7 @@ function drawLeapingFrog(extension=1){
 function drawFrog(){
   if(whirlTrip&&whirlTrip.phase!=='in')return;
   if(frogIsActive()&&eventFlight&&eventFlight.kind==='cannon'&&eventFlight.wait>0)return;
+  if(frogIsActive()&&eventFlight?.kind==='door'&&eventFlight.t>DOOR_IN)return;
   const L=frogIsActive()?liftShown:liftAt(frog.x,frog.y),e=Math.round(L/LIFT);
   behindPlateaus(frog.x,frog.y,e,()=>{ctx.save();ctx.translate(0,-L);drawFrogBody();ctx.restore()});
 }
@@ -3942,7 +3945,7 @@ function drawIce(){
 // the way, faster and faster, up the banks on the bends, then flies off the ramp at the far end. The longer the
 // ride, the faster it goes and the farther it flies. Level data: luges:[[[x,y],...]] (start to finish, on the ground).
 const LUGE_W=34,LUGE_V0=340,LUGE_ACC=230,LUGE_MAX=820,LUGE_IN=.16,LUGE_OFF=.6,LUGE_STEP=12;
-let lastLuge=null,lastBear=null;
+let lastLuge=null,lastBear=null,lastDoor=null;
 function lugeList(){const L=LV();if(!L.luges)return [];return L._luges||(L._luges=L.luges.map(lugeTrack))}
 // The run as evenly spaced points (Catmull-Rom through the level's points), each with its direction and bend.
 function lugeTrack(pts){
@@ -4332,7 +4335,13 @@ function drawCastle(pl){
   const b=pl.box,top=pl.h*LIFT,base=pl.on*LIFT,x0=b.minX,x1=b.maxX,yb=b.minY-top,yf=b.maxY-top,foot=b.maxY-base,C0=CASTLE,rr=rng(Math.round(x0*3+yb));
   // Bucket ridges and grains on the front wall, with a gate and a shell.
   ctx.save();ctx.beginPath();ctx.rect(x0,yf,x1-x0,foot-yf);ctx.clip();ctx.strokeStyle='rgba(90,60,24,.35)';ctx.lineWidth=2;for(let y=yf+11;y<foot;y+=11){ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke()}ctx.restore();
-  const mx=(x0+x1)/2;ctx.beginPath();ctx.moveTo(mx-13,foot);ctx.lineTo(mx-13,foot-14);ctx.arc(mx,foot-14,13,Math.PI,0);ctx.lineTo(mx+13,foot);ctx.closePath();ctx.fillStyle='#3a2612';ctx.fill();ctx.strokeStyle=C0.rim;ctx.lineWidth=2.5;ctx.stroke();
+  const mx=(x0+x1)/2,arch=(w,h,c)=>{ctx.beginPath();ctx.moveTo(mx-w,foot);ctx.lineTo(mx-w,foot-h+w);ctx.arc(mx,foot-h+w,w,Math.PI,0);ctx.lineTo(mx+w,foot);ctx.closePath();ctx.fillStyle=c;ctx.fill()};
+  // The front door, lit from inside because it leads somewhere: straight through and out of the back door.
+  arch(20,31,'#3a2612');ctx.strokeStyle=C0.rim;ctx.lineWidth=3;ctx.stroke();arch(12,21,'#a8521c');arch(6.5,13,'#ffcf4a');
+  // Shells mark the way to each door. The back door itself faces away, so its gatehouse shows over the rim.
+  const shells=y=>{for(const k of [-1,1]){ctx.beginPath();ctx.ellipse(mx+k*(22+rr()*4),y,4.5,3.4,0,0,Math.PI*2);ctx.fillStyle=k>0?'#ffb3cf':'#fff1d6';ctx.fill()}};
+  for(let i=0;i<(pl.on?1:3);i++){shells(foot+9+i*15);if(!pl.on)shells(yb-26-i*15)}
+  ctx.fillStyle=C0.wall;ctx.fillRect(mx-27,yb-14,54,20);ctx.fillStyle=C0.dark;ctx.fillRect(mx-27,yb+3,54,3);ctx.fillStyle=C0.rim;for(const k of [-1,0,1]){ctx.fillRect(mx+k*20-7,yb-21,14,9)}
   for(let i=0;i<26;i++){ctx.beginPath();ctx.arc(x0+14+rr()*(x1-x0-28),yb+12+rr()*(yf-yb-20),1.4+rr()*1.4,0,Math.PI*2);ctx.fillStyle=i%3?'rgba(125,90,44,.4)':'rgba(255,245,215,.7)';ctx.fill()}
   // Battlements along the back and front edges.
   const teeth=(y)=>{const n=Math.max(3,Math.round((x1-x0-56)/30)),g=(x1-x0-56)/n;for(let i=0;i<n;i++){const x=x0+28+g*(i+.5)-8;ctx.fillStyle=C0.wall;ctx.fillRect(x,y-11,16,13);ctx.fillStyle=C0.rim;ctx.fillRect(x,y-11,16,4)}};
@@ -4343,6 +4352,38 @@ function drawCastle(pl){
     if(flag){const f=Math.sin(clock*3+x)*2.5;ctx.beginPath();ctx.moveTo(x,t);ctx.lineTo(x,t-36*s);ctx.strokeStyle='#5a3a18';ctx.lineWidth=2.6;ctx.stroke();ctx.beginPath();ctx.moveTo(x+1,t-36*s);ctx.lineTo(x+24*s,t-29*s+f);ctx.lineTo(x+1,t-21*s);ctx.closePath();ctx.fillStyle=flag;ctx.fill()}};
   teeth(yb+3);tower(x0+8,yb+6,yb+10,.85,null);tower(x1-8,yb+6,yb+10,.85,pl.h>1||pl.solo?'#4fe3ff':null);
   teeth(yf);tower(x0+6,yf+2,foot,1,pl.h>1||pl.solo?'#ff4fa8':null);tower(x1-6,yf+2,foot,1,null);
+}
+// Doors: every castle has one in the middle of its front wall and one straight behind it in the back wall. Land on the
+// doorstep, or bounce in low enough to fit under the arch, and you run through and hop out of the other one.
+const DOOR_W=24,DOOR_IN=.16,DOOR_RUN=520,DOOR_OUT=170,DOOR_HIGH=30;
+const doorX=pl=>(pl.box.minX+pl.box.maxX)/2;
+// The castle whose door the frog is at, or null. reach: how far out from the wall counts.
+function doorAt(p,reach){
+  for(const pl of plats()){if(!pl.castle||pl===lastDoor||Math.abs(p.x-doorX(pl))>DOOR_W)continue;
+    const front=p.y-pl.box.maxY,back=pl.box.minY-p.y,side=front>-10&&front<reach?1:back>-10&&back<reach?-1:0;
+    if(side&&elevAt({x:p.x,y:side>0?pl.box.maxY+3:pl.box.minY-3})===pl.on&&elevAt(p)<=pl.h)return{pl,side}}
+  return null;
+}
+function enterDoor({pl,side}){
+  lastDoor=pl;haptic();SFX.whoosh();awardPoints(50,'+50 castle',frog.x,frog.y-30);
+  const x=doorX(pl),y0=side>0?pl.box.maxY:pl.box.minY,y1=side>0?pl.box.minY:pl.box.maxY;
+  // side 1 runs front to back (up the screen), -1 back to front.
+  eventFlight={kind:'door',time:0,duration:1,t:0,vel:{x:0,y:0},height:0,spin:0,pl,side,x,y0,y1,from:{x:frog.x,y:frog.y},h0:shot?.height||0,run:Math.max(.35,Math.abs(y1-y0)/DOOR_RUN)};
+  heading=side>0?0:Math.PI;shot=null;moving=true;hint.textContent='Through the castle!';return true;
+}
+function triggerDoor(){const d=levels[levelIndex].castles&&doorAt(frog,32);return d?enterDoor(d):false}
+function flyThroughDoor(){
+  if(!levels[levelIndex].castles||shot.height>DOOR_HIGH||shot.phase<1&&shot.time<shot.duration*.5)return false;
+  const d=doorAt(frog,6);return d&&shot.vel.y*d.side<0&&Math.abs(shot.vel.y)>Math.abs(shot.vel.x)*.4?enterDoor(d):false;
+}
+function doorStep(b,dt){
+  b.time=0;b.t+=dt;const k=Math.min(1,b.t/DOOR_IN);
+  if(k<1){frog.x=b.from.x+(b.x-b.from.x)*k;frog.y=b.from.y+(b.y0-b.from.y)*k;b.height=b.h0*(1-k);return}
+  const u=Math.min(1,(b.t-DOOR_IN)/b.run);b.height=0;frog.x=b.x;frog.y=b.y0+(b.y1-b.y0)*u;
+  if(u<1)return;
+  const dir=-b.side,dur=.5;frog.y=b.y1+dir*6;SFX.launch();haptic();
+  for(let i=0;i<10;i++)particles.push({x:frog.x,y:frog.y,vx:(Math.random()-.5)*110,vy:dir*60+(Math.random()-.5)*60,life:.5,color:i%2?'#f8e3ae':'#e3c17e'});
+  eventFlight={kind:'climb',wait:0,time:0,duration:dur,vel:{x:0,y:dir*DOOR_OUT/dur},height:0,spin:0};
 }
 // Every frame, for whoever is looking.
 function beachStep(dt){crabStep(dt)}
